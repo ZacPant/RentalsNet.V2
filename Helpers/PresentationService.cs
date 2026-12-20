@@ -81,7 +81,8 @@ namespace RentalsNet.Helpers
                     Gallery = x.Gallery,
                     Portrait = x.Orient,
                     DisplayOrder = x.DisplayOrder,
-                    Alt = read(x.FileTypeId, x.Id, "Title")
+                    Alt = read(x.FileTypeId, x.Id, "Title"),
+                    Caption = read(x.FileTypeId, x.Id, "Text")
                 }).Where(x => !string.IsNullOrEmpty(x.Url)).ToList();
 
                 var photoGroups = photos.ToLookup(p => p.DivisionId);
@@ -90,11 +91,18 @@ namespace RentalsNet.Helpers
                     .Where(x => x.HouseId == houseId && x.Active && x.uClass == "3")
                     .OrderBy(x => x.DisplayOrder)
                     .ThenBy(x => x.Id)
-                    .Select(x => new { x.Id, x.FileTypeId, x.DivId })
+                    .Select(x => new { x.Id, x.FileTypeId, x.DivId, x.Icon })
                     .ToList()
                     .ToLookup(x => x.DivId);
 
                 var children = divisions.ToLookup(x => x.Parent);
+
+                Func<int, List<PresentationDetail>> readDetails = id => publicDetails[id]
+                    .Select(x => new PresentationDetail
+                    {
+                        Text = read(x.FileTypeId, x.Id, "Text"),
+                        IconUrl = string.IsNullOrWhiteSpace(x.Icon) || x.Icon.Trim().EndsWith("/") ? null : AssetPath(x.Icon)
+                    }).Where(x => !string.IsNullOrWhiteSpace(x.Text)).ToList();
 
                 Func<RentalDivisions, PresentationSection> section = d =>
                 {
@@ -109,6 +117,12 @@ namespace RentalsNet.Helpers
                         Title = read(d.FileTypeId, d.Id, "Title"),
                         Description = read(d.FileTypeId, d.Id, "Description"),
                         Text = read(d.FileTypeId, d.Id, "Text"),
+                        HtmlStyle = d.HtmlStyle,
+                        RouteAction = d.FilePath,
+                        ExternalUrl = string.Equals(d.HtmlStyle, "GOOGLE", StringComparison.OrdinalIgnoreCase)
+                            ? SafeExternalUrl(read(d.FileTypeId, d.Id, "Text")) : null,
+                        DetailGroups = new[] { new PresentationDetailGroup { Items = readDetails(d.Id) } }
+                            .Where(g => g.Items.Count > 0).ToList(),
                         Photos = items,
                         ImageUrl = !string.IsNullOrEmpty(icon)
                             ? icon : (main ?? items.FirstOrDefault())?.Url,
@@ -143,6 +157,20 @@ namespace RentalsNet.Helpers
                                     .Select(x => read(x.FileTypeId, x.Id, "Text"))
                                     .Where(x => !string.IsNullOrWhiteSpace(x)));
 
+                                foreach (var category in children[child.Id])
+                                {
+                                    var rows = readDetails(category.Id);
+                                    if (rows.Count > 0)
+                                    {
+                                        sub.DetailGroups.Add(new PresentationDetailGroup
+                                        {
+                                            Title = category.HasCategories
+                                                ? read(category.FileTypeId, category.Id, "Title") : null,
+                                            Items = rows
+                                        });
+                                    }
+                                }
+
                                 return sub;
                             }).ToList();
 
@@ -170,12 +198,12 @@ namespace RentalsNet.Helpers
                     .Where(x => x.HouseId == houseId && x.Active &&
                         x.Comment != null && x.Comment != "");
 
-                var reviewCount = reviewQuery.Count();
-
-                var featured = reviewQuery
+                var allReviews = reviewQuery
                     .OrderByDescending(x => x.ComDate)
                     .Select(x => new { x.Comment, x.GuestName, x.Rating })
-                    .Take(25).ToList();
+                    .ToList();
+
+                var featured = allReviews.Take(25).ToList();
 
                 var review = featured.FirstOrDefault(
                     x => (x.Rating ?? "").Trim() == "5" &&
@@ -196,7 +224,12 @@ namespace RentalsNet.Helpers
                     Sections = sections,
                     Gallery = gallery,
                     Hero = hero,
-                    ReviewCount = reviewCount,
+                    ReviewCount = allReviews.Count,
+                    Reviews = allReviews.Select(x => new PresentationReview
+                    {
+                        Comment = PlainText(x.Comment),
+                        GuestName = PlainText(x.GuestName)
+                    }).ToList(),
                     Review = review == null ? null : new PresentationReview
                     {
                         Comment = PlainText(review.Comment),
@@ -226,6 +259,15 @@ namespace RentalsNet.Helpers
 
             return Regex.Replace(text,
                 @"\n[ \t]*\n(?:[ \t]*\n)*", "\n\n").Trim();
+        }
+
+        private static string SafeExternalUrl(string value)
+        {
+            Uri uri;
+            return !string.IsNullOrWhiteSpace(value)
+                && Uri.TryCreate(value.Trim(), UriKind.Absolute, out uri)
+                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+                && string.IsNullOrEmpty(uri.UserInfo) ? uri.AbsoluteUri : null;
         }
 
         private static string WebsiteUrl(string value)

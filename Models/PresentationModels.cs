@@ -18,6 +18,7 @@ namespace RentalsNet.Models
         public List<PresentationPhoto> Gallery { get; set; } = new List<PresentationPhoto>();
         public PresentationReview Review { get; set; }
         public int ReviewCount { get; set; }
+        public List<PresentationReview> Reviews { get; set; } = new List<PresentationReview>();
     }
 
     public sealed class PresentationSection
@@ -28,6 +29,14 @@ namespace RentalsNet.Models
         public string Description { get; set; }
         public string Text { get; set; }
         public string ImageUrl { get; set; }
+        public string HtmlStyle { get; set; }
+        public string RouteAction { get; set; }
+        public string ExternalUrl { get; set; }
+        public bool IsBooking => string.Equals(RouteAction, "Book", System.StringComparison.OrdinalIgnoreCase);
+        public bool IsMap => string.Equals(HtmlStyle, "GOOGLE", System.StringComparison.OrdinalIgnoreCase);
+        public string ContentHeading => IsMap && !string.IsNullOrWhiteSpace(Title) ? Title : Heading;
+        public string ContentText => IsMap ? Description : Text;
+        public List<PresentationDetailGroup> DetailGroups { get; set; } = new List<PresentationDetailGroup>();
 
         public string Anchor => "section-" + Id;
 
@@ -46,6 +55,7 @@ namespace RentalsNet.Models
         public int DivisionId { get; set; }
         public string Url { get; set; }
         public string Alt { get; set; }
+        public string Caption { get; set; }
         public bool Portrait { get; set; }
         public bool Main { get; set; }
         public bool Gallery { get; set; }
@@ -56,6 +66,18 @@ namespace RentalsNet.Models
     {
         public string Comment { get; set; }
         public string GuestName { get; set; }
+    }
+
+    public sealed class PresentationDetailGroup
+    {
+        public string Title { get; set; }
+        public List<PresentationDetail> Items { get; set; } = new List<PresentationDetail>();
+    }
+
+    public sealed class PresentationDetail
+    {
+        public string Text { get; set; }
+        public string IconUrl { get; set; }
     }
 
     public sealed class DesignPreviewModel

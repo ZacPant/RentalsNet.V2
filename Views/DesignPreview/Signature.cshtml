@@ -16,7 +16,7 @@
 
     var house = chapters.FirstOrDefault(x =>
         String.Equals(x.Name, "house", StringComparison.OrdinalIgnoreCase))
-        ?? chapters.FirstOrDefault();
+        ?? chapters.FirstOrDefault(x => !x.IsBooking);
 
     var island = chapters.FirstOrDefault(x =>
         x != house && (
@@ -29,7 +29,7 @@
         (x.Name ?? "").ToLowerInvariant().Contains("service"));
 
     var remaining = chapters.Where(x =>
-        x != house && x != island && x != services).ToList();
+        x != house && x != island && x != services && !x.IsBooking).ToList();
 
     Func<RentalsNet.Models.PresentationSection, string> imageOf = item =>
     {
@@ -208,53 +208,8 @@
             return imageOf(section);
         };
 
-        roomImageOf = room =>
-        {
-            var original = imageOf(room);
-
-            if (room == null)
-            {
-                return original;
-            }
-
-            var key = String.Join(" ",
-                new[] { "Name", "Title", "Heading", "Slug", "Url" }
-                .Select(n =>
-                {
-                    var p = room.GetType().GetProperty(n);
-                    return p == null ? "" :
-                        Convert.ToString(p.GetValue(room, null));
-                })).ToLowerInvariant();
-
-            var source = (original ?? "").ToLowerInvariant();
-
-            if (key.Contains("kitchen") || key.Contains("κουζ"))
-            {
-                return localImage("121/Kitchen") ?? original;
-            }
-
-            if (key.Contains("pool") || key.Contains("garden")
-                || key.Contains("πισίνα") || key.Contains("κήπο")
-                || source.Contains("/120/"))
-            {
-                return localImage("120/Pool-area-1") ?? original;
-            }
-
-            if (key.Contains("bedroom") || key.Contains("υπνοδωμ")
-                || source.Contains("/122/"))
-            {
-                return localImage("122/Bedroom-1") ?? original;
-            }
-
-            if (key.Contains("living") || key.Contains("lounge")
-                || key.Contains("σαλόν")
-                || source.Contains("/121/"))
-            {
-                return localImage("121/Livingroom-1") ?? original;
-            }
-
-            return original;
-        };
+        // A section cover is supplied by its database photo/icon.
+        roomImageOf = imageOf;
 
         var curatedDesign = new[]
         {
@@ -281,9 +236,10 @@
         ? "Enjoy blue through the green."
         : (greek ? "Ένα μικρό σπίτι που λάμπει." : "A little house that shines.");
 
-    var bookingUrl = rhv
-        ? "https://rhodeshilltopvilla.hotelnmore.gr/booking"
-        : "https://yalitzi.hotelnmore.gr/booking";
+    var booking = chapters.FirstOrDefault(x => x.IsBooking);
+    var bookingUrl = !String.IsNullOrWhiteSpace(home.Website)
+        ? home.Website + Uri.EscapeDataString(booking == null ? "booking" : booking.Name)
+        : "#top";
 }
 
 <link rel="stylesheet"
@@ -318,7 +274,7 @@
 
                 @foreach (var chapter in chapters)
                 {
-                    <a href="#@chapter.Anchor">@chapter.Heading</a>
+                    <a href="@(chapter.IsBooking ? bookingUrl : "#" + chapter.Anchor)">@chapter.Heading</a>
                 }
             </nav>
         </details>
@@ -514,7 +470,7 @@
                             var image = roomImageOf(room);
 
                             <a class="rhv-space-card"
-                               href="@("#rhv-room-" + i)">
+                               href="@("#rhv-room-" + i)" data-presentation-open="@room.Anchor">
 
                                 @if (!String.IsNullOrWhiteSpace(image))
                                 {
@@ -557,6 +513,9 @@
                         {
                             <p class="reading-text">@detail</p>
                         }
+                        <button type="button" class="presentation-link" data-presentation-open="@room.Anchor">
+                            @(greek ? "Φωτογραφίες και πληροφορίες" : "Photos & details")
+                        </button>
                     </details>
                 }
 
@@ -600,7 +559,7 @@
 
                         @foreach (var photo in designView)
                         {
-                            <a href="@Url.Content(photo.Url)"
+                            <a href="@Url.Content(photo.Url)" data-presentation-lightbox="design"
                                target="_blank" rel="noopener">
 
                                 <img src="@Url.Content(photo.Url)"
@@ -650,16 +609,9 @@
                 <h2>@services.Heading</h2>
                 <p class="reading-text">@services.Text</p>
 
-                @if (services.Children.Count > 0 || services.PublicDetails.Count > 0)
-                {
-                    <details class="rhv-more">
-                        <summary>
-                            @(greek ? "Οι υπηρεσίες μας" : "Explore our services")
-                        </summary>
-
-                        @Html.Partial("_SectionDetails", services)
-                    </details>
-                }
+                <button type="button" class="presentation-link" data-presentation-open="@services.Anchor">
+                    @(greek ? "Οι υπηρεσίες μας" : "Explore our services")
+                </button>
             </div>
 
         </section>
@@ -678,16 +630,15 @@
 
                 <p class="reading-text">@island.Text</p>
 
-                @if (island.Children.Count > 0 || island.PublicDetails.Count > 0)
-                {
-                    <details class="rhv-more">
-                        <summary>
-                            @(greek ? "Ανακαλύψτε το νησί" : "Explore the island")
-                        </summary>
-
-                        @Html.Partial("_SectionDetails", island)
-                    </details>
-                }
+                <div class="presentation-links">
+                    @foreach (var destination in island.Children.Where(x => !String.IsNullOrWhiteSpace(x.ExternalUrl)))
+                    {
+                        <a class="presentation-link" href="@destination.ExternalUrl" target="_blank" rel="noopener noreferrer">@destination.ContentHeading ↗</a>
+                    }
+                </div>
+                <button type="button" class="presentation-link" data-presentation-open="@island.Anchor">
+                    @(greek ? "Ανακαλύψτε το νησί" : "Explore the island")
+                </button>
 
             </div>
 
@@ -715,7 +666,9 @@
 
                     <p class="reading-text">@chapter.Text</p>
 
-                    @Html.Partial("_SectionDetails", chapter)
+                    <button type="button" class="presentation-link" data-presentation-open="@chapter.Anchor">
+                        @(greek ? "Περισσότερες πληροφορίες" : "Explore details")
+                    </button>
                 </article>
             }
 
@@ -731,10 +684,9 @@
 
             <cite>@home.Review.GuestName</cite>
 
-            <p class="review-count">
-                @home.ReviewCount
-                @(greek ? "αξιολογήσεις" : "guest reviews")
-            </p>
+            <button type="button" class="presentation-link" data-presentation-open="reviews">
+                @home.ReviewCount @(greek ? "αξιολογήσεις" : "guest reviews")
+            </button>
         </section>
     }
 
@@ -749,6 +701,8 @@
     </section>
 
 </main>
+
+@Html.Partial("_ContentDialogs", Model)
 
 <script>
 (function () {
@@ -813,7 +767,8 @@
                 var id = card.getAttribute('href').substring(1);
                 var target = document.getElementById(id);
 
-                if (target) target.open = true;
+                var dialog = document.getElementById('presentation-dialog');
+                if ((!dialog || typeof dialog.showModal !== 'function') && target) target.open = true;
             });
         }
     );
