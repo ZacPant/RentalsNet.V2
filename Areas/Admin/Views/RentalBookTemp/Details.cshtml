@@ -1,0 +1,180 @@
+﻿@using RentalsNet.Models
+@using RentalsNet.Helpers
+@model RentalBookTemp
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<div class="row">
+    <div class="col-lg-5">
+        <h3>@Model.RentalGuest.Name</h3>
+    </div>
+    @*<div class="col-lg-7">
+            @Html.Partial("EmailNotification")
+        </div>*@
+</div>
+<hr />
+
+<div class="row">
+    <div class="col-lg-5">
+        <dl class="dl-horizontal">
+            <dt>
+                Email
+            </dt>
+            <dd>
+                <a href="mailto:@Model.RentalGuest.Email"> @Model.RentalGuest.Email</a>
+            </dd>
+            <dt>
+                Tel
+            </dt>
+            <dd>
+                <a href="tel:@Model.RentalGuest.tel1"> @Model.RentalGuest.tel1</a>
+            </dd>
+            <dt>
+                @Html.DisplayNameFor(model => model.StartDate)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.StartDate)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.EndDate)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.EndDate)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Nights)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Nights)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Amount)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Amount)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Paid)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Paid)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Person)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Person)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Adults)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Adults)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Children)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Children)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Active)
+            </dt>
+
+            <dd>
+                @Html.CheckBoxFor(model => model.Active)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Confirmed)
+            </dt>
+
+            <dd>
+                @Html.CheckBoxFor(model => model.Confirmed)
+            </dd>
+            <dt>
+                @Html.DisplayNameFor(model => model.Canceled)
+            </dt>
+
+            <dd>
+                @Html.CheckBoxFor(model => model.Canceled)
+            </dd>
+            <dt>
+                @Html.DisplayName("Status")
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.RentalStatus.Name)
+            </dd>
+
+            <dt>
+                @Html.DisplayName("Email Status")
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.EmailStatus.Name)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.RentalGuest.Name)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.RentalGuest.Name)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.RentalHouses.Name)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.RentalHouses.Name)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.RentalMedia.Name)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.RentalMedia.Name)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.RentalPayment.Name)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.RentalPayment.Name)
+            </dd>
+
+
+        </dl>
+
+        <p>
+            @Html.ActionLink("Edit", "Edit", new { id = Model.Id, fday = ViewBag.Fday, tday = ViewBag.Tday }) |
+            @Html.ActionLink("Back to List", "Index", new { fday = ViewBag.Fday, tday = ViewBag.Tday })
+        </p>
+    </div>
+</div>
+
+@section scripts{
+
+}

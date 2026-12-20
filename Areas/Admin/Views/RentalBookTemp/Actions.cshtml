@@ -1,0 +1,301 @@
+﻿@using RentalsNet.Models
+@using RentalsNet.Helpers
+
+@model RentalBookTemp
+
+@{
+    ViewBag.Title = "Actions";
+}
+
+<h2>Actions</h2>
+<hr />
+
+<div class="row">
+    <div class="col-lg-5">
+        <h3>@Model.RentalGuest.Name</h3>
+    </div>
+    <div class="col-lg-7">
+        @{Html.RenderAction("EmailNotification", "Admin", new { model = Model });}
+    </div>
+</div>
+<hr />
+<div class="row">
+    <div class="col-lg-5">
+        <dl class="dl-horizontal">
+            <dt>
+                Email
+            </dt>
+            <dd>
+                <a href="mailto:@Model.RentalGuest.Email"> @Model.RentalGuest.Email</a>
+            </dd>
+            <dt>
+                Tel
+            </dt>
+            <dd>
+                <a href="tel:@Model.RentalGuest.tel1"> @Model.RentalGuest.tel1</a>
+            </dd>
+            <dt>
+                @Html.DisplayNameFor(model => model.StartDate)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.StartDate)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.EndDate)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.EndDate)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Nights)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Nights)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Amount)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Amount)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Person)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Person)
+            </dd>
+
+            <dt>
+                @Html.DisplayName("Status")
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.RentalStatus.Name)
+            </dd>
+
+            <dt>
+                @Html.DisplayName("Email Status")
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.EmailStatus.Name)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.RentalMedia.Name)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.RentalMedia.Name)
+            </dd>
+
+        </dl>
+        <p>
+            @Html.ActionLink("Edit", "Edit", new { id = Model.Id, fday = ViewBag.Fday, tday = ViewBag.Tday }) |
+            @Html.ActionLink("Back to List", "Index", new { fday = ViewBag.Fday, tday = ViewBag.Tday })
+        </p>
+    </div>
+    <div class="col-lg-7">
+        <div class="row">
+            <div class="btn-group mb-3" role="group" aria-label="Actions">
+
+                @Html.ActionLink("New Service", "Create", "RentalServices", new { book = Model.Id }, new { @class = "btn btn-primary" })
+                @Html.ActionLink("New Review", "Reviews", "Reservation", new { area = "", id = Model.Id, pass = Global.HouseData().Website }, new { @class = "btn btn-secondary " })
+            </div>
+            @if (Model.RentalGuest.AcceptsEmail)
+            {
+                <div class="btn-group" role="group" aria-label="EmailActions">
+                    <button class="btn btn-outline-info " onclick="GetEmail(@Model.Id, 'Welcome')">Welcome </button>
+                    <button class="btn btn-outline-secondary " onclick="GetEmail(@Model.Id, 'Goodbye')"> Goodbye</button>
+                    <button class="btn btn-outline-warning " onclick="Bbox1(@Model.Id)"> Resend Email</button>
+                </div>
+            }
+        </div>
+        @if (((List<RentalServices>)ViewData["services"]).Count > 0)
+        {
+            <div class="table-responsive">
+                <div id="toolbar" class="text-danger">
+                    Services
+                </div>
+                <table id="table"
+                       data-show-export="false"
+                       data-toolbar="#toolbar"
+                       data-toggle="table"
+                       data-show-toggle="true"
+                       data-sortable="true">
+                    <thead>
+                        <tr>
+                            <th>Start date</th>
+                            <th>Service</th>
+                            <th>Person</th>
+                            <th data-field="amount" data-footer-formatter="incomeFormatter">Amount</th>
+                            <th data-field="paid" data-footer-formatter="paidFormatter">Paid</th>
+                            <th>Email Status</th>
+                            <th class="actions"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var serv in (List<RentalServices>)ViewData["services"])
+                        {
+                            <tr>
+                                <td>@serv.StartDate.ToString("d")</td>
+                                <td>@serv.RentalServiceList.Name</td>
+                                <td>@serv.Person</td>
+                                <td>@serv.Amount</td>
+                                <td>@serv.Paid</td>
+                                <td>@serv.RentalStatus.Name</td>
+                                <td><a href="@Url.Action("Edit","RentalServices", new { id = serv.Id, returnUrl = Request.Url.PathAndQuery })" title="Edit"><i class="fa fa-edit"></i></a></td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (((List<LogEmails>)ViewData["sentemails"]).Count > 0)
+        {
+            <div class="table-responsive">
+                <div id="toolb" class="text-danger">
+                    Emails
+                </div>
+                <table id="table"
+                       data-show-export="false"
+                       data-toolbar="#toolb"
+                       data-toggle="table"
+                       data-show-toggle="true"
+                       data-sortable="true">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Date</th>
+                            <th>Account</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var eml in (List<LogEmails>)ViewData["sentemails"])
+                        {
+                            <tr>
+                                <td><b>@eml.Subject</b></td>
+                                <td>@eml.CreatedOnUtc </td>
+                                <td>@eml.EmailAccount</td>
+                                <td>
+                                    <a href="#" onclick='ViewEmail(@eml.Id)'><i class="fa fa-folder-open-o"></i></a>
+                                    <div id="@eml.Id" class="d-none">@Html.Raw(eml.Message)</div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section scripts{
+    <script>
+        $(function () {
+
+        })
+        function GetEmail(e, t) {
+            bootbox.dialog({
+                title: "Επιβεβαίωση αποστολής",
+                closeButton: false,
+                message: "Να γίνει η αποστολή email ?",
+                swapButtonOrder: false,
+                buttons: {
+                    cancel: {
+                        label: "<i class='fa fa-times'></i> Ακυρο",
+                        callback: function () {
+                            //    location.reload()
+                        }
+                    },
+                    confirm: {
+                        label: "<i class='fa fa-check'></i> Αποστολή",
+                        callback: function () {
+                            $.ajax({
+                                url: '@Url.Action("GuestEmails", "Admin")',
+                                type: "POST",
+                                data: { bookid: e, btn: t },
+                                success: function (data) {
+                                    bootbox.dialog({
+                                        closeButton: true,
+                                        className: "text-center",
+                                        backdrop: true,
+                                        message: data
+                                    });
+                                }
+                            });
+                        }
+                    }
+                }
+            });
+        };
+
+        function ViewEmail(m) {
+            var ms = $("#" + m).html();
+            bootbox.dialog({
+                closeButton: true,
+                message: ms
+            });
+        };
+    </script>
+    <script>
+        function Bbox1(e) {
+            bootbox.prompt({
+                title: 'Resend Email',
+                message: '' + "<br/>",
+                inputType: 'radio',
+                locale: 'el',
+                buttons: {
+                    confirm: {
+                        label: 'Ok',
+                    },
+                    cancel: {
+                        label: 'Ακυρο',
+                    }
+                },
+                inputOptions: [{
+                    text: 'Reservation Request',
+                    value: 'EmailRequest'
+                },
+                {
+                    text: 'Reservation Advance',
+                    value: 'EmailAdnavce'
+                },
+                {
+                    text: 'Reservation Balance',
+                    value: 'EmailBalance'
+                },
+                {
+                    text: 'Reservation Canceled',
+                    value: 'EmailCanceled'
+                }],
+                callback(result) {
+                    if (result) {
+                        $.post({
+                            url: '/RentalBookTemp/ResendEmail',
+                            datatype: "JSON",
+                            data: { id: e, action: result, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() },
+                            success: function (result) {
+                                result != "ok" ? alert("Error - not sent !") : location.reload();
+                            }
+                        });
+                    }
+                }
+            });
+        }
+    </script>
+}
+
+

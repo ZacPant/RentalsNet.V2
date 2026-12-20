@@ -1,0 +1,225 @@
+﻿@using RentalsNet.Helpers;
+
+@{
+    ViewBag.Title = "Covid";
+}
+<div class="row" style="background-color:white;font-size:0.9em;">
+    <div class="col-lg-10 mx-auto my-5">
+        <div class="sect">
+            @if (Resources.Language == "el")
+            {
+                <h3>
+                    Απολυμαίνουμε - Προσέχουμε - Καλοδεχόμαστε
+                </h3>
+                <hr />
+                <p>
+                    Στη @Global.HouseData().Name έχουμε λάβει όλα τα απαραίτητα προληπτικά μέτρα για να διασφαλίσουμε μια ασφαλή ταξιδιωτική εμπειρία
+                    στους επισκέπτες μας.
+                </p>
+                <strong>
+                    Απολύμανση της βίλας ανά άφιξη
+                </strong>
+                <p>
+                    Ολες οι επιφάνεις απολυμαίνονται πριν από κάθε άφιξη. Πιστοποιημένοι επαγγελματίες πραγματοποιούν απολύμανση όλων των χώρων
+                    τηρώντας τις συστάσεις του Εθνικού Οργανισμού Δημόσιας Υγείας καθώς και του Ελληνικού Υπουργείου Υγείας.
+                    Επίσης αποκλείονται οι ημέρες πριν και μετά από κάθε κράτηση για τη διασφάλιση του χρόνου καθαρισμού και απολύμανσης του
+                    σπιτιού.
+                </p>
+                <strong>
+                    Καθαρισμός ιματισμού
+                </strong>
+                <p>
+                    Τα σεντόνια και οι πετσέτες μας πλένονται σε πιστοποιημένη εγκατάσταση πλυντηρίων και dry cleaning, ακολουθώντας όλα τα
+                    προτεινόμενα πρότυπα επεξεργασίας υφασμάτων, και παραδίδονται στη @Global.HouseData().Name κατάλληλα συσκευασμένα.
+                </p>
+                <strong>
+                    Παροχή προφυλάξεων ασφαλείας στους επισκέπτες μας
+                </strong>
+                <p>
+                    Προσφέρουμε ειδικά αντισηπτικά καθώς και απολυμαντικά μαντηλάκια μιας χρήσης στους χώρους της κουζίνας.
+                </p>
+                if (Global.House == 2)
+                {
+                    <strong>
+                        Χρήση ιδιωτικής πισίνας
+                    </strong>
+                    <p>
+                        Οι φιλοξενούμενοι μας μπορούν να αισθάνονται ασφαλείς χρησιμοποιώντας την ιδιωτική πισίνα στη βίλα . Η σωστή λειτουργία,
+                        συντήρηση και απολύμανση εγγυούνται την ασφάλεια.
+                    </p>
+                }
+                <div class="row">
+                    <div class="col-lg-4">
+                        <img src="~/img/Images/HEALTH-FIRST.jpg" class="img-fluid" />
+                    </div>
+                    <div class="col-lg-8 align-self-center">
+                        <p>
+                            Θέλουμε οι επισκέπτες μας να απολαύσουν την ασφαλή διαμονή τους μαζί μας. Τους διαβεβαιώνουμε ότι θα είμαστε προσεκτικοί ώστε
+                            να μπορούν να απολαύσουν τις διακοπές τους.
+                        </p>
+                    </div>
+                </div>
+
+            }
+            @if (Resources.Language == "en")
+            {
+                <h3>
+                    We disinfect - We care - We welcome you
+                </h3>
+                <hr />
+                <p>
+                    At @Global.HouseData().Name we have taken all the necessary precautions to ensure a safe travel experience for our guests.
+                </p>
+                <strong>
+                    Disinfection of the villa before every arrival
+                </strong>
+                <p>
+                    All surfaces are disinfected before each arrival. Certified professionals disinfect all areas in compliance with the recommendations of the National Agency for Public Health and the Greek Ministry of Health.
+                    We also exclude the days before and after each booking to secure the cleaning and disinfection of the house.
+                </p>
+                <strong>
+                    Clothing cleaning
+                </strong>
+                <p>
+                    Our sheets and towels are washed in a certified laundry and dry cleaning facility, following all the recommended fabric processing standards, and delivered to @Global.HouseData().Name properly packaged.
+                </p>
+                <strong>
+                    Providing safety precautions for our guests
+                </strong>
+                <p>
+                    We offer special antiseptics as well as disposable disinfectant wipes in the kitchen areas.
+                </p>
+                if (Global.House == 2)
+                {
+                    <strong>
+                        Use of private pool
+                    </strong>
+                    <p>
+                        Our guests can feel safe using the private pool at the villa. Proper operation, maintenance and disinfection guarantee safety.
+                    </p>
+                }
+                <div class="row">
+                    <div class="col-lg-4">
+                        <img src="~/img/Images/HEALTH-FIRST.jpg" class="img-fluid" />
+                    </div>
+                    <div class="col-lg-8 align-self-center">
+                        <p>
+                            We want our guests to enjoy their safe stay with us. We assure them that we will be careful so that they can enjoy their vacation.
+                        </p>
+                    </div>
+                </div>
+            }
+            @if (Resources.Language == "it")
+            {
+                <h3>
+                    Disinfettiamo - Ci preoccupiamo - Ti diamo il benvenuto
+                </h3>
+                <hr />
+                <p>
+                    A @Global.HouseData().Name abbiamo preso tutte le precauzioni necessarie per garantire ai nostri ospiti un'esperienza di viaggio sicura.
+                </p>
+                <strong>
+                    Disinfezione della villa prima di ogni arrivo
+                </strong>
+                <p>
+                    Tutte le superfici sono disinfettate prima di ogni arrivo. Professionisti certificati disinfettano tutte le aree in conformità con
+                    le raccomandazioni dell'Agenzia nazionale per la sanità pubblica e del Ministero della sanità greco.
+                    Escludiamo anche i giorni prima e dopo ogni prenotazione per garantire la pulizia e la disinfezione di casa.
+                </p>
+                <strong>
+                    Pulizia degli indumenti
+                </strong>
+                <p>
+                    Le nostre lenzuola e asciugamani vengono lavati in una lavanderia certificata e in una struttura di lavaggio a secco, seguendo tutti
+                    gli standard di lavorazione dei tessuti raccomandati, e consegnati a @Global.HouseData().Name adeguatamente imballati.
+                </p>
+                <strong>
+                    Fornire precauzioni di sicurezza per i nostri ospiti
+                </strong>
+                <p>
+                    Offriamo antisettici speciali e salviette disinfettanti monouso nelle aree cucina.
+                </p>
+                if (Global.House == 2)
+                {
+                    <strong>
+                        Uso della piscina privata
+                    </strong>
+                    <p>
+                        I nostri ospiti possono sentirsi al sicuro utilizzando la piscina privata della villa. Il corretto funzionamento, la
+                        manutenzione e la disinfezione garantiscono la sicurezza.
+                    </p>
+                }
+                <div class="row">
+                    <div class="col-lg-4">
+                        <img src="~/img/Images/HEALTH-FIRST.jpg" class="img-fluid" />
+                    </div>
+                    <div class="col-lg-8 align-self-center">
+                        <p>
+                            Vogliamo che i nostri ospiti godano il loro soggiorno sicuro con noi. Assicuriamo loro che staremo attenti affinché possano
+                            godersi la vacanza.
+                        </p>
+                    </div>
+                </div>
+
+            }
+            @if (Resources.Language == "fr")
+            {
+                <h3>
+                    Nous désinfectons - Nous nous soucions - Nous vous souhaitons la bienvenue
+                </h3>
+                <hr />
+                <p>
+                    À @Global.HouseData().Name, nous avons pris toutes les précautions nécessaires pour assurer une expérience de voyage en toute sécurité
+                    à nos clients.
+                </p>
+                <strong>
+                    Désinfection de la villa avant chaque arrivée
+                </strong>
+                <p>
+                    Toutes les surfaces sont désinfectées avant chaque arrivée. Des professionnels certifiés désinfectent tous les domaines conformément
+                    aux recommandations de l'Agence nationale de la santé publique et du ministère grec de la santé.
+                    Nous excluons également les jours avant et après chaque réservation pour garantir le nettoyage et la désinfection du temps de la maison.
+                </p>
+                <strong>
+                    Nettoyage de vêtements
+                </strong>
+                <p>
+                    Nos draps et serviettes sont lavés dans une blanchisserie certifiée et une installation de nettoyage à sec, en suivant toutes les
+                    normes de traitement des tissus recommandées, et livrés à @Global.HouseData().Name correctement emballés.
+                </p>
+                <strong>
+                    Fournir des mesures de sécurité à nos clients
+                </strong>
+                <p>
+                    Nous proposons des antiseptiques spéciaux ainsi que des lingettes désinfectantes jetables dans les cuisines.
+                </p>
+                if (Global.House == 2)
+                {
+                    <strong>
+                        Utilisation de la piscine privée
+                    </strong>
+                    <p>
+                        Nos clients peuvent se sentir en sécurité en utilisant la piscine privée de la villa. Le bon fonctionnement, l'entretien et la
+                        désinfection garantissent la sécurité.
+                    </p>
+                }
+                <div class="row">
+                    <div class="col-lg-4">
+                        <img src="~/img/Images/HEALTH-FIRST.jpg" class="img-fluid" />
+                    </div>
+                    <div class="col-lg-8 align-self-center">
+                        <p>
+                            Nous voulons que nos clients profitent de leur séjour en toute sécurité avec nous. Nous leur assurons que nous ferons
+                            attention à ce qu'ils puissent profiter de leurs vacances.
+                        </p>
+                    </div>
+                </div>
+
+            }
+        </div>
+    </div>
+    <div class="clear40"></div>
+
+</div>
+@section head{
+}

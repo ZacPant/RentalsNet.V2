@@ -1,0 +1,82 @@
+﻿@model RentalsNet.Models.RentalMedia
+
+@{
+    ViewBag.Title = "Update";
+}
+
+<h2>Edit</h2>
+
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model=> model.HouseId)
+
+    <div class="form-horizontal">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.MediaId)
+        <h4>RentalMedia</h4>
+        <hr />
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.Name, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.Commision, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Commision, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Commision, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.SendEmail, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                <div class="checkbox">
+                    @Html.EditorFor(model => model.SendEmail)
+                    @Html.ValidationMessageFor(model => model.SendEmail, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.UpdateCalendar, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                <div class="checkbox">
+                    @Html.EditorFor(model => model.UpdateCalendar)
+                    @Html.ValidationMessageFor(model => model.UpdateCalendar, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.iCal, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.TextAreaFor(model => model.iCal, new { @class = "form-control", @rows = 5 } )
+                @Html.ValidationMessageFor(model => model.iCal, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.SyncIcal, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                <div class="checkbox">
+                    @Html.EditorFor(model => model.SyncIcal)
+                    @Html.ValidationMessageFor(model => model.SyncIcal, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        @Html.Partial("_SubmitBottom")
+    </div>
+}
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

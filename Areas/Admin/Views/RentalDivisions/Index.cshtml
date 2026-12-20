@@ -1,0 +1,112 @@
+﻿@using RentalsNet.Helpers
+@model IEnumerable<RentalsNet.Models.RentalDivisions>
+
+@{
+    ViewBag.Title = "Index";
+}
+<h2>Divisions</h2>
+<div id="tabh" style="display:none">
+    <div id="toolbar">
+        @Html.ActionLink("Tree", "Tree", null, htmlAttributes: new { @class = "btn btn-info" })
+        @Html.ActionLink("Create New", "Create", null, htmlAttributes: new { @class = "btn btn-primary" })
+    </div>
+    <div class="table-responsive">
+        <table id="table"
+               data-search="true"
+               data-show-export="false"
+               data-pagination="true"
+               data-page-size="All"
+               data-toolbar="#toolbar"
+               data-show-footer="true"
+               data-toggle="table"
+               data-sortable="true"
+               data-show-refresh="true"
+               data-show-toggle="true"
+               data-show-columns="true">
+
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Name)
+                    </th>
+                    <th>
+                        @Html.DisplayName("File Type")
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Active)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Parent)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.HtmlStyle)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.DisplayOrder)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.FilePath)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.HasCategories)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.MainMenu)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.FooterMenu)
+                    </th>
+                    <th class="actions"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Name)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.RentalFileMapping.FileType)
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(modelItem => item.Active)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Parent)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.HtmlStyle)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.DisplayOrder)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.FilePath)
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(modelItem => item.HasCategories)
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(modelItem => item.MainMenu)
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(modelItem => item.FooterMenu)
+                        </td>
+                        <td>
+                            @Html.Action("_SideActions", "Admin", new { Id = item.Id })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@section scripts{
+    <script>
+        $(document).ready(function () {
+            $('#tabh').show();
+        });
+    </script>
+
+}

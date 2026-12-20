@@ -1,0 +1,283 @@
+﻿@using RentalsNet.Models
+@using RentalsNet.Helpers
+@model HomeViewModel
+@{
+    var reviews = Model.reviews.reviewsList.Count() > 0 ? Model.reviews.reviewsList : null;
+    var reviewFeat = Model.reviews.feature;
+    var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
+    ViewBag.Title = _hd.MetaTitle;
+}
+@section head {
+    <link href="~/Content/star-rating.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/themes/krajee-svg/theme.min.css" rel="stylesheet" type="text/css" />
+    <style>
+        .transImage img:hover {
+            transform: scale(1.1);
+            transition-duration: 0.5s;
+        }
+
+        q {
+            quotes: "\201C" "\201E";
+        }
+
+        blockquote {
+            font-style: italic;
+            margin: 0.25em 0;
+            padding: 0.35em 40px;
+            line-height: 1.45;
+            position: relative;
+            font-size: 1.0rem !important;
+        }
+
+        q::before {
+            content: open-quote;
+            font-size: 80px;
+            position: absolute;
+            left: -20px;
+            top: -20px;
+            color: #7a7a7a;
+        }
+
+        q::after {
+            padding-left: 10px;
+            left: -20px;
+            top: -20px;
+            color: #7a7a7a;
+            position: page;
+        }
+
+        blockquote cite {
+            color: #999999;
+            font-size: 14px;
+            display: block;
+            margin-top: 5px;
+        }
+
+            blockquote cite:before {
+                content: "\2014 \2009";
+            }
+
+        #rate-id {
+            display: none;
+        }
+    </style>
+}
+<body onload="checkCookie()">
+    <div class="col-lg-12 text-center">
+        @Html.Raw(_hd.HtmlLogo)
+    </div>
+    @foreach (var dpt in Model.divisionContents)
+    {
+        <div class="col-lg-5 offset-lg-1">
+            <h1 class="headers">@dpt.Description</h1>
+            <hr />
+        </div>
+        <div class="col-lg-9 offset-lg-1 mb-4">
+            <p>@Html.Raw(dpt.Text)</p>
+        </div>
+    }
+
+    @foreach (var fil in Model.divisions)
+    {
+        <div class="mt-5"><p>&nbsp;</p></div>
+        if (fil.htmlStyle == "GOOGLE")
+        {
+            @Html.Partial("_GoogleView", fil)
+        }
+        else
+        {
+            if (fil.Indx == 1)
+            {
+                <div class="col-lg-12 mt-lg-5 mb-lg-5">
+                    <div class="row">
+                        <div class="col-lg-5 mb-3 transImage">
+                            <a href="@Url.Action("Main", "Home",new { pagename = fil.Name })" class="text-decoration-none">
+                                <img class="img-thumbnail" src="@fil.IconPath" alt="@fil.Text" title="@fil.Title" loading="lazy" decoding="async">
+                            </a>
+                        </div>
+                        <div class="col-lg-6 ">
+                            <div class="col-lg-12">
+                                <a href="@Url.Action("Main", "Home",new { pagename = fil.Name })" class="headers">
+                                    @fil.Description
+                                </a>
+                                <hr />
+                                <p>@Html.Raw(fil.Text)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-lg-12 mt-lg-5 mb-lg-5">
+                    <div class="row">
+                        <div class="col-lg-6 offset-lg-1">
+                            <div class="col-lg-12 text-right">
+                                <a href="@Url.Action("Main", "Home",new { pagename = fil.Name })" class="headers">
+                                    @fil.Description
+                                </a>
+                                <hr />
+                                <p>@Html.Raw(fil.Text)</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 mb-3 transImage">
+                            <a href="@Url.Action("Main", "Home", new { pagename = fil.Name })" class="text-decoration-none">
+                                <img class="img-thumbnail" src="@fil.IconPath" alt="@fil.Text" title="@fil.Title" loading="lazy" decoding="async">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    }
+
+    @if (reviews != null)
+    {
+        <div class="" style="background-color:aliceblue">
+            <div class="col-lg-12 mt-lg-5 mb-lg-5">
+                <div class="row">
+                    <div class="col-lg-9 offset-lg-1" lang="@Resources.Language">
+                        <blockquote class="blockquote text-left">
+                            <q>
+                                @Html.Raw(reviewFeat.Comment.ToString().Trim())
+                            </q>
+                            <footer class="blockquote-footer mt-1">@reviewFeat.GuestName<cite title="Source Title">&nbsp;@reviewFeat.RentalMedia.Name</cite></footer>
+                        </blockquote>
+                    </div>
+                    <div class="col-lg-2 text-center">
+                        <button data-bs-toggle="modal" data-bs-target="#reviews" value="new button" class="btn btn-primary p-5 shadow-lg">
+                            @Resources.Reviews &nbsp;&nbsp;<span class="badge"> @reviews.Count().ToString() </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.otherRentals.Count > 0)
+    {
+        <div class="col-lg-12 mt-lg-5">
+            <h2 class="headers mb-2 offset-lg-1">@Resources.OtherRentals</h2>
+            <div class="col-lg-6"><hr /></div>
+        </div>
+        foreach (var oth in Model.otherRentals)
+        {
+            //var himg = oth.website + oth.photo;
+            <div class="col-lg-12 mt-lg-5 pb-5">
+                <div class="row">
+                    <div class="col-lg-6 offset-lg-1">
+                        <div class="col-lg-12 text-right">
+                            <a href="@oth.website" target="_blank" data-bs-toggle="tooltip" data-placement="right" title="visit @oth.rname website" class="text-decoration-none"><h2 class="headers">@oth.rname</h2></a>
+                            <hr />
+                            <p>@oth.address</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 mb-3">
+                        <a href="@oth.website" target="_blank">
+                            <img class="img-thumbnail" src="@oth.photo" alt="visit @oth.rname website" title="visit @oth.rname website" loading="lazy" decoding="async">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    <div id="reviews" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content ">
+                <div class="modal-header">
+                    <div class="rounded p-lg-3 shadow modalTitle">
+                        <h3 class="modal-title">@Resources.GuestReviews</h3>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="max-height:600px;overflow:auto">
+                    @Html.Partial("_Reviews", Model.reviews)
+                </div>
+                <div class="modal-footer"></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+@section scripts {
+    <script defer src="~/Scripts/star-rating.min.js"></script>
+    <script defer src="~/Content/themes/krajee-svg/theme.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    <script defer src="~/Scripts/addReadMore.js"></script>
+    <script>
+        $("#temp").hide();
+
+        $(function () {
+            $('[data-bs-toggle="tooltip"]').tooltip()
+        });
+
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            AddReadMore(180);
+            $("#temp").show().animate({ top: "72vh" }, 700, "swing");
+        });
+
+    </script>
+    <script>
+        function setCookie(cname, cvalue, exdays) {
+            const d = new Date();
+            d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+            let expires = "expires=" + d.toUTCString();
+            document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/;SameSite=None; Secure";
+        };
+        function getCookie(cname) {
+            let name = cname + "=";
+            let decodedCookie = decodeURIComponent(document.cookie);
+            let ca = decodedCookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) == ' ') {
+                    c = c.substring(1);
+                }
+                if (c.indexOf(name) == 0) {
+                    return c.substring(name.length, c.length);
+                }
+            }
+            return "";
+        };
+        function checkCookie() {
+            var arr = ['@_hd.Name','@Model.Offers','@Resources.HomeOffersTitle','@Resources.HomeOffersText','@Resources.HomeOffersGo','@Resources.HomeOffersClose'];
+            let offer = getCookie("_offer_" + arr[0].Trim().Replace(' ', '_'));
+            let consent = getCookie("_consent_" + arr[0].Trim().Replace(' ', '_'));
+            if (!offer.length)
+                if (arr[1]=='True') {
+                    bootbox.dialog({
+                        title: arr[2],
+                        message: "<p>" + arr[3] + "</p>",
+                        size: 'small',
+                        centerVertical: true,
+                        closeButton: false,
+                        buttons: {
+                            cancel: {
+                                label: arr[4],
+                                className: 'btn-danger',
+                                callback: function () {
+                                    window.location.href = '/booking';
+                                    if (consent != "") {
+                                        setCookie("_offer_" + arr[0], 2, 7);
+                                    }
+                                }
+                            },
+                            ok: {
+                                label: arr[5],
+                                className: 'btn-info',
+                                callback: function () {
+                                    if (consent != "") {
+                                        setCookie("_offer_" + arr[0], 2, 7);
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+        };
+    </script>
+}
+

@@ -1,0 +1,79 @@
+﻿@model RentalsNet.Models.RentalAwards
+
+@{
+    ViewBag.Title = "Create";
+}
+
+<h2>Awards</h2>
+<hr />
+
+
+@using (Html.BeginForm("Create", "RentalAwards", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Contents)
+    @Html.HiddenFor(model => model.PhotoPath)
+    @Html.HiddenFor(model => model.MimeType)
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-horizontal">
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Name, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Main, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        <div class="checkbox">
+                            @Html.EditorFor(model => model.Main)
+                            @Html.ValidationMessageFor(model => model.Main, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.PhotoPath, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.PhotoPath, new { htmlAttributes = new { @class = "form-control", @disabled = "disabled" } })
+                        @Html.ValidationMessageFor(model => model.PhotoPath, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.HouseId, "HouseId", htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownList("HouseId", null, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.HouseId, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="row">
+                @Html.Partial("_SubmitRight")
+                <div class="form-horizontal">
+                     <div class="mb-3">
+                        <div class="col-md-10 my-3">
+                            @Html.Editor("upload", new { htmlAttributes = new { @type = "file", @accept = "image/*", @capture = "camera", @style = "max-width:initial" } })
+                            <div id="canvas" class="my-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

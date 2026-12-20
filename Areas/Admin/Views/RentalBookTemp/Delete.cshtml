@@ -1,0 +1,170 @@
+﻿@model RentalsNet.Models.RentalBookTemp
+
+@{
+    ViewBag.Title = "Delete";
+}
+
+<h2>Delete</h2>
+
+<h3>Are you sure you want to delete this?</h3>
+<div>
+    <h4>RentalBookTemp</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.StartDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.StartDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.EndDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.EndDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Nights)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Nights)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Amount)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Amount)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Paid)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Paid)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Person)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Person)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Adults)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Adults)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Children)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Children)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Active)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Active)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Confirmed)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Confirmed)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.SendEmail)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.SendEmail)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Refer)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Refer)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalStatus.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalStatus.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalGuest.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalGuest.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalHouses.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalHouses.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalMedia.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalMedia.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalPayment.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalPayment.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.EmailStatus.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.EmailStatus.Name)
+        </dd>
+
+    </dl>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @*@Html.Partial("_SubmitBottom")*@
+
+        <div class="form-actions no-color">
+            <input type="submit" value="Delete" class="btn btn-default" /> |
+            @Html.ActionLink("Back to List", "Index", new { fday = ViewBag.Fday, tday = ViewBag.Tday })
+        </div>
+    }
+</div>

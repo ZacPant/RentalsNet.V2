@@ -1,0 +1,141 @@
+﻿@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model RentalTemporary
+@{
+    var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
+
+}
+@section head {
+    <style>
+        .info-text {
+            font-size: 0.9rem;
+            font-style: italic;
+            font-weight: 500;
+            margin-top: 1em;
+            margin-bottom: 1em;
+        }
+    </style>
+}
+
+
+<div class="container py-5" style="min-height:30vh">
+    <div class="col-lg-12">
+        <div class="text-center mb-5">
+            <img src="@Global.HouseData().Logo" class="img-fluid w-50 mb-5" />
+            <h3 class="header">Dear @Model.GuestName,<br />please find bellow your extra services</h3>
+        </div>
+        <div class="col-lg-12">
+            @if (((List<RentalServices>)ViewData["services"]).Count > 0)
+            {
+                int counter = 0;
+                <div class="accordion w-100 text-center" id="serviceInfo">
+                    @foreach (var ser in (List<RentalServices>)ViewData["services"])
+                    {
+                        counter++;
+                        <div class="accordion w-100 text-center" id="serviceInfo">
+                            <div class="col-lg-12">
+                                <div class="py-1" style="border-top: 1px solid #eee;border-bottom:1px solid #eee;cursor:default;">
+                                    <a href="#" type="button" data-bs-toggle="collapse" data-bs-target="#ac-@counter" aria-expanded="false" aria-controls="head-res" class="text-decoration-none ">
+                                        <h3 class="headers" data-bs-toggle="tooltip" data-placement="top" title="click for details">
+                                            @string.Format("#{0} : {1}", counter, Global.FileData(ser.RentalServiceList.DivId).Title)
+                                        </h3>
+                                    </a>
+
+                                    <div>
+                                        <b>  Date : <b>@ser.StartDate.ToString("dd / MM / yyyy")</b>   Person : <b>@ser.Person</b>  Value : <b>@ser.Amount</b> </b>
+                                    </div>
+
+                                </div>
+                                <div class="collapse my-3" id="ac-@counter" aria-labelledby="head-res" data-bs-parent="#serviceInfo">
+                                    @Html.Raw(ser.Notes)
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-lg-12">
+                    <div class="col-lg-12">
+                        <hr />
+                        <h2 class="text-center my-4">@string.Format("{0}: {1}", "Total amount ", Model.Amount)</h2>
+                        <hr />
+                    </div>
+                    @using (Html.BeginForm("ConfirmService", "Reservation", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(model => model.Id)
+                        @Html.HiddenFor(model => model.StartDate)
+                        @Html.HiddenFor(model => model.EndDate)
+                        @Html.HiddenFor(model => model.Person)
+                        @Html.HiddenFor(model => model.Adults)
+                        @Html.HiddenFor(model => model.Children)
+                        @Html.HiddenFor(model => model.IsValid)
+                        @Html.HiddenFor(model => model.CountryId)
+                        @Html.HiddenFor(model => model.GuestId)
+                        @Html.HiddenFor(model => model.GuestName)
+                        @Html.HiddenFor(model => model.Email)
+                        @Html.HiddenFor(model => model.tel)
+                        @Html.HiddenFor(model => model.Bookid)
+                        @Html.HiddenFor(model => model.HouseId)
+                        @Html.HiddenFor(model => model.Nights)
+                        @Html.HiddenFor(model => model.Paid)
+                        @Html.HiddenFor(model => model.Amount)
+                        @Html.HiddenFor(model => model.ReservationType)
+                        <div class="col-lg-12 mb-4">
+                            <p class="info-text"> @Resources.ConfirmPage3Text</p>
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">
+                                            <i class="material-icons">euro</i>
+                                        </span>
+                                        <div class="form-group label-floating">
+                                            @Html.LabelFor(model => model.PaymentId, htmlAttributes: new { @class = "form-label " })
+                                            @Html.DropDownList("PaymentId", null, htmlAttributes: new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-5">
+                                    <div class="form-group label-floating">
+                                        <label class="form-label">@Resources.Note</label>
+                                        <p class="description"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr />
+                        </div>
+                        <div class="col-lg-12">
+                            <div class="tab-pane" id="formSubmit">
+                                <div class="row">
+                                    <div id="checks" class="col-lg-6 pl-4">
+                                        <div class="custom-control custom-checkbox mb-1">
+                                            <input type="checkbox" class="custom-control-input" id="custom1">
+                                            <label class="custom-form-label small" for="custom1">@Html.Raw(string.Format(Resources.ReservationPolicyAware, Resources.ReservationPolicy))</label>
+                                        </div>
+                                        <div class="custom-control custom-checkbox mb-1">
+                                            <input type="checkbox" class="custom-control-input" id="custom2">
+                                            <label class="custom-form-label small" for="custom2">@string.Format(Resources.TermsAndPolicyAware, Resources.PrivacyPolicy, Resources.TermsOfUse)</label>
+                                        </div>
+                                        <div class="input-group">
+                                            <div class="form-group label-floating d-flex">
+                                                <input id="sub_res" type="submit" value="@Resources.Submit" class="form-control btn btn-primary btn-block" disabled="disabled" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="col-lg-12 mt-5 text-center">
+                    <h3 class="text-danger">There are no active services to be paid.</h3>
+                    <hr />
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

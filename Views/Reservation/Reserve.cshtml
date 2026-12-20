@@ -1,0 +1,145 @@
+﻿@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model RentalTemporary
+@{
+
+    var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
+    var plist = ((List<RentalPaymentData>)ViewData["payments"]);
+    int pdata = plist.Count;
+
+    var act = ViewBag.ActionToRender is ReserveAction
+        ? (ReserveAction)ViewBag.ActionToRender
+        : ReserveAction.Confirm;
+}
+
+<div class="row" style="background-color:white;">
+    <div class="col-lg-12 py-4">
+        <div class="row my-2">
+            <div class="accordion w-100" id="restInfo">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Reserve" aria-expanded="true" aria-controls="Reserve">
+                            @Resources.ConfirmConfirmTitle
+                        </button>
+                    </h2>
+                    <div id="Reserve" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#restInfo">
+                        <div class="accordion-body">
+                            @switch (act)
+                            {
+                                case ReserveAction.Balance:
+                                    @Html.Partial("_BalanceForm", Model)
+                                    break;
+                                case ReserveAction.Confirm:
+                                    @Html.Partial("_ConfirmForm", Model)
+                                    break;
+                                case ReserveAction.ConfirmService:
+                                    @Html.Partial("_ConfirmService", Model)
+                                    break;
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="Name">
+                            @Resources.ReservationPolicy
+                        </button>
+                    </h2>
+                    <div id="Name" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#restInfo">
+                        <div class="accordion-body" style="font-size:smaller;max-height:600px;overflow:auto">
+                            @Html.Raw(string.Format(Resources.PaymentTerms, _hd.Name, Global.MinDays))
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    <script>
+        $(function () {
+            if (typeof $.validator !== 'undefined' && $.validator.methods) {
+                $.validator.methods.number = function (value, element) {
+                    if (this.optional(element)) return true;
+                    // Normalize localized number
+                    value = value.replace(/\./g, '').replace(',', '.');
+                    return !isNaN(value) && isFinite(value);
+                };
+
+                $.validator.methods["date"] = function (value, element) { return true; }
+            } else {
+                console.warn("jQuery Validation plugin not loaded yet.");
+            }
+        });
+    </script>
+    <script>
+        $(function () {
+            $('[data-bs-toggle="tooltip"]').tooltip();
+            disptext();
+
+            $(".collapse").on("shown.bs.collapse", function () {
+                const targetOffset = $(this).offset().top - 100; // Adjusted offset
+
+                isScrolling = true; // Set flag to prevent conflicts
+                $("html, body")
+                    .stop(true, false)
+                    .animate({ scrollTop: targetOffset }, 800, "swing", function () {
+                        isScrolling = false; // Reset flag after animation
+                    });
+            });
+
+            String.format = function () {
+                var theString = arguments[0];
+                for (var i = 1; i < arguments.length; i++) {
+                    var regEx = new RegExp("\\{" + (i - 1) + "\\}", "gm");
+                    theString = theString.replace(regEx, arguments[i]);
+                }
+                return theString;
+            };
+
+            $(".custom-control-input").click(function () {
+                var chk = $('#checks :checkbox').not(":checked").length == 0;
+                $("#sub_res").prop("disabled", !chk);
+            });
+
+            if (@pdata == 0) {
+                $('form :input').prop('disabled', true);
+                bootbox.alert({
+                    title: 'Warning !',
+                    closeButton: false,
+                    size: 'small',
+                    className: "text-center",
+                    backdrop: true,
+                    message: 'There are no pending payments fot this reservation'
+                });
+            }
+
+            $('#promo-btn').hide();
+        });
+
+        function disptext() {
+            const paymentId = $("#PaymentId").val();
+            let des = '@Html.Raw(string.Format(Resources.CardLinkTxt, "Viva payments"))';
+            let tltp = '@Resources.DelayedPaymentCard';
+
+            if (paymentId == 2) {
+                des = '@Html.Raw(Resources.PaymentBankText)';
+                tltp = '@Resources.DelayedPaymentTransfer';
+            }
+
+            $(".description").text(des);
+            $("#tools").attr("data-original-title", tltp);
+        }
+
+        $("#PaymentId").change(disptext);
+
+        function DecodeHtml(str) {
+            return $('<div/>').html(str).text();
+        };
+    </script>
+}
+

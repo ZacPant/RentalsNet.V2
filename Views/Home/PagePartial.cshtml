@@ -1,0 +1,179 @@
+﻿@model RentalsNet.Models.PageViewModel
+@{
+    string x = "";
+}
+<div class="row position-relative justify-content-lg-center">
+    <div class="col-lg-10" style="background-color: white;">
+        @switch (Model.divData.Html)
+        {
+            case "GALLERY":
+                <div class="position-absolute hide-from-mob" id="gallery">
+                        <img src="@Model.featuredImage.imageUrl" class="img-fluid z-0 " alt="@Model.featuredImage.imageText" title="@Model.featuredImage.imageTitle" loading="lazy" decoding="async"/>
+                    </div>
+                <div class="container sect my-5 hide-from-mob  z-3 ps-3 position-relative">
+                    <div class="col-lg-12">
+                        <div class="col-lg-4 mt-5 p-lg-5 shadow-lg" style="background-color:white;">
+                            <h2>@Model.divData.Description</h2><hr />
+                            <p class="addReadMore showlesscontent" style="text-align:justify;">@Html.Raw(Model.divData.Text)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="row row-cols-1 row-cols-md-3 g-4 mx-1">
+                        @foreach (var imag in Model.photos)
+                        {
+                            <div class="col">
+                                <div class="card">
+                                    <div class="car-body">
+                                        <a href="@imag.ImagePath" data-fancybox="@Model.divData.Title" data-caption="@Html.Raw(imag.Text)">
+                                            <img src="@imag.ImagePath" alt="@imag.Text" class="img-thumbnail" title="@imag.Title" loading="lazy" decoding="async"/>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                break;
+
+            case "TABS":
+                <div class="container" id="tabs">
+                    <div class="col-lg-12 sect">
+                        <h2>@Model.divData.Description</h2>
+                        <p>@Html.Raw(Model.divData.Text)</p>
+                        <div class="clear20"></div>
+                        <ul class="list-unstyled grid_tabs">
+                            @foreach (var kem in Model.keimena)
+                            {
+                                <li>
+                                    <a href="#" title=""><img src="@kem.IconPath" height="40" class="fl mr-2" alt="." loading="lazy" decoding="async"/></a>
+                                    <p>@Html.Raw(kem.Text)</p>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+                break;
+
+            case "TABS4":
+                <div class="container" id="tabs4">
+                    <div class="col-lg-12 sect">
+                        <h2>@Model.divData.Description</h2>
+                        <p>@Html.Raw(Model.divData.Text)</p>
+                    </div>
+                    <div class="clear20"></div>
+                    <div class="col-lg-12">
+                        <ul class="grid_tabs3 list-unstyled">
+                            @foreach (var cate in Model.keimena)
+                            {
+                                <li class="@cate.liClass">@Html.Raw(cate.Text)</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+                break;
+
+            case "TABS_GAL":
+                <div class="container" id="tabs_gal">
+                    <div class="col-lg-12 sect">
+                        <h2>@Model.divData.Description</h2>
+                        <p>@Html.Raw(Model.divData.Text)</p>
+                    </div>
+                    <div class="clear20"></div>
+                    <ul class="grid_tabs_gal list-unstyled">
+                        @foreach (var cate in Model.keimena)
+                        {
+                            <li class="@cate.liClass">
+                                @Html.Raw(cate.Text)
+                            </li>
+                        }
+                    </ul>
+                    <hr />
+                    <div class="row justify-content-center mt-5">
+                        @foreach (var imag in Model.photos)
+                        {
+                            <div class="col-lg-3 gal">
+                                <a href="@imag.ImagePath" data-fancybox="@Model.divData.Title" data-caption="@imag.Text">
+                                    <img src="@imag.ImagePath" alt="@imag.Text" title="@imag.Title" class="img-fluid img-thumbnail" style="min-height:150px" loading="lazy" decoding="async"/>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+                break;
+
+            case "TABSLI":
+                <div class="container" id="tabsli">
+                    <div class="col-lg-12 sect">
+                        <h2>@Model.divData.Description</h2>
+                        <p>@Html.Raw(Model.divData.Text)</p>
+                        <div class="col-lg-8 offset-lg-2">
+                            @foreach (var sug in Model.suggestions)
+                            {
+                                if (x != sug.RentalSugCat.Name)
+                                {
+                                    <div class="clear20"></div>
+                                    <div class="head_li mb-1"><img src="@sug.RentalSugCat.Icon" loading="lazy" decoding="async"/> &nbsp;&nbsp;&nbsp;@sug.RentalSugCat.Name</div>
+                                }
+                                x = sug.RentalSugCat.Name;
+                                <div><p>@sug.Name &nbsp;&nbsp;&nbsp;<a href="tel:@sug.Tel1">@sug.Tel1</a></p></div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                break;
+
+            case "LIST":
+                <div class="container" id="list">
+                    <div class="row">
+                        <div class="col-lg-12 sect">
+                            <h2>@Model.divData.Description</h2>
+                            <p>@Html.Raw(Model.divData.Text)</p>
+                        </div>
+                        <div class="clear20"></div>
+                        <div class="col-lg-12">
+                            <ul class="d-flex flex-column flex-lg-wrap">
+                                @foreach (var kem in Model.keimena)
+                                {
+                                    <li>@Html.Raw(kem.Text)</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                break;
+
+            case "SERVICE":
+                <div class="container sect" id="service">
+                    <div class="row">
+                        <div class="col-lg-9 ">
+                            <img src="@Model.featuredImage.imageUrl" class="img-fluid hide-from-mob" alt="@Model.featuredImage.imageText" title="@Model.featuredImage.imageTitle" loading="lazy" decoding="async"/>
+                            <div class="col-lg-12 mt-2">
+                                <h2>@Model.divData.Description</h2>
+                                <p>@Html.Raw(Model.divData.Text)</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-3">
+                            @foreach (var sec in Model.photos)
+                            {
+                                <a href="@sec.ImagePath" data-fancybox="@Model.divData.Title" data-caption="@sec.Text">
+                                    <img src="@sec.ImagePath" alt="@sec.Text" title="@sec.Title" class="img-fluid mb-3" loading="lazy" decoding="async"/>
+                                </a>
+                            }
+                        </div>
+                        <div class="col-lg-12">
+                            <div class="m-5 text-center">
+                                <button class="btn btn-outline-info btn-lg" type="button" data-bs-toggle="modal" data-bs-target="#ServiceForm"> @Resources.ServiceRequestBtn </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                break;
+        }
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () { AddReadMore(180); });
+</script>
+
+

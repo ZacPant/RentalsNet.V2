@@ -1,0 +1,75 @@
+﻿@using RentalsNet.Models
+@model ServiceFormModel
+@{
+    var sName = ViewBag.ServiceName;
+}
+
+<div id="ServiceForm" class="modal fade" tabindex="0" role="dialog" data-keyboard="true" aria-labelledby="ModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="rounded p-lg-3 shadow modalTitle">
+                    <h3 class="modal-title" id="ModalLabel">@Resources.ServiceRequestTitle</h3>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="col-lg-10 offset-lg-1">
+                    <p>@Resources.ServiceRequestText</p>
+
+                    @using (Html.BeginForm("ServiceFormRequest", "Base",  new { area = "" }, FormMethod.Post, new { id = "servform" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="form-horizontal">
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                            @foreach (var chks in Model.Services)
+                            {
+                                <div class="mb-1 form-check">
+                                    <input class="form-check-input" type="checkbox" id="@chks.Reference" name="@chks.Reference" value="@chks.Description" />
+                                    <label class="form-check-label" for="@chks.Reference">@chks.Description</label>
+                                </div>
+                            }
+                            <div class="mb-3">
+                                @Html.TextBoxFor(m => m.RequestServices, new { @class = "form-control", @style = "visibility:hidden" })
+                                @Html.ValidationMessageFor(m => m.RequestServices, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="mb-3">
+                                @Html.LabelFor(m => m.RequestEmail, new { @class = "form-label col-lg-4" })
+                                @Html.TextBoxFor(m => m.RequestEmail, new { @type = "email", @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.RequestEmail, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="mb-3">
+                                <input id="formPost" type="submit" class="btn btn-primary" value="@Resources.Submit" />
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <form id="__AjaxAntiForgeryForm" action="#" method="post">
+    </form>
+
+</div>
+
+<div id="servAlert" class="modal fade" tabindex="0" role="dialog" data-keyboard="true" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="rounded p-lg-2 shadow modalTitle">
+                    <h3 class="modal-title">@Resources.ConfirmAttentionTitle</h3>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <i class="fa fa-warning" style="font-size:4em;color:#9c27b0"></i><br /><br />
+                @Html.Raw(Resources.ServiceAlert)
+                <hr />
+                @Html.ActionLink(Resources.BookNow, "Book", "Home", null, new { @class = "btn btn-dark" })
+            </div>
+        </div>
+    </div>
+</div>

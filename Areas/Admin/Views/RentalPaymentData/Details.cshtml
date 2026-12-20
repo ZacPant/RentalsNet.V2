@@ -1,0 +1,82 @@
+﻿@model RentalsNet.Models.RentalPaymentData
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>RentalPaymentData</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.PaymentDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.PaymentDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Amount)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Amount)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Paid)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Paid)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.OrderId)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.OrderId)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.IsReccuring)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.IsReccuring)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalHouses.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalHouses.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalPayment.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalPayment.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalTemporary.GuestName)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalTemporary.GuestName)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.Id }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

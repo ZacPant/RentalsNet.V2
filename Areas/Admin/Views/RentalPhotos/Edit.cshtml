@@ -1,0 +1,202 @@
+﻿@using RentalsNet.Models
+@model PhotosEditModel
+
+@{
+    ViewBag.Title = "Update";
+}
+<h4>Photos</h4>
+<hr />
+
+@using (Html.BeginForm("Edit", "RentalPhotos", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.photos.Id)
+    @Html.HiddenFor(model => model.photos.HouseId)
+    @Html.HiddenFor(model => model.photos.FileTypeId)
+    @Html.HiddenFor(model => model.photos.PhotoPath)
+    @Html.HiddenFor(model => model.photos.MimeType)
+    @Html.HiddenFor(model => model.photos.ContentType)
+    @Html.HiddenFor(model => model.photos.Contents)
+
+    <div class="row">
+        <div class="col-md-6">
+            @Html.Action("LanguagesTab", "Admin")
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+
+                    <div class="form-horizontal">
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.photos.Name, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                @Html.EditorFor(model => model.photos.Name, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.photos.Name, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.photos.DivId, "DivId", htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                @Html.DropDownListFor(model => model.photos.DivId, (SelectList)ViewBag.DivId, htmlAttributes: new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.photos.DivId, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.photos.Active, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                <div class="checkbox">
+                                    @Html.EditorFor(model => model.photos.Active)
+                                    @Html.ValidationMessageFor(model => model.photos.Active, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.photos.Main, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                <div class="checkbox">
+                                    @Html.EditorFor(model => model.photos.Main)
+                                    @Html.ValidationMessageFor(model => model.photos.Main, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.photos.DisplayOrder, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                @Html.EditorFor(model => model.photos.DisplayOrder, new { htmlAttributes = new { @class = "form-control", @type = "number" } })
+                                @Html.ValidationMessageFor(model => model.photos.DisplayOrder, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.photos.Orient, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                <div class="checkbox">
+                                    @Html.EditorFor(model => model.photos.Orient)
+                                    @Html.ValidationMessageFor(model => model.photos.Orient, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.photos.Gallery, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                <div class="checkbox">
+                                    @Html.EditorFor(model => model.photos.Gallery)
+                                    @Html.ValidationMessageFor(model => model.photos.Gallery, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                @using (Html.BeginForm())
+                {
+                    var groups = Model.globalization.GroupBy(l => l.LanguageId).ToList();
+                    int gcount = groups.Count();
+                    for (int g = 0; g < gcount; g++)
+                    {
+                        <div class="tab-pane fade" id="k_@groups[g].Key" role="tabpanel" aria-labelledby="k_@groups[g].Key">
+                            @for (int i = 0 + (groups[g].Count() * g); i < Model.globalization.Count * (1 + g) / gcount; i++)
+                            {
+                                <div class="form-horizontal">
+                                    @Html.HiddenFor(model => model.globalization[i].Id)
+                                    @Html.HiddenFor(model => model.globalization[i].FieldType)
+                                    @Html.HiddenFor(model => model.globalization[i].FileName)
+                                    @Html.HiddenFor(model => model.globalization[i].LanguageId)
+                                    @Html.HiddenFor(model => model.globalization[i].EntityId)
+                                    @Html.HiddenFor(model => model.globalization[i].HouseId)
+                                    @Html.HiddenFor(model => model.globalization[i].FileId)
+                                     <div class="mb-3">
+                                        @Html.LabelFor(model => model.globalization[i].Value, Model.globalization[i].FieldType, htmlAttributes: new { @class = "form-label col-md-2" })
+                                        <div class="col-md-10">
+                                            @Html.TextAreaFor(model => model.globalization[i].Value, new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(model => model.globalization[i].Value, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="row">
+                @Html.Partial("_SubmitRight")
+                <div class="col-md-12 my-3">
+                    @if (Model.photos.MimeType == "image/jpeg" || Model.photos.MimeType == "image/png")
+                    {
+                        <img src="@Model.photos.PhotoPath" alt="." class="img-fluid" />
+
+                    }
+                    else if (Model.photos.MimeType == "application/pdf")
+                    {
+                        <embed src="@Model.photos.PhotoPath" type="@Model.photos.MimeType" class="responsive" height="100%" width="100%" />
+                    }
+                </div>
+                <div class="form-horizontal">
+                     <div class="mb-3">
+                        @Html.Label("Replace Image", htmlAttributes: new { @class = "form-label col-md-6" })
+                        <div class="col-md-10">
+                            @Html.Editor("upload", new { htmlAttributes = new { @type = "file", @style = "max-width:initial" } })
+                            <div id="canvas" class="my-3"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clear40"></div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        var input = document.querySelector('input[type=file]'); // see Example 4
+
+        input.onchange = function () {
+            var file = input.files[0];
+
+            //drawOnCanvas(file);   // see Example 6
+            displayAsImage(file); // see Example 7
+        };
+
+        function drawOnCanvas(file) {
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                var dataURL = e.target.result,
+                    c = document.querySelector('canvas'), 
+                    ctx = c.getContext('2d'),
+                    img = new Image();
+
+                img.onload = function () {
+                    c.width = img.width;
+                    c.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                };
+
+                img.src = dataURL;
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function displayAsImage(file) {
+            var imgURL = URL.createObjectURL(file),
+                img = document.createElement('img');
+
+            img.onload = function () {
+                URL.revokeObjectURL(imgURL);
+            };
+
+            img.src = imgURL;
+            img.className = "img-fluid";
+            $("#canvas").append(img);
+        }
+    </script>
+
+}

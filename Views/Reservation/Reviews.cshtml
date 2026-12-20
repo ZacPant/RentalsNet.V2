@@ -1,0 +1,104 @@
+﻿@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model RentalReviews
+
+@{
+    Layout = null;
+    var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
+
+}
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title | @_hd.Name</title>
+    @Styles.Render("~/Content/css")
+    <link href="~/Content/assets/css/material-bootstrap-wizard.min.css" rel="stylesheet" />
+    <link href="~/Content/Site.css" rel="stylesheet" />
+    <link href="~/Content/star-rating.min.css" rel="stylesheet" />
+    <link href="~/Content/themes/krajee-svg/theme.min.css" rel="stylesheet" />
+    @Scripts.Render("~/bundles/jquery")
+    <script src="~/Scripts/star-rating.min.js"></script>
+    <script src="~/Content/themes/krajee-svg/theme.min.js"></script>
+    @Scripts.Render("~/bundles/jqueryval")
+    <style>
+        textarea {
+            max-width: 100%;
+            overflow-y: clip;
+        }
+    </style>
+</head>
+<body style="min-height:300px">
+    <div style="height: 500px; overflow: hidden; position: absolute; top: 0; width: 100%;z-index:-1">
+        <img src="@_hd.BackgroundPic" style="width:100%;opacity:.2" />
+    </div>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-4 mt-5">
+                <img src="@_hd.ReviewPic" class="img-fluid rounded-circle" />
+            </div>
+            <div id="revDIs" class="col-lg-8">
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="form-horizontal">
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                        @Html.HiddenFor(model => model.ReviewId)
+                        @Html.HiddenFor(model => model.HouseId)
+                        @Html.HiddenFor(model => model.BookId)
+                        @Html.HiddenFor(model => model.GuestId)
+                        @Html.HiddenFor(model => model.MediaId)
+                        @Html.HiddenFor(model => model.Active)
+                        @Html.HiddenFor(model => model.Refer)
+                        @Html.HiddenFor(model => model.ComDate)
+
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.GuestName, "Your Name", htmlAttributes: new { @class = "form-label col-lg-6" })
+                            <div class="col-lg-12">
+                                @Html.EditorFor(model => model.GuestName, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                                @Html.ValidationMessageFor(model => model.GuestName, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="">
+                            @Html.LabelFor(model => model.Comment, "Your review", htmlAttributes: new { @class = "form-label col-lg-6" })
+                            <div class="col-lg-12">
+                                @Html.TextAreaFor(model => model.Comment, new { @class = "form-control", @required = "required", @rows = 6 })
+                                @Html.ValidationMessageFor(model => model.Comment, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="form-group col-lg-12" id="lfb">
+                            @Html.TextBoxFor(model => model.Rating, new { @class = "rating", @required = "required", @Value = 5, @data_step = "0.5" })
+                            @Html.ValidationMessageFor(model => model.Rating, "", new { @class = "text-danger" })
+                        </div>
+                         <div class="mb-3">
+                            <div class="col-lg-offset-2 col-lg-12">
+                                <input type="submit" value="@Resources.Submit" class="btn btn-primary" onclick="disableClicks(this)"/>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <script>
+        $(function () {
+            $('#Review_Rating').rating({
+                theme: 'krajee-svg'
+            });
+        });
+    </script>
+    <script>
+        function disableClicks(element) {
+            element.onclick = function () { return false; };
+        };
+
+    </script>
+
+</body>
+</html>
+

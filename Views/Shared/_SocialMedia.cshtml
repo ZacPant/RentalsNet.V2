@@ -1,0 +1,11 @@
+﻿@model List<RentalsNet.Models.RentalThirdPartyData>
+
+<div class="d-flex justify-content-center gap-3">
+    @foreach (var soc in Model)
+    {
+        <a href="@soc.confirmUrl" class="h3 social-icon" title="@soc.Partner" target="_blank">
+            <i class="fab @soc.cancelUrl" ></i>
+        </a>
+    }
+</div>
+

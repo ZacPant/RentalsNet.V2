@@ -1,0 +1,10 @@
+﻿
+<div class="container-fluid my-5 " style="background-color: white; font-size: 1.5em; font-style: normal">
+    <div class="text-center" style="background-color: rgb(160 173 152); ">
+        @foreach (var rst in Model.restdivisions)
+        {
+            <a href="@Url.Action(rst.FilePath,"Home", new { pagename = rst.Name })" class="btn btn-light my-1" onclick="disableClicks(this);">@rst.Title</a>
+        }
+    </div>
+</div>
+

@@ -1,0 +1,89 @@
+﻿@using RentalsNet.Models
+@model List<RentalDivisions>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+<style>
+    .tree,
+    .tree ul {
+        margin: 0 0 0 4em; /* indentation */
+        padding: 0;
+        list-style: none;
+        color: #1f1f1f;
+        position: relative;
+    }
+
+        .tree ul {
+            margin-left: 2.5em
+        }
+
+            .tree:before,
+            .tree ul:before {
+                content: "";
+                display: block;
+                width: 0;
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                border-left: 1px dotted;
+            }
+
+        .tree li {
+            margin: 0;
+            padding: 0 1.5em; /* indentation + .5em */
+            line-height: 2em; /* default list item's `line-height` */
+            font-weight: bold;
+            position: relative;
+        }
+
+            .tree li:before {
+                content: "";
+                display: block;
+                width: 2em; /* same with indentation */
+                height: 0;
+                border-top: 1px dotted;
+                margin-top: -1px; /* border top width */
+                position: absolute;
+                top: 1em; /* (line-height/2) */
+                left: 0;
+            }
+
+            .tree li:last-child:before {
+                background: #fff; /* same with body background */
+                height: auto;
+                top: 1em; /* (line-height/2) */
+                bottom: 0;
+            }
+
+        .tree a {
+            margin-left: 1em;
+        }
+</style>
+<div class="row">
+    <div class="col-md-6 ">
+        @foreach (var group in Model.Where(x => x.Parent == null))
+        {
+            <h3>@group.Name</h3>
+            <ul class="tree">
+                @foreach (var item in Model.Where(x => x.Parent == group.Id).ToList())
+                {
+                    <li>
+                        @Html.ActionLink(item.Name, "Edit", new { id = item.Id })
+                        <ul>
+                            @foreach (var sub in Model.Where(x => x.Parent == item.Id).ToList())
+                            {
+                                <li>
+                                    @Html.ActionLink(sub.Name, "Edit", new { id = sub.Id })
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    <div class="col-md-6 ">
+        @Html.ActionLink("Index", "Index", null, htmlAttributes: new { @class = "btn btn-info" })
+    </div>
+</div>

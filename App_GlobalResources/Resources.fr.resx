@@ -1,0 +1,872 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccountConfirmEmail1" xml:space="preserve">
+    <value>Merci d'avoir confirmé votre email. S'il te plaît</value>
+  </data>
+  <data name="AccountConfirmEmail2" xml:space="preserve">
+    <value>Cliquez ici pour vous identifier</value>
+  </data>
+  <data name="AccountConfirmEmailTitle" xml:space="preserve">
+    <value>Confirmez votre email</value>
+  </data>
+  <data name="AccountControlForgot" xml:space="preserve">
+    <value>Veuillez réinitialiser votre mot de passe en cliquant &lt;a href='{0}'&gt; ici &lt;/a&gt;</value>
+  </data>
+  <data name="AccountControlLogin" xml:space="preserve">
+    <value>Tentative de connexion non valide.</value>
+  </data>
+  <data name="AccountControlVerify" xml:space="preserve">
+    <value>Code invalide.</value>
+  </data>
+  <data name="AccountExternalConfirmation1" xml:space="preserve">
+    <value>Associez votre compte {0}.</value>
+  </data>
+  <data name="AccountExternalConfirmation2" xml:space="preserve">
+    <value>Formulaire d'association</value>
+  </data>
+  <data name="AccountExternalConfirmation3" xml:space="preserve">
+    <value>Vous vous êtes authentifié avec &lt;strong&gt; {0} &lt;/strong&gt;. Veuillez entrer un nom d'utilisateur pour ce site ci-dessous et cliquez sur le bouton S'inscrire pour terminer la connexion.</value>
+  </data>
+  <data name="AccountExternalFail" xml:space="preserve">
+    <value>Échec de la connexion au service.</value>
+  </data>
+  <data name="AccountExternalFailTitle" xml:space="preserve">
+    <value>Erreur d'authentification</value>
+  </data>
+  <data name="AccountExternalText" xml:space="preserve">
+    <value>Aucun service d'authentification externe n'est configuré.</value>
+  </data>
+  <data name="AccountExternalTitle" xml:space="preserve">
+    <value>Connectez-vous en utilisant un autre service</value>
+  </data>
+  <data name="AccountForgotPwd1" xml:space="preserve">
+    <value>Entrer votre Email.</value>
+  </data>
+  <data name="AccountForgPwdConfirmation" xml:space="preserve">
+    <value>Veuillez vérifier votre email pour réinitialiser votre mot de passe.</value>
+  </data>
+  <data name="AccountForgPwdConfirmationTitle" xml:space="preserve">
+    <value>Confirmation du mot de passe oublié</value>
+  </data>
+  <data name="AccountLogin1" xml:space="preserve">
+    <value>Utilisez un compte local pour vous connecter.</value>
+  </data>
+  <data name="AccountLoginDont" xml:space="preserve">
+    <value>Vous n'avez pas de compte?</value>
+  </data>
+  <data name="AccountLoginForget" xml:space="preserve">
+    <value>Mot de passe oublié?</value>
+  </data>
+  <data name="AccountRegisterLog" xml:space="preserve">
+    <value>Créer un nouveau compte.</value>
+  </data>
+  <data name="AccountResetPwd1" xml:space="preserve">
+    <value>Réinitialisez votre mot de passe.</value>
+  </data>
+  <data name="AccountResetPwdConfTitle" xml:space="preserve">
+    <value>Réinitialiser la confirmation du mot de passe</value>
+  </data>
+  <data name="AccountResetPwdTitle" xml:space="preserve">
+    <value>Réinitialiser le mot de passe</value>
+  </data>
+  <data name="AccountResetSuccess1" xml:space="preserve">
+    <value>Votre mot de passe a été réinitialisé. S'il te plaît</value>
+  </data>
+  <data name="AccountResetSuccess2" xml:space="preserve">
+    <value>cliquez ici pour vous identifier</value>
+  </data>
+  <data name="AccountSend" xml:space="preserve">
+    <value>Envoyer le code.</value>
+  </data>
+  <data name="AccountSend1" xml:space="preserve">
+    <value>Envoyer le code de vérification</value>
+  </data>
+  <data name="AccountSend2" xml:space="preserve">
+    <value>Sélectionnez le fournisseur d'authentification à deux facteurs:</value>
+  </data>
+  <data name="AccountVerify1" xml:space="preserve">
+    <value>Entrez le code de vérification</value>
+  </data>
+  <data name="Agree" xml:space="preserve">
+    <value>d' accord</value>
+  </data>
+  <data name="And" xml:space="preserve">
+    <value>et à nos</value>
+  </data>
+  <data name="BackToWebsite" xml:space="preserve">
+    <value>Retour au site</value>
+  </data>
+  <data name="BankTransferData" xml:space="preserve">
+    <value>&lt;div&gt;PANTELEOS Z.&amp; CO OE, RHODES, GREECE&lt;br/&gt;IBAN: GR8201600810000000180444289&lt;br/&gt;BIC: ATTIGRAA&lt;br/&gt;ATTICA BANK&lt;/div&gt;</value>
+  </data>
+  <data name="BookAlert1Content" xml:space="preserve">
+    <value>en maintenant la souris / le doigt enfoncés, faites glisser depuis la date d'arrivée souhaitée, y compris la dernière nuit de votre séjour.</value>
+  </data>
+  <data name="BookAlert1Note" xml:space="preserve">
+    <value>le nombre de nuits minimum acceptables est de ({0})</value>
+  </data>
+  <data name="BookAlert1Title" xml:space="preserve">
+    <value>un peu d'aide..</value>
+  </data>
+  <data name="BookChoiceTitle" xml:space="preserve">
+    <value>Votre schoix</value>
+  </data>
+  <data name="BookConfirmContent1" xml:space="preserve">
+    <value>La date que vous avez choisie est dans</value>
+  </data>
+  <data name="BookConfirmContent2" xml:space="preserve">
+    <value>le PASSÉ!</value>
+  </data>
+  <data name="BookConfirmContent3" xml:space="preserve">
+    <value>.Veuillez choisir une autre date.</value>
+  </data>
+  <data name="BookConfirmTitle" xml:space="preserve">
+    <value>Ooooppsss!</value>
+  </data>
+  <data name="BookNow" xml:space="preserve">
+    <value>Réservation</value>
+  </data>
+  <data name="BookOffersTab" xml:space="preserve">
+    <value>Période de l'offre</value>
+  </data>
+  <data name="BookOffersTitle" xml:space="preserve">
+    <value>Plan d'offres</value>
+  </data>
+  <data name="BookWellDone" xml:space="preserve">
+    <value>Bien joué! Donner un nom pour cette réservation :</value>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>Calendrier</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="CardLinkFail1" xml:space="preserve">
+    <value>Le paiement a échoué. Veuillez réessayer</value>
+  </data>
+  <data name="CardLinkFail2" xml:space="preserve">
+    <value>Vous avez annulé le paiement. Veuillez cliquer sur le lien ci-dessous pour réessayer ou modifier le mode de paiement.</value>
+  </data>
+  <data name="CardLinkFail3" xml:space="preserve">
+    <value>La banque a refusé le paiement de cette carte. Veuillez cliquer sur le lien ci-dessous pour réessayer ou modifier le mode de paiement.</value>
+  </data>
+  <data name="CardLinkFail4" xml:space="preserve">
+    <value>Un système non récupérable ou une autre erreur s'est produite pendant le processus de paiement. Veuillez cliquer sur le lien ci-dessous pour réessayer ou modifier le mode de paiement.</value>
+  </data>
+  <data name="CardLinkFailTitle" xml:space="preserve">
+    <value>Paiement échoué.</value>
+  </data>
+  <data name="CardLinkGo" xml:space="preserve">
+    <value>Allons-y</value>
+  </data>
+  <data name="CardLinkSuccess" xml:space="preserve">
+    <value>Succès !</value>
+  </data>
+  <data name="CardLinkTxt" xml:space="preserve">
+    <value>Vous serez transféré sur le site de paiement sécurisé de {0} .</value>
+  </data>
+  <data name="CheckIn" xml:space="preserve">
+    <value>Check in          </value>
+  </data>
+  <data name="CheckOut" xml:space="preserve">
+    <value>Check out        </value>
+  </data>
+  <data name="Children" xml:space="preserve">
+    <value>Children ( 0 - 12 years)</value>
+  </data>
+  <data name="ComingFrom" xml:space="preserve">
+    <value>Votre pays</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirmer</value>
+  </data>
+  <data name="ConfirmAttentionContent" xml:space="preserve">
+    <value>Veuillez choisir un mode de paiement</value>
+  </data>
+  <data name="ConfirmAttentionTitle" xml:space="preserve">
+    <value>Attention</value>
+  </data>
+  <data name="ConfirmBookingData" xml:space="preserve">
+    <value>Détails de la réservation</value>
+  </data>
+  <data name="ConfirmCancelation" xml:space="preserve">
+    <value>Confirmer l'annulation</value>
+  </data>
+  <data name="ConfirmCancelationText" xml:space="preserve">
+    <value>Vous allez supprimer votre réservation. Veuillez confirmer ou annuler pour réviser</value>
+  </data>
+  <data name="ConfirmCheck1" xml:space="preserve">
+    <value>Pour des raisons de commodité et de sécurité, l'utilisation du mot de passe est désactivée à ce stade. Si vous le souhaitez, vous pouvez utiliser cette case à cocher pour effectuer une inscription en toute sécurité juste après votre confirmation de réservation.</value>
+  </data>
+  <data name="ConfirmConfirmTitle" xml:space="preserve">
+    <value>Bulletin de réservation</value>
+  </data>
+  <data name="ConfirmedActivated" xml:space="preserve">
+    <value>Votre réservation est activée</value>
+  </data>
+  <data name="ConfirmedActivatedCu" xml:space="preserve">
+    <value>À bientôt @{0}</value>
+  </data>
+  <data name="ConfirmedActivatedText" xml:space="preserve">
+    <value>Vous recevrez bientôt l'e-mail relatif. Pour toute information complémentaire, n'hésitez pas à nous contacter.</value>
+  </data>
+  <data name="ConfirmedContent" xml:space="preserve">
+    <value>Cher &lt;strong&gt;{0}&lt;/strong&gt;,&lt;br /&gt;&lt;br/&gt; Merci beaucoup pour votre réservation au {1}.</value>
+  </data>
+  <data name="ConfirmedContent1" xml:space="preserve">
+    <value>&lt;br/&gt;Nous vous accueillerons  &lt;strong&gt;{0: dddd ,dd/MM/yyyy}&lt;/strong&gt;.</value>
+  </data>
+  <data name="ConfirmedContent11" xml:space="preserve">
+    <value>&lt;br/&gt;Votre réservation est enregistrée et sera activée après votre paiement.</value>
+  </data>
+  <data name="ConfirmedContent2" xml:space="preserve">
+    <value>&lt;br/&gt;Un e-mail a été envoyé à &lt;strong&gt; {0}&lt;/strong&gt;.</value>
+  </data>
+  <data name="ConfirmedTitle" xml:space="preserve">
+    <value>Confirme !</value>
+  </data>
+  <data name="ConfirmEmailTxt" xml:space="preserve">
+    <value>Votre email est en sécurité avec nous</value>
+  </data>
+  <data name="ConfirmInvalidData" xml:space="preserve">
+    <value>Il y a des erreurs dans votre entrée. Veuillez les corriger et vous réinscrire.</value>
+  </data>
+  <data name="ConfirmNights" xml:space="preserve">
+    <value>nuits de sezour</value>
+  </data>
+  <data name="ConfirmPage1Text" xml:space="preserve">
+    <value>Merci beaucoup pour votre réservation. Votre réservation est déjà enregistrée, mais n'a pas encore été activée, elle le sera après votre confirmation et votre paiement. Veuillez remplir le formulaire ci-dessous</value>
+  </data>
+  <data name="ConfirmPage1Title" xml:space="preserve">
+    <value>Réservation</value>
+  </data>
+  <data name="ConfirmPage2Text" xml:space="preserve">
+    <value>Merci de renseigner les informations suivantes, nécessaires à votre réservation et à notre communication.</value>
+  </data>
+  <data name="ConfirmPage2Title" xml:space="preserve">
+    <value>Vos données</value>
+  </data>
+  <data name="ConfirmPage3Text" xml:space="preserve">
+    <value>Veuillez choisir un moyen de paiement</value>
+  </data>
+  <data name="ConfirmPage3Title" xml:space="preserve">
+    <value>Paiement</value>
+  </data>
+  <data name="ConfirmPwd" xml:space="preserve">
+    <value>Confirmez le mot de passe</value>
+  </data>
+  <data name="ConfirmSeeYou" xml:space="preserve">
+    <value>A_bientot</value>
+  </data>
+  <data name="ConfirmSeeYouDelay" xml:space="preserve">
+    <value>A_bientot|10000</value>
+  </data>
+  <data name="ConfirmTotal" xml:space="preserve">
+    <value>montant total en € </value>
+  </data>
+  <data name="ContactName" xml:space="preserve">
+    <value>Nom du contact *</value>
+  </data>
+  <data name="ContactText" xml:space="preserve">
+    <value>Juste un nom pour vous appeler .. *Optionnel</value>
+  </data>
+  <data name="CookiesText" xml:space="preserve">
+    <value>Nous utilisons uniquement les cookies nécessaires au bon fonctionnement du site, ainsi que des cookies tiers pour les statistiques de trafic. En utilisant ce site, vous acceptez l'utilisation de cookies conformément à notre</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Créer</value>
+  </data>
+  <data name="DataChooseOneService" xml:space="preserve">
+    <value>Vous devez choisir au moins un service.</value>
+  </data>
+  <data name="DefaultWelcome" xml:space="preserve">
+    <value>Bienvenue a la maison, {0}</value>
+  </data>
+  <data name="DefaultWelcomeText" xml:space="preserve">
+    <value>en cliquant sur les liens ci-dessous, vous trouverez une présentation détaillée et des conseils utiles sur la maison et votre séjour.</value>
+  </data>
+  <data name="DefaultWelcomeTitle" xml:space="preserve">
+    <value>Salut {0}! Cliquez pour voir plus d'informations sur la maison et votre hébergement</value>
+  </data>
+  <data name="DelayedPaymentCard" xml:space="preserve">
+    <value>La caution sera facturée immédiatement. Le montant restant sera automatiquement débité de votre carte le jour prévu. En acceptant le paiement partiel, vous autorisez l'encaissement du solde de votre carte sans votre réautorisation.</value>
+  </data>
+  <data name="DelayedPaymentTransfer" xml:space="preserve">
+    <value>La caution doit être déposée immédiatement. Pour le reste vous recevrez un email de rappel le jour prévu.</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>Adresse email</value>
+  </data>
+  <data name="EmailAdvance" xml:space="preserve">
+    <value>&lt;div&gt; Cher {0}, &lt;br/&gt; Merci pour le paiement anticipé. Votre réservation a été activée. Nous serons heureux de vous accueillir le: &lt;h4&gt; {1: dddd,dd/MM/yyyy} &lt;br /&gt; &lt;/h4&gt;&lt;p&gt;Nous vous rappelons que le {2: dddd,dd/MM/yyyy} nous devrions recevoir le règlement du solde de la réservation. Si vous avez effectué un paiement par carte, la transaction d'un montant de {3}€ sera effectuée automatiquement. Sinon, merci de vous occuper du dépôt bancaire&lt;/p&gt; Inscrivez-vous sur &lt;a href='{4}'&gt; {4} &lt;/a&gt; &lt;p&gt; pour trouver de nombreuses informations utiles et des conseils sur la maison et l'île. &lt;br/&gt;
+&lt;/p&gt; &lt;/div&gt; </value>
+  </data>
+  <data name="EmailAdvanceSubject" xml:space="preserve">
+    <value>Confirmation @{0}</value>
+  </data>
+  <data name="EmailBalance" xml:space="preserve">
+    <value>&lt;div&gt; Cher {0}, &lt;br/&gt; Merci pour le paiement de votre solde. Nous serons heureux de vous accueillir le: &lt;h4&gt; {1: dddd, dd/MM/yyyy} &lt;br/&gt; &lt;/h4&gt; Votre compte est maintenant mis à jour, alors connectez-vous / inscrivez-vous dans &lt;a href = '{2 } '&gt; {2} &lt;/a&gt; pour trouver tout ce qui concerne la maison et l'île. &lt;br/&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailBalanceLink" xml:space="preserve">
+    <value>&lt;a href='{0}' &gt;{1}&lt;/a&gt;&lt;br/&gt;</value>
+  </data>
+  <data name="EmailBalanceNote" xml:space="preserve">
+    <value>&lt;div&gt;Cher  {0},&lt;br/&gt;Veuillez vous rappeler que le paiement de votre réservation est effectué. Réservation Tata :&lt;h4&gt;Date d'arrivée: {1: dddd, dd/MM/yyyy}&lt;br/&gt;Date de départ:  {2: dddd, dd/MM/yyyy}&lt;br/&gt;Montant du paiementt: {3} &amp;euro;&lt;/h4&gt;Veuillez cliquer sur le lien suivant pour procéder au paiement &lt;br/&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailBalanceSubject" xml:space="preserve">
+    <value>Solde @ {0}</value>
+  </data>
+  <data name="EmailBookSubject" xml:space="preserve">
+    <value>Votre réservation @ {0}</value>
+  </data>
+  <data name="EmailCancelled" xml:space="preserve">
+    <value>Bonjour {0}, &lt;br/&gt; Nous vous informons que votre réservation est annulée. Si vous changez d'avis, n'hésitez pas à nous contacter pour une nouvelle réservation @ {1} ou vérifier la disponibilité à &lt;a href='{2}'&gt; {2} &lt;/a&gt;</value>
+  </data>
+  <data name="EmailCancelSubject" xml:space="preserve">
+    <value>Annulé à {0}</value>
+  </data>
+  <data name="EmailDear" xml:space="preserve">
+    <value>Cher </value>
+  </data>
+  <data name="EmailGoodbyeBody" xml:space="preserve">
+    <value>Cher {0}. &lt;br/&gt; Merci beaucoup d'avoir passé ces jours avec nous. Nous espérons que vous avez passé un merveilleux moment @ {1}. &lt;br/&gt; Nous apprécierions vos commentaires. &lt;br/&gt; veuillez cliquer sur le lien suivant: &lt;a href='{2}'&gt; {3} &lt;/a&gt; &lt;br/&gt; Merci d'avance,</value>
+  </data>
+  <data name="EmailGoodbyeSubject" xml:space="preserve">
+    <value>Au revoir de {0}</value>
+  </data>
+  <data name="EmailPaymentNote" xml:space="preserve">
+    <value>&lt;div&gt;Cher {0},&lt;br/&gt;nous vous rappelons que le paiement de votre réservation doit être déposé. Données de réservation :&lt;h4&gt;Date d'arrivée : {1 :  dddd, dd/MM/yyyy}&lt;br/&gt;Date de départ : {2 : dddd, dd/MM/yyyy}&lt;br/&gt;Montant du dépôt : {3} &amp;euro;&lt;/h4&gt;Veuillez &lt;em&gt; répondre à cette adresse e-mail&lt;/em&gt; pour plus d'informations, ou procéder au paiement &lt;br/&gt;&lt;h4&gt;Données de virement bancaire :&lt;/h4&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailPaymentSubject" xml:space="preserve">
+    <value>Gentil rappel de {0}</value>
+  </data>
+  <data name="EmailRegards" xml:space="preserve">
+    <value>Cordialement,</value>
+  </data>
+  <data name="EmailRequest" xml:space="preserve">
+    <value>&lt;div&gt;Cher {0},&lt;br/&gt;merci beaucoup pour votre réservation. Votre réservation est déjà enregistrée. Il sera activé après paiement. Données de réservation :&lt;h4&gt;Date d'arrivée : {1 :dddd, dd/MM/yyyy}&lt;br/&gt;Date de départ : {2 : dddd, dd/MM/yyyy}&lt;br/&gt;Montant total : {3} &amp;euro;&lt;/h4&gt;Veuillez &lt;em&gt; répondre à cette adresse e-mail&lt;/em&gt; pour plus d'informations, ou procéder au paiement &lt;br/&gt;&lt;h4&gt; Données de virement bancaire :&lt;/h4&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailRequestRecurring" xml:space="preserve">
+    <value>&lt;div&gt;Cher {0},&lt;br/&gt;merci beaucoup pour votre réservation. Votre réservation est déjà enregistrée. Il sera activé après paiement. Données de réservation :&lt;h4&gt;Date d'arrivée : {1 : dddd, dd/MM/yyyy}&lt;br/&gt;Date de départ : {2 : dddd, dd/MM/yyyy}&lt;br/&gt;Montant total : {3} &amp;euro;&lt;/h4&gt;&lt;p&gt;Montant du paiement anticipé : {4} &amp;euro;&lt;/p&gt;Veuillez &lt;em&gt; répondre à cette adresse e-mail&lt;/em&gt; pour plus d'informations, ou procéder au paiement &lt;br/&gt;&lt;h4&gt; Données de virement bancaire :&lt;/h4&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailServiceBankTransfer" xml:space="preserve">
+    <value>&lt;div&gt;Cher {0},&lt;br/&gt; Votre réservation de service est déjà enregistrée. Elle sera activée après paiement. Données de réservation :&lt;h4&gt; Date : {1 : ddd, dd/MM/yyyy}&lt;br/&gt; Montant total : {2} &amp;euro;&lt;/h4&gt; Veuillez &lt;em&gt; répondre à cette adresse e-mail&lt;/em&gt; pour plus d'informations, ou procéder au paiement &lt;br/&gt;&lt;h4&gt; Données de virement bancaire :&lt;/h4&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailServiceTransfer" xml:space="preserve">
+    <value>Vos sélections ont été enregistrées et seront activées dès le paiement</value>
+  </data>
+  <data name="EmailValidation" xml:space="preserve">
+    <value>Vous devez saisir un e-mail valide.</value>
+  </data>
+  <data name="EmailWelcomeBody" xml:space="preserve">
+    <value>Cher {0}, bienvenue! &lt;br/&gt; Trouvez dans le lien ci-dessous des conseils et des instructions utiles sur votre séjour @ {1}. &lt;br/&gt; &lt;a href='{2}'&gt; Informations sur la maison &lt;/a&gt;</value>
+  </data>
+  <data name="EmailWelcomeSubject" xml:space="preserve">
+    <value>{0}. Conseils et informations sur la maison</value>
+  </data>
+  <data name="EvaHi" xml:space="preserve">
+    <value>C'est moi .. Eva!</value>
+  </data>
+  <data name="GuestReviews" xml:space="preserve">
+    <value>Avis des clients</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="HomeOffersClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="HomeOffersGo" xml:space="preserve">
+    <value>Montre-moi</value>
+  </data>
+  <data name="HomeOffersText" xml:space="preserve">
+    <value>Des offres sont disponibles ! Retrouvez-les en cliquant sur le bouton ci-dessous.</value>
+  </data>
+  <data name="HomeOffersTitle" xml:space="preserve">
+    <value>Offres</value>
+  </data>
+  <data name="IncludingTax" xml:space="preserve">
+    <value>taxes incluses</value>
+  </data>
+  <data name="Informed" xml:space="preserve">
+    <value>je suis informé</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>fr</value>
+  </data>
+  <data name="LanguageMessage" xml:space="preserve">
+    <value>Vous utilisez actuellement "{0}". &lt;br/&gt;Si votre langue préférée est "{1}", veuillez la changer maintenant.</value>
+  </data>
+  <data name="Less" xml:space="preserve">
+    <value>Less</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Faire en sorte.</value>
+  </data>
+  <data name="ManageChangePwd1" xml:space="preserve">
+    <value>Modifier le formulaire de password</value>
+  </data>
+  <data name="ManageChangePwdTitle" xml:space="preserve">
+    <value>Changer le password</value>
+  </data>
+  <data name="ManageControlIndex1" xml:space="preserve">
+    <value>Votre mot de passe a été changé.</value>
+  </data>
+  <data name="ManageControlIndex2" xml:space="preserve">
+    <value>Votre mot de passe a été défini.</value>
+  </data>
+  <data name="ManageControlIndex3" xml:space="preserve">
+    <value>Votre fournisseur d'authentification à deux facteurs a été défini.</value>
+  </data>
+  <data name="ManageControlIndex4" xml:space="preserve">
+    <value>Une erreur est survenue.</value>
+  </data>
+  <data name="ManageControlIndex5" xml:space="preserve">
+    <value>Votre numéro de téléphone a été ajouté.</value>
+  </data>
+  <data name="ManageControlIndex6" xml:space="preserve">
+    <value>Votre numéro de téléphone a été supprimé.</value>
+  </data>
+  <data name="ManageControlManLog1" xml:space="preserve">
+    <value>La connexion externe a été supprimée.</value>
+  </data>
+  <data name="ManageControlManLog2" xml:space="preserve">
+    <value>Une erreur est survenue.</value>
+  </data>
+  <data name="ManageControlVerifyPhone" xml:space="preserve">
+    <value>Échec de la vérification du téléphone</value>
+  </data>
+  <data name="ManageIndex1" xml:space="preserve">
+    <value>Modifiez les paramètres de votre compte</value>
+  </data>
+  <data name="ManageIndex2" xml:space="preserve">
+    <value>changez votre password</value>
+  </data>
+  <data name="ManageIndexTitle" xml:space="preserve">
+    <value>Faire en sorte.</value>
+  </data>
+  <data name="ManageLogin1" xml:space="preserve">
+    <value>Connexions enregistrées</value>
+  </data>
+  <data name="ManageLogin2" xml:space="preserve">
+    <value>Supprimer cette {0} connexion de votre compte</value>
+  </data>
+  <data name="ManageLogin3" xml:space="preserve">
+    <value>Connectez-vous à l'aide de votre compte {0}</value>
+  </data>
+  <data name="ManageLoginTitle" xml:space="preserve">
+    <value>Gérez vos connexions externes</value>
+  </data>
+  <data name="ManagePhone1" xml:space="preserve">
+    <value>Ajouter un numéro de téléphone</value>
+  </data>
+  <data name="ManagePhoneTitle" xml:space="preserve">
+    <value>Numéro de téléphone</value>
+  </data>
+  <data name="ManageSetPwd1" xml:space="preserve">
+    <value>Vous n'avez pas de nom d'utilisateur / mot de passe local pour ce site. Ajoutez un compte local pour pouvoir vous connecter sans connexion externe.</value>
+  </data>
+  <data name="ManageSetPwd2" xml:space="preserve">
+    <value>Créer une connexion locale</value>
+  </data>
+  <data name="ManageSetPwdTitle" xml:space="preserve">
+    <value>Créer un password</value>
+  </data>
+  <data name="ManageVerify1" xml:space="preserve">
+    <value>Entrez le code de vérification</value>
+  </data>
+  <data name="ManageVerifyTitle" xml:space="preserve">
+    <value>Vérifier le numéro de téléphone</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="MetaDescription" xml:space="preserve">
+    <value>Luxury villa for rent in Rhodes island. Beautiful pool and big garden for relaxing. Cosy environment, full amenities and facilities</value>
+  </data>
+  <data name="MetaKeywords" xml:space="preserve">
+    <value>Rhodes, Ixian ,Hilltop, Villa, booking , luxury villa, house, accomodation, vacations, private pool, hotel, rental, airbnb, guesthouse, σπίτι,  βίλα, βίλλα ,  ενοικιαζόμενα, διαμονή, Ρόδος , μεγάλο σπίτι, ιδιωτική πισίνα,  great view</value>
+  </data>
+  <data name="MetaOgDesciption" xml:space="preserve">
+    <value>Villa de luxe à louer sur l'île de Rhodes. Belle piscine et grand jardin pour se détendre. Environnement confortable, équipements et installations complets</value>
+  </data>
+  <data name="MetaOgImage" xml:space="preserve">
+    <value>https://rhodeshilltopvilla.gr/img/122/HOUSE3.jpg</value>
+  </data>
+  <data name="MetaOgTitle" xml:space="preserve">
+    <value>Villa de luxe à Rhodes</value>
+  </data>
+  <data name="MetaUrl" xml:space="preserve">
+    <value>https://rhodeshilltopvilla.gr/</value>
+  </data>
+  <data name="MoreAbout" xml:space="preserve">
+    <value>plus à propos ..</value>
+  </data>
+  <data name="MyAccount" xml:space="preserve">
+    <value>Mon compte</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="NewPwd" xml:space="preserve">
+    <value>nouveau mot de passe</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Remarque:</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>D'accord</value>
+  </data>
+  <data name="OtherRentals" xml:space="preserve">
+    <value>nos autres hébergements</value>
+  </data>
+  <data name="PasswordValidation" xml:space="preserve">
+    <value>Vous devez spécifier un mot de passe.</value>
+  </data>
+  <data name="PaymentAmount" xml:space="preserve">
+    <value>Montant du paiement</value>
+  </data>
+  <data name="PaymentBank" xml:space="preserve">
+    <value>Virement bancaire</value>
+  </data>
+  <data name="PaymentBankText" xml:space="preserve">
+    <value>vous recevrez un email avec les données bancaires après la confirmation de réservation</value>
+  </data>
+  <data name="PaymentCard" xml:space="preserve">
+    <value>Carte</value>
+  </data>
+  <data name="PaymentChoose" xml:space="preserve">
+    <value>Choisissez le paiement</value>
+  </data>
+  <data name="PaymentDate" xml:space="preserve">
+    <value>Date de paiement</value>
+  </data>
+  <data name="PaymentTerms" xml:space="preserve">
+    <value>&lt;h3&gt;Réservations - Paiements&lt;/h3&gt;
+&lt;p&gt;Les informations tarifaires fournies par notre système sont définitives et incluent toutes les taxes et frais juridiques.&lt;br /&gt;
+{0} dispose d'un système de paiement sécurisé. Nous acceptons les cartes Visa, MasterCard et American Express dans un endroit sûr de Viva Payments, PayPal et le paiement par compte bancaire.&lt;/p&gt;
+&lt;h3&gt;Modification / annulation / retrait&lt;/h3&gt;
+&lt;p&gt;Les modifications sont autorisées jusqu'à 21 jours avant la date d'arrivée&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;En cas d'annulation dans les 21 jours ou plus avant l'arrivée, il n'y a pas de frais et le prépaiement est remboursable.&lt;/li&gt;
+&lt;li&gt;Si l'annulation est effectuée dans les 21 jours et jusqu'à 10 jours avant la date d'arrivée, seulement 50% du coût est remboursé.&lt;/li&gt;
+&lt;li&gt;Pour les annulations de 1 à 10 jours avant l'arrivée prévue, ainsi que pour les non-présentations, les départs anticipés ou les arrivées tardives, 100% de la valeur totale de la réservation est facturée comme prévu et l'entreprise se réserve tous les droits légaux.&lt;/li&gt;
+&lt;li&gt;Dans le cas d'une offre spéciale, aucun remboursement n'est prévu.&lt;/li&gt;
+&lt;li&gt;&lt;u&gt;Dans tous les cas, les frais bancaires, les commissions de carte de crédit, etc. sont déduits du montant du remboursement.&lt;/u&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Restrictions&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Séjour minimum : {1} nuitées&lt;/li&gt;
+&lt;li&gt;Afin de confirmer votre réservation, un paiement anticipé du coût total de votre réservation est requis.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Procédure&lt;/h3&gt;
+&lt;p&gt;Une fois votre réservation terminée, vous recevrez un e-mail de confirmation.&lt;br /&gt;
+Si vous n'avez pas reçu d'e-mail de confirmation pour votre réservation, vous avez peut-être mal écrit votre adresse e-mail. Veuillez vérifier à nouveau votre adresse e-mail avant de terminer votre réservation. De plus, dans certains cas, l'e-mail de confirmation peut se retrouver dans le dossier spam. Si vous ne recevez pas de confirmation, veuillez nous contacter.&lt;/p&gt;</value>
+  </data>
+  <data name="PendingAmount" xml:space="preserve">
+    <value>Montant en attente de paiement</value>
+  </data>
+  <data name="PersonExceed" xml:space="preserve">
+    <value>La valeur doit être supérieure au nombre d'enfants.</value>
+  </data>
+  <data name="Persons" xml:space="preserve">
+    <value>Personnes au total</value>
+  </data>
+  <data name="PrivacyPolicy" xml:space="preserve">
+    <value>politique de confidentialité</value>
+  </data>
+  <data name="PrivacyPolicyText" xml:space="preserve">
+    <value>&lt;div&gt; &lt;h2&gt; Politique de confidentialité &lt;/h2&gt;&lt;hr /&gt; PANTELEOS Z.&amp; SO OE ("nous", "nous" ou "notre") exploite {0} (le "Site"). Cette page vous informe de nos politiques en matière de collecte, d'utilisation et de divulgation des informations personnelles que nous recevons des utilisateurs du site. Nous utilisons vos informations personnelles uniquement pour fournir et améliorer le site. En utilisant le site, vous acceptez la collecte et l'utilisation d'informations conformément à cette politique. &lt;h3&gt; Collecte d'informations et utilisation &lt;/h3&gt; Lors de l'utilisation de notre site, nous pouvons vous demander de nous fournir certaines informations personnellement identifiables qui peuvent être utilisées pour vous contacter ou vous identifier. Les informations personnellement identifiables peuvent inclure, mais ne se limitent pas à votre nom ("Informations personnelles"). &lt;h3&gt; Données de journal &lt;/h3&gt; Comme de nombreux exploitants de site, nous collectons les informations que votre navigateur envoie à chaque fois que vous visitez notre site ("Données de journal"). Ces données de journal peuvent inclure des informations telles que l'adresse IP (Internet Protocol) de votre ordinateur, le type de navigateur, la version du navigateur, les pages de notre site que vous visitez, l'heure et la date de votre visite, le temps passé sur ces pages et d'autres informations. statistiques. En outre, nous pouvons utiliser des services tiers, tels que Google Analytics, qui collectent, surveillent et analysent ces informations. &lt;h3&gt; Les communications &lt;/h3&gt; Nous pouvons utiliser vos informations personnelles pour vous contacter par e-mail, uniquement pour votre information et uniquement lors de la transaction entre nous. &lt;h3&gt; Cookies &lt;/h3&gt; Les cookies sont des fichiers contenant une petite quantité de données, pouvant inclure un identifiant unique et anonyme. Les cookies sont envoyés à votre navigateur à partir d'un site Web et stockés sur le disque dur de votre ordinateur. Comme de nombreux sites, nous utilisons des "cookies" pour collecter des informations. Vous pouvez demander à votre navigateur de refuser tous les cookies ou d'indiquer quand un cookie est envoyé. Cependant, si vous n'acceptez pas les cookies, vous ne pourrez peut-être pas utiliser certaines parties de notre site. &lt;h3&gt; Sécurité &lt;/h3&gt; La sécurité de vos informations personnelles est importante pour nous, mais rappelez-vous qu'aucune méthode de transmission sur Internet, ni aucune méthode de stockage électronique, n'est sécurisée à 100%. Bien que nous nous efforcions d'utiliser des moyens commercialement acceptables pour protéger vos informations personnelles, nous ne pouvons pas garantir leur sécurité absolue.  &lt;h3&gt; Changements à cette politique de confidentialité &lt;/h3&gt; Cette politique de confidentialité est en vigueur et restera en vigueur, sauf en ce qui concerne les modifications de ses dispositions à l'avenir, qui entreront en vigueur immédiatement après leur publication sur cette page. Nous nous réservons le droit de mettre à jour ou de modifier notre politique de confidentialité à tout moment et vous devriez consulter cette politique de confidentialité périodiquement. Votre utilisation continue du service après la publication de toute modification de la politique de confidentialité sur cette page constituera votre reconnaissance des modifications et votre consentement à respecter et à être lié par la politique de confidentialité modifiée.&lt;br /&gt; Si nous apportons des modifications importantes à la présente politique de confidentialité, nous vous en informerons soit via l'adresse électronique que vous nous avez fournie, soit en plaçant un avis bien en évidence sur notre site Web. &lt;h3&gt; Contactez nous &lt;/h3&gt; Si vous avez des questions sur cette politique de confidentialité, veuillez nous contacter &lt;a href="mailto:{1}"&gt; {1}&lt;/a&gt;. &lt;/div&gt;</value>
+  </data>
+  <data name="PwdResetToken" xml:space="preserve">
+    <value>Password reset token</value>
+  </data>
+  <data name="ReccuringPaymentText" xml:space="preserve">
+    <value>Pour votre commodité, nous proposons un paiement partiel, comme suit :</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>S'inscrire</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Souviens-toi de moi</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="RepeaterFormChange" xml:space="preserve">
+    <value>Nouvelles</value>
+  </data>
+  <data name="RepeaterFormOk" xml:space="preserve">
+    <value>Conserver </value>
+  </data>
+  <data name="RepeaterFormText" xml:space="preserve">
+    <value>C'est un grand plaisir de vous retrouver à {0} ! Nous serons à votre disposition pour que vous passiez à nouveau un bon moment..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4em;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; La réservation sera enregistrée avec les données existantes : &lt;br/&gt;</value>
+  </data>
+  <data name="RepeaterFormText1" xml:space="preserve">
+    <value>&lt;hr/&gt;&lt;i&gt;Si vous souhaitez que cette réservation soit enregistrée dans de nouvelles données, veuillez cliquer sur &lt;span style='color:purple'&gt;Nouvelles&lt;/span&gt; bouton.&lt;/i&gt;</value>
+  </data>
+  <data name="RepeaterFormTitle" xml:space="preserve">
+    <value>Bienvenue à nouveau, {0} !</value>
+  </data>
+  <data name="ReservationData" xml:space="preserve">
+    <value>Vos données de réservation</value>
+  </data>
+  <data name="ReservationPolicy" xml:space="preserve">
+    <value>Politique de reservation</value>
+  </data>
+  <data name="ReservationPolicyAware" xml:space="preserve">
+    <value>J'ai lu le &lt;a class="" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="head-name"&gt; {0}&lt;/a&gt;</value>
+  </data>
+  <data name="ReservationText10" xml:space="preserve">
+    <value>Dans tous les cas, les frais bancaires, les commissions sur les cartes de crédit, etc. sont déduits du montant du remboursement.</value>
+  </data>
+  <data name="ReservationText4" xml:space="preserve">
+    <value>Changement / annulation / retrait</value>
+  </data>
+  <data name="ReservationText6" xml:space="preserve">
+    <value>En cas d'annulation dans les 21 jours ou plus avant l'arrivée, il n'y a aucun frais et le paiement anticipé est remboursable.</value>
+  </data>
+  <data name="ReservationText7" xml:space="preserve">
+    <value>Si l'annulation intervient dans un délai inférieur à 21 jours et jusqu'à 10 jours à compter de la date d'arrivée, seuls 50% du coût est remboursé.</value>
+  </data>
+  <data name="ReservationText8" xml:space="preserve">
+    <value>Pour les annulations effectuées entre 1 et 10 jours avant la date d'arrivée prévue, ainsi que pour les non-présentations, les départs anticipés ou les arrivées tardives, 100% de la valeur totale de la réservation est facturée comme prévu et l'entreprise réserve tous les droits légaux.</value>
+  </data>
+  <data name="ReservationText9" xml:space="preserve">
+    <value>Dans le cas d'une offre spéciale, aucun remboursement n'est prévu.</value>
+  </data>
+  <data name="Reviews" xml:space="preserve">
+    <value>Commentaires</value>
+  </data>
+  <data name="SeeIt" xml:space="preserve">
+    <value>Le voir.</value>
+  </data>
+  <data name="SelectLanguage" xml:space="preserve">
+    <value>Choisir la langue</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="ServiceAlert" xml:space="preserve">
+    <value>Cet e-mail n'est lié à aucune réservation active! &lt;br/&gt; Des informations détaillées sur les Services sont disponibles &lt;strong&gt; uniquement pour les réservations actives &lt;/strong&gt;.</value>
+  </data>
+  <data name="ServiceBalanceEmailBody" xml:space="preserve">
+    <value>Cher/Chère {0}. &lt;br/&gt;Merci pour votre paiement. Vos services sont confirmés.&lt;br/&gt; Eva</value>
+  </data>
+  <data name="ServiceBalanceEmailSubject" xml:space="preserve">
+    <value>Paiement de vos services @{0}</value>
+  </data>
+  <data name="ServiceOkText" xml:space="preserve">
+    <value>Merci pour votre requête.  Nous vous contacterons prochainement sur votre e-mail, pour plus d'informations sur les services demandés.</value>
+  </data>
+  <data name="ServiceOkTitle" xml:space="preserve">
+    <value>Demande envoyée !</value>
+  </data>
+  <data name="ServiceRequestBtn" xml:space="preserve">
+    <value>Demande d'informations sur les services</value>
+  </data>
+  <data name="ServiceRequestEmailBody" xml:space="preserve">
+    <value>Cher {0}. &lt;br/&gt; Les services supplémentaires que vous avez demandés sont disponibles via le lien suivant : &lt;a href='{1}' &gt;{2}&lt;/a&gt;&lt;br/&gt;Veuillez procéder au paiement. Merci d'avance,&lt;br/&gt; Eva</value>
+  </data>
+  <data name="ServiceRequestEmailSubject" xml:space="preserve">
+    <value>Vos services @{0}</value>
+  </data>
+  <data name="ServiceRequestText" xml:space="preserve">
+    <value>Veuillez vérifier les services qui vous intéressent afin d'obtenir de plus amples informations à leur sujet.</value>
+  </data>
+  <data name="ServiceRequestTitle" xml:space="preserve">
+    <value>Demande de services</value>
+  </data>
+  <data name="ServicesErrorMessage" xml:space="preserve">
+    <value>Veuillez choisir au moins un service et fournir une adresse e-mail de contact valide</value>
+  </data>
+  <data name="SiteMap" xml:space="preserve">
+    <value>Plan du site</value>
+  </data>
+  <data name="Submit" xml:space="preserve">
+    <value>soumettre</value>
+  </data>
+  <data name="SuccessMessageText" xml:space="preserve">
+    <value>Votre message a été envoyé.! Nous vous répondrons dans les plus brefs délais, merci.</value>
+  </data>
+  <data name="SuccessMessageTitle" xml:space="preserve">
+    <value>Message envoyé !</value>
+  </data>
+  <data name="SuccessReviewText" xml:space="preserve">
+    <value>Merci beaucoup pour vos commentaires. A bientôt @{0}</value>
+  </data>
+  <data name="SuccessReviewTitle" xml:space="preserve">
+    <value>Avis enregistré</value>
+  </data>
+  <data name="Surname" xml:space="preserve">
+    <value>Nom de famille</value>
+  </data>
+  <data name="TermsAndPolicyAware" xml:space="preserve">
+    <value>Je connais les pages "{0}" et "{1}"</value>
+  </data>
+  <data name="TermsOfUse" xml:space="preserve">
+    <value>conditions d'utilisation.</value>
+  </data>
+  <data name="TermsOfUseText" xml:space="preserve">
+    <value>&lt;div&gt; &lt;h2&gt; Termes et conditions &lt;/h2&gt; &lt;hr /&gt; Bienvenue à {0}!&lt;br /&gt; Les présentes conditions générales décrivent les règles et réglementations relatives à l'utilisation du notre site web, situé à l'adresse {1}, dénommé "le website". En accédant à ce site Web, nous supposons que vous acceptez ces termes et conditions. Ne continuez pas à utiliser le website si vous n'acceptez pas tous les termes et conditions énoncés sur cette page.&lt;br /&gt; La terminologie suivante s'applique aux présentes conditions générales, à la déclaration de confidentialité, à la clause de non-responsabilité et à tous les contrats: «Client», «Vous» et «Votre» font référence à vous, à la personne qui se connecte sur ce site Web et qui est conforme aux conditions générales de la société. «La société», «nous-mêmes», «nous», «notre» et «nous» désignent PANTELEOS Z.&amp; CO OE. «Partie», «Parties» ou «Nous» font référence à la fois au client et à nous-mêmes. Tous les termes font référence à l'offre, à l'acceptation et au paiement nécessaire pour entreprendre le processus de notre assistance au client de la manière la plus appropriée dans le but exprès de répondre aux besoins du client en ce qui concerne la fourniture des services indiqués de la Société, conformément à et soumis à la loi en vigueur en Grèce. Toute utilisation de la terminologie ci-dessus ou d'autres mots au singulier, au pluriel, en majuscules et / ou il / elle ou ils sont considérés comme interchangeables et par conséquent comme désignant ces termes. &lt;h3&gt; Cookies &lt;/h3&gt; Nous utilisons des cookies. En accédant au site, vous acceptez l'utilisation de cookies conformément à notre politique de confidentialité. La plupart des sites Web interactifs utilisent des cookies pour nous permettre de récupérer les informations de l'utilisateur à chaque visite. Les cookies sont utilisés par notre site Web pour permettre la fonctionnalité de certaines zones afin de faciliter la tâche des personnes visitant notre site. Certains de nos partenaires publicitaires / affiliés peuvent également utiliser des cookies. &lt;h3&gt; License &lt;/h3&gt; Sauf indication contraire, la société et/ou ses concédants détiennent les droits de propriété intellectuelle sur tout le matériel affiché sur le site Web. Tous les droits de propriété intellectuelle sont réservés. Vous pouvez y accéder depuis le website pour votre usage personnel, sous réserve des restrictions définies dans les présentes conditions générales. &lt;br /&gt; Il ne faut pas: &lt;ul&gt; &lt;li&gt; Republier du matériel de le website &lt;/li&gt; &lt;li&gt; Vendre, louer ou sous-licencier du matériel de le website &lt;/li&gt; &lt;li&gt; Reproduire, dupliquer ou copier du matériel de le website &lt;/li&gt; &lt;li&gt; Redistribuer le contenu de le website &lt;/li&gt; &lt;li&gt; Le présent accord commence à la date des présentes. &lt;/li&gt; &lt;/ul&gt; &lt;h3&gt; Hyperliens vers notre contenu &lt;/h3&gt; Les organisations suivantes peuvent créer un lien vers notre site Web sans autorisation écrite préalable: &lt;ul&gt; &lt;li&gt; Organismes gouvernementaux; &lt;/li&gt; &lt;li&gt; Moteurs de recherche; &lt;/li&gt; &lt;li&gt; Organismes de presse; &lt;/li&gt; &lt;li&gt; Les distributeurs d'annuaires en ligne peuvent créer un lien vers notre site Web de la même manière qu'un lien hypertexte vers les sites Web d'autres entreprises cotées en bourse; et &lt;/li&gt; &lt;li&gt; Entreprises accréditées à l’échelle du système, à l’exception des organisations à but non lucratif, des centres commerciaux des œuvres de bienfaisance et des groupes de collecte de fonds qui ne peuvent pas renvoyer par hyperlien à notre site Web. &lt;/li&gt; &lt;/ul&gt; Ces organisations peuvent créer un lien vers notre page d'accueil, des publications ou d'autres informations du site Web à condition que le lien: (a) ne soit en aucun cas trompeur; (b) n'implique pas faussement un parrainage, une approbation ou une approbation de la partie qui fait la liaison et de ses produits et / ou services; et (c) s'inscrit dans le contexte du site de la partie qui fait la liaison. &lt;h3&gt; iFrames &lt;/h3&gt; Sans autorisation préalable et autorisation écrite, vous ne pouvez pas créer de cadres autour de nos pages Web qui modifient de quelque manière que ce soit la présentation visuelle ou l'apparence de notre site Web. &lt;h3&gt; Responsabilité du contenu &lt;/h3&gt; Nous ne serons pas tenus responsables du contenu apparaissant sur notre site Web. Vous acceptez de nous protéger et de nous défendre contre toutes les réclamations qui apparaissent sur notre site Web. Aucun lien ne doit apparaître sur un site Web qui puisse être interprété comme diffamatoire, obscène ou criminel, ou qui enfreint, viole de quelque manière que ce soit, ou préconise l'infraction ou une autre violation des droits de tiers. &lt;h3&gt; Réserve de droits &lt;/h3&gt; Nous nous réservons le droit de vous demander de supprimer tous les liens ou tout lien particulier vers notre site Web. Vous acceptez de supprimer immédiatement tous les liens vers notre site Web sur demande. Nous nous réservons également le droit d'amender ces termes et conditions et c'est une politique de liaison à tout moment. En vous connectant en permanence à notre site Web, vous acceptez d'être lié à et de suivre les présentes conditions générales. &lt;h3&gt; Avertissement &lt;/h3&gt; Dans la mesure maximale permise par la loi applicable, nous excluons toutes les déclarations, garanties et conditions relatives à notre site Web et à l'utilisation de ce site. Rien dans cette exclusion de responsabilité: limiter ou exclure notre responsabilité ou votre responsabilité en cas de décès ou de blessure corporelle; limiter ou exclure notre ou votre responsabilité en cas de fraude ou de déclaration frauduleuse; limiter nos responsabilités ou celles de vos tiers d'une manière non autorisée par la loi en vigueur; ou exclure l'une de nos responsabilités ou celles de votre responsabilité qui ne peuvent pas être exclues en vertu de la loi applicable. Les limitations et interdictions de responsabilité énoncées dans la présente section et ailleurs dans le présent avis de non-responsabilité: (a) sont régies par le paragraphe précédent; et (b) régissent toutes les responsabilités découlant de la renonciation, y compris les responsabilités contractuelles, délictuelles et pour manquement à une obligation légale. &lt;br /&gt; Tant que le site Web, ainsi que les informations et les services qui y sont fournis, sont fournis gratuitement, nous ne serons pas responsables des pertes ou dommages de quelque nature que ce soit. &lt;/div&gt;</value>
+  </data>
+  <data name="TotalAmount" xml:space="preserve">
+    <value>Montant total </value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
+  <data name="Unaccompanied" xml:space="preserve">
+    <value>Les adultes sont très peu nombreux par rapport aux mineurs. </value>
+  </data>
+  <data name="Verify" xml:space="preserve">
+    <value>Vérifier</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Avertissement</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>Bienvenue</value>
+  </data>
+  <data name="WelcomeFilePath" xml:space="preserve">
+    <value>{0}img/{1}/HouseInfo_en.pdf</value>
+  </data>
+  <data name="WelcomeGuest" xml:space="preserve">
+    <value>Nous vous souhaitons la bienvenue en tant que membre! Un nouveau lien nommé «VISITEURS» a été ajouté au menu principal, où vous pouvez trouver des informations supplémentaires sur la maison et votre séjour.</value>
+  </data>
+  <data name="WrongTokenText" xml:space="preserve">
+    <value>Le jeton de la banque est faux. Veuillez réessayer</value>
+  </data>
+  <data name="WrongTokenText1" xml:space="preserve">
+    <value>Le jeton de banque est erroné. Cliquez &lt;a href='{0}'&gt; ici &lt;/a&gt; pour réessayer.</value>
+  </data>
+  <data name="WrongTokenTitle" xml:space="preserve">
+    <value>Jeton incorrect.</value>
+  </data>
+  <data name="ConfirmMain" xml:space="preserve">
+    <value>Merci beaucoup pour votre réservation. Votre réservation est déjà enregistrée, mais n’a pas encore été activée. Elle sera activée, après votre confirmation et paiement. S'il vous plaît remplir le formulaire ci-dessous</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>Indisponible</value>
+  </data>
+</root>

@@ -1,0 +1,237 @@
+﻿@model RentalsNet.Models.MainViewModel
+@{
+}
+@section head {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.css" type="text/css">
+    <style>
+        .transImage img:hover {
+            transform: scale(1.1);
+            transition-duration: 0.5s;
+        }
+    </style>
+}
+
+<div class="row" style="background-color: white; ">
+    <div class="col-lg-12 text-center sect">
+        <h1 class="font-italic mb-2">@Model.divData.Title</h1>
+        <div class="col-lg-6"><hr /></div>
+    </div>
+    <div class="accordion" id="accordionMain">
+        @foreach (var fil in Model.divisionContents)
+        {
+            if (fil.htmlStyle == "GOOGLE")
+            {
+                @Html.Partial("_GoogleView", fil)
+            }
+            else
+            {
+                if (fil.Indx == 1)
+                {
+                    <div class="accordion-item border-0 py-lg-5">
+                        <div class="row justify-content-md-center">
+                            <div class="mb-3 col-lg-5 transImage">
+                                <img class="img-thumbnail" src="@fil.IconPath" alt="@fil.Text" title="@fil.Title" loading="lazy" decoding="async">
+                            </div>
+                            <div class="accordion-header col-lg-6 " id="head-@fil.DivId">
+                                <a class="accordion-button collapsed headers" type="button" data-bs-toggle="collapse" data-bs-target="#@fil.Name" href="#" aria-expanded="false" aria-controls="@fil.Name">
+                                    @fil.Description
+                                </a>
+                                <hr />
+                                <p>@Html.Raw(fil.Text)</p>
+
+                            </div>
+                            <div id="@fil.Name" class="accordion-collapse collapse" aria-labelledby="head-@fil.DivId" data-bs-parent="#accordionMain">
+                                <div class="accordion-body">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+                else
+                {
+                    <div class="accordion-item border-0 py-lg-5">
+                        <div class="row justify-content-md-center">
+                            <div class="accordion-header col-lg-6 offset-lg-1" id="head-@fil.DivId">
+                                <a class="accordion-button collapsed headers" type="button" data-bs-toggle="collapse" data-bs-target="#@fil.Name" href="#" aria-expanded="false" aria-controls="@fil.Name">
+                                    @fil.Description
+                                </a>
+                                <hr />
+                                <p>@Html.Raw(fil.Text)</p>
+                            </div>
+                            <div class="mb-3 col-lg-5 transImage">
+                                <img class="img-thumbnail" src="@fil.IconPath" alt="@fil.Text" title="@fil.Title" loading="lazy" decoding="async">
+                            </div>
+                            <div id="@fil.Name" class="accordion-collapse collapse" aria-labelledby="head-@fil.DivId" data-bs-parent="#accordionMain">
+                                <div class="accordion-body">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        }
+    </div>
+    @Html.Partial("_BottomPartial")
+
+    @Html.Partial("_ServiceForm", Model.serviceForm)
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    <script defer src="~/Scripts/addReadMore.js"></script>
+    <script>
+        $("[data-fancybox]").fancybox({
+            thumbs: {
+                autoStart: true
+            }
+        });
+
+        $('.collapse').on('shown.bs.collapse', function () {
+            $('html, body').animate({
+                scrollTop: $(this).offset().top  // Adjusted for better positioning
+            }, 800, "swing"); // Smoother scrolling
+        });
+
+        $(function () { AddReadMore(180); });
+    </script>
+
+    <script>
+        $(function () {
+            const reqlist = $("input[name=RequestServices]");
+            const reqmail = $("input[name=RequestEmail]");
+            const formPostButton = $('#formPost');
+            const serviceFormModal = $("#ServiceForm");
+            const alertModal = $("#servAlert");
+            const token = $('input[name="__RequestVerificationToken"]').val();
+            let abc = "";
+            formPostButton.prop("disabled", true);
+            $('input[type=checkbox]').click(function () {
+                const checkboxValue = $(this).val();
+                if (this.checked) {
+                    abc += checkboxValue + ", ";
+                } else {
+                    abc = abc.replace(checkboxValue + ", ", '');
+                }
+                reqlist.val(abc.trim());  // Set the input value and remove any trailing comma
+                reqlist.valid();  // Trigger validation
+                toggleSubmitButton();
+            });
+            // Function to check email validity via an AJAX request
+            function checkMail(eml, callback) {
+                if (eml.length && !reqmail.hasClass("input-validation-error")) {
+                    $.post({
+                        datatype: "json",
+                        url: '/Base/ServiceFormQuery',
+                        data: {
+                            __RequestVerificationToken: token,
+                            RequestEmail: eml
+                        },
+                        success: function (data) {
+                            callback(data);
+                        }
+                    });
+                }
+            }
+            // Enable or disable the submit button based on checkbox selection and email validity
+            function toggleSubmitButton() {
+                const isServiceSelected = $('input[name=RequestServices]').val().length > 0;
+                const isEmailValid = !reqmail.hasClass("input-validation-error");
+
+                // Enable submit button if at least one checkbox is selected and email is valid
+                if (isServiceSelected && isEmailValid) {
+                    formPostButton.prop("disabled", false);
+                } else {
+                    formPostButton.prop("disabled", true);
+                }
+            }
+            // Handle the form submission
+            formPostButton.click(function (event) {
+                event.preventDefault();  // Prevent form submission initially
+
+                // Explicitly trigger validation on the form and its fields
+                const isValidForm = $("#servform").valid();  // Assuming you're using jQuery Validation plugin
+                const isServiceSelected = $('input[name=RequestServices]').val().length > 0;
+
+                // First, check if at least one checkbox is selected
+                if (!isServiceSelected) {
+                    alertModal.modal("show");  // Show alert modal if no service selected
+                    return;
+                }
+                // Then, check the email via AJAX
+                checkMail(reqmail.val(), function (isvalid) {
+                    if (isvalid === "emailok" && isValidForm) {
+                        $("#servform").submit();  // Submit the form if valid
+                    } else {
+                        serviceFormModal.modal('hide');
+                        alertModal.modal("show");
+                    }
+                });
+            });
+
+            // Check email validity dynamically as the user types
+            reqmail.on('input', function () {
+                toggleSubmitButton();  // Check conditions on email input change
+            });
+        });
+    </script>
+    <script>
+        $(function () {
+            $('a.headers').on('click', function (e) {
+                e.preventDefault();
+                let $button = $(this);
+                let targetId = $(this).attr('aria-controls');
+                let $target = $('#' + targetId);
+
+                // Prevent multiple AJAX calls for the same section
+                if (!$target.hasClass('show') && !$target.data("loading")) {
+                    $target.data("loading", true); // Mark as loading
+
+                    $.ajax({
+                        url: '/Home/PagePartial',
+                        type: 'GET',
+                        data: { pagename: targetId },
+                        success: function (result) {
+                            $target.find(".accordion-body").html(result);
+                            $target.removeData("loading"); // Remove loading flag
+                            $button.trigger("click"); // Manually trigger UI update
+                        },
+                        error: function () {
+                            $target.removeData("loading"); // Ensure flag is reset on error
+                            console.error("Error loading content for " + targetId);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+    <script>
+        $(function () {
+            var NAV_H = $('.navbar.fixed-top').outerHeight() || 70; // fixed header height
+
+            // Ομαλό scroll ΜΕΤΑ το άνοιγμα, είτε είναι πάνω είτε κάτω από το viewport
+            $(document).off('shown.bs.collapse.focusfix')
+                .on('shown.bs.collapse.focusfix', '.accordion .collapse', function (e) {
+                    var $panel = $(e.target);
+                    var $hdr = $panel.prev('.accordion-header');
+                    var $focus = $hdr.length ? $hdr : $panel;
+
+                    // Αν είναι ήδη αρκετά ορατό, μην κάνεις τίποτα
+                    var rect = $focus[0].getBoundingClientRect();
+                    var topOK = rect.top >= NAV_H + 8;
+                    var botOK = rect.bottom <= (window.innerHeight - 8);
+                    if (topOK && botOK) return;
+
+                    // Scroll με offset για fixed navbar
+                    var y = $focus.offset().top - NAV_H - 8;
+                    $('html, body').stop(true).animate({ scrollTop: y }, 450, 'swing');
+                });
+
+            // Προαιρετικά: λίγο πιο “ήπιο” open/close (τρέχει ήδη από το CSS .collapsing)
+            // Αν θες πιο αργό, άλλαξε τη διάρκεια στο CSS transition.
+        });
+    </script>
+
+}

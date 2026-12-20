@@ -1,0 +1,408 @@
+﻿@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model RentalTemporary
+@{
+    var plist = ((List<RentalPaymentData>)ViewData["payments"]);
+    var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
+}
+@section head {
+
+}
+
+<div class="row" style="background-color:white;">
+    <div class="col-lg-12 py-4">
+        <div class="row my-2">
+            <div class="accordion w-100" id="restInfo">
+                <div class="card col-lg-12">
+                    <div class="card-header" id="headingOne">
+                        <h5 class="mb-0 text-center">
+                            <button class="btn btn-primary" data-toggle="collapse" data-target="#Reserve" aria-expanded="false" aria-controls="head-res">
+                                @Resources.ConfirmConfirmTitle
+                            </button>
+                        </h5>
+                    </div>
+                    <div class="collapse show" id="Reserve" aria-labelledby="head-res" data-parent="#restInfo">
+                        <div class="modal-body">
+                            @using (Html.BeginForm())
+                            {
+                                @Html.AntiForgeryToken()
+
+                                @Html.HiddenFor(model => model.Id)
+                                @Html.HiddenFor(model => model.HouseId)
+                                @Html.HiddenFor(model => model.IsValid)
+                                @Html.HiddenFor(model => model.Bookid)
+                                @Html.HiddenFor(model => model.ReservationType)
+                                @Html.HiddenFor(model => model.GuestId)
+                                @Html.HiddenFor(model => model.Adults)
+                                @Html.HiddenFor(model => model.Paid)
+                                @Html.HiddenFor(model => model.RepeaterId)
+                                @Html.HiddenFor(model => model.Uid)
+
+                                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                                <div class="tab-pane" id="reservation">
+                                    <div class="row">
+                                        <div class="col-lg-12 mb-2">
+                                            <p class="info-text"> @Resources.ReservationData</p>
+                                            <p class="field-validation-error text-danger">@Html.Raw(ViewBag.Message)</p>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <div class="input-group">
+                                                <span class="material-icons">event_available</span>
+                                                <div class="form-group label-floating">
+                                                    @Html.LabelFor(model => model.StartDate, htmlAttributes: new { @class = "control-label" })
+                                                    @Html.EditorFor(model => model.StartDate, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "text-danger" })
+
+                                                </div>
+                                                <div class="input-group">
+                                                    <span class="material-icons">event_busy</span>
+                                                    <div class="form-group label-floating">
+                                                        @Html.LabelFor(model => model.EndDate, htmlAttributes: new { @class = "control-label" })
+                                                        @Html.EditorFor(model => model.EndDate, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
+                                                        @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-5">
+                                            <div class="form-group label-floating">
+                                                @Html.LabelFor(model => model.Nights, htmlAttributes: new { @class = "control-label " })
+                                                @Html.EditorFor(model => model.Nights, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
+                                                @Html.ValidationMessageFor(model => model.Nights, "", new { @class = "text-danger" })
+                                            </div>
+
+                                            <div class="form-group label-floating">
+                                                @Html.LabelFor(model => model.Amount, htmlAttributes: new { @class = "control-label " })
+                                                @Html.EditorFor(model => model.Amount, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
+                                                @Html.ValidationMessageFor(model => model.Amount, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr />
+                                </div>
+
+                                <div class="tab-pane" id="cusdata">
+                                    <div class="row">
+                                        <div class="col-lg-12 mb-1">
+                                            <p class="info-text"> @Resources.ConfirmPage2Text</p>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <div class="input-group">
+                                                <span class="material-icons">email</span>
+                                                <div class="form-group label-floating">
+                                                    @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "control-label" })
+                                                    @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="input-group">
+                                                <span class="material-icons">phone</span>
+                                                <div class="form-group label-floating">
+                                                    @Html.LabelFor(model => model.tel, "Tel (optional)", htmlAttributes: new { @class = "control-label" })
+                                                    @Html.EditorFor(model => model.tel, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.tel, "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="input-group">
+                                                <span class="material-icons">people</span>
+                                                <div class="form-group label-floating">
+                                                    @Html.LabelFor(model => model.Person, htmlAttributes: new { @class = "control-label text-nowrap" })
+                                                    @Html.EditorFor(model => model.Person, new { htmlAttributes = new { @class = "form-control", @required = "required", @min = 1, @max = _hd.Capacity } })
+                                                    @Html.ValidationMessageFor(model => model.Person, "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-5">
+                                            <div class="form-group label-floating">
+                                                @Html.LabelFor(model => model.GuestName, htmlAttributes: new { @class = "control-label " })
+                                                @Html.EditorFor(model => model.GuestName, new { htmlAttributes = new { @class = "form-control" } })
+                                                @Html.ValidationMessageFor(model => model.GuestName, "", new { @class = "text-danger" })
+                                            </div>
+
+                                            <div class="form-group label-floating">
+                                                @Html.LabelFor(model => model.CountryId, htmlAttributes: new { @class = "control-label" })
+                                                @Html.DropDownList("CountryId", null, htmlAttributes: new { @class = "form-control" })
+                                            </div>
+                                            <div class="form-group label-floating">
+                                                @Html.LabelFor(model => model.Children, htmlAttributes: new { @class = "control-label" })
+                                                @Html.EditorFor(model => model.Children, new { htmlAttributes = new { @class = "form-control", @max = _hd.Children } })
+                                                @Html.ValidationMessageFor(model => model.Children, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr />
+                                </div>
+
+                                <div class="tab-pane" id="payment">
+                                    @if (plist.Count > 1)
+                                    {
+                                        <div class="row" id="recurPayment">
+                                            <div class="col-lg-12 mb-4">
+                                                <p id="tools" class="info-text">@Resources.ReccuringPaymentText</p>
+                                            </div>
+                                            <div class="col-lg-8 px-lg-5">
+                                                <table class="table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>@Html.DisplayName(Resources.PaymentAmount)</th>
+                                                            <th>@Html.DisplayName(Resources.PaymentDate)</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var pay in plist)
+                                                        {
+                                                            <tr>
+                                                                <td><input class="form-control" type="text" value="@pay.Amount" readonly="readonly" /></td>
+                                                                <td><input class="form-control" type="text" value="@string.Format("{0:d}", pay.PaymentDate)" readonly="readonly" /></td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="col-lg-3" style="align-self:center">
+                                                <div class="custom-control custom-checkbox mb-1" id="tools" data-toggle="tooltip" data-placement="left">
+                                                    <input type="checkbox" class="custom-control-input" id="custom31">
+                                                    <label class="custom-control-label small" for="custom31">@Resources.Informed</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr />
+                                    }
+
+                                    <div class="row">
+                                        <div class="col-lg-12 mb-4">
+                                            <p class="info-text"> @Resources.ConfirmPage3Text</p>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <div class="input-group">
+                                                <span class="input-group-addon">
+                                                    <i class="material-icons">euro</i>
+                                                </span>
+                                                <div class="form-group label-floating">
+                                                    @Html.LabelFor(model => model.PaymentId, htmlAttributes: new { @class = "control-label " })
+                                                    @Html.DropDownList("PaymentId", null, htmlAttributes: new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-5">
+                                            <div class="form-group label-floating">
+                                                <label class="control-label">@Resources.Note</label>
+                                                <p class="description"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr />
+                                </div>
+
+                                <div class="tab-pane" id="formSubmit">
+                                    <div class="row">
+                                        <div id="checks" class="col-lg-12 pl-4">
+                                            <div class="custom-control custom-checkbox mb-1">
+                                                <input type="checkbox" class="custom-control-input" id="custom1">
+                                                <label class="custom-control-label small" for="custom1">@Html.Raw(string.Format(Resources.ReservationPolicyAware, Resources.ReservationPolicy))</label>
+                                            </div>
+                                            <div class="custom-control custom-checkbox mb-1">
+                                                <input type="checkbox" class="custom-control-input" id="custom2">
+                                                <label class="custom-control-label small" for="custom2">@string.Format(Resources.TermsAndPolicyAware, Resources.PrivacyPolicy, Resources.TermsOfUse)</label>
+                                            </div>
+                                            <div class="input-group">
+                                                <div class="form-group label-floating d-flex">
+                                                    <input id="sub_res" type="submit" value="@Resources.Submit" class="form-control btn btn-primary btn-block" disabled="disabled" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card col-lg-12">
+                    <div class="card-header" id="headingTwo">
+                        <h5 class="mb-0 text-center">
+                            <button class="btn btn-primary" data-toggle="collapse" data-target="#Name" aria-expanded="false" aria-controls="head-name">
+                                @Resources.ReservationPolicy
+                            </button>
+                        </h5>
+                    </div>
+                    <div class="collapse" id="Name" aria-labelledby="head-name" data-parent="#restInfo">
+                        <div class="card card-body">
+                            <div class="modal-body p-4" style="font-size:smaller;max-height:600px;overflow:auto">
+                                @Html.Raw(string.Format(Resources.PaymentTerms, _hd.Name, Global.MinDays))
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/5.5.2/bootbox.min.js"></script>
+    <script>
+        $.validator.methods.number = function (value, element) {
+            return this.optional(element) || /-?(?:\d+|\d{1,3}(?:[\s\.,]\d{3})+)(?:[\.,]\d+)?$/.test(value);
+        };
+
+        $.validator.methods["date"] = function (value, element) { return true; }
+    </script>
+    <script>
+        $(document).ready(function () {
+            $('[data-toggle="tooltip"]').tooltip();
+            disptext();
+
+            $('.collapse').on('shown.bs.collapse', function () {
+                $('html, body').animate({
+                    scrollTop: $(this).offset().top  // Adjusted for better positioning
+                }, 800, "swing"); // Smoother scrolling
+            });
+
+            String.format = function () {
+                var theString = arguments[0];
+                for (var i = 1; i < arguments.length; i++) {
+                    var regEx = new RegExp("\\{" + (i - 1) + "\\}", "gm");
+                    theString = theString.replace(regEx, arguments[i]);
+                }
+                return theString;
+            };
+
+            $(".custom-control-input").click(function () {
+                var chk = $('#checks :checkbox').not(":checked").length == 0;
+                $("#sub_res").prop("disabled", !chk);
+            });
+
+        });
+
+        function disptext() {
+            const paymentId = $("#PaymentId").val();
+            let des = '@Html.Raw(string.Format(Resources.CardLinkTxt, "Viva payments"))';
+            let tltp = '@Resources.DelayedPaymentCard';
+
+            if (paymentId == 2) {
+                des = '@Html.Raw(Resources.PaymentBankText)';
+                tltp = '@Resources.DelayedPaymentTransfer';
+            }
+
+            $(".description").text(des);
+            $("#tools").attr("data-original-title", tltp);
+        }
+
+        $("#PaymentId").change(disptext);
+
+        function DecodeHtml(str) {
+            return $('<div/>').html(str).text();
+        };
+    </script>
+    <script>
+        $(document).ready(function () {
+            let debounceTimer;
+            const token = $('input[name="__RequestVerificationToken"]').val();
+
+
+            $("input[name=Children]").change(function () {
+                if ($(this).val() >= $("input[name=Person]").val()) {
+                    bootbox.alert({ title: '@Resources.Warning', closeButton: false, className: 'text-center', message: '<span class="fa fa-warning mr-2" style="font-size:4em; color:#9c27b0"></span>' + '@Resources.Unaccompanied', backdrop: true });
+                }
+            });
+
+            function debounce(callback, delay = 300) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(callback, delay);
+            }
+
+            $("input[name=Email]").on("change", function () {
+                debounce(() => {
+                    const $emailInput = $(this);
+                    const email = $emailInput.val().trim();
+
+                    if (!email || $emailInput.hasClass("input-validation-error")) return;
+
+                    $.post('/Reservation/RepeaterCheck', { __RequestVerificationToken: token, email: email }, function (data) {
+                        if (data.Gid > 0) {
+                            showRepeaterDialog(email, data);
+                        }
+                    });
+                });
+            });
+
+            $("select[name=CountryId]").on("change", function () {
+                debounce(() => {
+                    const countryId = $(this).val();
+
+                    $.get('/Reservation/LangCheck', { country: countryId }, function (data) {
+                        if (data.Message.length) {
+                            showWarningDialog(data.Message, data.UserLanguage, data.UserSeo);
+                        }
+                    });
+                });
+            });
+
+            function showRepeaterDialog(email, data) {
+                const message = String.format(
+                    "{0}<div class='col-lg-12'><div class='mb-3'>{1}</div><hr/>" +
+                    "<p>Email: <b>{2}</b><br/>Name: <b>{3}</b><br/>Phone: <b>{4}</b><br/></p></div>{5}",
+                    "",
+                    String.format(DecodeHtml('@Resources.RepeaterFormText'), '@_hd.Name'),
+                    email, data.Gname, data.Gphone,
+                    String.format(DecodeHtml('@Resources.RepeaterFormText1'), data.Gname)
+                );
+
+                bootbox.dialog({
+                    title: String.format('@Resources.RepeaterFormTitle', data.Gname),
+                    closeButton: false,
+                    backdrop: true,
+                    message: message,
+                    buttons: {
+                        confirm: {
+                            label: DecodeHtml("<i class='fa fa-check'></i> ") + '@Resources.RepeaterFormOk',
+                            callback: function () {
+                                $("input[name=GuestName]").val(data.Gname);
+                                $("input[name=tel]").val(data.Gphone);
+                                $("input[name=GuestId]").val(data.Gid);
+                                $("#CountryId").val(data.Gcou);
+                                $("#cusdata :input").valid();
+                            }
+                        },
+                        cancel: {
+                            label: DecodeHtml("<i class='fa fa-times'></i> ") + '@Resources.RepeaterFormChange',
+                        }
+                    }
+                });
+            }
+
+            function showWarningDialog(message, userLanguage, userSeo) {
+                const dialogMessage = String.format(
+                    "<i class='fa-solid fa-font-awesome' style='font-size:4em;color:#9c27b0'></i><br/><br/>{0}",
+                    message
+                );
+
+                bootbox.dialog({
+                    title: "@Resources.Warning",
+                    closeButton: true,
+                    className: "text-center",
+                    message: dialogMessage,
+                    swapButtonOrder: true,
+                    backdrop: true,
+                    buttons: {
+                        confirm: {
+                            label: "<i class='fa fa-check'></i> " + userLanguage,
+                            callback: function () {
+                                $.get('/Base/SetCulture', { culture: userSeo }, function () {
+                                    setTimeout(function () { location.reload(); }, 1000);
+                                });
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+}

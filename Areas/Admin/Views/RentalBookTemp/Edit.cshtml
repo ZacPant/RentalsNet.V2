@@ -1,0 +1,283 @@
+﻿@using RentalsNet.Models
+@using RentalsNet.Helpers
+@model RentalBookTemp
+
+@{
+    ViewBag.Title = "Update";
+    var paydatas = ((List<RentalPaymentData>)ViewData["paymentData"]);
+    bool hasOrderId = paydatas.Any(x => !string.IsNullOrWhiteSpace(x.OrderId));
+    int bookid = Model.Id;
+}
+<div class="row">
+    <div class="col-lg-5">
+        <h2>@Model.RentalGuest.Name</h2>
+    </div>
+    <div class="col-lg-5 d-flex align-items-center">
+        <div class="footer-checkbox">
+            <label>
+                @Html.CheckBox("isBlocked") Is Blocked period ?
+            </label>
+        </div>
+    </div>
+
+</div>
+<hr />
+<div class="row">
+    <div class="col-lg-5">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="form-horizontal">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.Id)
+                @Html.HiddenFor(model => model.StatusId)
+                @Html.HiddenFor(model => model.Active, new { @class = "checks" })
+                @Html.HiddenFor(model => model.Confirmed, new { @class = "checks" })
+                @Html.HiddenFor(model => model.SendEmail, new { @class = "checks" })
+                @Html.HiddenFor(model => model.EmlSent)
+                @Html.HiddenFor(model => model.Refer)
+                @Html.HiddenFor(model => model.HouseId)
+                @Html.HiddenFor(model => model.Details)
+                <input type="hidden" name="fday" id="fday" value="@ViewBag.Fday" />
+                <input type="hidden" name="tday" id="tday" value="@ViewBag.Tday" />
+
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.GuestId, htmlAttributes: new { @class = "form-label col-lg-6" })
+                    <div class="input-group mb-3 ">
+                        @Html.DropDownList("GuestId", null, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.GuestId, "", new { @class = "text-danger" })
+                        @Html.ActionLink("Create New", "Create", "RentalGuests", new { returnUrl = Request.Url.AbsolutePath }, htmlAttributes: new { @class = "btn btn-secondary" })
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.MediaId, "MediaId", htmlAttributes: new { @class = "form-label col-lg-6" })
+                    @Html.DropDownList("MediaId", null, htmlAttributes: new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.MediaId, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.StartDate, "Check-in", htmlAttributes: new { @class = "form-label col-lg-6" })
+                    @Html.EditorFor(model => model.StartDate,  new { htmlAttributes = new { @class = "form-control datepicker" } })
+                    @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.EndDate, "Check-out", htmlAttributes: new { @class = "form-label col-lg-6" })
+                    @Html.EditorFor(model => model.EndDate, new { htmlAttributes = new { @class = "form-control datepicker" } })
+                    @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.Nights, htmlAttributes: new { @class = "form-label col-lg-6" })
+                    @Html.EditorFor(model => model.Nights, new { htmlAttributes = new { @class = "form-control ones" } })
+                    @Html.ValidationMessageFor(model => model.Nights, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.PaymentId, "PaymentId", htmlAttributes: new { @class = "form-label col-lg-6" })
+                    @Html.DropDownList("PaymentId", null, htmlAttributes: new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.PaymentId, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.Amount, htmlAttributes: new { @class = "form-label col-lg-6" })
+                    @Html.EditorFor(model => model.Amount, new { htmlAttributes = new { @class = "form-control ones" } })
+                    @Html.ValidationMessageFor(model => model.Amount, "", new { @class = "text-danger" })
+                </div>
+
+                @Html.LabelFor(model => model.Paid, htmlAttributes: new { @class = "form-label col-lg-6" })
+                <div class="input-group mb-3 ">
+                    @Html.EditorFor(model => model.Paid, new { htmlAttributes = new { @class = "form-control ones" } })
+                    @Html.ValidationMessageFor(model => model.Paid, "", new { @class = "text-danger" })
+                    @if (((List<RentalPaymentData>)ViewData["paymentData"]).Count > 0)
+                    {
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#payments">Payments</button>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.Person, htmlAttributes: new { @class = "form-label col-lg-6" })
+                    @Html.EditorFor(model => model.Person, new { htmlAttributes = new { @class = "form-control ones" } })
+                    @Html.ValidationMessageFor(model => model.Person, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.Adults, htmlAttributes: new { @class = "form-label col-lg-6" })
+                    @Html.EditorFor(model => model.Adults, new { htmlAttributes = new { @class = "form-control ones" } })
+                    @Html.ValidationMessageFor(model => model.Adults, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.Children, htmlAttributes: new { @class = "form-label col-lg-6" })
+                    @Html.EditorFor(model => model.Children, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Children, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3 form-check">
+                    @Html.CheckBoxFor(model => model.Canceled, new { @class = "form-check-input" })
+                    @Html.LabelFor(model => model.Canceled, htmlAttributes: new { @class = "form-check-label" })
+                    @Html.ValidationMessageFor(model => model.Canceled, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-inline-flex col-md-10">
+                        <div class="btn-group">
+                            <input type="submit" value="Edit" class="btn btn-primary" />
+                            @Html.ActionLink("Back to List", "Index", new { fday = ViewBag.Fday, tday = ViewBag.Tday }, htmlAttributes: new { @class = "btn btn-secondary" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>
+@if (paydatas.Count > 0)
+{
+    <div id="payments" class="modal fade" tabindex="-1" aria-labelledby="payModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="payModalLabel">Πληρωμές σε εκκρεμότητα</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table"
+                           data-click-to-select="true"
+                           data-id-field="id">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Πληρωμή</th>
+                                <th>Ημερομηνία</th>
+                                <th>Ποσό</th>
+                                <th>Πληρώθηκε</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pd in (List<RentalPaymentData>)ViewData["paymentData"])
+                            {
+                                <tr>
+                                    <td><input type="checkbox" id="@pd.Id" onclick="clickPay(@pd.Id)" /></td>
+                                    <td>@pd.RentalPayment.Name</td>
+                                    <td>@pd.PaymentDate</td>
+                                    <td>@pd.Amount</td>
+                                    <td>@pd.Paid</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer"></div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        var hasor = '@hasOrderId';
+        $('#Paid').on('change', function () {
+                var amount = parseFloat(fixDecimalInput('#Amount'));
+                if (parseFloat($(this).val()) < amount && hasor == 'False') {
+                    bootbox.confirm({
+                        title: 'Προσοχή !',
+                        message: "Να ειδοποιηθεί ο πελάτης όταν πρέπει να πληρωθεί το υπόλοιπο;",
+                        buttons: {
+                            confirm: {
+                                label: 'Ναι',
+                                className: 'btn-success'
+                            },
+                            cancel: {
+                                label: 'Οχι',
+                                className: 'btn-secondary'
+                            }
+                        },
+                        callback: function (result) {
+                            if (result) {
+                                $.ajax({
+                                    url: '@Url.Action("UpdateOrderNo", "Admin")',
+                                    type: 'POST',
+                                    data: { id: '@bookid' }
+                                });
+                            }
+                        }
+                    });
+                }
+
+        });
+
+
+        function clickPay(pid) {
+            $("#payments").modal('hide');
+            bootbox.dialog({
+                title: "Επιβεβαίωση πληρωμής",
+                closeButton: false,
+                message: "Να γίνει η εξόφληση ?",
+                swapButtonOrder: false,
+                buttons: {
+                    cancel: {
+                        label: "<i class='fa fa-times'></i> Ακυρο",
+                        callback: function () {
+                            $("input[id=" + pid + "]").prop('checked', false);
+                        }
+                    },
+                    confirm: {
+                        label: "<i class='fa fa-check'></i> Εξόφληση",
+                        callback: function () {
+                            $.post({
+                                url: '@Url.Action("UpdatePayment", "Admin")',
+                                data: { id: pid },
+                                success: function (data) {
+                                    $("input[name=Paid]").val(parseFloat(data)).trigger('change');
+                                }
+                            });
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+    <script>
+        $('#isBlocked').change(function () {
+            if (this.checked) {
+                bootbox.dialog({
+                    title: 'Warning !',
+                    closeButton: false,
+                    //className: "small",
+                    backdrop: true,
+                    message: 'Are you sure this is a blocked period ? Proceed or Cancel.',
+                    buttons: {
+                        cancel:
+                        {
+                            className: 'btn-danger',
+                            label: '<i class="fa fa-times"></i> Cancel',
+                            callback: function () {
+                                $('#isBlocked').prop('checked', false);
+                            }
+                        },
+                        confirm: {
+                            className: 'btn-primary',
+                            label: '<i class="fa fa-check"></i> Proceed',
+                            callback: function () { Blocked(); }
+                        }
+                    }
+                });
+            }
+        });
+
+        function Blocked() {
+            $('select[name^="GuestId"] option[value="129"]').attr("selected", "selected");
+            $("select[name=MediaId]").val('@Global.currentMedia');
+            $("select[name=StatusId]").val(3);
+            $(".checks").attr('checked', 'checked');
+            $(".ones").val(1);
+            $("input[id=Details]").val('CLOSED - Not available');
+        }
+    </script>
+}

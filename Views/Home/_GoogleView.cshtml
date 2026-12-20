@@ -1,0 +1,45 @@
+﻿@using RentalsNet.Models
+@model DivisionItems
+
+@if ( Model.Indx == 1)
+{
+    <div class="col-lg-12 mt-lg-5 mb-lg-5">
+        <div class="row">
+            <div class="col-lg-5 mb-3">
+                <a href="@Model.Text.Replace("<p>","").Replace("</p>","")" target="_blank" onclick="disableClicks(this);" >
+                    <img class="img-thumbnail" src="@Model.IconPath" alt="@Model.Text" title="@Model.Title">
+                </a>
+            </div>
+            <div class="col-lg-6 ">
+                <div class="col-lg-12">
+                    <a href="@Model.Text.Replace("<p>","").Replace("</p>","")" target="_blank" onclick="disableClicks(this);" class="text-decoration-none">
+                        <h2 class="headers">@Model.Title</h2>
+                    </a>
+                    <hr />
+                    <p>@Html.Raw(Model.Description)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="col-lg-12 mt-lg-5 mb-lg-5">
+        <div class="row">
+            <div class="col-lg-6 offset-lg-1">
+                <div class="col-lg-12 text-right">
+                    <a href="@Model.Text.Replace("<p>","").Replace("</p>","")" target="_blank" onclick="disableClicks(this);" class="text-decoration-none">
+                        <h2 class="headers">@Model.Title</h2>
+                    </a>
+                    <hr />
+                    <p>@Html.Raw(Model.Description)</p>
+                </div>
+            </div>
+            <div class="col-lg-5 mb-3">
+                <a href="@Model.Text.Replace("<p>","").Replace("</p>","")" target="_blank" onclick="disableClicks(this);">
+                    <img class="img-thumbnail" src="@Model.IconPath" alt="@Model.Text" title="@Model.Title">
+                </a>
+            </div>
+        </div>
+    </div>
+}

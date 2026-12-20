@@ -1,0 +1,98 @@
+﻿@model RentalsNet.Models.RentalReviews
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>RentalReviews</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.Comment)
+        </dt>
+
+        <dd>
+            @Html.TextAreaFor(model => model.Comment,new {@class="form-control", @style="max-width:800px",@cols = "150",@rows="3"})
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ComDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ComDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Active)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Active)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.GuestName)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.GuestName)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Rating)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Rating)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Refer)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Refer)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalBookTemp.Refer)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalBookTemp.Refer)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalGuest.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalGuest.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalHouses.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalHouses.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalMedia.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalMedia.Name)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.ReviewId }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

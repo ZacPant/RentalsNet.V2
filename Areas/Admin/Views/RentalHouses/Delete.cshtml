@@ -1,0 +1,136 @@
+﻿@model RentalsNet.Models.RentalHouses
+
+@{
+    ViewBag.Title = "Delete";
+}
+
+<h2>Delete</h2>
+
+<h3>Are you sure you want to delete this?</h3>
+<div>
+    <h4>RentalHouses</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Address)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Address)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Website)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Website)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Google)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Google)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Coordinates)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Coordinates)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Email)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Email)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Logo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Logo)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.HtmlLogo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.HtmlLogo)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Mite)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Mite)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ContactMap)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ContactMap)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ReviewPic)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ReviewPic)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.BackgroundPic)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.BackgroundPic)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.MinDays)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.MinDays)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ServerPath)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ServerPath)
+        </dd>
+
+    </dl>
+
+    @using (Html.BeginForm()) {
+        @Html.AntiForgeryToken()
+
+        <div class="form-actions no-color">
+            <input type="submit" value="Delete" class="btn btn-default" /> |
+            @Html.ActionLink("Back to List", "Index")
+        </div>
+    }
+</div>

@@ -1,0 +1,269 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
+using RentalsNet.Models;
+
+namespace RentalsNet.Helpers
+{
+    public sealed class PresentationService
+    {
+        public PresentationHome LoadHome(int houseId, int languageId)
+        {
+            if (houseId != 1 && houseId != 2)
+                throw new ArgumentOutOfRangeException(nameof(houseId));
+
+            using (var db = new PLweb2Entities())
+            {
+                var h = db.RentalHouses.AsNoTracking()
+                    .Where(x => x.HouseId == houseId)
+                    .Select(x => new
+                    {
+                        x.HouseId, x.Name, x.Address, x.Website, x.Logo,
+                        x.MetaTitle, x.MetaDescription, x.MetaImage, x.Capacity
+                    }).SingleOrDefault();
+
+                if (h == null) return null;
+
+                var divisions = db.RentalDivisions.AsNoTracking()
+                    .Where(x => x.HouseId == houseId && x.Active && x.Parent > 0)
+                    .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
+
+                var introDivision = divisions.FirstOrDefault(x => x.FileTypeId == 8);
+                var homeParent = introDivision?.Parent;
+
+                var localized = db.RentalGlobalization.AsNoTracking()
+                    .Where(x => x.HouseId == houseId &&
+                        (x.LanguageId == languageId || x.LanguageId == 1) &&
+                        x.FileId.HasValue &&
+                        (x.FieldType == "Title" ||
+                         x.FieldType == "Description" ||
+                         x.FieldType == "Text"))
+                    .Select(x => new
+                    {
+                        x.Id, x.FileId, x.EntityId,
+                        x.FieldType, x.LanguageId, x.Value
+                    }).ToList()
+                    .Where(x => !string.IsNullOrWhiteSpace(x.Value))
+                    .OrderByDescending(x => x.LanguageId == languageId)
+                    .ThenBy(x => x.Id)
+                    .GroupBy(x => Tuple.Create(x.FileId.Value, x.EntityId, x.FieldType))
+                    .ToDictionary(g => g.Key, g => g.First().Value);
+
+                Func<int, int, string, string> read = (fileId, entityId, field) =>
+                {
+                    string value;
+                    return localized.TryGetValue(
+                        Tuple.Create(fileId, entityId, field), out value)
+                        ? PlainText(value) : string.Empty;
+                };
+
+                var rawPhotos = db.RentalPhotos.AsNoTracking()
+                    .Where(x => x.HouseId == houseId &&
+                        x.Active && x.PhotoPath != null && x.PhotoPath != "")
+                    .OrderByDescending(x => x.Main)
+                    .ThenBy(x => x.DisplayOrder)
+                    .ThenBy(x => x.Id)
+                    .Select(x => new
+                    {
+                        x.Id, x.DivId, x.FileTypeId, x.PhotoPath,
+                        x.Main, x.Gallery, x.Orient, x.DisplayOrder
+                    }).ToList();
+
+                var photos = rawPhotos.Select(x => new PresentationPhoto
+                {
+                    Id = x.Id,
+                    DivisionId = x.DivId,
+                    Url = AssetPath(x.PhotoPath),
+                    Main = x.Main,
+                    Gallery = x.Gallery,
+                    Portrait = x.Orient,
+                    DisplayOrder = x.DisplayOrder,
+                    Alt = read(x.FileTypeId, x.Id, "Title")
+                }).Where(x => !string.IsNullOrEmpty(x.Url)).ToList();
+
+                var photoGroups = photos.ToLookup(p => p.DivisionId);
+
+                var publicDetails = db.RentalKeimena.AsNoTracking()
+                    .Where(x => x.HouseId == houseId && x.Active && x.uClass == "3")
+                    .OrderBy(x => x.DisplayOrder)
+                    .ThenBy(x => x.Id)
+                    .Select(x => new { x.Id, x.FileTypeId, x.DivId })
+                    .ToList()
+                    .ToLookup(x => x.DivId);
+
+                var children = divisions.ToLookup(x => x.Parent);
+
+                Func<RentalDivisions, PresentationSection> section = d =>
+                {
+                    var items = photoGroups[d.Id].ToList();
+                    var main = items.FirstOrDefault(p => p.Main && !p.Portrait);
+                    var icon = AssetPath(d.Icon);
+
+                    return new PresentationSection
+                    {
+                        Id = d.Id,
+                        Name = d.Name,
+                        Title = read(d.FileTypeId, d.Id, "Title"),
+                        Description = read(d.FileTypeId, d.Id, "Description"),
+                        Text = read(d.FileTypeId, d.Id, "Text"),
+                        Photos = items,
+                        ImageUrl = !string.IsNullOrEmpty(icon)
+                            ? icon : (main ?? items.FirstOrDefault())?.Url,
+                        PublicDetails = publicDetails[d.Id]
+                            .Select(x => read(x.FileTypeId, x.Id, "Text"))
+                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                            .ToList()
+                    };
+                };
+
+                var homeItems = homeParent.HasValue
+                    ? children[homeParent].ToList()
+                    : new List<RentalDivisions>();
+
+                var intro = homeItems
+                    .Where(x => x.FileTypeId == 8)
+                    .Select(section).ToList();
+
+                var sections = homeItems
+                    .Where(x => x.MainMenu && x.FileTypeId == 1)
+                    .Select(d =>
+                    {
+                        var item = section(d);
+                        item.Children = children[d.Id]
+                            .Where(x => x.FileTypeId == 2)
+                            .Select(child =>
+                            {
+                                var sub = section(child);
+
+                                sub.PublicDetails.AddRange(children[child.Id]
+                                    .SelectMany(c => publicDetails[c.Id])
+                                    .Select(x => read(x.FileTypeId, x.Id, "Text"))
+                                    .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+                                return sub;
+                            }).ToList();
+
+                        return item;
+                    }).ToList();
+
+                var gallery = photos.Where(x => x.Gallery).ToList();
+
+                var hero = gallery.FirstOrDefault(x => x.Main && !x.Portrait)
+                    ?? gallery.FirstOrDefault(x => !x.Portrait)
+                    ?? photos.FirstOrDefault(x => x.Main && !x.Portrait);
+
+                if (hero == null)
+                {
+                    var fallback = AssetPath(h.MetaImage);
+                    if (!string.IsNullOrEmpty(fallback))
+                        hero = new PresentationPhoto
+                        {
+                            Url = fallback,
+                            Alt = h.Name
+                        };
+                }
+
+                var reviewQuery = db.RentalReviews.AsNoTracking()
+                    .Where(x => x.HouseId == houseId && x.Active &&
+                        x.Comment != null && x.Comment != "");
+
+                var reviewCount = reviewQuery.Count();
+
+                var featured = reviewQuery
+                    .OrderByDescending(x => x.ComDate)
+                    .Select(x => new { x.Comment, x.GuestName, x.Rating })
+                    .Take(25).ToList();
+
+                var review = featured.FirstOrDefault(
+                    x => (x.Rating ?? "").Trim() == "5" &&
+                         x.Comment.Length > 150)
+                    ?? featured.FirstOrDefault();
+
+                return new PresentationHome
+                {
+                    HouseId = h.HouseId,
+                    Name = h.Name,
+                    Address = h.Address,
+                    Website = WebsiteUrl(h.Website),
+                    LogoUrl = AssetPath(h.Logo),
+                    MetaTitle = PlainText(h.MetaTitle),
+                    MetaDescription = PlainText(h.MetaDescription),
+                    Capacity = h.Capacity,
+                    Intro = intro,
+                    Sections = sections,
+                    Gallery = gallery,
+                    Hero = hero,
+                    ReviewCount = reviewCount,
+                    Review = review == null ? null : new PresentationReview
+                    {
+                        Comment = PlainText(review.Comment),
+                        GuestName = PlainText(review.GuestName)
+                    }
+                };
+            }
+        }
+
+        private static string PlainText(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+
+            var text = Regex.Replace(value,
+                @"<(script|style)\b[^>]*>.*?</\1\s*>", "",
+                RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+            text = Regex.Replace(text,
+                @"<br\s*/?>|</(?:p|div|li|h[1-6])\s*>",
+                "\n", RegexOptions.IgnoreCase);
+
+            text = WebUtility.HtmlDecode(
+                Regex.Replace(text, @"<[^>]+>", ""));
+
+            text = text.Replace('\u00a0', ' ');
+            text = Regex.Replace(text, @"[ \t]+", " ");
+
+            return Regex.Replace(text,
+                @"\n[ \t]*\n(?:[ \t]*\n)*", "\n\n").Trim();
+        }
+
+        private static string WebsiteUrl(string value)
+        {
+            Uri uri;
+            if (string.IsNullOrWhiteSpace(value) ||
+                !Uri.TryCreate(value.Trim(), UriKind.Absolute, out uri) ||
+                (uri.Scheme != Uri.UriSchemeHttps &&
+                 uri.Scheme != Uri.UriSchemeHttp) ||
+                !string.IsNullOrEmpty(uri.UserInfo) ||
+                !string.IsNullOrEmpty(uri.Query) ||
+                !string.IsNullOrEmpty(uri.Fragment)) return null;
+
+            return uri.AbsoluteUri.TrimEnd('/') + "/";
+        }
+
+        private static string AssetPath(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+
+            var path = value.Trim().Replace('\\', '/');
+
+            Uri absolute;
+            if (Uri.TryCreate(path, UriKind.Absolute, out absolute) &&
+                (absolute.Scheme == Uri.UriSchemeHttp ||
+                 absolute.Scheme == Uri.UriSchemeHttps) &&
+                string.IsNullOrEmpty(absolute.UserInfo))
+                return absolute.AbsoluteUri;
+
+            if (path.StartsWith("//", StringComparison.Ordinal) ||
+                path.Contains(":") || path.Contains("?") ||
+                path.Contains("#") ||
+                path.Split('/').Any(x => x == "..")) return null;
+
+            path = path.TrimStart('~', '/');
+
+            return string.IsNullOrWhiteSpace(path)
+                ? null : ("~/" + path);
+        }
+    }
+}

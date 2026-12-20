@@ -1,0 +1,101 @@
+﻿@using RentalsNet.Models
+@model LoginViewModel
+@{
+    Layout = "~/Views/Shared/_AccountLayoutPage.cshtml";
+    ViewBag.Title = Resources.Login;
+}
+
+<h2>@ViewBag.Title.</h2>
+<div class="row">
+    <div class="col-md-7">
+        <section id="loginForm" >
+            @using (Html.BeginForm("Login", "Account", new { returnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "", role = "form" }))
+            {
+                @Html.AntiForgeryToken()
+                <h4>@Resources.AccountLogin1</h4>
+                <hr />
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", autocomplete = "email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Password, new { @class = "form-label" })
+                    <div class="input-group">
+                        @Html.PasswordFor(m => m.Password, new { @class = "form-control" })
+
+                        <span class="input-group-text js-toggle-pwd" data-target="#Password" role="button" style="cursor:pointer; user-select:none;">👁</span>
+                    </div>
+                    @*@Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })*@
+                </div>
+
+                <div class="mb-3">
+                    <div class="col-md-offset-2 col-md-10">
+                        <div class="checkbox">
+                            @Html.CheckBoxFor(m => m.RememberMe, new { @class = "checkbox" })
+                            @Html.LabelFor(m => m.RememberMe, Resources.RememberMe)
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="col-md-offset-2 col-md-10">
+                        <input type="submit" value="@Resources.Login" class="btn btn-info" onclick="this.disabled=true;this.form.submit();" />
+                    </div>
+                </div>
+                <p>
+                    @Html.ActionLink(Resources.AccountLoginDont, "Register")
+                </p>
+                @* Enable this once you have account confirmation enabled for password reset functionality*@
+                <p>
+                    @Html.ActionLink(Resources.AccountLoginForget, "ForgotPassword")
+                </p>
+            }
+        </section>
+    </div>
+    <div class="col-md-5">
+        <section id="socialLoginForm">
+            @Html.Partial("_ExternalLoginsListPartial", new ExternalLoginListViewModel { ReturnUrl = ViewBag.ReturnUrl })
+        </section>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        $(function ()
+        {
+
+            function togglePwd($toggle)
+            {
+                var target = $toggle.data('target'); // "#Password"
+                var $pwd = $(target);
+                if ($pwd.length === 0) return;
+
+                var isText = ($pwd.attr('type') === 'text');
+                $pwd.attr('type', isText ? 'password' : 'text');
+
+                // Προαιρετικά: αλλάζεις εικονίδιο
+                // $toggle.text(isText ? '👁' : '🙈');
+            }
+
+            $(document).on('click', '.js-toggle-pwd', function (e)
+            {
+                e.preventDefault();
+                togglePwd($(this));
+            });
+
+            // Enter / Space όταν είναι focused
+            $(document).on('keydown', '.js-toggle-pwd', function (e)
+            {
+                if (e.key === 'Enter' || e.key === ' ')
+                {
+                    e.preventDefault();
+                    togglePwd($(this));
+                }
+            });
+
+        });
+    </script>
+}

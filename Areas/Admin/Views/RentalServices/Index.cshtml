@@ -1,0 +1,236 @@
+﻿@model IEnumerable<RentalsNet.Models.RentalServices>
+
+@{
+    ViewBag.Title = "Index";
+}
+<h2>Services</h2>
+<body>
+    <div id="tabh" style="display:none">
+        <div class="d-inline-flex">
+            <div class="btn-group" style="white-space:nowrap">
+                <button type="button" id="Final" class="btn btn-outline-secondary">Finalize</button>
+                <button type="button" id="Balance" class="btn btn-outline-primary">Balance</button>
+            </div>
+        </div>
+        <div id="toolbar">
+            <form method="post" id="postdates">
+                <div class="form-group d-inline-flex">
+                    <div class="btn-group" style="white-space:nowrap">
+                        @Html.Editor("From", new { htmlAttributes = new { placeholder = "From", @class = "form-control datepicker" } })
+                        @Html.Editor("To", new { htmlAttributes = new { placeholder = "To", @class = "form-control datepicker" } })
+                        <input type="submit" value="List" class="btn btn-secondary" />
+                    </div>
+                </div>
+            </form>
+
+        </div>
+        <div class="table-responsive">
+            <table class="table"
+                   data-search="true"
+                   data-show-export="false"
+                   data-pagination="true"
+                   data-page-size="25"
+                   data-page-list="[25,50,All]"
+                   data-toolbar="#toolbar"
+                   data-show-footer="true"
+                   data-toggle="table"
+                   data-sortable="true"
+                   data-show-refresh="true"
+                   data-show-toggle="true"
+                   data-show-columns="true">
+
+                <thead>
+                    <tr>
+                        <th>
+                            Select
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.StartDate)
+                        </th>
+                        @*<th>
+                                @Html.DisplayNameFor(model => model.EndDate)
+                            </th>*@
+                        <th>
+                            @Html.DisplayNameFor(model => model.RentalGuest.Name)
+                        </th>
+                        <th data-footer-formatter="amntFormatter">
+                            @Html.DisplayNameFor(model => model.Amount)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Paid)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Person)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Active)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Confirmed)
+                        </th>
+                        @*<th>
+                            @Html.DisplayName("Payment")
+                        </th>*@
+                        <th>
+                            @Html.DisplayName("Service")
+                        </th>
+                        <th>
+                            @Html.DisplayName("Status")
+                        </th>
+                        <th>
+                            @Html.DisplayName("Email Sent")
+                        </th>
+                        <th class="actions"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                @Html.CheckBox("Confirm", new { id = item.Id })
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.StartDate)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.RentalGuest.Name)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Amount)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Paid)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Person)
+                            </td>
+                            <td>
+                                @Html.CheckBoxFor(modelItem => item.Active)
+                            </td>
+                            <td>
+                                @Html.CheckBoxFor(modelItem => item.Confirmed)
+                            </td>
+                            @*<td>
+                                @Html.DisplayFor(modelItem => item.RentalPayment.Name)
+                            </td>*@
+                            <td>
+                                @Html.DisplayFor(modelItem => item.RentalServiceList.Name)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.RentalStatus.Name)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.EmailStatus.Name)
+                            </td>
+                            <td>
+                                @Html.Action("_SideActions", "Admin", new { Id = item.Id })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+@section scripts{
+    <script>
+        $(document).ready(function () {
+            $('#tabh').show();
+        });
+    </script>
+    <script>
+        $('#Final').click(function () {
+            var val = [];
+            $(':checkbox[name=Confirm]:checked').each(function (i) {
+                val[i] = $(this).prop("id");
+            });
+            if (val.length){
+                $.post({
+                    url: '@Url.Action("FinalizeService", "Admin")',
+                    type: "POST",
+                    data: { serv_array: val + '' },
+                    success: function (data) {
+                        bootbox.alert({
+                            title:'Success !',
+                            closeButton: false,
+                            size: 'small',
+                            className: "text-center",
+                            backdrop: true,
+                            message: data
+                        });
+                    }
+                });
+            } else {
+                bootbox.alert({
+                    closeButton: false,
+                    className: "text-center",
+                    size: 'small',
+                    backdrop: true,
+                    message: "Select services to finalize !"
+                })
+            }
+        });
+    </script>
+    <script>
+        $('#Balance').click(function () {
+            var vale = [];
+            $(':checkbox[name=Confirm]:checked').each(function (i) {
+                vale[i] = $(this).prop("id");
+            });
+            if (vale.length) {
+                $.post({
+                    url: '@Url.Action("BalanceService", "Admin")',
+                    type: "POST",
+                    data: { serv_array: vale + '' },
+                    success: function (data) {
+                        bootbox.alert({
+                            title: 'Success !',
+                            closeButton: false,
+                            className: "text-center",
+                            backdrop: true,
+                            message: data
+                        });
+                    }
+                });
+            } else {
+                bootbox.alert({
+                    closeButton: false,
+                    className: "text-center",
+                    size: 'small',
+                    backdrop: true,
+                    message: "Select services to balance !"
+                })
+            }
+        });
+    </script>
+    <script>
+        $(function () {
+
+            $('form#postdates').on('submit', function (e) {
+
+                e.preventDefault();
+                var fd = $("input[name=From]").val().split("/");
+                var f = new Date(fd[2], fd[1] - 1, fd[0])
+                var d = new Date(f),
+                    fdformat = [d.getMonth() + 1,
+                    d.getDate(),
+                    d.getFullYear()].join('/') + ' ';
+                var td = $("input[name=To]").val().split("/");
+                var t = new Date(td[2], td[1] - 1, td[0])
+                var d1 = new Date(t),
+                    tdformat = [d1.getMonth() + 1,
+                    d1.getDate(),
+                    d1.getFullYear()].join('/') + ' ';
+                window.location.href = "/Admin/RentalServices/Index?fday=" + fdformat + "&tday=" + tdformat;
+            })
+        });
+    </script>
+    <script>
+        function amntFormatter() {
+            return parseFloat(@ViewBag.income).toFixed(2)
+        }
+    </script>
+
+}

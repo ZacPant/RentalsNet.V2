@@ -1,0 +1,41 @@
+﻿@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model ReviewsFeat
+@{
+    var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
+}
+
+<style>
+
+    #rate-id {
+        display: none;
+    }
+</style>
+
+<table id="revi" style="font-size:smaller">
+    <tbody>
+        @foreach (var cmm in Model.reviewsList)
+        {
+            <tr>
+                <td></td>
+                <td><i><b>@cmm.GuestName</b>&nbsp; @string.Format("{0:dddd, dd/MM/yyyy}", cmm.ComDate)</i>&nbsp;&bull;&nbsp;<b> @cmm.RentalMedia.Name</b></td>
+            </tr>
+            <tr>
+                <td style="vertical-align:baseline">
+                    <img src="@_hd.ReviewPic" class="mr-3 rounded-circle" alt="..." style="max-height:45px" />
+                </td>
+                <td>
+                    <div class="media mb-3">
+                        <div class="media-body">
+                            <input id="rate-id-@cmm.ReviewId" value="@cmm.Rating" type="text" class="rating rating-loading" data-size="xs" data-show-clear="false" data-disabled="true">
+                            <p class="addReadMore showlesscontent">
+                                @cmm.Comment &nbsp;
+                            </p>
+                            @*<a href="#" id="transla" title="@cmm.Comment">translate</a>*@
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

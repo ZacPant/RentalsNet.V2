@@ -1,0 +1,49 @@
+﻿@model IEnumerable<RentalsNet.Models.RentalFileMapping>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.FileType)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HasTitle)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HasDescription)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HasText)
+        </th>
+        <th class="actions"></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.FileType)
+        </td>
+        <td>
+            @Html.CheckBoxFor(modelItem => item.HasTitle)
+        </td>
+        <td>
+            @Html.CheckBoxFor(modelItem => item.HasDescription)
+        </td>
+        <td>
+            @Html.CheckBoxFor(modelItem => item.HasText)
+        </td>
+        <td>
+            @Html.Action("_SideActions", "Admin", new { Id = item.Id })
+        </td>
+    </tr>
+}
+
+</table>

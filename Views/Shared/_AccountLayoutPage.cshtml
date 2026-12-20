@@ -1,0 +1,73 @@
+﻿@using RentalsNet.Helpers
+@using RentalsNet.Models
+@{
+    var lang = Global.langModel();
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    @Styles.Render("~/Content/css")
+    <style type="text/css">
+        h1, h2, h3, h4 {
+            font-weight: 100;
+        }
+
+        #navgrid {
+            position: relative;
+            height: 100vh;
+            transition: all .2s linear;
+            top: 20%;
+            transform: translateY(20%);
+        }
+
+
+        .transp {
+            background-color: #0e0e0e30 !important;
+        }
+    </style>
+    @RenderSection("head", required: false)
+</head>
+<body style="min-height:300px">
+    <nav class="navbar navbar-dark bg-dark fixed-top transp">
+        <div class="container-fluid">
+            @Html.ActionLink(Global.HouseData().Name, "Index", "Home", null, new { @class = "navbar-brand btn", @title = Resources.Home, @style = "align-self:center" })
+
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" id="r_lang" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="@lang.CurrentIcon" class="flag" alt="flag" />
+                </a>
+                @Html.Partial("_SetCulture", lang)
+            </div>
+        </div>
+    </nav>
+    <div style="height: 450px; overflow: hidden; position: absolute; top: 57px; width: 100%;z-index:-1">
+        <img src="@Global.HouseData().BackgroundPic" style="width:100%;opacity:.3" />
+    </div>
+    <div class="container mt-5">
+        @RenderBody()
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js" integrity="sha512-TPh2Oxlg1zp+kz3nFA0C5vVC6leG/6mm1z9+mA81MI5eaUVqasPLO8Cuk4gMF4gUfP5etR73rgU/8PNMsSesoQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/modernizr")
+    @Scripts.Render("~/bundles/jqueryval")
+    @RenderSection("scripts", required: false)
+    <script>
+        $(".navbar-toggler").on("click", function ()
+        {
+                $("nav").toggleClass("transp");
+        })
+    </script>
+
+</body>
+</html>

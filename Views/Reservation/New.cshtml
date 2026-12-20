@@ -1,0 +1,224 @@
+﻿@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model NewReservation
+@{
+    var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
+    var ms = ViewData.ModelState.Values;
+}
+@section head {
+}
+
+<div class="row" style="background-color:white;">
+    <div class="col-lg-12 py-4">
+        <div class="row my-2">
+            <div class="accordion w-100" id="restInfo">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Reserve" aria-expanded="true" aria-controls="Reserve">
+                            @Resources.ConfirmConfirmTitle
+                        </button>
+                    </h2>
+                    <div id="Reserve" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#restInfo">
+                        <div class="accordion-body">
+                            @Html.Partial("_ReservationForm")
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="Name">
+                                @Resources.ReservationPolicy
+                            </button>
+                        </h2>
+                        <div id="Name" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#restInfo">
+                            <div class="accordion-body" style="font-size:smaller;max-height:600px;overflow:auto">
+                                @Html.Raw(string.Format(Resources.PaymentTerms, _hd.Name, Global.MinDays))
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    <script>
+        $(function () {
+            if (typeof $.validator !== 'undefined' && $.validator.methods) {
+                $.validator.methods.number = function (value, element) {
+                    if (this.optional(element)) return true;
+                    // Normalize localized number
+                    value = value.replace(/\./g, '').replace(',', '.');
+                    return !isNaN(value) && isFinite(value);
+                };
+
+                $.validator.methods["date"] = function (value, element) { return true; }
+            } else {
+                console.warn("jQuery Validation plugin not loaded yet.");
+            }
+        });
+    </script>
+    <script>
+        $(function () {
+            $('[data-bs-toggle="tooltip"]').tooltip();
+            disptext();
+
+            $(".collapse").on("shown.bs.collapse", function () {
+                const targetOffset = $(this).offset().top - 100; // Adjusted offset
+
+                isScrolling = true; // Set flag to prevent conflicts
+                $("html, body")
+                    .stop(true, false)
+                    .animate({ scrollTop: targetOffset }, 800, "swing", function () {
+                        isScrolling = false; // Reset flag after animation
+                    });
+            });
+
+            String.format = function () {
+                var theString = arguments[0];
+                for (var i = 1; i < arguments.length; i++) {
+                    var regEx = new RegExp("\\{" + (i - 1) + "\\}", "gm");
+                    theString = theString.replace(regEx, arguments[i]);
+                }
+                return theString;
+            };
+
+            $(".custom-control-input").click(function () {
+                var chk = $('#checks :checkbox').not(":checked").length == 0;
+                $("#sub_res").prop("disabled", !chk);
+            });
+
+            $('#promo-btn').hide();
+
+        });
+
+        function disptext() {
+            const paymentId = $("#PaymentId").val();
+            let des = '@Html.Raw(string.Format(Resources.CardLinkTxt, "Viva payments"))';
+            let tltp = '@Resources.DelayedPaymentCard';
+
+            if (paymentId == 2) {
+                des = '@Html.Raw(Resources.PaymentBankText)';
+                tltp = '@Resources.DelayedPaymentTransfer';
+            }
+
+            $(".description").text(des);
+            $("#tools").attr("data-original-title", tltp);
+        }
+
+        $("#PaymentId").change(disptext);
+
+        function DecodeHtml(str) {
+            return $('<div/>').html(str).text();
+        };
+    </script>
+    <script>
+        $(function () {
+            let debounceTimer;
+            const token = $('input[name="__RequestVerificationToken"]').val();
+
+            $("input[name=Children]").change(function () {
+                if ($(this).val() >= $("input[name=Person]").val()) {
+                    bootbox.alert({ title: '@Resources.Warning', closeButton: false, className: 'text-center', message: '<span class="fa fa-warning mr-2" style="font-size:4em; color:#9c27b0"></span>' + '@Resources.Unaccompanied', backdrop: true });
+                }
+            });
+
+            function debounce(callback, delay = 300) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(callback, delay);
+            }
+
+            $("input[name=Email]").on("change", function () {
+                debounce(() => {
+                    const $emailInput = $(this);
+                    const email = $emailInput.val().trim();
+
+                    if (!email || $emailInput.hasClass("input-validation-error")) return;
+
+                    $.post('/Reservation/RepeaterCheck', { __RequestVerificationToken: token, email: email }, function (data) {
+                        if (data.Gid > 0) {
+                            showRepeaterDialog(email, data);
+                        }
+                    });
+                });
+            });
+
+            $("select[name=CountryId]").on("change", function () {
+                debounce(() => {
+                    const countryId = $(this).val();
+
+                    $.get('/Reservation/LangCheck', { country: countryId }, function (data) {
+                        if (data.Message.length) {
+                            showWarningDialog(data.Message, data.UserLanguage, data.UserSeo);
+                        }
+                    });
+                });
+            });
+
+            function showRepeaterDialog(email, data) {
+                const message = String.format(
+                    "{0}<div class='col-lg-12'><div class='mb-3'>{1}</div><hr/>" +
+                    "<p>Email: <b>{2}</b><br/>Name: <b>{3}</b><br/>Phone: <b>{4}</b><br/></p></div>{5}",
+                    "",
+                    String.format(DecodeHtml('@Resources.RepeaterFormText'), '@_hd.Name'),
+                    email, data.Gname, data.Gphone,
+                    String.format(DecodeHtml('@Resources.RepeaterFormText1'), data.Gname)
+                );
+
+                bootbox.dialog({
+                    title: String.format('@Resources.RepeaterFormTitle', data.Gname),
+                    closeButton: false,
+                    backdrop: true,
+                    message: message,
+                    buttons: {
+                        confirm: {
+                            label: DecodeHtml("<i class='fa fa-check'></i> ") + '@Resources.RepeaterFormOk',
+                            callback: function () {
+                                $("input[name=GuestName]").val(data.Gname);
+                                $("input[name=tel]").val(data.Gphone);
+                                $("input[name=GuestId]").val(data.Gid);
+                                $("#CountryId").val(data.Gcou);
+                                $("#cusdata :input").valid();
+                            }
+                        },
+                        cancel: {
+                            label: DecodeHtml("<i class='fa fa-times'></i> ") + '@Resources.RepeaterFormChange',
+                        }
+                    }
+                });
+            }
+
+            function showWarningDialog(message, userLanguage, userSeo) {
+                const dialogMessage = String.format(
+                    "<i class='fa-solid fa-font-awesome' style='font-size:4em;color:#9c27b0'></i><br/><br/>{0}",
+                    message
+                );
+
+                bootbox.dialog({
+                    title: "@Resources.Warning",
+                    closeButton: true,
+                    className: "text-center",
+                    message: dialogMessage,
+                    swapButtonOrder: true,
+                    backdrop: true,
+                    buttons: {
+                        confirm: {
+                            label: "<i class='fa fa-check'></i> " + userLanguage,
+                            callback: function () {
+                                $.get('/Base/SetCulture', { culture: userSeo }, function () {
+                                    setTimeout(function () { location.reload(); }, 1000);
+                                });
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+}

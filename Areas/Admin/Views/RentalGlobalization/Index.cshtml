@@ -1,0 +1,68 @@
+﻿@model IEnumerable<RentalsNet.Models.RentalGlobalization>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.FileName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.FieldType)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Value)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.EntityId)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.RentalFileMapping.FileType)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.RentalLanguage.Name)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.RentalHouses.Name)
+        </th>
+        <th class="actions"></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.FileName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FieldType)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Value)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.EntityId)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.RentalFileMapping.FileType)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.RentalLanguage.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.RentalHouses.Name)
+            </td>
+            <td>
+                @Html.Action("_SideActions", "Admin", new { Id = item.Id })
+            </td>
+        </tr>
+    }
+
+</table>

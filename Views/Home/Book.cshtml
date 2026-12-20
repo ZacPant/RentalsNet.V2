@@ -1,0 +1,349 @@
+﻿@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model BookViewModel
+@{
+    var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
+    var mes1 = Html.Raw(string.Format("<i class='fa fa-info' style='font-size:4em;color:#9c27b0'></i><br/><br/> {0} <br/><strong> {1} {2} </strong>", Resources.BookAlert1Content, Resources.Note, string.Format(Resources.BookAlert1Note, Model.mindays)));
+    var mes3 = Html.Raw(string.Format("<i class='fa fa-warning' style='font-size:4em; color:#9c27b0'></i><br/><br/> {0} <br/><strong style='color: red'> {1} {2}</strong> ", Resources.BookAlert1Content, Resources.Note, string.Format(Resources.BookAlert1Note, Model.mindays)));
+    var mes4 = Html.Raw(string.Format("<i class='fa fa-warning' style='font-size: 4em; color:#9c27b0'></i><br/> {0} <strong> {1} </strong> {2} ", Resources.BookConfirmContent1, Resources.BookConfirmContent2, Resources.BookConfirmContent3));
+
+}
+
+@section head {
+    <link href="~/Content/star-rating.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/themes/krajee-svg/theme.min.css" rel="stylesheet" type="text/css" />
+
+    <style>
+        #headingOne {
+            display: none;
+        }
+
+        .fc-view-harness-active {
+            min-height: 60vh;
+        }
+
+        .fc .fc-daygrid-month-start {
+            color: red;
+            text-wrap-mode: nowrap;
+        }
+    </style>
+}
+<div class="row" style="background-color:white;">
+    <div class="col-lg-12 py-4">
+        <div class="row my-2">
+            <div class="accordion" id="restInfo">
+                <div class="accordion-item">
+                    <h2 class="accordion-header text-center" id="headingZero">
+                        <button class="accordion-button btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#Calend" aria-expanded="true" aria-controls="Calend">
+                            @Html.Raw(Resources.Calendar)
+                        </button>
+                    </h2>
+                    <div id="Calend" class="accordion-collapse collapse show" aria-labelledby="headingZero" data-bs-parent="#restInfo">
+                        <div class="accordion-body py-3 px-0">
+                            <div id="calendar"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button id="reserveBtn" class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Reserve" aria-expanded="false" aria-controls="Reserve">
+                            @Resources.ConfirmConfirmTitle
+                        </button>
+                    </h2>
+                    <div id="Reserve" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#restInfo">
+                        <div class="accordion-body">
+                            <div id="AreaPartial" class="col-lg-12">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="Name">
+                            @Resources.ReservationPolicy
+                        </button>
+                    </h2>
+                    <div id="Name" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#restInfo">
+                        <div class="accordion-body" style="font-size:smaller;max-height:600px;overflow:auto">
+                            @Html.Raw(string.Format(Resources.PaymentTerms, _hd.Name, Global.MinDays))
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Reviews" aria-expanded="false" aria-controls="Reviews">
+                            @Resources.GuestReviews
+                        </button>
+                    </h2>
+                    <div id="Reviews" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#restInfo">
+                        <div class="accordion-body" style="max-height:600px;overflow:auto">
+                            @Html.Partial("_Reviews", Model.reviews)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @Html.Partial("_BottomPartial")
+        </div>
+    </div>
+</div>
+<div id="offers" class="modal fade" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content ">
+            <div class="modal-header">
+                <div class="rounded p-lg-3 shadow modalTitle">
+                    <h3 class="modal-title">@Resources.BookOffersTitle</h3>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center" style="max-height:550px;overflow:auto;font-size:smaller;word-wrap:break-word">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" colspan="1">Week No</th>
+                            <th rowspan="2" colspan="1">Dates</th>
+                            <th rowspan="1" colspan="2">Initial</th>
+                            <th rowspan="1" colspan="2">Offer</th>
+                        </tr>
+                        <tr>
+                            <th>W/day</th>
+                            <th>W/end</th>
+                            <th>W/day</th>
+                            <th>W/end</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.offers != null)
+                        {
+                            foreach (var ofr in Model.offers)
+                            {
+                                var finald = ofr.Offer > 0 ? (float)ofr.Offer : (float)(ofr.WeekDays * (1 - ofr.Discount / 100));
+                                var finale = ofr.Offer > 0 ? (float)ofr.Offer : (float)(ofr.WeekEnds * (1 - ofr.Discount / 100));
+                                <tr>
+                                    <td>@ofr.WeekNo</td>
+                                    <td>@string.Format("{0: dd/MM/yyyy}", ofr.WeekStartDate) - @string.Format("{0: dd/MM/yyyy}", ofr.WeekEndDate)</td>
+                                    <td style="text-decoration: 1px line-through red">@ofr.WeekDays </td>
+                                    <td style="text-decoration: 1px line-through red">@ofr.WeekEnds</td>
+                                    <td>@finald.ToString("F2") </td>
+                                    <td>@finale.ToString("F2")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+</div>
+<form id="__AjaxAntiForgeryForm" action="#" method="post">
+    @Html.AntiForgeryToken()
+</form>
+
+@section scripts {
+    <script defer src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.43/moment-timezone-with-data.min.js"></script>
+
+    <script src="~/Scripts/star-rating.min.js" type="text/javascript"></script>
+    <script src="~/Content/themes/krajee-svg/theme.min.js"></script>
+    <script src="~/Scripts/addReadMore.js"></script>
+    <script>
+  var mes1 = "@mes1";
+  var mes3 = "@mes3";
+  var mes4 = "@mes4";
+
+  var arr = ['@Resources.Language','@Resources.BookNow','@Resources.Cancel','@Resources.BookAlert1Title','@Resources.BookChoiceTitle','@Resources.BookAlert1Title','@Resources.BookConfirmTitle',@Model.lastday,@Model.mindays,@Model.monthcount];
+  var veve = [@Html.Raw(Model.events)];
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var calendarEl = document.getElementById('calendar');
+    var initialLocaleCode = arr[0];
+    var nowDate = new Date();
+    var scr = ($('#calendar').width()) / 8;
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+      timeZone: 'Europe/Athens',
+      themeSystem: 'bootstrap',
+      aspectRatio: $(window).width() < 700 ? 1.0 : 1.4,
+      initialView: 'multiMonthFourMonth',
+      views: {
+        multiMonthFourMonth: { type: 'dayGrid', duration: { months: arr[9] } }
+      },
+      multiMonthMaxColumns: 1,
+      monthStartFormat: { month: 'short', day: 'numeric', year: '2-digit' },
+      showNonCurrentDates: true,
+      headerToolbar: { start: 'offersButton', center: 'title', end: 'today' },
+      titleFormat: { month: 'short', year: '2-digit', day: '2-digit' },
+      customButtons: { offersButton: { text: '' } },
+      events: veve,
+      locale: initialLocaleCode,
+      eventClick: function (info) {
+        bootbox.alert({ title: info.event.title, className: "text-center", message: "The date is not available", backdrop: true });
+      },
+      longPressDelay: 500,
+      weekNumbers: false,
+      weekNumberCalculation: 'ISO',
+      validRange: { start: nowDate, end: new Date(arr[7]) },
+      selectable: true,
+      editable: false,
+      selectMinDistance: scr,
+      selectOverlap: function () { return false; },
+      dateClick: function (info) {
+        if (!info.jsEvent.target.classList.contains('fc-bg-event')) {
+          bootbox.alert({ title: arr[3], className: "text-center", message: mes1, backdrop: true });
+        }
+      },
+      select: function (arg) {
+        var dn = Date.now().toString();
+        if (new Date() < arg.start) {
+          var ds = moment(arg.start).tz("Europe/Athens").startOf('day').format("LLLL");
+          var de = moment(arg.end).tz("Europe/Athens").startOf('day').format("LLLL");
+
+          var $reserve = $("#Reserve");
+          var $area = $("#AreaPartial");
+
+          if ($reserve.data("loading")) { calendar.unselect(); return; }
+          $reserve.data("loading", true);
+
+          $("#headingOne").show();
+          $area.html('<div class="text-center p-3"><div class="spinner-border" role="status"></div></div>');
+
+          // temp visual selection
+          calendar.addEvent({ id: dn, title: 'new reservation', start: arg.start, end: arg.end, allDay: arg.allDay });
+
+          $.ajax({
+            url: '/Home/CheckException',
+            type: 'GET',
+            data: { stdate: ds }
+          })
+          .done(function (check) {
+            var diff = (arg.end - arg.start) / 86400000;
+            if (diff >= arr[8] || check) {
+              $.ajax({
+                url: '/Home/Bookings',
+                type: 'GET',
+                dataType: 'json',
+                data: { start_date: ds, end_date: de }
+              })
+              .done(function (dat) {
+                var bdStr = dat.bald ? moment(dat.bald).tz("Europe/Athens").startOf('day').format('LLLL') : null;
+
+                $.ajax({
+                  url: '/Home/GetReservationData',
+                  type: 'GET',
+                  data: {
+                    st: ds,
+                    en: de,
+                    ng: dat.nights,
+                    isr: dat.isrec,
+                    am: dat.amnt1,
+                    bd: bdStr,
+                    ra: dat.radv,
+                    rb: dat.rbal
+                  }
+                })
+                .done(function (res) {
+                  $area.html(res);
+
+                  var $wrap = $area;
+                  $wrap.removeData('validator').removeData('unobtrusiveValidation');
+                  if ($.validator && $.validator.unobtrusive) {
+                    $.validator.unobtrusive.parse($wrap);
+                  }
+
+                  var inst = bootstrap.Collapse.getOrCreateInstance(document.getElementById('Reserve'), { toggle: false });
+                  inst.show();
+                })
+                .fail(function () {
+                  $area.html('<div class="alert alert-warning mb-0" role="alert">@Resources.Warning</div>');
+                })
+                .always(function () {
+                  var ev = calendar.getEventById(dn); if (ev) ev.remove();
+                  $reserve.removeData("loading");
+                });
+              })
+              .fail(function () {
+                $area.html('<div class="alert alert-warning mb-0" role="alert">@Resources.Warning</div>');
+                var ev = calendar.getEventById(dn); if (ev) ev.remove();
+                $reserve.removeData("loading");
+              });
+            } else {
+              bootbox.alert({ title: arr[5], closeButton: false, className: "text-center", message: mes3, backdrop: true });
+              var ev = calendar.getEventById(dn); if (ev) ev.remove();
+              $reserve.removeData("loading");
+            }
+            calendar.unselect();
+          })
+          .fail(function () {
+            $area.html('<div class="alert alert-warning mb-0" role="alert">@Resources.Warning</div>');
+            var ev = calendar.getEventById(dn); if (ev) ev.remove();
+            $reserve.removeData("loading");
+            calendar.unselect();
+          });
+        } else {
+          bootbox.alert({ title: arr[6], closeButton: false, className: "text-center", message: mes4, backdrop: true });
+        }
+      }
+    });
+
+    // smooth focus στο άνοιγμα
+    $(document).off('shown.bs.collapse.book').on('shown.bs.collapse.book', '#Reserve', function () {
+      var NAV_H = $('.navbar.fixed-top').outerHeight() || 70;
+      var y = $('#headingOne').offset().top - NAV_H - 8;
+      $('html, body').stop(true).animate({ scrollTop: y }, 450, 'swing');
+    });
+
+    calendar.render();
+  });
+    </script>
+
+    <script>
+        $(function () {
+            var ocnt = @Model.offers.Count > 0;
+            $(".fc-offersButton-button").css({ "position": "static", "z-index": 10 }).text('@Resources.BookOffersTab')
+                .click(function () { $("#offers").modal("show"); }).toggle(ocnt);
+
+            $(".fc-today-button").removeAttr("disabled");
+
+            AddReadMore(300);
+
+            $('#promo-btn').hide();
+        });
+    </script>
+
+    <script>
+        $(".collapse").on("shown.bs.collapse", function () {
+            const targetOffset = $(this).offset().top - 100; // Adjusted offset
+
+            isScrolling = true; // Set flag to prevent conflicts
+            $("html, body")
+                .stop(true, false)
+                .animate({ scrollTop: targetOffset }, 800, "swing", function () {
+                    isScrolling = false; // Reset flag after animation
+                });
+        });
+        String.format = function () {
+            var theString = arguments[0];
+            for (var i = 1; i < arguments.length; i++) {
+                var regEx = new RegExp("\\{" + (i - 1) + "\\}", "gm");
+                theString = theString.replace(regEx, arguments[i]);
+            }
+            return theString;
+        };
+    </script>
+    <script>
+        window.addEventListener("pageshow", function (event) {
+            // Remove any lingering modals and backdrops
+            $('.modal').modal('hide');
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open');
+        });
+
+    </script>
+
+
+}
+

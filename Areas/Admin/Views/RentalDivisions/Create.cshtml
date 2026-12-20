@@ -1,0 +1,139 @@
+﻿@model RentalsNet.Models.RentalDivisions
+
+@{
+
+    ViewBag.Title = "Create";
+}
+
+<h2>Create</h2>
+<h4>Divisions</h4>
+<hr />
+
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.HouseId, new { @Value = ViewBag.HouseId })
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-horizontal">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Name, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.FileTypeId, "FileType", htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownListFor(model => model.FileTypeId, (SelectList)ViewBag.FileTypeId, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.FileTypeId, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Parent, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownList("Parent", null, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Parent, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Active, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        <div class="checkbox">
+                            @Html.EditorFor(model => model.Active)
+                            @Html.ValidationMessageFor(model => model.Active, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Refer, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Refer, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Refer, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Icon, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Icon, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Icon, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.HtmlStyle, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownListFor(model => model.HtmlStyle, (SelectList)ViewBag.Style, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.HtmlStyle, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.DisplayOrder, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.DisplayOrder, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.DisplayOrder, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.FilePath, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownListFor(model => model.FilePath, (SelectList)ViewBag.FilePath, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.FilePath, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.HasCategories, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        <div class="checkbox">
+                            @Html.EditorFor(model => model.HasCategories)
+                            @Html.ValidationMessageFor(model => model.HasCategories, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.MainMenu, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        <div class="checkbox">
+                            @Html.EditorFor(model => model.MainMenu)
+                            @Html.ValidationMessageFor(model => model.MainMenu, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.FooterMenu, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        <div class="checkbox">
+                            @Html.EditorFor(model => model.FooterMenu)
+                            @Html.ValidationMessageFor(model => model.FooterMenu, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="row">
+                @Html.Partial("_SubmitRight")
+            </div>
+        </div>
+    </div>
+}
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,33 @@
+﻿@using Microsoft.AspNet.Identity
+
+@if (Request.IsAuthenticated)
+{
+    using (Html.BeginForm("LogOff", "Account", new { area = "" }, FormMethod.Post, new { id = "logoutForm", @class = "navbar-right" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <ul class="nav navbar-nav ">
+            <li>
+                @Html.ActionLink(User.Identity.GetUserName(), "Index", "Manage", new { Area = "" }, htmlAttributes: new { title = "Manage", @class = "nav-link" })
+            </li>
+            <li class="">
+                <button type="submit" form="logoutForm" class="nav-link btn btn-link">
+                    Logout
+                </button>
+            </li>
+            @if (User.Identity.IsAuthenticated && User.IsInRole("Administrator"))
+            {
+                <li id="Admin">
+                    @Html.ActionLink("Admin", "Index", "RentalBookTemp", new { area = "Admin" }, new { @class = "nav-link" })
+                </li>
+            }
+        </ul>
+    }
+}
+else
+{
+    <ul class="nav navbar-nav ">
+        <li>@Html.ActionLink(Resources.Register, "Register", "Account", null, htmlAttributes: new { id = "registerLink", @class = "nav-link" })</li>
+        <li>@Html.ActionLink(Resources.Login, "Login", "Account", new { returnUrl = Request.Url.AbsolutePath }, htmlAttributes: new { id = "loginLink", @class = "nav-link" })</li>
+    </ul>
+}

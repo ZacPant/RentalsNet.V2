@@ -1,0 +1,872 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccountConfirmEmail1" xml:space="preserve">
+    <value>Σας ευχαριστούμε που επιβεβαιώσατε το email σας. Σας παρακαλούμε</value>
+  </data>
+  <data name="AccountConfirmEmail2" xml:space="preserve">
+    <value>Κάντε κλικ εδώ για να συνδεθείτε </value>
+  </data>
+  <data name="AccountConfirmEmailTitle" xml:space="preserve">
+    <value>Επιβεβαίωση Email</value>
+  </data>
+  <data name="AccountControlForgot" xml:space="preserve">
+    <value>Επαναφέρετε τον κωδικό πρόσβασής σας κάνοντας κλικ &lt;a href='{0}'&gt; εδώ &lt;/a&gt;</value>
+  </data>
+  <data name="AccountControlLogin" xml:space="preserve">
+    <value>Μη έγκυρη προσπάθεια σύνδεσης.</value>
+  </data>
+  <data name="AccountControlVerify" xml:space="preserve">
+    <value>Μη έγκυρος κωδικός.</value>
+  </data>
+  <data name="AccountExternalConfirmation1" xml:space="preserve">
+    <value>Συσχετίστε τον λογαριασμό σας {0}.</value>
+  </data>
+  <data name="AccountExternalConfirmation2" xml:space="preserve">
+    <value>Φόρμα σύνδεσης</value>
+  </data>
+  <data name="AccountExternalConfirmation3" xml:space="preserve">
+    <value>Έγινε έλεγχος ταυτότητας με επιτυχία με &lt;strong&gt; {0} &lt;/strong&gt;. Εισαγάγετε ένα όνομα χρήστη για αυτόν τον ιστότοπο παρακάτω και κάντε κλικ στο κουμπί Εγγραφή για να ολοκληρώσετε τη σύνδεση.</value>
+  </data>
+  <data name="AccountExternalFail" xml:space="preserve">
+    <value>Ανεπιτυχής σύνδεση με υπηρεσία.</value>
+  </data>
+  <data name="AccountExternalFailTitle" xml:space="preserve">
+    <value>Αποτυχία σύνδεσης</value>
+  </data>
+  <data name="AccountExternalText" xml:space="preserve">
+    <value>Δεν έχουν ρυθμιστεί εξωτερικές υπηρεσίες ελέγχου ταυτότητας.</value>
+  </data>
+  <data name="AccountExternalTitle" xml:space="preserve">
+    <value>Συνδεθείτε χρησιμοποιώντας άλλη υπηρεσία</value>
+  </data>
+  <data name="AccountForgotPwd1" xml:space="preserve">
+    <value>Συμπληρώστε το email σας.</value>
+  </data>
+  <data name="AccountForgPwdConfirmation" xml:space="preserve">
+    <value>Ελέγξτε το email σας για να επαναφέρετε τον κωδικό πρόσβασής σας.</value>
+  </data>
+  <data name="AccountForgPwdConfirmationTitle" xml:space="preserve">
+    <value>Επιβεβαίωση ξεχασμένου κωδικού πρόσβασης</value>
+  </data>
+  <data name="AccountLogin1" xml:space="preserve">
+    <value>Χρησιμοποιήστε έναν τοπικό λογαριασμό για να συνδεθείτε.</value>
+  </data>
+  <data name="AccountLoginDont" xml:space="preserve">
+    <value>Δεν έχετε λογαριασμό;</value>
+  </data>
+  <data name="AccountLoginForget" xml:space="preserve">
+    <value>Ξεχάσατε τον κωδικό σας;</value>
+  </data>
+  <data name="AccountRegisterLog" xml:space="preserve">
+    <value>Δημιούργησε νέο λογαριασμό.</value>
+  </data>
+  <data name="AccountResetPwd1" xml:space="preserve">
+    <value>Επαναφορά του κωδικού πρόσβασής σας.</value>
+  </data>
+  <data name="AccountResetPwdConfTitle" xml:space="preserve">
+    <value>Επιβεβαίωση επαναφοράς κωδικού πρόσβασης</value>
+  </data>
+  <data name="AccountResetPwdTitle" xml:space="preserve">
+    <value>Επαναφέρετε τον κωδικό πρόσβασης</value>
+  </data>
+  <data name="AccountResetSuccess1" xml:space="preserve">
+    <value>Έγινε επαναφορά του κωδικού πρόσβασής σας. Σας παρακαλούμε</value>
+  </data>
+  <data name="AccountResetSuccess2" xml:space="preserve">
+    <value>Κάντε κλικ εδώ για να συνδεθείτε</value>
+  </data>
+  <data name="AccountSend" xml:space="preserve">
+    <value>Αποστολή κωδικού.</value>
+  </data>
+  <data name="AccountSend1" xml:space="preserve">
+    <value>Αποστολή κωδικού επαλήθευσης</value>
+  </data>
+  <data name="AccountSend2" xml:space="preserve">
+    <value>Επιλέξτε Πάροχο ελέγχου ταυτότητας δύο παραγόντων:</value>
+  </data>
+  <data name="AccountVerify1" xml:space="preserve">
+    <value>Εισαγάγετε τον κωδικό επαλήθευσης</value>
+  </data>
+  <data name="Agree" xml:space="preserve">
+    <value>Συμφωνώ</value>
+  </data>
+  <data name="And" xml:space="preserve">
+    <value>και </value>
+  </data>
+  <data name="BackToWebsite" xml:space="preserve">
+    <value>Πίσω στο website</value>
+  </data>
+  <data name="BankTransferData" xml:space="preserve">
+    <value>&lt;div&gt;ΠΑΝΤΕΛΑΙΟΣ Ζ.&amp; ΣΙΑ ΟΕ, ΡΟΔΟΣ, ΕΛΛΑΣ&lt;br/&gt;IBAN: GR8201600810000000180444289&lt;br/&gt;BIC: ATTIGRAA&lt;br/&gt;ATTICA BANK&lt;/div&gt;</value>
+  </data>
+  <data name="BookAlert1Content" xml:space="preserve">
+    <value>κρατώντας πατημένο το ποντίκι/δάκτυλο, σύρετε από την επιθυμητή ημέρα άφιξης μέχρι και την τελευταία νύκτα διαμονής.</value>
+  </data>
+  <data name="BookAlert1Note" xml:space="preserve">
+    <value>Το minimum διανυκτερεύσεων είναι ({0})</value>
+  </data>
+  <data name="BookAlert1Title" xml:space="preserve">
+    <value>μια μικρή βοήθεια..</value>
+  </data>
+  <data name="BookChoiceTitle" xml:space="preserve">
+    <value>Η επιλογή σας</value>
+  </data>
+  <data name="BookConfirmContent1" xml:space="preserve">
+    <value>Το διάστημα που επιλέγετε είναι</value>
+  </data>
+  <data name="BookConfirmContent2" xml:space="preserve">
+    <value>ΠΑΡΕΛΘΟΝ !</value>
+  </data>
+  <data name="BookConfirmContent3" xml:space="preserve">
+    <value>. Παρακαλώ επιλέξτε άλλο.</value>
+  </data>
+  <data name="BookConfirmTitle" xml:space="preserve">
+    <value>Οοουυυυππςς!</value>
+  </data>
+  <data name="BookNow" xml:space="preserve">
+    <value>Κάνε κράτηση</value>
+  </data>
+  <data name="BookOffersTab" xml:space="preserve">
+    <value>Περίοδος προσφοράς</value>
+  </data>
+  <data name="BookOffersTitle" xml:space="preserve">
+    <value>Πλάνο προσφορών</value>
+  </data>
+  <data name="BookWellDone" xml:space="preserve">
+    <value>Πολύ ωραία! Παρακαλώ δώστε ένα όνομα για την κράτηση :</value>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>Ημερολόγιο</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+  </data>
+  <data name="CardLinkFail1" xml:space="preserve">
+    <value>Η πληρωμή απέτυχε. Παρακαλώ δοκιμάστε ξανά</value>
+  </data>
+  <data name="CardLinkFail2" xml:space="preserve">
+    <value>Ακυρώσατε την πληρωμή. Κάντε κλικ στον παρακάτω σύνδεσμο για να δοκιμάσετε ξανά ή να αλλάξετε τον τρόπο πληρωμής.</value>
+  </data>
+  <data name="CardLinkFail3" xml:space="preserve">
+    <value>Η τράπεζα αρνήθηκε την πληρωμή για αυτήν την κάρτα. Κάντε κλικ στον παρακάτω σύνδεσμο για να δοκιμάσετε ξανά ή να αλλάξετε τον τρόπο πληρωμής.</value>
+  </data>
+  <data name="CardLinkFail4" xml:space="preserve">
+    <value>Μη ανακτήσιμο σύστημα ή άλλο σφάλμα κατά τη διαδικασία πληρωμής. Κάντε κλικ στον παρακάτω σύνδεσμο για να δοκιμάσετε ξανά ή να αλλάξετε τον τρόπο πληρωμής.</value>
+  </data>
+  <data name="CardLinkFailTitle" xml:space="preserve">
+    <value>Η πληρωμή απέτυχε.</value>
+  </data>
+  <data name="CardLinkGo" xml:space="preserve">
+    <value>Εντάξει</value>
+  </data>
+  <data name="CardLinkSuccess" xml:space="preserve">
+    <value>Επιτυχής πληρωμή !</value>
+  </data>
+  <data name="CardLinkTxt" xml:space="preserve">
+    <value>Θα μεταφερθείτε σε ασφαλή ιστότοπο πληρωμών της {0}.</value>
+  </data>
+  <data name="CheckIn" xml:space="preserve">
+    <value>Ημέρα άφιξης </value>
+  </data>
+  <data name="CheckOut" xml:space="preserve">
+    <value>Ημέρα αναχώρησης  </value>
+  </data>
+  <data name="Children" xml:space="preserve">
+    <value>Παιδιά ( 0 - 12 ετών)</value>
+  </data>
+  <data name="ComingFrom" xml:space="preserve">
+    <value>Χώρα προέλευσης</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Επιβεβαίωση</value>
+  </data>
+  <data name="ConfirmAttentionContent" xml:space="preserve">
+    <value>Παρακαλώ επιλέξτε τρόπο πληρωμής</value>
+  </data>
+  <data name="ConfirmAttentionTitle" xml:space="preserve">
+    <value>Προσοχή</value>
+  </data>
+  <data name="ConfirmBookingData" xml:space="preserve">
+    <value>τα στοιχεία κράτησης σας</value>
+  </data>
+  <data name="ConfirmCancelation" xml:space="preserve">
+    <value>Επιβεβαίωση ακύρωσης</value>
+  </data>
+  <data name="ConfirmCancelationText" xml:space="preserve">
+    <value>Πρόκειται να διαγράψετε οριστικά την κράτηση σας. Παρακαλώ επιβεβαιώστε ή ακυρώστε για να επιστρέψετε</value>
+  </data>
+  <data name="ConfirmCheck1" xml:space="preserve">
+    <value>για την ευκολία και την ασφάλειά σας, η χρήση του κωδικού πρόσβασης είναι απενεργοποιημένη σε αυτήν τη φάση. Εάν θέλετε μπορείτε να χρησιμοποιήσετε αυτό το πλαίσιο ελέγχου για να κάνετε μια ασφαλή εγγραφή αμέσως μετά την επιβεβαίωση κράτησης</value>
+  </data>
+  <data name="ConfirmConfirmTitle" xml:space="preserve">
+    <value>Φόρμα κράτησης</value>
+  </data>
+  <data name="ConfirmedActivated" xml:space="preserve">
+    <value>η κράτηση σας ενεργοποιήθηκε</value>
+  </data>
+  <data name="ConfirmedActivatedCu" xml:space="preserve">
+    <value>Θα τα πούμε σύντομα @ {0}</value>
+  </data>
+  <data name="ConfirmedActivatedText" xml:space="preserve">
+    <value>Σύντομα θα λάβετε το σχετικό email. Για περισσότερες πληροφορίες, μη διστάσετε να επικοινωνήσετε μαζί μας.</value>
+  </data>
+  <data name="ConfirmedContent" xml:space="preserve">
+    <value>Αγαπητέ/ή &lt;strong&gt; {0} &lt;/strong&gt;, &lt;br /&gt;&lt;br/&gt; Σας ευχαριστούμε πολύ για την κράτησή σας στο {1}.</value>
+  </data>
+  <data name="ConfirmedContent1" xml:space="preserve">
+    <value>&lt;br/&gt;&lt;br/&gt; Θα σας καλωσορίσουμε στις &lt;strong&gt; {0: dddd, dd / MM / yyyy} &lt;/strong&gt;.</value>
+  </data>
+  <data name="ConfirmedContent11" xml:space="preserve">
+    <value>&lt;br/&gt; &lt;br/&gt;Η κράτησή σας έχει καταγραφεί και θα ενεργοποιηθεί μετά από την πληρωμή σας.</value>
+  </data>
+  <data name="ConfirmedContent2" xml:space="preserve">
+    <value>&lt;br/&gt;&lt;br/&gt; Ένα μήνυμα ηλεκτρονικού ταχυδρομείου έχει σταλεί στο &lt;strong&gt; {0} &lt;/ strong&gt;.</value>
+  </data>
+  <data name="ConfirmedTitle" xml:space="preserve">
+    <value>Επιβεβαίωση !</value>
+  </data>
+  <data name="ConfirmEmailTxt" xml:space="preserve">
+    <value>Δεν θα κοινοποιήσουμε ποτέ το email σας σε κανέναν άλλο.</value>
+  </data>
+  <data name="ConfirmInvalidData" xml:space="preserve">
+    <value>Υπάρχουν λάθη στην καταχώρηση σας. Παρακαλούμε διορθώσετε τα και καταχωρήσετε ξανά.</value>
+  </data>
+  <data name="ConfirmNights" xml:space="preserve">
+    <value>Σύνολο διανυκτερεύσεων</value>
+  </data>
+  <data name="ConfirmPage1Text" xml:space="preserve">
+    <value>Ευχαριστώ πολύ για την κράτηση. Η κράτησή σας έχει ήδη καταγραφεί, αλλά δεν έχει ενεργοποιηθεί ακόμη. Θα ενεργοποιηθεί, μετά την επιβεβαίωση και την πληρωμή σας. Συμπληρώστε τη φόρμα παρακάτω</value>
+  </data>
+  <data name="ConfirmPage1Title" xml:space="preserve">
+    <value>Κράτηση</value>
+  </data>
+  <data name="ConfirmPage2Text" xml:space="preserve">
+    <value>Συμπληρώστε τα ακόλουθα στοιχεία, τα οποία είναι απαραίτητα για την κράτησή σας και την επικοινωνία μας.</value>
+  </data>
+  <data name="ConfirmPage2Title" xml:space="preserve">
+    <value>Στοιχεία</value>
+  </data>
+  <data name="ConfirmPage3Text" xml:space="preserve">
+    <value>Επιλέξτε έναν τρόπο πληρωμής</value>
+  </data>
+  <data name="ConfirmPage3Title" xml:space="preserve">
+    <value>Πληρωμή</value>
+  </data>
+  <data name="ConfirmPwd" xml:space="preserve">
+    <value>Επιβεβαίωση password</value>
+  </data>
+  <data name="ConfirmSeeYou" xml:space="preserve">
+    <value>See_you_soon</value>
+  </data>
+  <data name="ConfirmSeeYouDelay" xml:space="preserve">
+    <value>See_you_soon|10000</value>
+  </data>
+  <data name="ConfirmTotal" xml:space="preserve">
+    <value>συνολικό ποσό σε €</value>
+  </data>
+  <data name="ContactName" xml:space="preserve">
+    <value>ονομα επικοινωνίας *</value>
+  </data>
+  <data name="ContactText" xml:space="preserve">
+    <value>πως να σας αποκαλούμε.. *προαιρετικό</value>
+  </data>
+  <data name="CookiesText" xml:space="preserve">
+    <value>Χρησιμοποιούμε μόνο τα απαραίτητα cookies για την σωστή και γρήγορη λειτουργία της σελίδας, καθώς και cookies τρίτων για στατιστική επισκεψιμότητας. Χρησιμοποιώντας αυτό τον ιστότοπο, αποδέχεστε την χρήση cookies σύμφωνα με όσα καθορίζονται στις σελίδες </value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Δημιουργία</value>
+  </data>
+  <data name="DataChooseOneService" xml:space="preserve">
+    <value>Πρέπει να επιλέξετε τουλάχιστον μία υπηρεσία.</value>
+  </data>
+  <data name="DefaultWelcome" xml:space="preserve">
+    <value>Καλώς ορίσατε, {0}</value>
+  </data>
+  <data name="DefaultWelcomeText" xml:space="preserve">
+    <value>Στους παρακάτω συνδέσμους, θα βρείτε αναλυτική ενημέρωση και χρήσιμα tips για το σπίτι .</value>
+  </data>
+  <data name="DefaultWelcomeTitle" xml:space="preserve">
+    <value>Hi {0}! Click για περισσότερες πληροφορίες για το σπίτι και την διαμονή σας..</value>
+  </data>
+  <data name="DelayedPaymentCard" xml:space="preserve">
+    <value>Η προκαταβολή θα χρεωθεί αμέσως. Το υπόλοιπο ποσό θα χρεωθεί αυτόματα στην κάρτα σας την προγραμματισμένη ημέρα. Με την αποδοχή της μερικής πληρωμής, εξουσιοδοτείτε την είσπραξη του υπολοίπου από την κάρτα σας χωρίς την εκ νέου εξουσιοδότηση σας.</value>
+  </data>
+  <data name="DelayedPaymentTransfer" xml:space="preserve">
+    <value>Η προκαταβολή θα πρέπει να κατατεθεί άμεσα. Για το υπόλοιπο θα λάβετε email υπενθύμισης την προγραμματισμένη ημέρα.</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>Διεύθυνση email</value>
+  </data>
+  <data name="EmailAdvance" xml:space="preserve">
+    <value>&lt;div&gt;Αγαπητέ/ή {0},&lt;br/&gt;Ευχαριστώ για την πληρωμή προκαταβολής. Η κράτηση σας έχει ενεργοποιηθεί. Θα χαρούμε να σας καλωςορίσουμε την : &lt;h4&gt;{1: dddd, dd/MM/yyyy}&lt;br/&gt;&lt;/h4&gt;&lt;p&gt;Σας υπενθυμίζουμε ότι την {2: dddd, dd/MM/yyyy} θα πρέπει να καταβληθεί ή εξόφληση της κράτησης. Αν έχετε πραγματοποιήσει πληρωμή με κάρτα, η συναλλαγή ποσού {3}€ θα γίνει αυτόματα. Σε άλλη περίπτωση, παρακαλώ φροντίστε για την τραπεζική κατάθεση&lt;/p&gt;Εγγραφείτε στο &lt;a href='{4}' &gt;{4}&lt;/a&gt;&lt;p&gt;για να βρείτε χρήσιμες πληροφορίες και προτάσεις για το σπίτι και το νησί. &lt;br/&gt;
+ &lt;/p&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailAdvanceSubject" xml:space="preserve">
+    <value>Επιβεβαίωση @{0}</value>
+  </data>
+  <data name="EmailBalance" xml:space="preserve">
+    <value>&lt;div&gt;Αγαπητέ/ή {0},&lt;br/&gt;Ευχαριστώ για την εξόφληση. Θα χαρούμε να σας καλωςορίσουμε την: &lt;h4&gt;{1: dddd, dd/MM/yyyy}&lt;br/&gt;&lt;/h4&gt;Ο προσωπικός σας λογαριασμός έχει αναβαθμιστεί γι'αυτό κάντε σύνδεση/εγγραφή στο &lt;a href='{2}' &gt;{2}&lt;/a&gt; για να δείτε τα πάντα σχετικά με το σπίτι και το νησί..&lt;br/&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailBalanceLink" xml:space="preserve">
+    <value>&lt;a href='{0}' &gt;{1}&lt;/a&gt;&lt;br/&gt;</value>
+  </data>
+  <data name="EmailBalanceNote" xml:space="preserve">
+    <value>&lt;div&gt;Αγαπητέ/ή  {0},&lt;br/&gt;σας υπενθυμίζουμε ότι απαιτείται πληρωμή για την κράτηση σας. Δεδομένα κράτησης :&lt;h4&gt;Ημέρα άφιξης: {1: dddd, dd/MM/yyyy}&lt;br/&gt;Ημέρα αναχώρησης:  {2: dddd, dd/MM/yyyy}&lt;br/&gt;Ποσό πληρωμής: {3} &amp;euro;&lt;/h4&gt;Παρακαλώ &lt;em&gt; κάνετε κλικ στο ακόλουθο link&lt;/em&gt; για να προχωρήσετε στην πληρωμή  &lt;br/&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailBalanceSubject" xml:space="preserve">
+    <value>Balance @{0}</value>
+  </data>
+  <data name="EmailBookSubject" xml:space="preserve">
+    <value>Η κράτηση σας @{0}</value>
+  </data>
+  <data name="EmailCancelled" xml:space="preserve">
+    <value>Αγαπητέ/ή {0}, &lt;br/&gt; Σας ενημερώνουμε ότι η κράτησή σας ακυρώθηκε. Σε περίπτωση που αλλάξετε γνώμη, μη διστάσετε να επικοινωνήσετε μαζί μας για μια νέα κράτηση @ {1} ή ελέγξτε τη διαθεσιμότητα στη διεύθυνση &lt;a href='{2}'&gt; {2} &lt;/a&gt;</value>
+  </data>
+  <data name="EmailCancelSubject" xml:space="preserve">
+    <value>Ακύρωση κράτησης @{0}</value>
+  </data>
+  <data name="EmailDear" xml:space="preserve">
+    <value>Αγαπητέ/ή </value>
+  </data>
+  <data name="EmailGoodbyeBody" xml:space="preserve">
+    <value>Αγαπητέ/ή {0}. &lt;br/&gt; Σας ευχαριστώ πολύ που περάσατε αυτές τις μέρες μαζί μας. Ελπίζουμε να περάσατε υπέροχα @ {1}. &lt;br/&gt; Θα εκτιμούσαμε τα σχόλιά σας .. &lt;br/&gt; κάντε κλικ στον παρακάτω σύνδεσμο: &lt;a href='{2}'&gt; {3} &lt;/a&gt; &lt;br/&gt; Σας ευχαριστώ εκ των προτέρων, </value>
+  </data>
+  <data name="EmailGoodbyeSubject" xml:space="preserve">
+    <value>Αντίο από {0}</value>
+  </data>
+  <data name="EmailPaymentNote" xml:space="preserve">
+    <value>&lt;div&gt;Αγαπητέ {0},&lt;br/&gt;σας υπενθυμίζουμε ότι η πληρωμή για την κράτησή σας πρέπει να κατατεθεί. Δεδομένα κράτησης :&lt;h4&gt;Ημερομηνία άφιξης: {1:  dddd, dd/MM/yyyy }&lt;br/&gt;Ημερομηνία αναχώρησης: {2:  dddd, dd/MM/yyyy }&lt;br/&gt;Ποσό κατάθεσης: {3} &amp;euro;&lt;/h4&gt;Παρακαλώ &lt;em&gt; απαντήστε σε αυτήν τη διεύθυνση ηλεκτρονικού ταχυδρομείου&lt;/em&gt; για περισσότερες πληροφορίες ή προχωρήστε στην πληρωμή &lt;br/&gt;&lt;h4&gt;Δεδομένα τραπεζικής μεταφοράς :&lt;/h4&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailPaymentSubject" xml:space="preserve">
+    <value>Ευγενική υπενθύμιση από {0}</value>
+  </data>
+  <data name="EmailRegards" xml:space="preserve">
+    <value>Φιλικά,</value>
+  </data>
+  <data name="EmailRequest" xml:space="preserve">
+    <value>&lt;div&gt;Αγαπητέ/ή  {0},&lt;br/&gt;Ευχαριστώ για την κράτηση σας. Εχει ήδη καταγραφεί και θα ενεργοποιηθεί μετά από την πληρωμή. Στοιχεία κράτησης :&lt;h4&gt;Ημέρα άφιξης: {1: dddd, dd/MM/yyyy}&lt;br/&gt;Ημέρα αναχώρησης:  {2: dddd, dd/MM/yyyy}&lt;br/&gt;Συνολικό ποσό: {3} &amp;euro;&lt;/h4&gt;Παρακαλώ &lt;em&gt; απαντήστε σε αυτό το email&lt;/em&gt; για περαιτέρω πληροφόρηση, ή προχωρήστε σε πληρωμή &lt;br/&gt;&lt;h4&gt;Στοιχεία κατάθεσης :&lt;/h4&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailRequestRecurring" xml:space="preserve">
+    <value>&lt;div&gt;Αγαπητέ/ή  {0},&lt;br/&gt;Ευχαριστώ για την κράτηση σας. Εχει ήδη καταγραφεί και θα ενεργοποιηθεί μετά από την πληρωμή. Στοιχεία κράτησης :&lt;h4&gt;Ημέρα άφιξης: {1: dddd, dd/MM/yyyy}&lt;br/&gt;Ημέρα αναχώρησης:  {2: dddd, dd/MM/yyyy}&lt;br/&gt;Συνολικό ποσό: {3} &amp;euro;&lt;/h4&gt;&lt;p&gt; Ποσό άμεσης κατάθεσης : {4} &amp;euro;&lt;/p&gt;Παρακαλώ &lt;em&gt; απαντήστε σε αυτό το email&lt;/em&gt; για περαιτέρω πληροφόρηση, ή προχωρήστε σε πληρωμή &lt;br/&gt;&lt;h4&gt;Στοιχεία κατάθεσης :&lt;/h4&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailServiceBankTransfer" xml:space="preserve">
+    <value>&lt;div&gt;Αγαπητέ {0},&lt;br/&gt; Η κράτησή σας για την υπηρεσία έχει ήδη καταγραφεί. Θα ενεργοποιηθεί, μετά την πληρωμή. Δεδομένα κράτησης :&lt;h4&gt; Ημερομηνία: {1: ddd, dd/MM/yyyy&lt;br/&gt;Συνολικό ποσό: {2} &amp;euro;&lt;/h4&gt;Απαντήστε &lt;em&gt; σε αυτήν τη διεύθυνση ηλεκτρονικού ταχυδρομείου&lt;/em&gt; για περισσότερες πληροφορίες ή προχωρήστε στην πληρωμή &lt;br/&gt;&lt;h4&gt;Δεδομένα τραπεζικής μεταφοράς :&lt;/h4&gt;&lt;/div&gt;</value>
+  </data>
+  <data name="EmailServiceTransfer" xml:space="preserve">
+    <value>Οι επιλογές σας έχουν καταχωρηθεί και θα ενεργοποιηθούν μετά την πληρωμή</value>
+  </data>
+  <data name="EmailValidation" xml:space="preserve">
+    <value>Πρέπει να εισάγετε ένα έγκυρο email</value>
+  </data>
+  <data name="EmailWelcomeBody" xml:space="preserve">
+    <value>Αγαπητέ/ή {0} καλώς ορίσατε! &lt;br/&gt; Βρείτε στον παρακάτω σύνδεσμο χρήσιμες συμβουλές και οδηγίες σχετικά με τη διαμονή σας @ {1}. &lt;br/&gt; &lt;a href='{2}'&gt; Πληροφορίες σπιτιού &lt;/a&gt;</value>
+  </data>
+  <data name="EmailWelcomeSubject" xml:space="preserve">
+    <value>{0}. Συμβουλές και πληροφορίες για το σπίτι</value>
+  </data>
+  <data name="EvaHi" xml:space="preserve">
+    <value>Γειά ! Είμαι η Εύα !</value>
+  </data>
+  <data name="GuestReviews" xml:space="preserve">
+    <value>Είπαν για εμάς..</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Αρχική</value>
+  </data>
+  <data name="HomeOffersClose" xml:space="preserve">
+    <value>Κλείσε</value>
+  </data>
+  <data name="HomeOffersGo" xml:space="preserve">
+    <value>Δείξε μου</value>
+  </data>
+  <data name="HomeOffersText" xml:space="preserve">
+    <value>Υπάρχουν διαθέσιμες προσφορές ! Βρείτε τις κάνοντας κλικ στο πιο κάτω κουμπί.</value>
+  </data>
+  <data name="HomeOffersTitle" xml:space="preserve">
+    <value>Προσφορές</value>
+  </data>
+  <data name="IncludingTax" xml:space="preserve">
+    <value>με όλους τους φόρους</value>
+  </data>
+  <data name="Informed" xml:space="preserve">
+    <value>Ελαβα γνώση</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>el</value>
+  </data>
+  <data name="LanguageMessage" xml:space="preserve">
+    <value>Αυτήν τη στιγμή χρησιμοποιείτε "{0}". &lt;br/&gt;Εάν η γλώσσα που προτιμάτε είναι "{1}", αλλάξτε την τώρα.</value>
+  </data>
+  <data name="Less" xml:space="preserve">
+    <value>Λιγότερα</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Σύνδεση</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Διαχείριση.</value>
+  </data>
+  <data name="ManageChangePwd1" xml:space="preserve">
+    <value>Φόρμα αλλαγής κωδικού πρόσβασης</value>
+  </data>
+  <data name="ManageChangePwdTitle" xml:space="preserve">
+    <value>Άλλαξε κωδικό</value>
+  </data>
+  <data name="ManageControlIndex1" xml:space="preserve">
+    <value>Ο κωδικός σας έχει αλλάξει.</value>
+  </data>
+  <data name="ManageControlIndex2" xml:space="preserve">
+    <value>Ο κωδικός πρόσβασής σας έχει οριστεί.</value>
+  </data>
+  <data name="ManageControlIndex3" xml:space="preserve">
+    <value>Ο πάροχος ελέγχου ταυτότητας δύο παραγόντων έχει οριστεί.</value>
+  </data>
+  <data name="ManageControlIndex4" xml:space="preserve">
+    <value>Παρουσιάστηκε σφάλμα.</value>
+  </data>
+  <data name="ManageControlIndex5" xml:space="preserve">
+    <value>Ο αριθμός τηλεφώνου σας προστέθηκε.</value>
+  </data>
+  <data name="ManageControlIndex6" xml:space="preserve">
+    <value>Ο αριθμός τηλεφώνου σας καταργήθηκε.</value>
+  </data>
+  <data name="ManageControlManLog1" xml:space="preserve">
+    <value>Η εξωτερική σύνδεση καταργήθηκε.</value>
+  </data>
+  <data name="ManageControlManLog2" xml:space="preserve">
+    <value>Παρουσιάστηκε σφάλμα.</value>
+  </data>
+  <data name="ManageControlVerifyPhone" xml:space="preserve">
+    <value>Αποτυχία επαλήθευσης τηλεφώνου</value>
+  </data>
+  <data name="ManageIndex1" xml:space="preserve">
+    <value>Αλλάξτε τις ρυθμίσεις του λογαριασμού σας</value>
+  </data>
+  <data name="ManageIndex2" xml:space="preserve">
+    <value>Αλλάξτε τον κωδικό σας</value>
+  </data>
+  <data name="ManageIndexTitle" xml:space="preserve">
+    <value>Διαχείριση.</value>
+  </data>
+  <data name="ManageLogin1" xml:space="preserve">
+    <value>Εγγεγραμμένα στοιχεία σύνδεσης</value>
+  </data>
+  <data name="ManageLogin2" xml:space="preserve">
+    <value>Καταργήστε αυτήν τη {0} σύνδεση από τον λογαριασμό σας</value>
+  </data>
+  <data name="ManageLogin3" xml:space="preserve">
+    <value>Συνδεθείτε χρησιμοποιώντας τον λογαριασμό σας {0}</value>
+  </data>
+  <data name="ManageLoginTitle" xml:space="preserve">
+    <value>Διαχειριστείτε τις εξωτερικές συνδέσεις σας</value>
+  </data>
+  <data name="ManagePhone1" xml:space="preserve">
+    <value>Προσθέστε έναν αριθμό τηλεφώνου</value>
+  </data>
+  <data name="ManagePhoneTitle" xml:space="preserve">
+    <value>Τηλεφωνικό νούμερο</value>
+  </data>
+  <data name="ManageSetPwd1" xml:space="preserve">
+    <value>Δεν έχετε τοπικό όνομα χρήστη / κωδικό πρόσβασης για αυτόν τον ιστότοπο. Προσθέστε έναν τοπικό λογαριασμό ώστε να μπορείτε να συνδεθείτε χωρίς εξωτερική σύνδεση.</value>
+  </data>
+  <data name="ManageSetPwd2" xml:space="preserve">
+    <value>Δημιουργία τοπικής σύνδεσης</value>
+  </data>
+  <data name="ManageSetPwdTitle" xml:space="preserve">
+    <value>Δημιούργησε κωδικό</value>
+  </data>
+  <data name="ManageVerify1" xml:space="preserve">
+    <value>Εισάγετε τον κωδικό επαλήθευσης</value>
+  </data>
+  <data name="ManageVerifyTitle" xml:space="preserve">
+    <value>Επαληθεύστε τον αριθμό τηλεφώνου</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Μήνυμα</value>
+  </data>
+  <data name="MetaDescription" xml:space="preserve">
+    <value>Πολυτελής βίλα με πισίνα και μεγάλο κήπο στη Ρόδο.  Στις παρυφές του δάσους με θέα τον κόλπο της Ιξιάς. Αναίσεις και εξοπλισμός υψηλών απαιτήσεων.</value>
+  </data>
+  <data name="MetaKeywords" xml:space="preserve">
+    <value>Rhodes, Ixian ,Hilltop, Villa, booking , luxury villa, house, accomodation, vacations, private pool, hotel, rental, airbnb, guesthouse, σπίτι,  βίλα, βίλλα ,  ενοικιαζόμενα, διαμονή, Ρόδος , μεγάλο σπίτι, ιδιωτική πισίνα,  great view</value>
+  </data>
+  <data name="MetaOgDesciption" xml:space="preserve">
+    <value>Πολυτελής βίλα με πισίνα στη Ρόδο.  Στις παρυφές του δάσους με θέα τον κόλπο της Ιξιάς. Μεγάλος κήπος για στιγμές χαλάρωσης. Με όλες τις αναίσεις και πλήρη εξοπλισμό</value>
+  </data>
+  <data name="MetaOgImage" xml:space="preserve">
+    <value>https://rhodeshilltopvilla.gr/img/122/HOUSE3.jpg</value>
+  </data>
+  <data name="MetaOgTitle" xml:space="preserve">
+    <value>πολυτελής βίλα με πισίνα στην Ρόδο</value>
+  </data>
+  <data name="MetaUrl" xml:space="preserve">
+    <value>https://rhodeshilltopvilla.gr/</value>
+  </data>
+  <data name="MoreAbout" xml:space="preserve">
+    <value>περισσότερα ..</value>
+  </data>
+  <data name="MyAccount" xml:space="preserve">
+    <value>Ο λογαριασμός μου</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Ονομα</value>
+  </data>
+  <data name="NewPwd" xml:space="preserve">
+    <value>Νέο password</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Σημείωση:</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>Εντάξει</value>
+  </data>
+  <data name="OtherRentals" xml:space="preserve">
+    <value>άλλα καταλύματα μας</value>
+  </data>
+  <data name="PasswordValidation" xml:space="preserve">
+    <value>Πρέπει να καθορίσετε έναν κωδικό πρόσβασης.</value>
+  </data>
+  <data name="PaymentAmount" xml:space="preserve">
+    <value>Ποσό πληρωμής</value>
+  </data>
+  <data name="PaymentBank" xml:space="preserve">
+    <value>κατάθεση Τραπέζης</value>
+  </data>
+  <data name="PaymentBankText" xml:space="preserve">
+    <value>μετά την επιβεβαίωση θα λάβετε email με τον λογαριασμό Τραπέζης για κατάθεση</value>
+  </data>
+  <data name="PaymentCard" xml:space="preserve">
+    <value>Κάρτα</value>
+  </data>
+  <data name="PaymentChoose" xml:space="preserve">
+    <value>Επιλέξτε πληρωμή</value>
+  </data>
+  <data name="PaymentDate" xml:space="preserve">
+    <value>Ημερομηνία πληρωμής</value>
+  </data>
+  <data name="PaymentTerms" xml:space="preserve">
+    <value>&lt;h3&gt;Κρατήσεις - πληρωμές&lt;/h3&gt;
+&lt;p&gt;Οι πληροφορίες τιμολόγησης που παρέχονται από το σύστημα μας είναι τελικές και συμπεριλαμβάνουν όλους τους φόρους και τις νόμιμες επιβαρύνσεις.&lt;br /&gt;
+Το {0} διαθέτει ασφαλές σύστημα πληρωμών. Δεχόμαστε κάρτες Visa, MasterCard και American Express σε ασφαλή τόπο της Viva payments , πληρωμή μέσω PayPal καθώς και πληρωμή μέσω τραπεζικού λογαριασμού.&lt;/p&gt;
+&lt;h3&gt;Αλλαγή / ακύρωση / υπαναχώρηση&lt;/h3&gt;
+&lt;p&gt;Αλλαγές επιτρέπονται μέχρι 21 ημέρες πριν την ημερομηνία άφιξης&lt;/p&gt;
+&lt;ul&gt;
+	&lt;li&gt;Σε περίπτωση ακύρωσης εντός 21 ημερών η περισσότερων πριν την άφιξη, δεν υπάρχει χρέωση και η προπληρωμή επιστρέφεται.&lt;/li&gt;
+	&lt;li&gt;Εαν η ακύρωση κράτησης γίνει σε διάστημα μικρότερο των 21 ημερών και μέχρι 10 ημέρες από την ημερομηνία άφιξης, επιστέφεται μόνο το 50% του κόστους διαμονής.&lt;/li&gt;
+	&lt;li&gt;Για ακυρώσεις από 1-10 ημέρες πριν την προγραμματισμένη άφιξη όπως και για περιπτώσεις μη εμφάνισης, πρόωρης αναχώρησης ή καθυστερημένης άφιξης, χρεώνεται το 100% της συνολικής αξίας της κράτησης, όπως ήταν προγραμματισμένη και το κατάλυμα επιφυλάσσεται παντός νομίμου δικαιώματος του.&lt;/li&gt;
+	&lt;li&gt;Σε περίπτωση ειδικής προσφοράς, δεν προβλέπεται επιστροφή χρημάτων.&lt;/li&gt;
+	&lt;li&gt;&lt;u&gt;Σε κάθε περίπτωση από το ποσό επιστροφής αφαιρούνται τυχόν τραπεζικά έξοδα, προμήθειες πιστωτικών καρτών κ.λπ.&lt;/u&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Περιορισμοί&lt;/h3&gt;
+&lt;ul&gt;
+	&lt;li&gt;Ελάχιστη διαμονή :{1} διανυκτερεύσεις&lt;/li&gt;
+	&lt;li&gt;Για την επιβεβαίωση της κράτησή σας, απαιτείται προεξόφληση του συνολικού κόστους διαμονής.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Διαδικασία&lt;/h3&gt;
+&lt;p&gt;Μόλις ολοκληρωθεί η κράτηση σας, θα λάβετε με email ένα μήνυμα επιβεβαίωσης..&lt;br /&gt;
+Εάν δεν έχετε λάβει email επιβεβαίωσης της κράτησής σας, πιθανόν να έχετε γράψει την ηλεκτρονική διεύθυνσή σας λάθος. Παρακαλούμε ελέγξτε ξανά τη διεύθυνση του email σας, πριν ολοκληρώσετε την κράτησή σας. Επίσης, σε μερικές περιπτώσεις το email επιβεβαίωσης μπορεί να καταλήξει στον φάκελο με τα spam. Εάν δεν λάβετε επιβεβαίωση, παρακαλούμε επικοινωνήστε μαζί μας.&lt;/p&gt;</value>
+  </data>
+  <data name="PendingAmount" xml:space="preserve">
+    <value>Ποσό σε εκκρεμότητα για πληρωμή</value>
+  </data>
+  <data name="PersonExceed" xml:space="preserve">
+    <value>Ο αριθμός πρέπει να είναι μεγαλύτερος από τον αριθμό των παιδιών.</value>
+  </data>
+  <data name="Persons" xml:space="preserve">
+    <value>Ατομα συνολικά</value>
+  </data>
+  <data name="PrivacyPolicy" xml:space="preserve">
+    <value>πολιτική απορρήτου</value>
+  </data>
+  <data name="PrivacyPolicyText" xml:space="preserve">
+    <value>&lt;div&gt; &lt;h3&gt; Πολιτική Απορρήτου &lt;/h3&gt; &lt;hr /&gt; Η επιχείρηση με την επωνυμία «ΠΑΝΤΕΛΑΙΟΣ Ζ.&amp; ΣΙΑ ΟΕ» (εφεξής «Επιχείρηση»), που εδρεύει στην Ρόδο, Πρωτογένους Ιάλυσος, ως ιδιοκτήτρια του παρόντος διαδικτυακού τόπου {0}  (εφεξής η «ιστοσελίδα») θα ήθελε να ενημερώσει τους επισκέπτες/χρήστες/μέλη της (εφεξής: «Χρήστες») αναφορικά με το είδος και το σύνολο των πληροφοριών που τυχόν συλλέγει και επεξεργάζεται ως Υπεύθυνος Επεξεργασίας Προσωπικών Δεδομένων κατά την επίσκεψη και περιήγησή τους στον παρόντα Διαδικτυακό Τόπο και να τους διαβεβαιώσει ότι τυχόν επεξεργασία των προσωπικών τους δεδομένων γίνεται με γνώμονα πάντα το συμφέρον των χρηστών, τηρουμένων των αρχών της νομιμότητας, διαφάνειας, ακρίβειας, διαθεσιμότητας και ακεραιότητας σε όλες τις εκφάνσεις της, καθώς και ότι εναρμονιζόμενη πλήρως με τον Ευρωπαϊκό Κανονισμό Προστασίας Προσωπικών Δεδομένων (εφεξής «GDPR») εφαρμόζει τα Κατάλληλα Τεχνικά και Οργανωτικά Μέτρα (Κ.Τ.Ο.Μ.) για να προστατεύσει τα προσωπικά σας δεδομένα και να διασφαλίσει την ιδιωτικότητά σας, γεγονός ύψιστης σημασίας και προτεραιότητας για αυτήν. &lt;br /&gt;&lt;br /&gt;  Προσωπικά Δεδομένα είναι κάθε πληροφορία που αφορά ταυτοποιημένο ή ταυτοποιήσιμο φυσικό πρόσωπο («υποκείμενο των δεδομένων»). Το ταυτοποιήσιμο φυσικό πρόσωπο είναι εκείνο του οποίου η ταυτότητα μπορεί να εξακριβωθεί, άμεσα ή έμμεσα, ιδίως μέσω αναφοράς σε αναγνωριστικό στοιχείο ταυτότητας, όπως όνομα, αριθμό ταυτότητας, δεδομένα θέσης, επιγραμμικό αναγνωριστικό ταυτότητας ή ένας ή περισσότεροι παράγοντες που προσιδιάζουν στην σωματική, φυσιολογική, γενετική, ψυχολογική, οικονομική, πολιτιστική ή κοινωνική ταυτότητα του εν λόγω φυσικού προσώπου. &lt;br /&gt;&lt;br /&gt; Επεξεργασία Προσωπικών Δεδομένων είναι κάθε πράξη ή σειρά πράξεων που πραγματοποιείται με ή χωρίς την χρήση αυτοματοποιημένων μέσων, σε δεδομένα προσωπικού χαρακτήρα ή σε σύνολα δεδομένων προσωπικού χαρακτήρα, όπως η συλλογή, η καταχώριση, η οργάνωση, η διάρθρωση, η αποθήκευση, η προσαρμογή ή η μεταβολή, η ανάκτηση, η αναζήτηση πληροφοριών, η χρήση, η κοινολόγηση με διαβίβαση, η διάδοση ή κάθε άλλης μορφής διάθεση, η συσχέτιση ή ο συνδυασμός, ο περιορισμός, η διαγραφή ή η καταστροφή. &lt;br /&gt;&lt;br /&gt; &lt;strong&gt; 1. Επεξεργασία δεδομένων προσωπικού χαρακτήρα στην ιστοσελίδα &lt;/strong&gt;    &lt;br /&gt; 1.1 Κατηγορίες δεδομένων προσωπικού χαρακτήρα    &lt;br /&gt; Κατά την επίσκεψή σας στην ιστοσελίδα η "Επιχείρηση" ενδέχεται να επεξεργάζεται: (α) Τα δεδομένα που εσείς έχετε εισαγάγει για την εγγραφή στην ιστοσελίδα και στις προσφερόμενες υπηρεσίες (όνομα χρήστη, password για εισαγωγή στην σελίδα, ονοματεπώνυμο, τηλέφωνο επικοινωνίας, διεύθυνση ηλεκτρονικού ταχυδρομείου, περιεχόμενο επικοινωνίας). Για επιπλέον προστασία των δεδομένων σας, τα password υπόκεινται σε ασφαλή κρυπτογράφηση (TLS) και καταχωρούνται με αυτήν την μορφή. , (β) Προσωπικά δεδομένα που αυτόματα συλλέγονται κατά την περιήγησή σας (IP διεύθυνση, τύπος συσκευής, πρόγραμμα περιήγησης, ιστοσελίδα ανακατεύθυνσης, ιστοσελίδες της εταιρείας τις οποίες επισκεφθήκατε, την ημερομηνία και την ώρα της επίσκεψης). &lt;br /&gt; 1.2 Σκοποί επεξεργασίας    &lt;br /&gt; Η επεξεργασία των προσωπικών δεδομένων γίνεται για τους εξής σκοπούς: (α) Την θεμελίωση οποιασδήποτε νόμιμης νομικής αξίωσης ή υπεράσπισης της "Επιχείρηση" έναντι προσπάθειας απάτης, ενδεχόμενης κυβερνοεπίθεσης ή άλλης παράνομης δραστηριότητας. (β) Τη δημιουργία ανωνυμοποιημένων στατιστικών για την επισκεψιμότητα και προσβασιμότητα της κεντρικής ιστοσελίδας, καθώς και των μετέπειτα σελίδων, ώστε να προβαίνουμε στις απαραίτητες ενέργειες βελτίωσής τους με σκοπό την περαιτέρω βελτίωση της εμπειρίας περιήγησής σας. &lt;br /&gt; 1.3 Νομικές βάσεις επεξεργασίας    &lt;br /&gt; H επεξεργασία των δεδομένων προσωπικού χαρακτήρα είναι απαραίτητη για την εκπλήρωση των προαναφερθέντων σκοπών. Εκτός αν ορίζεται διαφορετικά κατά την συλλογή των δεδομένων προσωπικού χαρακτήρα, η νομική βάση για την επεξεργασία τους είναι μία από τις ακόλουθες: (α) η επεξεργασία είναι απαραίτητη για την εκτέλεση της συμβατικής σχέσης με εσάς, (β) η επεξεργασία είναι απαραίτητη για τους σκοπούς των έννομων συμφερόντων που επιδιώκει η "Επιχείρηση", (γ) έχει δοθεί η ρητή συγκατάθεσή σας για την επεξεργασία δεδομένων προσωπικού χαρακτήρα. &lt;br /&gt; 1.4 Αποδέκτες και διαβιβάσεις    &lt;br /&gt; (α) Η Επιχείρηση, δεν δημοσιοποιεί, ούτε διαβιβάζει τα προσωπικά δεδομένα σε καμία τρίτη επιχείρηση. Τα δεδομένα προορίζονατι αποκλειστικά για την επικοινωνία μαζί σας κατά το διάστημα της διαμονής σας και για τυχόν μελοντική επικοινωνία. (β) Τρίτες εταιρείες πληροφορικής δεν διαχειρίζονται την ιστοσελίδα μας. &lt;br /&gt; 1.5 Πολιτική cookies Τα cookies είναι μικρά αρχεία κειμένου που αποθηκεύονται στον υπολογιστή ή την κινητή συσκευή σας όταν επισκέπτεστε μία ιστοσελίδα. Χρησιμοποιούμε τον όρο "cookies" ως έναν συγκεντρωτικό όρο για να περιγράψουμε τεχνικές. Τα cookies χρησιμοποιούνται κατά κύριο λόγο για να εξασφαλιστεί ότι η επίσκεψή σας στην {0} είναι όσο το δυνατόν πιο εύχρηστη, καθώς και για στατιστικά στοιχεία επισκεψιμότητας της ιστοσελίδας. &lt;br /&gt;&lt;u&gt;Δεν χρησιμοποιούμε κανενός είδους cookies που εμπλέκονται σε διαφημιστικούς σκοπούς δικούς μας ή τρίτων.&lt;/u&gt; &lt;br /&gt;&lt;br /&gt; &lt;strong&gt; 3. Χρόνος Τήρησης Δεδομένων &lt;/strong&gt; Η "Επιχείρηση" θα τηρεί τα προσωπικά σας δεδομένα για όσο διάστημα απαιτείται για την εκπλήρωση των σκοπών που περιγράφονται στην παρούσα πολιτική, εκτός εάν η ισχύουσα νομοθεσία επιτάσσει ή επιτρέπει μεγαλύτερο χρονικό διάστημα. Τα κριτήρια που διέπουν τον καθορισμό του χρόνου τήρησης των δεδομένων περιλαμβάνουν τα εξής: (α) όσο απαιτείται προκειμένου να βρίσκεται η Εταιρεία σε συμμόρφωση με νόμιμη υποχρέωση που την βαρύνει, (β) όσο απαιτείται ενόψει της νομικής θέσης που βρίσκεται η Εταιρεία (όπως υπεράσπιση δικαιωμάτων ενώπιον δικαστηρίων, έλεγχοι ρυθμιστικών αρχών κ.λπ.). &lt;br /&gt;&lt;br /&gt; &lt;strong&gt; 4. Τεχνικά και οργανωτικά μέτρα. &lt;/strong&gt; Η "Επιχείρηση" εφαρμόζει αποτελεσματικά, τόσο κατά τη στιγμή του καθορισμού των μέσων επεξεργασίας, όσο και κατά τη στιγμή της επεξεργασίας, κατάλληλα τεχνικά και οργανωτικά μέτρα, όπως η ψευδωνυμοποίηση, σχεδιασμένα για την εφαρμογή αρχών προστασίας των δεδομένων, όπως η ελαχιστοποίηση των δεδομένων, και την ενσωμάτωση των απαραίτητων εγγυήσεων στην επεξεργασία αυτή κατά τρόπο ώστε να πληρούνται οι απαιτήσεις της ισχύουσας νομοθεσίας και να προστατεύονται τα δικαιώματα των φυσικών προσώπων. &lt;br /&gt;&lt;br /&gt; &lt;strong&gt; 5. Δικαίωμα ανάκλησης της συγκατάθεσης &lt;/strong&gt; Σε περίπτωση που δηλώσατε την συγκατάθεσή σας για την επεξεργασία συγκεκριμένων δεδομένων προσωπικού χαρακτήρα από την Εταιρεία, έχετε το δικαίωμα να ανακαλέσετε την συγκατάθεση αυτή ανά πάσα στιγμή, με μελλοντική ισχύ. Η ανάκληση της συγκατάθεσης δεν επηρεάζει τη νομιμότητα της επεξεργασίας που βασίστηκε στη συγκατάθεση προτού αυτή ανακληθεί. Σε περίπτωση ανάκλησης της συγκατάθεσης, η Εταιρεία δύναται να επεξεργάζεται περαιτέρω τα δεδομένα προσωπικού χαρακτήρα, μόνο σε περιπτώσεις που υφίσταται άλλος νόμιμος νομικός λόγος για την επεξεργασία. &lt;br /&gt;&lt;br /&gt; &lt;strong&gt; 6. Δικαιώματα υποκειμένου &lt;/strong&gt; Υπό την ισχύουσα νομοθεσία περί προστασίας των δεδομένων προσωπικού χαρακτήρα και εφόσον πληρούνται οι σχετικές νόμιμες προϋποθέσεις έχετε τα ακόλουθα δικαιώματα: &lt;br /&gt; 6.1  Δικαίωμα πρόσβασης Έχετε δικαίωμα να ενημερωθείτε εάν η Εταιρεία επεξεργάζεται δεδομένα σας, να έχετε πρόσβαση στα δεδομένα αυτά και να λάβετε συμπληρωματικές πληροφορίες σχετικά με την επεξεργασία τους. &lt;br /&gt; 6.2 Δικαίωμα διόρθωσης Έχετε δικαίωμα να αιτηθείτε την επικαιροποίηση, διόρθωση και συμπλήρωση των προσωπικών σας δεδομένων. &lt;br /&gt; 6.3 Δικαίωμα διαγραφής Έχετε δικαίωμα να υποβάλετε αίτημα διαγραφής των προσωπικών σας δεδομένων, το οποίο θα ικανοποιείται, υπό την προϋπόθεση ότι δεν συντρέχει άλλη νομική βάση επεξεργασίας (όπως ενδεικτικά υποχρέωση επεξεργασίας προσωπικών δεδομένων που επιβάλλεται από το νόμο, και ιδίως απολύτως αναγκαία επεξεργασία για την ενημέρωση του αναγνωστικού κοινού). &lt;br /&gt; 6.4 Δικαίωμα περιορισμού της επεξεργασίας Έχετε δικαίωμα να ζητήσετε τον περιορισμό της επεξεργασίας των προσωπικών σας δεδομένων στις ακόλουθες περιπτώσεις: (α) όταν αμφισβητείτε την ακρίβεια των προσωπικών δεδομένων και μέχρι να γίνει επαλήθευση, (β) όταν αντιτίθεστε στη διαγραφή προσωπικών δεδομένων και ζητάτε αντί διαγραφής τον περιορισμό χρήσης αυτών, (γ) όταν τα προσωπικά δεδομένα δεν χρειάζονται για τους σκοπούς επεξεργασίας, πλην όμως σας είναι απαραίτητα για την θεμελίωση, άσκηση, υποστήριξη νομικών αξιώσεων, και (δ) όταν εναντιώνεστε στην επεξεργασία και μέχρι να γίνει επαλήθευση ότι υπάρχουν νόμιμοι λόγοι που μας αφορούν και υπερισχύουν των λόγων για τους οποίους εναντιώνεστεστην επεξεργασία. &lt;br /&gt; 6.5 Δικαίωμα εναντίωσης στην επεξεργασία Έχετε δικαίωμα να εναντιωθείτε ανά πάσα στιγμή στην επεξεργασία των προσωπικών σας δεδομένων όταν αυτή βασίζεται στην νομική βάση του άρθρου 6 παρ. 1 περ. ε ή στ του Γενικού Κανονισμού, η οποία θα ικανοποιηθεί, εκτός εάν η Εταιρεία καταδείξει επιτακτικούς και νόμιμους λόγους για την επεξεργασία τους. &lt;br /&gt; 6.6 Δικαίωμα εναντίωσης σε λήψη απόφασης βάσει αυτοματοποιημένης επεξεργασίας Έχετε το δικαίωμα να αιτηθείτε την εξαίρεσή σας από την λήψη αποφάσεων που βασίζεται σε αυτοματοποιημένη επεξεργασία, συμπεριλαμβανομένης της κατάρτισης προφίλ. &lt;br /&gt;&lt;br /&gt; &lt;strong&gt; 7. Υπεύθυνος Επεξεργασίας Προσωπικών Δεδομένων &lt;/strong&gt; Υπεύθυνος Επεξεργασίας είναι η «ΠΑΝΤΕΛΑΙΟΣ Ζ.&amp; ΣΙΑ ΟΕ», με έδρα την  Ιάλυσο, Ρόδος 85101 &lt;br /&gt;&lt;br /&gt; Η "Επιχείρηση" παρέχει υποστήριξη προς όλες τις ερωτήσεις, σχόλια, προβληματισμούς ή καταγγελίες που σχετίζονται με την προστασία δεδομένων προσωπικού χαρακτήρα ή σε περίπτωση που επιθυμείτε να ασκήσετε οποιοδήποτε δικαίωμα σχετικά με την προστασία των προσωπικών δεδομένων σας. Η επικοινωνία με τον Υπεύθυνο Προστασίας Προσωπικών Δεδομένων μπορεί να πραγματοποιηθεί μέσω email στη διεύθυνση &lt;a href="mailto:{1}" &gt;{1}&lt;/a&gt; ή ταχυδρομικά στη διεύθυνση: &lt;br /&gt;&lt;br /&gt; ΠΑΝΤΕΛΑΙΟΣ Ζ.&amp; ΣΙΑ ΟΕ &lt;br /&gt; Πρωτογένους , Ιάλυσος, Ρόδος  85101 &lt;br /&gt;&lt;br /&gt; &lt;strong&gt; 8. Δικαίωμα προσφυγής στην Αρχή &lt;/strong&gt; Αρμόδια αρχή είναι η Ελληνική Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα. Έχετε το δικαίωμα να προσφύγετε στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα για ζητήματα που αφορούν την επεξεργασία προσωπικών σας δεδομένων. Θα πρέπει να έχει προηγηθεί προσπάθεια εκ μέρους σας να ασκήσετε τα δικαιώματά σας στον υπεύθυνο επεξεργασίας, πριν προσφύγετε στην αρμόδια Αρχή. Για την αρμοδιότητα της Αρχής και τον τρόπο υποβολής καταγγελίας, μπορείτε να επισκεφθείτε την ιστοσελίδα της ( www.dpa.gr  &gt; Τα δικαιώματά μου &gt; Υποβολή καταγγελίας), όπου υπάρχουν αναλυτικές πληροφορίες. Η Επιχείρηση επιφυλάσσεται ρητά των δικαιωμάτων της. &lt;/div&gt;</value>
+  </data>
+  <data name="PwdResetToken" xml:space="preserve">
+    <value>Διακριτικό επαναφοράς password.</value>
+  </data>
+  <data name="ReccuringPaymentText" xml:space="preserve">
+    <value>Προς διευκόλυνση σας, προσφέρουμε τμηματική πληρωμή, ως ακολούθως :</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Εγγραφή</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Θυμήσου με</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+  </data>
+  <data name="RepeaterFormChange" xml:space="preserve">
+    <value>Νέα στοιχεία</value>
+  </data>
+  <data name="RepeaterFormOk" xml:space="preserve">
+    <value>Ιδια στοιχεία</value>
+  </data>
+  <data name="RepeaterFormText" xml:space="preserve">
+    <value>Είναι μεγάλη χαρά μας να σας έχουμε πάλι στο {0} ! Θα είμαστε στη διάθεση σας για να περάσετε υπέροχα ξανά..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4em;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; Η κράτηση θα γίνει στα υπάρχοντα στοιχεία  : &lt;br/&gt;</value>
+  </data>
+  <data name="RepeaterFormText1" xml:space="preserve">
+    <value>&lt;hr/&gt;&lt;i&gt;Αν επιθυμείτε αυτή η κράτηση να γίνει σε νέα στοιχεία, κάντε κλίκ στο  &lt;span style='color:purple'&gt;Νέα στοιχεία&lt;/span&gt;.&lt;/i&gt;</value>
+  </data>
+  <data name="RepeaterFormTitle" xml:space="preserve">
+    <value>Καλώς ξαναήρθατε, {0} !</value>
+  </data>
+  <data name="ReservationData" xml:space="preserve">
+    <value>Τα δεδομένα της κράτησής σας</value>
+  </data>
+  <data name="ReservationPolicy" xml:space="preserve">
+    <value>Πολιτική κρατήσεων</value>
+  </data>
+  <data name="ReservationPolicyAware" xml:space="preserve">
+    <value>Εχω διαβάσει την &lt;a class="" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="head-name"&gt; {0}&lt;/a&gt;</value>
+  </data>
+  <data name="ReservationText10" xml:space="preserve">
+    <value>Σε κάθε περίπτωση από το ποσό επιστροφής αφαιρούνται τυχόν τραπεζικά έξοδα, προμήθειες πιστωτικών καρτών κ.λπ.</value>
+  </data>
+  <data name="ReservationText4" xml:space="preserve">
+    <value>Αλλαγή / ακύρωση / υπαναχώρηση</value>
+  </data>
+  <data name="ReservationText6" xml:space="preserve">
+    <value>Σε περίπτωση ακύρωσης εντός 21 ημερών η περισσότερων πριν την άφιξη, δεν υπάρχει χρέωση και η προπληρωμή επιστρέφεται.</value>
+  </data>
+  <data name="ReservationText7" xml:space="preserve">
+    <value>Εαν η ακύρωση κράτησης γίνει σε διάστημα μικρότερο των 21 ημερών και μέχρι 10 ημέρες από την ημερομηνία άφιξης, επιστέφεται μόνο το 50% του κόστους διαμονής.</value>
+  </data>
+  <data name="ReservationText8" xml:space="preserve">
+    <value>Για ακυρώσεις από 1-10 ημέρες πριν την προγραμματισμένη άφιξη όπως και για περιπτώσεις μη εμφάνισης, πρόωρης αναχώρησης ή καθυστερημένης άφιξης, χρεώνεται το 100% της συνολικής αξίας της κράτησης, όπως ήταν προγραμματισμένη και το κατάλυμα επιφυλάσσεται παντός νομίμου δικαιώματος του.</value>
+  </data>
+  <data name="ReservationText9" xml:space="preserve">
+    <value>Σε περίπτωση ειδικής προσφοράς, δεν προβλέπεται επιστροφή χρημάτων.</value>
+  </data>
+  <data name="Reviews" xml:space="preserve">
+    <value>Κριτικές</value>
+  </data>
+  <data name="SeeIt" xml:space="preserve">
+    <value>Δείτε το.</value>
+  </data>
+  <data name="SelectLanguage" xml:space="preserve">
+    <value>Επιλέξτε γλώσσα</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Αποστολή</value>
+  </data>
+  <data name="ServiceAlert" xml:space="preserve">
+    <value>Αυτό το email δεν σχετίζεται με καμία ενεργή κράτηση!&lt;br/&gt; Λεπτομερείς πληροφορίες σχετικά με τις Υπηρεσίες διατίθενται &lt;strong&gt;μόνο για ενεργές κρατήσεις.  &lt;/strong&gt;</value>
+  </data>
+  <data name="ServiceBalanceEmailBody" xml:space="preserve">
+    <value>Αγαπητέ/ή {0}. &lt;br/&gt;Σας ευχαριστούμε για την πληρωμή σας. Οι υπηρεσίες σας έχουν επιβεβαιωθεί.&lt;br/&gt; Εύα</value>
+  </data>
+  <data name="ServiceBalanceEmailSubject" xml:space="preserve">
+    <value>Η πληρωμή των υπηρεσιών σας @{0}</value>
+  </data>
+  <data name="ServiceOkText" xml:space="preserve">
+    <value>Ευχαριστούμε για το αίτημα σας. Σύντομα θα επικοινωνήσουμε στο email σας, για περαιτέρω ενημέρωση και συνεννόηση σχετικά με τις αιτούμενες υπηρεσίες.</value>
+  </data>
+  <data name="ServiceOkTitle" xml:space="preserve">
+    <value>Το αίτημα στάλθηκε !</value>
+  </data>
+  <data name="ServiceRequestBtn" xml:space="preserve">
+    <value>Ζητήστε μας πληροφορίες</value>
+  </data>
+  <data name="ServiceRequestEmailBody" xml:space="preserve">
+    <value>Αγαπητέ/ή {0}. &lt;br/&gt; Οι επιπλέον υπηρεσίες που ζητήσατε είναι διαθέσιμες στον ακόλουθο σύνδεσμο: &lt;a href='{1}' &gt;{2}&lt;/a&gt;&lt;br/&gt;Παρακαλώ προχωρήστε με την πληρωμή. Σας ευχαριστούμε εκ των προτέρων,&lt;br/&gt; Εύα</value>
+  </data>
+  <data name="ServiceRequestEmailSubject" xml:space="preserve">
+    <value>Οι υπηρεσίες σας @{0}</value>
+  </data>
+  <data name="ServiceRequestText" xml:space="preserve">
+    <value>Παρακαλώ επιλέξτε τις υπηρεσίες που σας ενδιαφέρουν, για να λάβετε επιπλέον ενημέρωση.</value>
+  </data>
+  <data name="ServiceRequestTitle" xml:space="preserve">
+    <value>Αίτημα υπηρεσιών</value>
+  </data>
+  <data name="ServicesErrorMessage" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον μία υπηρεσία και δώστε ένα έγκυρο email επικοινωνίας</value>
+  </data>
+  <data name="SiteMap" xml:space="preserve">
+    <value>Χάρτης ιστοτόπου</value>
+  </data>
+  <data name="Submit" xml:space="preserve">
+    <value>Αποστολή</value>
+  </data>
+  <data name="SuccessMessageText" xml:space="preserve">
+    <value>Το μήνυμα σας εστάλει.! Θα σας απαντήσουμε το συντομότερο δυνατό. Σας ευχαριστούμε.</value>
+  </data>
+  <data name="SuccessMessageTitle" xml:space="preserve">
+    <value>Το μήνυμα στάλθηκε !</value>
+  </data>
+  <data name="SuccessReviewText" xml:space="preserve">
+    <value>Σας ευχαριστώ πολύ για τα σχόλιά σας. Θα χαρούμε να σας ξαναδούμε @{0}</value>
+  </data>
+  <data name="SuccessReviewTitle" xml:space="preserve">
+    <value>Η κριτική καταχωρήθηκε</value>
+  </data>
+  <data name="Surname" xml:space="preserve">
+    <value>Επώνυμο</value>
+  </data>
+  <data name="TermsAndPolicyAware" xml:space="preserve">
+    <value>Ελαβα γνώση των σελίδων "{0}" και "{1}"</value>
+  </data>
+  <data name="TermsOfUse" xml:space="preserve">
+    <value>όροι χρήσης</value>
+  </data>
+  <data name="TermsOfUseText" xml:space="preserve">
+    <value>&lt;div&gt; &lt;h3&gt; Οροι και προυποθέσεις χρήσης του παρόντος δικτυακού τόπου &lt;/h3&gt; &lt;hr /&gt; &lt;p&gt;Καλώς ήλθατε στο {0} !&lt;/p&gt; &lt;p&gt; 1. Ο παρών δικτυακός τόπος {1} δημιουργήθηκε προκειμένου να προσφέρει πληροφορίες και υπηρεσίες στους επισκέπτες. Η χρήση του διέπεται από τους παρόντες όρους και προϋποθέσεις, τους οποίους οι επισκέπτες καλούνται να διαβάσουν προσεκτικά και να συμμορφώνονται με αυτούς. Οπωσδήποτε, η παραμονή του επισκέπτη στις σελίδες του παρόντος δικτυακού τόπου καθώς και η αξιοποίηση οποιασδήποτε πληροφορίας παρέχεται μέσα από αυτές τις σελίδες συνεπάγεται ανεπιφύλακτη αποδοχή των παρόντων όρων και προϋποθέσεων. &lt;/p&gt; &lt;p&gt; 2. Οι ανήλικοι απαγορεύεται να επισκέπτονται τις ιστοσελίδες του παρόντος δικτυακού τόπου, καθότι σύμφωνα με το νόμο αυτές απευθύνονται αποκλειστικά σε ενήλικες. Αν ανήλικοι αυτοβούλως επισκεφθούν ιστοσελίδες ή κάνουν χρήση υπηρεσιών προσβάσιμων μέσα από τις σελίδες του παρόντος δικτυακού τόπου, οι οποίες είναι δυνατόν να θεωρηθούν επιβλαβείς γι’ αυτούς, οι διαχειριστές του παρόντος δικτυακού τόπου δε φέρουν ουδεμία ευθύνη. &lt;/p&gt; &lt;p&gt; 3. Οι παρόντες όροι και προϋποθέσεις είναι πιθανό ότι θα τροποποιηθούν στο μέλλον χωρίς προειδοποίηση. Εν τούτοις, η παρούσα σελίδα πάντα θα αναφέρει τους τρέχοντες όρους και τις τρέχουσες προϋποθέσεις για τη χρήση αυτού του δικτυακού τόπου. &lt;/p&gt; &lt;p&gt; 4. Ο παρόν δικτυακός τόπος χρησιμοποιείται «ως έχει», χωρίς τη δυνατότητα τροποποιήσεων ή άλλων παρεμβάσεων από μη-πιστοποιημένους επισκέπτες. &lt;/p&gt; &lt;p&gt; 5. Ο παρόν δικτυακός τόπος είναι πιθανόν να παραπέμπει μέσω “συνδέσμων”, hyperlinks ή διαφημιστικών banners σε άλλες ιστοσελίδες, οι πάροχοι των οποίων έχουν και την πλήρη (αστική και ποινική) ευθύνη για την ασφάλεια, το σύννομο και την εγκυρότητα του περιεχομένου των ιστοσελίδων και υπηρεσιών τους, αποκλειομένης κάθε ευθύνης της ιδιοκτήτριας εταιρείας του παρόντος δικτυακού τόπου, όπως ενδεικτικά ευθύνης περί δικαιωμάτων πνευματικής και βιομηχανικής ιδιοκτησίας ή οποιουδήποτε δικαιώματος τρίτου. Ως εκ τούτου οι επισκέπτες υποχρεούνται να συμμορφώνονται με τους όρους χρήσης των ιστοσελίδων αυτών και να απευθύνονται απευθείας στους παρόχους αυτών για οτιδήποτε προκύψει από την επίσκεψη ή/και χρήση αυτών. &lt;/p&gt; &lt;p&gt; 6. Εκτός συγκεκριμένων δικαιωμάτων τρίτων (πνευματικά και άλλα), όλο το περιεχόμενο που κάθε φορά περιέχεται στον παρόντα δικτυακό τόπο (ενδεικτικά: σήματα, διακριτικά γνωρίσματα, φωτογραφίες, κείμενα και όλα εν γένει τα αρχεία), αποτελεί πνευματική εμπορική και βιομηχανική ιδιοκτησία των ιδιοκτητών και προστατεύεται από τις σχετικές διατάξεις του ελληνικού, κοινοτικού και διεθνούς δικαίου. Το περιεχόμενο αυτό δεν δύναται να αποτελέσει εν όλο ή εν μέρει αντικείμενο εμπορίου, αντιγραφής, τροποποίησης, αναπαραγωγής, αναμετάδοσης, ή να μεταδοθεί ή να διανεμηθεί με οποιονδήποτε τρόπο από οποιονδήποτε xρήστη. &lt;/p&gt; &lt;p&gt; 7. Οι επισκέπτες αποδέχονται, συμφωνούν και συνομολογούν ότι θα κάνουν σύννομη και πρόσφορη χρήση του παρόντος δικτυακού τόπου, υποκείμενοι εκτός των άλλων και στη νομοθεσία που αφορά την μετάδοση δεδομένων από την Ελλάδα προς κράτη-μέλη της Ευρωπαϊκής Ένωσης και τρίτες χώρες. Ως εκ τούτου, οι επισκέπτες ενδεικτικά και όχι περιοριστικά συμφωνούν ότι δεν θα κάνουν χρήση του παρόντος δικτυακού τόπου για: &lt;/p&gt; &lt;ul&gt; &lt;li&gt; α) Να προξενήσουν βλάβη σε ανήλικο. &lt;/li&gt; &lt;li&gt; β) Να μεταδώσουν ή να αποκτήσουν πρόσβαση σε περιεχόμενο που: i) παραβιάζει οποιαδήποτε δικαιώματα τρίτων (πχ πνευματικής και βιομηχανικής ιδιοκτησίας), ii) προσβάλει την προσωπικότητα τρίτων (πχ συκοφαντικό, ρατσιστικό), iii) έρχεται σε αντίθεση με το νόμο και τα χρηστά και συναλλακτικά ήθη, iv ) παρενοχλεί με οποιονδήποτε τρόπο την ιδιωτική ζωή και τα ατομικά και κοινωνικά δικαιώματα τρίτων. &lt;/li&gt; &lt;li&gt; γ) Να παραπλανήσουν οποιονδήποτε ως προς την προέλευση του περιεχομένου του παρόντος δικτυακού τόπου, να ζημιώσουν, με οποιονδήποτε τρόπο, τη φήμη των ιδιοκτητών ή τρίτων, να θέσουν σε κίνδυνο την ασφάλεια του δικτύου τους, να εμποδίσουν οποιονδήποτε επισκέπτη να έχει πρόσβαση στον παρόντα δικτυακό τόπο ή οποιοδήποτε υπηρεσία στεγάζεται στο δίκτυο των ιδιοκτητών ή να παρακάμπτουν τον έλεγχο της ταυτότητάς τους από αυτούς.  &lt;/li&gt; &lt;li&gt; δ) Να εγκαταστήσουν και προωθήσουν, με οποιοδήποτε τρόπο, οποιουδήποτε είδους αυτόκλητη ή μη εξουσιοδοτημένη διαφήμιση ή μη ζητηθέντα από το λήπτη ηλεκτρονικά μηνύματα (spam), συστήματα πυραμίδων και οποιαδήποτε άλλη μορφή ανεπιθύμητης προώθησης περιεχομένου, καθώς και να εγκαταστήσουν και προωθήσουν διαφημίσεις χωρίς την έγγραφη συναίνεση των ιδιοκτητών. &lt;/li&gt; &lt;li&gt; ε) Να εγκαταστήσουν, προωθήσουν ή/και διαθέσουν περιεχόμενο που περιέχει ιούς λογισμικού ή οποιοδήποτε άλλο ηλεκτρονικό κώδικα, αρχεία ή προγράμματα σχεδιασμένα να παρεμβληθούν, καταστρέψουν ή περιορίσουν τη λειτουργία οποιουδήποτε λογισμικού ή τηλεπικοινωνιακού εξοπλισμού ή να εμποδίσουν άλλους επισκέπτες να χρησιμοποιούν τον παρόντα δικτυακό τόπο. &lt;/li&gt; &lt;/ul&gt; &lt;p&gt; Σε κάθε περίπτωση παράνομης ή αντίθετης στους παρόντες Όρους χρήσης του παρόντος δικτυακού τόπου, οι επισκέπτες υποχρεούνται να αποζημιώνουν τους ιδιοκτήτες για κάθε θετική και αποθετική της ζημία. Η μη ενάσκηση από τους δικαιούχους των εκ των παρόντων Όρων δικαιωμάτων τους δεν συνεπάγεται παραίτησή τους από τα δικαιώματά τους αυτά. &lt;/p&gt; &lt;p&gt; 8. Για την πρόσβαση σε ορισμένες υπηρεσίες ή για τη σύνδεση με ορισμένες ιστοσελίδες, ενδέχεται να ζητηθούν από τους ιδιοκτήτες τα στοιχεία των επισκεπτών με σκοπό την απονομή σχετικού κωδικού (ή κωδικών) πρόσβασης. Τα ανωτέρω στοιχεία, πρέπει να είναι πάντοτε αληθή, ακριβή, έγκυρα και πλήρη. Οι επισκέπτες είναι υπεύθυνοι για όλες τις πράξεις που διενεργούνται με τον κωδικό πρόσβασης και υποχρεούνται να ειδοποιούν άμεσα την ιδιοκτήτρια εταιρεία για οποιαδήποτε μη εξουσιοδοτημένη χρήση αυτού και για οποιαδήποτε (ακόμα και για ενδεχόμενη) παραβίαση ασφαλείας. Τα στοιχεία αυτά δε γνωστοποιούνται από τους ιδιοκτήτες σε τρίτους υπό οποιεσδήποτε συνθήκες. Οι ιδιοκτήτες δεν ευθύνονται για οποιαδήποτε βλάβη ή ζημία τυχόν προκύψει από την αυθαίρετη ή παράνομη χρήση του κωδικού πρόσβασης από τρίτους, λόγω διαρροής του ή για οποιονδήποτε άλλο λόγο και διατηρούν το δικαίωμα να ζητήσουν την καταβολή αποζημίωσης από τον επισκέπτη, σε περίπτωση που υποστούν οποιουδήποτε είδους ζημία από την αυθαίρετη ή παράνομη χρήση του κωδικού πρόσβασης. Οι ιδιοκτήτες δικαιούνται οποτεδήποτε να αρνηθούν την απονομή κωδικού πρόσβασης ή να ακυρώσουν απονεμηθέντα κωδικό ή να τερματίσουν την παροχή των υπηρεσιών αυτών στον επισκέπτη και να αρνηθούν οποιαδήποτε τρέχουσα ή μέλλουσα χρήση του παρόντος δικτυακού τόπου σε περίπτωση παραβίασης των Όρων Χρήσης. &lt;/p&gt; &lt;p&gt; 9. Οι ιδιοκτήτες δεν φέρουν, έναντι των χρηστών, ευθύνη για τυχόν διαρροή των προσωπικών τους δεδομένων λόγω χρήσης εκ μέρους τους, μέσα από της σελίδες του παρόντος δικτυακού τόπου, προϊόντων και υπηρεσιών τρίτων. &lt;/p&gt; &lt;p&gt; 10. Οι ιδιοκτήτες μπορούν να χρησιμοποιούν session cookies για την αναγνώριση της ταυτότητας του επισκέπτη. Τα session cookies είναι μικρά κομάτια κώδικα που αποθηκεύονται στη μνήμη του υπολογιστή του επισκέπτη, δεν λαμβάνουν γνώση οποιουδήποτε εγγράφου ή αρχείου από τον υπολογιστή του και χρησιμοποιούνται μόνο για τη διευκόλυνση πρόσβασης του επισκέπτη σε συγκεκριμένες υπηρεσίες και (ενίοτε) για στατιστικούς λόγους, προκειμένου να καθορίζονται οι περιοχές στις οποίες οι υπηρεσίες του παρόντος δικτυακού τόπου είναι χρήσιμες ή δημοφιλείς ή για λόγους marketing. O επισκέπτης μπορεί να ρυθμίσει το διακομιστή του, ώστε να μην λαμβάνει session cookies , είτε συνολικά, είτε κατά περίπτωση. Σε τέτοια περίπτωση ο επισκέπτης δεν θα μπορεί να έχει περαιτέρω πρόσβαση στις υπηρεσίες αυτές. &lt;/p&gt; &lt;p&gt; 11. Οι παρόντες Όροι και Προϋποθέσεις Χρήσης και κάθε τροποποίησή τους διέπονται από το Ελληνικό Δίκαιο. Για κάθε διαφορά που τυχόν προκύψει από την παρούσα σύμβαση αρμόδια ορίζονται τα καθ’ ύλη δικαστήρια Ρόδου. &lt;/p&gt; &lt;/div&gt;</value>
+  </data>
+  <data name="TotalAmount" xml:space="preserve">
+    <value>Συνολικό ποσό</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Αλλη επιλογη</value>
+  </data>
+  <data name="Unaccompanied" xml:space="preserve">
+    <value>Οι ενήλικοι είναι πολύ λίγοι σε σχέση με τα ανήλικα παιδιά. </value>
+  </data>
+  <data name="Verify" xml:space="preserve">
+    <value>Επαλήθευση</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Προειδοποίηση</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>Καλώς ήλθατε !</value>
+  </data>
+  <data name="WelcomeFilePath" xml:space="preserve">
+    <value>{0}img/{1}/HouseInfo_gr.pdf</value>
+  </data>
+  <data name="WelcomeGuest" xml:space="preserve">
+    <value>Σας καλωσορίζουμε ως μέλος! Ένας νέος σύνδεσμος με το όνομα "ΕΠΙΣΚΕΠΤΕΣ" προστέθηκε στο κύριο μενού, όπου μπορείτε να βρείτε επιπλέον πληροφορίες σχετικά με το σπίτι και τη διαμονή σας.</value>
+  </data>
+  <data name="WrongTokenText" xml:space="preserve">
+    <value>Το διακριτικό της Τράπεζας είναι λάθος. Παρακαλώ δοκιμάστε ξανά</value>
+  </data>
+  <data name="WrongTokenText1" xml:space="preserve">
+    <value>Το διακριτικό της Τράπεζας είναι λάθος. Κάντε κλικ &lt;a href='{0}'&gt; εδώ &lt;/a&gt; για να δοκιμάσετε ξανά.</value>
+  </data>
+  <data name="WrongTokenTitle" xml:space="preserve">
+    <value>Λάθος διακριτικό.</value>
+  </data>
+  <data name="ConfirmMain" xml:space="preserve">
+    <value>Ευχαριστώ πολύ για την κράτηση. Η κράτησή σας έχει ήδη καταγραφεί, αλλά δεν έχει ενεργοποιηθεί ακόμα. Θα ενεργοποιηθεί, μετά την επιβεβαίωση και την πληρωμή σας. Παρακαλώ συμπληρώστε τη φόρμα παρακάτω</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>Μη διαθέσιμο</value>
+  </data>
+</root>

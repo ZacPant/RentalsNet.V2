@@ -1,0 +1,120 @@
+﻿@model RentalsNet.Models.RentalPrice
+
+@{
+    ViewBag.Title = "Delete";
+}
+
+<h2>Delete</h2>
+
+<h3>Are you sure you want to delete this?</h3>
+<div>
+    <h4>RentalPrice</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.WeekNo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.WeekNo)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.WeekStartDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.WeekStartDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.WeekEndDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.WeekEndDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.WeekDays)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.WeekDays)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.WeekEnds)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.WeekEnds)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Discount)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Discount)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Offer)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Offer)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Years)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Years)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.BoWdays)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.BoWdays)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.BoWends)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.BoWends)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Blocked)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Blocked)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalHouses.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalHouses.Name)
+        </dd>
+
+    </dl>
+
+    @using (Html.BeginForm()) {
+        @Html.AntiForgeryToken()
+
+        <div class="form-actions no-color">
+            <input type="submit" value="Delete" class="btn btn-default" /> |
+            @Html.ActionLink("Back to List", "Index")
+        </div>
+    }
+</div>

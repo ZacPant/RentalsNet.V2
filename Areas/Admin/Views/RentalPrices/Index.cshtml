@@ -1,0 +1,202 @@
+﻿@model IEnumerable<RentalsNet.Models.RentalPrice>
+
+@{
+    ViewBag.Title = "Index";
+}
+<body>
+    <div id="tabh" style="display:none">
+        <div id="toolbar">
+            <div class="btn-group" role="group">
+                <button data-bs-toggle="modal" data-bs-target="#insweeks" type="button" class="btn btn-primary ">
+                    New Weeks
+                </button>
+
+                <button data-bs-toggle="modal" data-bs-target="#update" type="button" class="btn btn-outline-secondary">
+                    Update
+                </button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table id="table"
+                   data-search="true"
+                   data-show-export="false"
+                   data-toolbar="#toolbar"
+                   data-toggle="table"
+                   data-sortable="true"
+                   data-show-refresh="true"
+                   data-show-toggle="true"
+                   data-show-columns="true">
+                <thead>
+                    <tr>
+                        <th>
+                            @Html.DisplayNameFor(model => model.WeekNo)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.WeekStartDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.WeekEndDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.WeekDays)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.WeekEnds)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Discount)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Offer)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.BoWdays)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.BoWends)
+                        </th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.WeekNo)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.WeekStartDate)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.WeekEndDate)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.WeekDays)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.WeekEnds)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Discount)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Offer)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.BoWdays)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.BoWends)
+                            </td>
+                            <td>
+                                @Html.Action("_SideActions", "Admin", new { Id = item.Id })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+    @{Html.RenderAction("InsertWeeks", "RentalPrices", new { area = "Admin" });}
+
+    <div id="update" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content ">
+                <div class="modal-header">
+                    <div class="rounded p-md-3 shadow modalTitle">
+                        <h3 class="modal-title">Μαζική ενημέρωση</h3>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @using (Html.BeginForm("UpdateWeeks", "RentalPrices", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                        <div class="form-check mb-3">
+                            @Html.CheckBox("ByPercent", htmlAttributes: new { @class = "form-check-input" })
+                            @Html.Label("Με ποσοστό", htmlAttributes: new { @class = "form-check-label" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Editor("Percent", new { htmlAttributes = new { placeholder = "%", @class = "form-control" } })
+                            @Html.ValidationMessage("Percent", "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Editor("From", new { htmlAttributes = new { placeholder = "From", @class = "form-control datepicker", @required = "required" } })
+                            @Html.ValidationMessage("From", "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Editor("To", new { htmlAttributes = new { placeholder = "To", @class = "form-control datepicker", @required = "required" } })
+                            @Html.ValidationMessage("To", "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="hidding">
+                            <div class="mb-3">
+                                @Html.Editor("Weekdays", new { htmlAttributes = new { placeholder = "Weekdays", @type = "number", @step=".1", @class = "form-control", @required = "required" } })
+                                @Html.ValidationMessage("Weekdays", "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="mb-3">
+                                @Html.Editor("Weekends", new { htmlAttributes = new { placeholder = "Weekends", @type = "number", @step = ".1", @class = "form-control", @required = "required" } })
+                                @Html.ValidationMessage("Weekends","", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="mb-3">
+                                @Html.Editor("Discount", new { htmlAttributes = new { placeholder = "Discount", @type = "number", @class = "form-control" } })
+                            </div>
+
+                            <div class="mb-3">
+                                @Html.Editor("Offer", new { htmlAttributes = new { placeholder = "Offer", @type = "number", @class = "form-control" } })
+                            </div>
+
+                        </div>
+                        <div class="mb-3">
+                            <div class="col-md-offset-2 col-md-12">
+                                <input type="submit" value="Save" name="Submit" class="btn btn-primary" />
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer"></div>
+            </div>
+        </div>
+    </div>
+</body>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        $(document).ready(function () {
+            $('#tabh').show();
+
+            $('#Percent').attr('readonly', 'readonly');
+            $('#ByPercent').click(function () {
+                $('div.hidding').toggle('slow');
+                if (this.checked) {
+                    $('div.hidding :input').attr('readonly', 'readonly').removeAttr('required', 'required');
+                    $('#Percent').removeAttr('readonly', 'readonly').attr('required', 'required');
+                } else {
+                    $('div.hidding :input').removeAttr('readonly', 'readonly').attr('required', 'required');
+                    $('#Percent').attr('readonly', 'readonly').removeAttr('required', 'required');
+
+                };
+            });
+
+            $('input[type="submit"]').click(function () {
+                var $validator = $('form').validate();
+                $("#myform").validate()
+                var errors;
+                if ($('#To').val() <= $('#From').val()) {
+                    //errors = { To: "ημερομηνία προγενέστερη !" };
+                    $('form').validate().element('#To');
+                    //    $validator.showErrors(errors);
+                }
+            })
+        });
+    </script>
+}

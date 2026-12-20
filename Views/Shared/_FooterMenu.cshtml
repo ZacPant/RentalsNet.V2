@@ -1,0 +1,96 @@
+﻿@model RentalsNet.Models.FooterViewModel
+@{
+}
+<footer class="container" style="background-color:#f8f9fa;font-size:smaller">
+    <div class="pt-3" style="line-height:0.9em">
+        <div class="embed-responsive-21by9" style="width:100%">
+            <iframe id="map_iframe" loading="lazy" title="map" class="embed-responsive-item" src="@Model.houseData.ContactMap" style="border:0;width:100%;height:250px" allowfullscreen></iframe>
+        </div>
+        <div class="row mt-4">
+            <div class="col-lg-4 offset-lg-4 text-center">
+                <a href="~/" title="@Model.houseData.Name">
+                    <img src="@Model.houseData.Logo" class="img-fluid" alt="@Model.houseData.Name" />
+                </a>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-9 mt-3">
+                <div class="row">
+                    <div class="col-lg-5 text-center">
+                        <div class="">
+                            @Html.Partial("_SocialMedia", Model.rentalThirdParties)
+
+                            @if (Model.awards != null)
+                            {
+                                <a href="#" title="awards" data-bs-toggle="modal" data-bs-target="#awards">
+                                    <img src="@Model.awardmain" class="img-fluid" alt="award" style="max-height:100px;max-width:300px" />
+                                </a>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="nav navbar navbar-light">
+                                    <ul class="navbar-nav">
+                                        @foreach (var div in Model.divisionContents)
+                                        {
+                                            <li class="">
+                                                @Html.ActionLink(div.Title, div.FilePath, "Home", null, htmlAttributes: new { @class = "nav-link", @onclick = "disableClicks(this);" })
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="nav navbar navbar-light">
+                                    @Html.Partial("_LoginPartial")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="col-lg-3 border-left mt-3">
+                @Html.Partial("_ContactForm", Model.contactForm)
+            </div>
+        </div>
+        <div class="col-lg-12 pt-3 border-top text-center">
+            <p>
+                &copy; @DateTime.Now.Year - hotel&more. All rights reserved.- MHTE: @Model.houseData.Mite
+            </p>
+            <br />
+        </div>
+    </div>
+</footer>
+
+<div id="awards" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content ">
+            <div class="modal-header">
+                <div class="rounded p-lg-3 shadow modalTitle">
+                    <h3 class="modal-title">Awards</h3>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="max-height:550px;overflow:auto">
+                <table>
+                    <tbody>
+                        @foreach (var aw in Model.awards)
+                        {
+                            <tr>
+                                <td class="mb-1">
+                                    <img src="@RentalsNet.Helpers.Global.ImageDisplayBase64(aw.Contents)" class="img-fluid" alt="..." />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+</div>
+

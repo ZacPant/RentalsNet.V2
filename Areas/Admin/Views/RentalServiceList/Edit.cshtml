@@ -1,0 +1,133 @@
+﻿@using RentalsNet.Models
+@model ServiceEditModel
+
+@{
+    ViewBag.Title = "Update";
+}
+@section head{
+}
+<h4>Services</h4>
+<hr />
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-md-6">
+            @Html.Action("LanguagesTab", "Admin")
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+                    <div class="form-horizontal">
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                        @Html.HiddenFor(model => model.service.Id)
+                        @Html.HiddenFor(model => model.service.HouseId)
+                        @Html.HiddenFor(model => model.service.FileTypeId)
+                        @*@Html.HiddenFor(model => model.service.Text, new {@Value=" "})*@
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.service.Name, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="input-group col-md-10">
+                                @Html.EditorFor(model => model.service.Name, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.service.Name, "", new { @class = "text-danger" })
+                                <div class="input-group-append">
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.service.DivId, "DivId", htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                @Html.DropDownListFor(model => model.service.DivId, (SelectList)ViewBag.DivId, htmlAttributes: new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.service.DivId, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.service.Active, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                <div class="checkbox">
+                                    @Html.EditorFor(model => model.service.Active)
+                                    @Html.ValidationMessageFor(model => model.service.Active, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.service.BasicCost, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                @Html.EditorFor(model => model.service.BasicCost, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.service.BasicCost, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.service.PerPerson, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                @Html.EditorFor(model => model.service.PerPerson, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.service.PerPerson, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                         <div class="mb-3">
+                            @Html.LabelFor(model => model.service.Refer, htmlAttributes: new { @class = "form-label col-md-2" })
+                            <div class="col-md-10">
+                                @Html.EditorFor(model => model.service.Refer, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.service.Refer, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                @using (Html.BeginForm())
+                {
+                    var groups = Model.globalization.GroupBy(l => l.LanguageId).ToList();
+                    int gcount = groups.Count();
+                    for (int g = 0; g < gcount; g++)
+                    {
+                        <div class="tab-pane fade" id="k_@groups[g].Key" role="tabpanel" aria-labelledby="k_@groups[g].Key">
+                            @for (int i = 0 + (groups[g].Count() * g); i < Model.globalization.Count * (1 + g) / gcount; i++)
+                            {
+                                <div class="form-horizontal">
+                                    @Html.HiddenFor(model => model.globalization[i].Id)
+                                    @Html.HiddenFor(model => model.globalization[i].FieldType)
+                                    @Html.HiddenFor(model => model.globalization[i].FileName)
+                                    @Html.HiddenFor(model => model.globalization[i].LanguageId)
+                                    @Html.HiddenFor(model => model.globalization[i].EntityId)
+                                    @Html.HiddenFor(model => model.globalization[i].HouseId)
+                                    @Html.HiddenFor(model => model.globalization[i].FileId)
+
+                                     <div class="mb-3">
+                                        @Html.LabelFor(model => model.globalization[i].Value, Model.globalization[i].FieldType, htmlAttributes: new { @class = "form-label col-md-2" })
+                                        <div class="col-md-12">
+                                            @Html.TextAreaFor(model => model.globalization[i].Value, new { @class = "form-control editor" })
+                                            @Html.ValidationMessageFor(model => model.globalization[i].Value, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="row">
+                @Html.Partial("_SubmitRight")
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ckeditor/4.19.1/ckeditor.js"></script>
+    <script>
+        $(document).ready(function () {
+            for (let i = 1; i <= 7; i += 2) {
+                CKEDITOR.replace('globalization_' + i + '__Value');
+            }
+        });
+    </script>
+}

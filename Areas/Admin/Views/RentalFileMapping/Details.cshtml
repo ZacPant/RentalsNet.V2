@@ -1,0 +1,50 @@
+﻿@model RentalsNet.Models.RentalFileMapping
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>RentalFileMapping</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.FileType)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.FileType)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.HasTitle)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.HasTitle)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.HasDescription)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.HasDescription)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.HasText)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.HasText)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.Id }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

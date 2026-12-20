@@ -1,0 +1,178 @@
+﻿@using RentalsNet.Helpers
+@model RentalsNet.Models.RentalGuest
+
+@{
+    ViewBag.Title = "Update";
+}
+
+<h4>Guests</h4>
+<hr />
+
+
+@using (Html.BeginForm("Edit", "RentalGuests", new { returnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.GuestId)
+    @Html.HiddenFor(model => model.Contents)
+    @Html.HiddenFor(model => model.PhotoPath)
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-horizontal">
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Name, htmlAttributes: new { @class = "form-label col-md-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.tel1, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.tel1, new { htmlAttributes = new { @type = "text", @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.tel1, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.tel2, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.tel2, new { htmlAttributes = new { @type = "text", @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.tel2, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Email2, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Email2, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Email2, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.CountryId, "CountryId", htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownList("CountryId", null, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CountryId, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Language, "Language", htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownList("Language", null, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Language, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Address, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Address, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Address, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.Notes, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Notes, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Notes, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                 <div class="mb-3">
+                    @Html.LabelFor(model => model.AcceptsEmail, htmlAttributes: new { @class = "form-label col-md-2" })
+                    <div class="col-md-10">
+                        <div class="checkbox">
+                            @Html.EditorFor(model => model.AcceptsEmail)
+                            @Html.ValidationMessageFor(model => model.AcceptsEmail, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="row">
+                @Html.Partial("_SubmitRight")
+
+                @if (Model.Contents != null)
+                {
+                    <div class="col-md-12 ">
+                        <img src="@ViewBag.ImageBase64" alt="." class="img-fluid my-3" />
+                    </div>
+                }
+                <div class="form-horizontal">
+                     <div class="mb-3">
+                        <div class="col-md-10 my-3">
+                            @Html.Editor("upload", new { htmlAttributes = new { @type = "file", @accept = "image/*", @capture = "camera", @style = "max-width:initial" } })
+                            <div id="canvas" class="my-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        var input = document.querySelector('input[type=file]'); // see Example 4
+
+        input.onchange = function () {
+            var file = input.files[0];
+
+            //drawOnCanvas(file);   // see Example 6
+            displayAsImage(file); // see Example 7
+        };
+
+        function drawOnCanvas(file) {
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                var dataURL = e.target.result,
+                    c = document.querySelector('canvas'), // see Example 4
+                    ctx = c.getContext('2d'),
+                    img = new Image();
+
+                img.onload = function () {
+                    c.width = img.width;
+                    c.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                };
+
+                img.src = dataURL;
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function displayAsImage(file) {
+            var imgURL = URL.createObjectURL(file),
+                img = document.createElement('img');
+
+            img.onload = function () {
+                URL.revokeObjectURL(imgURL);
+            };
+
+            img.src = imgURL;
+            img.className = "img-fluid";
+            $("#canvas").append(img);
+        }
+    </script>
+
+}

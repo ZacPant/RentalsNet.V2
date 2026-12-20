@@ -1,0 +1,131 @@
+﻿@model RentalsNet.Models.RentalPrice
+
+@{
+    ViewBag.Title = "Update";
+}
+
+<h2>Edit</h2>
+
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h4>RentalPrice</h4>
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.Id)
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.WeekNo, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.WeekNo, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.WeekNo, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.WeekStartDate, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.WeekStartDate, new { htmlAttributes = new { @class = "form-control datepicker" } })
+                @Html.ValidationMessageFor(model => model.WeekStartDate, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.WeekEndDate, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.WeekEndDate, new { htmlAttributes = new { @class = "form-control datepicker" } })
+                @Html.ValidationMessageFor(model => model.WeekEndDate, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.WeekDays, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.WeekDays, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.WeekDays, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.WeekEnds, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.WeekEnds, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.WeekEnds, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.Discount, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Discount, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Discount, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.Offer, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Offer, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Offer, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.Years, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Years, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Years, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.BoWdays, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.BoWdays, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.BoWdays, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.BoWends, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.BoWends, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.BoWends, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.HouseId, "HouseId", htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                @Html.DropDownList("HouseId", null, htmlAttributes: new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.HouseId, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+         <div class="mb-3">
+            @Html.LabelFor(model => model.Blocked, htmlAttributes: new { @class = "form-label col-md-2" })
+            <div class="col-md-10">
+                <div class="checkbox">
+                    @Html.EditorFor(model => model.Blocked)
+                    @Html.ValidationMessageFor(model => model.Blocked, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="d-inline-flex">
+                <div class="form-group btn-group">
+                    <input type="submit" value="Save" class="btn btn-primary" />
+                    @Html.ActionLink("Back to List", "Index", null, htmlAttributes: new { @class = "btn btn-secondary" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

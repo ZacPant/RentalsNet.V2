@@ -1,0 +1,29 @@
+﻿@using RentalsNet.Models
+@model LangModel
+
+<ul class="dropdown-menu" aria-labelledby="r_lang">
+    @foreach (var lng in Model.languages)
+    {
+        <li>
+            <a href="#" id="@lng.UniqueSeoCode"
+               onclick="return myCult('@lng.UniqueSeoCode')"
+               title="@lng.Name" class="dropdown-item">
+                <img src="@lng.Icon" class="flag mb-2" alt="." />
+            </a>
+        </li>
+    }
+</ul>
+
+<script>
+    function myCult(lg) {
+        $.ajax({
+            url: '@Url.Action("SetCulture", "Base", new { area = "" })',
+            type: 'GET',
+            cache: false,
+            data: { culture: lg, _t: Date.now() }
+        }).done(function () {
+            setTimeout(function () { location.reload(true); }, 150);
+        }).fail(function () { alert('Language switch failed.'); });
+        return false;
+    }
+</script>

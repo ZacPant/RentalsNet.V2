@@ -1,0 +1,150 @@
+﻿@model RentalsNet.Models.RentalGuest
+
+@{
+    ViewBag.Title = "Details";
+}
+
+
+<div class="row">
+    <div class="col-5">
+        <h4>Details</h4>
+        <hr />
+        <dl class="dl-horizontal">
+            <dt>
+                @Html.DisplayNameFor(model => model.Name)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Name)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.tel1)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.tel1)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.tel2)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.tel2)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Email)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Email)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Email2)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Email2)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Address)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Address)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Notes)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Notes)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.AcceptsEmail)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.AcceptsEmail)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.RentalCountry.Name)
+            </dt>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.RentalLanguage.Name)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.RentalCountry.Name)
+            </dd>
+
+        </dl>
+        <p>
+            @Html.ActionLink("Edit", "Edit", new { id = Model.GuestId }) |
+            @Html.ActionLink("Back to List", "Index")
+        </p>
+    </div>
+    <div class="col-7">
+        <h4>Reservations</h4>
+        <hr />
+        <div class="table-responsive">
+            <table id="table"
+                   data-show-export="false"
+                   data-page-size="10"
+                   data-toggle="table"
+                   data-sortable="true">
+                <thead>
+                    <tr>
+                        <th>
+                            @Html.DisplayName("House")
+                        </th>
+                        <th>
+                            @Html.DisplayName("From")
+                        </th>
+                        <th>
+                            @Html.DisplayName("To")
+                        </th>
+                        <th>
+                            @Html.DisplayName("Nights")
+                        </th>
+                        <th>
+                            @Html.DisplayName("Amount")
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in ViewData["bookings"] as List<RentalsNet.Models.RentalBookTemp>)
+                    {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.RentalHouses.Name)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.StartDate)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.EndDate)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Nights)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Amount)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+

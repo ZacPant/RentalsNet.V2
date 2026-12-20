@@ -1,0 +1,167 @@
+﻿@model IEnumerable<RentalsNet.Models.RentalBookTemp>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<body>
+    <div id="tabh" style="display:none">
+        <div id="toolbar">
+            <form action="~/Admin/RentalBookTemp/Index" method="get" id="postdates">
+                <div class="btn-group" style="white-space:nowrap">
+                    @Html.ActionLink("Create New", "Create", null, htmlAttributes: new { @class = "btn btn-primary" })
+                    @Html.Editor("fday", new { htmlAttributes = new { placeholder = "From", @class = "form-control datepicker" , @style="max-width:6em"} })
+                    @Html.Editor("tday", new { htmlAttributes = new { placeholder = "To", @class = "form-control datepicker", @style = "max-width:6em" } })
+                    <button type="button" class="btn btn-secondary" onclick="ClearInput()" ><i class="bi bi-arrow-clockwise"></i></button>
+                    <input type="submit" value="List" class="btn btn-secondary" />
+                </div>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table id="table" data-search="true" data-show-export="false" data-pagination="true" data-page-size="25" data-page-list="[25,50,all]" data-toolbar="#toolbar" data-show-footer="true" data-toggle="table" data-sortable="true" data-show-refresh="true" data-show-toggle="true" data-show-columns="true">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th data-sortable="true" data-field="StartDate" data-footer-formatter="idFormatter">
+                            @Html.DisplayName("Check-in")
+                        </th>
+                        <th data-footer-formatter="countFormatter">
+                            @Html.DisplayName("Check-out")
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.RentalGuest.Name)
+                        </th>
+                        <th data-footer-formatter="nightsFormatter">
+                            @Html.DisplayNameFor(model => model.Nights)
+                        </th>
+                        <th data-footer-formatter="amntFormatter">
+                            @Html.DisplayNameFor(model => model.Amount)
+                        </th>
+                        <th data-footer-formatter="paidFormatter">
+                            @Html.DisplayNameFor(model => model.Paid)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Person)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Confirmed)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.RentalMedia.Name)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.RentalPayment.Name)
+                        </th>
+                        <th>
+                            @Html.DisplayName("Status")
+                        </th>
+                        <th class="actions"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a href="@Url.Action("Actions", new { id = item.Id, fday = ViewBag.Fday, tday = ViewBag.Tday  })" title="Actions"><i class="fa-solid fa-location-crosshairs"></i></a>
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.StartDate)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.EndDate)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.RentalGuest.Name)
+                            </td>
+                            <td class="text-right">
+                                @Html.DisplayFor(modelItem => item.Nights)
+                            </td>
+                            <td class="text-right">
+                                @Html.DisplayFor(modelItem => item.Amount)
+                            </td>
+                            <td class="text-right">
+                                @Html.DisplayFor(modelItem => item.Paid)
+                            </td>
+                            <td class="text-right">
+                                @Html.DisplayFor(modelItem => item.Person)
+                            </td>
+                            <td>
+                                @Html.CheckBoxFor(modelItem => item.Confirmed)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.RentalMedia.Name)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.RentalPayment.Name)
+                            </td>
+                            <td>
+                                @if (item.StatusId > 0)
+                                {
+                                    @Html.DisplayFor(modelItem => item.RentalStatus.Name)
+                                }
+                            </td>
+                            <td>
+                                <a href="@Url.Action("Edit", "RentalBookTemp", new { id = item.Id, fday = ViewBag.Fday, tday = ViewBag.Tday })" title="Edit"><i class="fa fa-edit"></i></a> |
+                                <a href="@Url.Action("Details", "RentalBookTemp", new { id = item.Id, fday = ViewBag.Fday, tday = ViewBag.Tday })" title="Details"><i class="fa fa-arrow-circle-right"></i></a> |
+                                <a href="@Url.Action("Delete", "RentalBookTemp", new { id = item.Id, fday = ViewBag.Fday, tday = ViewBag.Tday })" title="Delete"><i class="fa fa-trash-can"></i></a>
+
+                                @*@Html.Action("_SideActions", "Admin", new { Id = item.Id })*@
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+@section scripts{
+    <script>
+        $(function () {
+            $('#tabh').show();
+        });
+
+        function idFormatter() {
+            return 'Total'
+        }
+
+        function countFormatter(data) {
+            return data.length
+        }
+        function nightsFormatter(data) {
+            return parseInt(@ViewBag.nights).toString()
+        }
+
+        function amntFormatter() {
+            return parseFloat(@ViewBag.income).toFixed(2)
+        }
+        function paidFormatter() {
+            return parseFloat(@ViewBag.paid).toFixed(2)
+        }
+
+        function ClearInput() {
+            $('.datepicker').val('');
+        }
+    </script>
+    @* <script>
+           $(function () {
+
+                $('form#postdates').on('submit', function (e) {
+                    e.preventDefault();
+                    var fd = $("input[name=From]").val().split("/");
+                    var yf = fd[2].split(" ");
+                    var f = new Date(yf[0], fd[1] - 1, fd[0])
+                    var d = new Date(f),
+                        fdformat = [d.getMonth() + 1, d.getDate(), d.getFullYear()].join('/') + ' ';
+
+                    var td = $("input[name=To]").val().split("/");
+                    var yt = td[2].split(" ");
+                    var t = new Date(yt[0], td[1] - 1, td[0])
+                    var d1 = new Date(t),
+                        tdformat = [d1.getMonth() + 1, d1.getDate(), d1.getFullYear()].join('/') + ' ';
+                    window.location.href = "/Admin/RentalBookTemp/Index?fday=" + fdformat + "&tday=" + tdformat;
+                })
+            });
+        </script>*@
+}

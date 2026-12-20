@@ -1,0 +1,62 @@
+﻿@model IEnumerable<RentalsNet.Models.RentalMedia>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Media</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.Name)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Commision)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.SendEmail)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.UpdateCalendar)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.SyncIcal)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HouseId)
+        </th>
+
+        <th class="actions"></th>
+    </tr>
+
+@foreach (var item in Model) {
+<tr>
+    <td>
+        @Html.DisplayFor(modelItem => item.Name)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.Commision)
+    </td>
+    <td>
+        @Html.CheckBoxFor(modelItem => item.SendEmail)
+    </td>
+    <td>
+        @Html.CheckBoxFor(modelItem => item.UpdateCalendar)
+    </td>
+    <td>
+        @Html.CheckBoxFor(modelItem => item.SyncIcal)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.RentalHouses.Name)
+    </td>
+    <td>
+        @Html.Action("_SideActions", "Admin", new { Id = item.MediaId })
+    </td>
+</tr>
+}
+
+</table>

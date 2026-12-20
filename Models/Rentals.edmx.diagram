@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="ab27bb7f2f764bd189021f589a7a87a0" Name="Diagram1">
+        <EntityTypeShape EntityType="Rentals.Log" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.LogEmails" Width="1.5" PointX="7.5" PointY="51.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalAwards" Width="1.5" PointX="3" PointY="27.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalBookTemp" Width="1.5" PointX="5.25" PointY="49.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalCardResponseData" Width="1.5" PointX="3" PointY="38.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalCardSentData" Width="1.5" PointX="3" PointY="43.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalCountry" Width="1.5" PointX="0.75" PointY="50.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalDivisions" Width="1.5" PointX="6" PointY="41.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalExceptions" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalFileMapping" Width="1.5" PointX="3.75" PointY="33.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalGlobalization" Width="1.5" PointX="6" PointY="37.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalGuest" Width="1.5" PointX="3" PointY="50.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalHouses" Width="1.5" PointX="0.75" PointY="39.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalImage" Width="1.5" PointX="8" PointY="47.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalKeimena" Width="1.5" PointX="8.25" PointY="42.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalLanguage" Width="1.5" PointX="3.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalMedia" Width="1.5" PointX="3" PointY="63.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalOffers" Width="1.5" PointX="8.75" PointY="66.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalPayment" Width="1.5" PointX="3" PointY="55.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalPaymentData" Width="1.5" PointX="15.75" PointY="42.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalPhotos" Width="1.5" PointX="11.25" PointY="41.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalPictureBinary" Width="1.5" PointX="13.5" PointY="37.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalPrice" Width="1.5" PointX="3" PointY="70.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalReviews" Width="1.5" PointX="10.5" PointY="51.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalServiceList" Width="1.5" PointX="8.25" PointY="37.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalServices" Width="1.5" PointX="13.5" PointY="47.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalStatus" Width="1.5" PointX="3" PointY="59.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalStyles" Width="1.5" PointX="2.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalSugCat" Width="1.5" PointX="3" PointY="75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalSuggestions" Width="1.5" PointX="5.25" PointY="58.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalTemporary" Width="1.5" PointX="13.5" PointY="40.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="Rentals.RentalThirdPartyData" Width="1.5" PointX="3" PointY="78.375" IsExpanded="true" />
+        <AssociationConnector Association="Rentals.FK__Emails__BookId__1F2F69C4" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__Emails__GuestId__1D472152" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__Emails__StatusId__1E3B458B" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalAwa__House__6C39D5A3" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalBoo__EmlSe__7A67F969" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalBoo__Guest__68B35D82" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalBoo__House__69A781BB" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalBoo__Media__601E1781" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalBoo__Payme__63EEA865" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalBoo__Statu__61123BBA" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalRev__BookI__75193467" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSer__BookI__4C371A65" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalTem__Booki__6CD8F421" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalCar__House__7D79703E" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalCar__House__79A8DF5A" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalCou__Langu__5F49EED9" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalGue__Count__50DBD3F1" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalTem__Count__4E546D01" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__Divisions__FileT__2E51B1C3" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__Divisions__House__312E1E6E" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalKei__DivId__565FA31D" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalPho__DivId__5A303401" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__ServiceLi__DivId__62C57A02" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalGlo__FileI__3D93F553" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalIma__FileT__67AA2AB0" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalKei__FileT__553674BA" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalPay__FileT__5ABA43E6" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalPho__FileT__571EBD2C" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSer__FileT__5497563C" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__Globaliza__Langu__2A8120DF" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalGlo__House__2B754518" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalGue__Langu__77E09279" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalRev__Guest__7330EBF5" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSer__Guest__21B6D0B4" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalIma__House__66B60677" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalKei__House__5753C756" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalMed__House__10773619" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalOff__House__045B77F7" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalPay__House__1447C6FD" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalPho__House__5B24583A" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalPri__House__50A6C9C7" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalRev__House__760D58A0" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSer__House__22AAF4ED" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSug__House__2C345F27" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSug__House__30F91444" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalTem__House__4C6C248F" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__ServiceLi__House__60DD3190" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__ThirdPart__House__5E00C4E5" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalRev__Media__723CC7BC" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSer__Media__239F1926" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalPay__Payme__1353A2C4" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSer__Payme__24933D5F" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalTem__Payme__4D6048C8" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalPay__TempI__125F7E8B" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalPic__Pictu__7F4CAA17" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSer__Servi__1B09D325" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSer__EmlSe__0E6EF216" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSer__Statu__25876198" ManuallyRouted="false" />
+        <AssociationConnector Association="Rentals.FK__RentalSug__CatId__2F10CBD2" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="Rentals.AspNetRoles" Width="2" PointX="5.375" PointY="2.375" />
+        <EntityTypeShape EntityType="Rentals.AspNetUserClaims" Width="2" PointX="9.875" PointY="1" />
+        <EntityTypeShape EntityType="Rentals.AspNetUserLogins" Width="2" PointX="9.875" PointY="3.75" />
+        <EntityTypeShape EntityType="Rentals.AspNetUsers" Width="2" PointX="7.625" PointY="1.375" />
+        <AssociationConnector Association="Rentals.FK__RentalKei__uClas__367CE370" />
+        <AssociationConnector Association="Rentals.FK__RentalPay__uClas__34949AFE" />
+        <AssociationConnector Association="Rentals.FK_dbo_AspNetUserClaims_dbo_AspNetUsers_UserId" />
+        <AssociationConnector Association="Rentals.FK_dbo_AspNetUserLogins_dbo_AspNetUsers_UserId" />
+        <AssociationConnector Association="Rentals.AspNetUserRoles" />
+        </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

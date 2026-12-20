@@ -1,0 +1,113 @@
+﻿@model RentalsNet.Models.RentalThirdPartyData
+
+@{
+    ViewBag.Title = "Update";
+}
+
+<h2>Edit</h2>
+
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Id)
+
+<div class="form-horizontal">
+    <h4>RentalThirdPartyData</h4>
+    <hr />
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.HouseId, "HouseId", htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.DropDownList("HouseId", null, htmlAttributes: new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.HouseId, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.confirmUrl, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.confirmUrl, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.confirmUrl, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.cancelUrl, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.cancelUrl, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.cancelUrl, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.mid, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.mid, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.mid, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.secret, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.secret, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.secret, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.billCountry, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.billCountry, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.billCountry, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.billState, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.billState, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.billState, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.billZip, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.billZip, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.billZip, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.billCity, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.billCity, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.billCity, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.billAddress, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.billAddress, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.billAddress, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+     <div class="mb-3">
+        @Html.LabelFor(model => model.Partner, htmlAttributes: new { @class = "form-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.Partner, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Partner, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    @Html.Partial("_SubmitBottom")
+</div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

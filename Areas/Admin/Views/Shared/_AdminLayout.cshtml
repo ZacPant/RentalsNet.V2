@@ -1,0 +1,173 @@
+﻿@using RentalsNet.Helpers
+@{
+
+    var lang = Global.langModel();
+}
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>@ViewBag.Title </title>
+    @Styles.Render("~/Content/css")
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.24.1/dist/bootstrap-table.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/themes/base/jquery-ui.min.css" rel="stylesheet" />
+    <style>
+        .table {
+            font-size: small;
+            overflow: scroll;
+        }
+
+        #table td {
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            max-width: 100px;
+        }
+
+        .fixed-table-loading {
+            display: none;
+        }
+
+        .navbar-dark .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+
+            .navbar-dark .navbar-nav .nav-link:hover, .navbar-dark .navbar-nav .nav-link:focus {
+                color: rgba(255, 255, 255, 0.5) !important;
+            }
+
+        body {
+            padding-top: 0;
+        }
+
+        input[type=submit] {
+            max-width: 100%;
+        }
+
+        #Admin {
+            display: none;
+        }
+    </style>
+    @RenderSection("head", required: false)
+
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        @Html.ActionLink(Global.HouseData().Name, "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div id="navbarContent" class="navbar-collapse collapse">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" id="aDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Reservations
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="aDropdown">
+                        @Html.ActionLink("Reservations", "Index", "RentalBookTemp", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        @Html.ActionLink("Service reservations", "Index", "RentalServices", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        @Html.ActionLink("Prices", "Index", "RentalPrices", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        <div class="dropdown-divider"></div>
+                        @Html.ActionLink("Guests", "Index", "RentalGuests", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        @Html.ActionLink("Reviews", "Index", "RentalReviews", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        <div class="dropdown-divider"></div>
+                        @Html.ActionLink("Update Calendars", "IcalUpdate", "Admin", new { area = "Admin" }, new { @class = "dropdown-item" })
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" id="bDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Database administration
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="bDropdown">
+                        @Html.ActionLink("Υπηρεσίες", "Index", "RentalServiceList", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        <div class="dropdown-divider"></div>
+                        @Html.ActionLink("Φωτογραφίες", "Index", "RentalPhotos", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        @Html.ActionLink("Κείμενα", "Index", "RentalKeimena", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        @Html.ActionLink("Κατηγορίες", "Tree", "RentalDivisions", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        <div class="dropdown-divider"></div>
+                        @Html.ActionLink("File Mapping", "Index", "RentalFileMapping", new { area = "Admin" }, new { @class = "dropdown-item" })
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" id="cDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        General Data
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="cDropdown">
+                        @Html.ActionLink("Languages", "Index", "RentalLanguages", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        <div class="dropdown-divider"></div>
+                        @Html.ActionLink("Third Party Data", "Index", "RentalThirdPartyData", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        @Html.ActionLink("House data", "Index", "RentalHouses", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        <div class="dropdown-divider"></div>
+                        @Html.ActionLink("Awards", "Index", "RentalAwards", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        @Html.ActionLink("Media", "Index", "RentalMedia", new { area = "Admin" }, new { @class = "dropdown-item" })
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" id="r_lang" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="@lang.CurrentIcon" class="flag" alt="flag" />
+                    </a>
+                    @Html.Partial("_SetCulture", lang)
+
+                </li>
+            </ul>
+            @Html.Partial("_LoginPartial")
+
+        </div>
+    </nav>
+
+    <div class="container-lg mt-lg-5">
+        @RenderBody()
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js" integrity="sha512-TPh2Oxlg1zp+kz3nFA0C5vVC6leG/6mm1z9+mA81MI5eaUVqasPLO8Cuk4gMF4gUfP5etR73rgU/8PNMsSesoQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/modernizr")
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.24.1/dist/bootstrap-table.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/v4-shims.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+
+
+    @RenderSection("scripts", required: false)
+    <script>
+        // Set Greek defaults for all datepickers and initialize only if elements exist
+        $(function () {
+            if ($(".datepicker").length) {
+                $.datepicker.setDefaults($.datepicker.regional['el']);
+                $(".datepicker").datepicker({
+                    changeMonth: true,
+                    changeYear: true,
+                    dateFormat: 'dd/mm/yy',
+                    showButtonPanel: true,
+                    showWeek: true,
+                    firstDay: 1
+                });
+            }
+        });
+    </script>
+
+    <script>
+        $(function () {
+            if (typeof $.validator !== 'undefined' && $.validator.methods) {
+                $.validator.methods.number = function (value, element) {
+                    if (this.optional(element)) return true;
+                    // Normalize localized number
+                    value = value.replace(/\./g, '').replace(',', '.');
+                    return !isNaN(value) && isFinite(value);
+                };
+
+                $.validator.methods["date"] = function (value, element) { return true; }
+            } else {
+                console.warn("jQuery Validation plugin not loaded yet.");
+            }
+        });
+    </script>
+
+</body>
+</html>

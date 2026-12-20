@@ -1,0 +1,8 @@
+﻿@{ 
+    string contr = ViewBag.Controller;
+    int Id = ViewBag.Id;
+}
+ 
+<a href="@Url.Action("Edit", contr, new { id = Id })" title="Edit"><i class="fa fa-edit"></i></a> |
+<a href="@Url.Action("Details", contr, new { id = Id })" title="Details"><i class="fa fa-arrow-circle-right"></i></a> |
+<a href="@Url.Action("Delete", contr, new { id = Id })" title="Delete"><i class="fa fa-trash-can"></i></a>

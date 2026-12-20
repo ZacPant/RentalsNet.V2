@@ -1,0 +1,63 @@
+﻿@model RentalsNet.Models.PresentationSection
+@{
+    var greek = ViewData["PreviewGreek"] is bool && (bool)ViewData["PreviewGreek"];
+}
+
+@if (Model.Children.Count > 0 || Model.PublicDetails.Count > 0)
+{
+    <div class="section-details-v3">
+        @if (Model.PublicDetails.Count > 0)
+        {
+            <details class="detail-extra">
+                <summary>@(greek ? "Πληροφορίες" : "Details")</summary>
+                @foreach (var detail in Model.PublicDetails)
+                {
+                    <p class="reading-text">@detail</p>
+                }
+            </details>
+        }
+
+        @if (Model.Children.Count > 0)
+        {
+            <div class="detail-grid">
+                @foreach (var child in Model.Children)
+                {
+                    var copy = child.Text ?? "";
+                    var lengthy = copy.Length > 240;
+                    var excerpt = copy;
+
+                    if (lengthy)
+                    {
+                        var cut = copy.LastIndexOf(' ', 220);
+                        if (cut < 1) { cut = 220; }
+                        excerpt = copy.Substring(0, cut) + "…";
+                    }
+
+                    <div class="detail-card">
+                        <h3>@child.Heading</h3>
+
+                        @if (!String.IsNullOrWhiteSpace(excerpt))
+                        {
+                            <p>@excerpt</p>
+                        }
+
+                        @if (lengthy || child.PublicDetails.Count > 0)
+                        {
+                            <details>
+                                <summary>@(greek ? "Περισσότερα" : "Read more")</summary>
+                                @if (lengthy)
+                                {
+                                    <p class="reading-text">@copy</p>
+                                }
+                                @foreach (var detail in child.PublicDetails)
+                                {
+                                    <p class="reading-text">@detail</p>
+                                }
+                            </details>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

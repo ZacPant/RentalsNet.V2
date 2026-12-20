@@ -1,0 +1,53 @@
+﻿@model RentalsNet.Models.ExternalLoginListViewModel
+@using Microsoft.Owin.Security
+
+<style>
+    .socialLoginButton {
+        cursor: pointer;
+        color: transparent;
+        border: none;
+        width: 48px;
+        height: 48px;
+        margin-right: 20px;
+    }
+
+        .socialLoginButton.facebook {
+            background: url(/img/icons/facebook.png) no-repeat;
+        }
+
+        .socialLoginButton.google {
+            background: url(/img/icons/google.png) no-repeat;
+        }
+
+        .socialLoginButton.microsoft {
+            background: url(/img/icons/microsoft.png)no-repeat;
+        }
+</style>
+<h4>@Resources.AccountExternalTitle.</h4>
+<hr />
+@{
+    var loginProviders = Context.GetOwinContext().Authentication.GetExternalAuthenticationTypes();
+    if (loginProviders.Count() == 0)
+    {
+        <div>
+            <p>
+                @Resources.AccountExternalText
+            </p>
+        </div>
+    }
+    else
+    {
+        using (Html.BeginForm("ExternalLogin", "Account", new { returnUrl = Model.ReturnUrl }))
+        {
+            @Html.AntiForgeryToken()
+            <div id="socialLoginList">
+                <p>
+                    @foreach (AuthenticationDescription p in loginProviders)
+                    {
+                        <button type="submit" class="externalLoginService socialLoginButton @p.AuthenticationType.ToLower()" id="@p.AuthenticationType" name="provider" value="@p.AuthenticationType" title="Log in using your @p.Caption account">@p.AuthenticationType</button>
+                    }
+                </p>
+            </div>
+        }
+    }
+}

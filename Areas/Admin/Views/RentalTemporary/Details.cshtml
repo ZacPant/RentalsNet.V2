@@ -1,0 +1,178 @@
+﻿@model RentalsNet.Models.RentalTemporary
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>RentalTemporary</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.StartDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.StartDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.EndDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.EndDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Nights)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Nights)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Amount)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Amount)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Paid)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Paid)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Person)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Person)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Adults)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Adults)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Children)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Children)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.GuestName)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.GuestName)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Email)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Email)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RepeaterId)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RepeaterId)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.tel)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.tel)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.IsValid)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.IsValid)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ReservationType)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ReservationType)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.GuestId)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.GuestId)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Uid)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Uid)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalBookTemp.Refer)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalBookTemp.Refer)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalCountry.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalCountry.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalHouses.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalHouses.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalPayment.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalPayment.Name)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.Id }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

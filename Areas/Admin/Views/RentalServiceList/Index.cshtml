@@ -1,0 +1,101 @@
+﻿@model IEnumerable<RentalsNet.Models.RentalServiceList>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Services</h2>
+
+<div id="tabh" style="display:none">
+    <div id="toolbar">
+        <form method="post">
+            @Html.ActionLink("Create New", "Create", null, htmlAttributes: new { @class = "btn btn-primary" })
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table id="table"
+               data-search="true"
+               data-show-export="false"
+               data-pagination="true"
+               data-page-size="25"
+               data-page-list="[25,50,All]"
+               data-toolbar="#toolbar"
+               data-show-footer="true"
+               data-toggle="table"
+               data-sortable="true"
+               data-show-refresh="true"
+               data-show-toggle="true"
+               data-show-columns="true">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Name)
+                    </th>
+                    @*<th>
+                    @Html.DisplayNameFor(model => model.Text)
+                </th>*@
+                    <th>
+                        @Html.DisplayNameFor(model => model.Active)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.BasicCost)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.PerPerson)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Refer)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.RentalDivisions.Name)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.RentalHouses.Name)
+                    </th>
+                    <th class="actions"></th>
+                </tr>
+            </thead>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Name)
+                    </td>
+                    @*<td>
+                    @Html.DisplayFor(modelItem => item.Text)
+                </td>*@
+                    <td>
+                        @Html.CheckBoxFor(modelItem => item.Active)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.BasicCost)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.PerPerson)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Refer)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.RentalDivisions.Name)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.RentalHouses.Name)
+                    </td>
+                    <td>
+                        @Html.Action("_SideActions", "Admin", new { Id = item.Id })
+                    </td>
+                </tr>
+            }
+
+        </table>
+    </div>
+</div>
+@section scripts{
+    <script>
+        $(document).ready(function () {
+            $('#tabh').show();
+        });
+    </script>
+}

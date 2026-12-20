@@ -1,0 +1,91 @@
+﻿@model IEnumerable<RentalsNet.Models.RentalThirdPartyData>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        @*<th>
+            @Html.DisplayNameFor(model => model.confirmUrl)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.cancelUrl)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.mid)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.secret)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.billCountry)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.billState)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.billZip)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.billCity)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.billAddress)
+        </th>*@
+        <th>
+            @Html.DisplayNameFor(model => model.Partner)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.RentalHouses.Name)
+        </th>
+        <th class="actions"></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        @*<td>
+            @Html.DisplayFor(modelItem => item.confirmUrl)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.cancelUrl)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.mid)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.secret)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.billCountry)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.billState)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.billZip)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.billCity)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.billAddress)
+        </td>*@
+        <td>
+            @Html.DisplayFor(modelItem => item.Partner)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.RentalHouses.Name)
+        </td>
+        <td>
+            @Html.Action("_SideActions", "Admin", new { Id = item.Id })
+        </td>
+    </tr>
+}
+
+</table>

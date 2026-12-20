@@ -1,0 +1,122 @@
+﻿@model RentalsNet.Models.RentalDivisions
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>RentalDivisions</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Active)
+        </dt>
+
+        <dd>
+            @Html.CheckBoxFor(model => model.Active)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Parent)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Parent)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Refer)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Refer)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Icon)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Icon)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.HtmlStyle)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.HtmlStyle)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.DisplayOrder)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.DisplayOrder)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.FilePath)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.FilePath)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.HasCategories)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.HasCategories)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.MainMenu)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.MainMenu)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.FooterMenu)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.FooterMenu)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalFileMapping.FileType)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalFileMapping.FileType)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RentalHouses.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RentalHouses.Name)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.Id }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

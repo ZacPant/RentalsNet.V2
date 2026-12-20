@@ -1,0 +1,513 @@
+﻿@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model RentalsNet.Models.NewReservation
+@{
+    var lang = Resources.Language;
+    var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
+    var dst = Model.StartDate.ToString("d");
+    var den = Model.EndDate.ToString("d");
+    var dpay = Model.PaymentDate?.ToString("d");
+
+}
+
+@using (Html.BeginForm("New", "Reservation", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(model => model.HouseId)
+    @Html.HiddenFor(model => model.ReservationType)
+    @Html.HiddenFor(model => model.GuestId)
+    @Html.HiddenFor(model => model.IsRecurring)
+    @Html.HiddenFor(model => model.StartDate)
+    @Html.HiddenFor(model => model.EndDate)
+    @Html.HiddenFor(model => model.StartDate)
+    @Html.HiddenFor(model => model.EndDate)
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="tab-pane" id="reservation">
+        <div class="row">
+            <div class="col-lg-12 mb-2">
+                <p class="info-text"> @Resources.ReservationData</p>
+                <p class="field-validation-error text-danger">@Html.Raw(ViewBag.Message)</p>
+            </div>
+            <div class="col-lg-6">
+                <div class="input-group">
+                    <span class="material-icons">event_available</span>
+                    <div class="form-group label-floating">
+                        @Html.Label("Check in", htmlAttributes: new { @class = "form-label" })
+                        @Html.Editor("Check in", new { htmlAttributes = new { @readonly = "readonly", @class = "form-control", @Value = dst } })
+                        @Html.ValidationMessage("Check in", "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="input-group">
+                    <span class="material-icons">event_busy</span>
+                    <div class="form-group label-floating">
+                        @Html.Label("Check out", htmlAttributes: new { @class = "form-label" })
+                        @Html.Editor("Check out", new { htmlAttributes = new { @readonly = "readonly", @class = "form-control", @Value = den } })
+                        @Html.ValidationMessage("Check out", "", new { @class = "text-danger" })
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="form-group label-floating">
+                    @Html.LabelFor(model => model.Nights, htmlAttributes: new { @class = "form-label " })
+                    @Html.EditorFor(model => model.Nights, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Nights, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group label-floating">
+                    @Html.LabelFor(model => model.Amount, htmlAttributes: new { @class = "form-label " })
+                    @Html.EditorFor(model => model.Amount, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Amount, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <hr />
+    </div>
+
+    <div class="tab-pane" id="cusdata">
+        <div class="row">
+            <div class="col-lg-12 mb-1">
+                <p class="info-text"> @Resources.ConfirmPage2Text</p>
+            </div>
+            <div class="col-lg-6">
+                <div class="input-group">
+                    <span class="material-icons">email</span>
+                    <div class="form-group label-floating">
+                        @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "form-label" })
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+
+                    </div>
+                </div>
+                <div class="input-group">
+                    <span class="material-icons">phone</span>
+                    <div class="form-group label-floating">
+                        @Html.LabelFor(model => model.tel, "Tel (optional)", htmlAttributes: new { @class = "form-label" })
+                        @Html.EditorFor(model => model.tel, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.tel, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="input-group">
+                    <span class="material-icons">people</span>
+                    <div class="form-group label-floating">
+                        @Html.LabelFor(model => model.Person, htmlAttributes: new { @class = "form-label text-nowrap" })
+                        @Html.EditorFor(model => model.Person, new { htmlAttributes = new { @class = "form-control", @required = "required", @min = 1, @max = _hd.Capacity } })
+                        @Html.ValidationMessageFor(model => model.Person, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="form-group label-floating">
+                    @Html.LabelFor(model => model.GuestName, htmlAttributes: new { @class = "form-label " })
+                    @Html.EditorFor(model => model.GuestName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.GuestName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group label-floating">
+                    @Html.LabelFor(model => model.CountryId, htmlAttributes: new { @class = "form-label" })
+                    @Html.DropDownList("CountryId", null, htmlAttributes: new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.CountryId, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group label-floating">
+                    @Html.LabelFor(model => model.Children, htmlAttributes: new { @class = "form-label" })
+                    @Html.EditorFor(model => model.Children, new { htmlAttributes = new { @class = "form-control", @max = _hd.Children } })
+                    @Html.ValidationMessageFor(model => model.Children, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <hr />
+    </div>
+
+    <div class="tab-pane" id="payment">
+        @if (Model.IsRecurring)
+        {
+            <div id="recurPayment">
+                <div class="row">
+                    <div class="col-lg-12 mb-4">
+                        <p class="info-text">@Resources.ReccuringPaymentText</p>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="pl-lg-4">
+                            <div class="form-group label-floating">
+                                @Html.LabelFor(model => model.RecurringAdvance, htmlAttributes: new { @class = "form-label " })
+                                @Html.EditorFor(model => model.RecurringAdvance, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.RecurringAdvance, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="">
+                            <div class="form-group label-floating">
+                                @Html.LabelFor(model => model.RecurringBalance, htmlAttributes: new { @class = "form-label " })
+                                @Html.EditorFor(model => model.RecurringBalance, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control", name = "RecurringBalance" } })
+                                @Html.ValidationMessageFor(model => model.RecurringBalance, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        @Html.HiddenFor(model => model.PaymentDate)
+                        <div class="">
+                            <div class="form-group label-floating">
+                                @Html.Label(Resources.PaymentDate, htmlAttributes: new { @class = "form-label" })
+                                @Html.Editor(Resources.PaymentDate, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control", @Value = dpay } })
+                                @Html.ValidationMessage(Resources.PaymentDate, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="pl-lg-4">
+                            <div class="custom-control custom-checkbox mb-1" id="tools" data-bs-toggle="tooltip" data-placement="left">
+                                @Html.EditorFor(model => model.AcceptRecurring, new { htmlAttributes = new { @class = "custom-control-input" } })
+                                @Html.LabelFor(model => model.AcceptRecurring, htmlAttributes: new { @class = "custom-form-label" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+            </div>
+        }
+        <div class="row">
+            <div class="col-lg-12 mb-4">
+                <p class="info-text"> @Resources.ConfirmPage3Text</p>
+            </div>
+            <div class="col-lg-6">
+                <div class="input-group">
+                    <span class="material-icons">euro</span>
+                    <div class="form-group label-floating">
+                        @Html.LabelFor(model => model.PaymentId, htmlAttributes: new { @class = "form-label " })
+                        @Html.DropDownList("PaymentId", null, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PaymentId, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="form-group label-floating">
+                    <label class="form-label">@Resources.Note</label>
+                    <p class="description"></p>
+                </div>
+            </div>
+        </div>
+        <hr />
+    </div>
+
+    <div class="tab-pane" id="formSubmit">
+        <div class="row">
+            <div id="checks" class="col-lg-12 pl-lg-4">
+                <div class="custom-control custom-checkbox mb-1">
+                    <input type="checkbox" class="custom-control-input" id="custom1">
+                    <label class="custom-form-label small" for="custom1">@Html.Raw(string.Format(Resources.ReservationPolicyAware, Resources.ReservationPolicy))</label>
+                </div>
+                <div class="custom-control custom-checkbox mb-1">
+                    <input type="checkbox" class="custom-control-input" id="custom2">
+                    <label class="custom-form-label small" for="custom2">@string.Format(Resources.TermsAndPolicyAware, Resources.PrivacyPolicy, Resources.TermsOfUse)</label>
+                </div>
+                <div class="input-group">
+                    <div class="form-group label-floating d-flex">
+                        <input id="sub_res" type="submit" value="@Resources.Submit" class="form-control btn btn-primary btn-block" disabled="disabled" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Scripts.Render("~/bundles/jqueryval")
+
+<script>
+    // Patch jQuery Validate methods ONCE (idempotent)
+    (function ()
+    {
+        if (typeof $.validator !== 'undefined' && $.validator.methods)
+        {
+            if (!$.validator.__patchedNumber)
+            {
+                $.validator.methods.number = function (value, element)
+                {
+                    if (this.optional(element)) return true;
+                    // normalize: "1.234,56" -> "1234.56"
+                    value = (value || '').replace(/\./g, '').replace(',', '.');
+                    return !isNaN(value) && isFinite(value);
+                };
+                $.validator.__patchedNumber = true;
+            }
+            if (!$.validator.__patchedDate)
+            {
+                $.validator.methods["date"] = function () { return true; };
+                $.validator.__patchedDate = true;
+            }
+        } else
+        {
+            console.warn("jQuery Validation plugin not loaded yet.");
+        }
+    })();
+</script>
+
+<script>
+  // Pre-encoded localized strings (safe for JS)
+  var _cardText = @Html.Raw(Json.Encode(string.Format(Resources.CardLinkTxt, "Viva payments")));
+  var _bankText = @Html.Raw(Json.Encode(Resources.PaymentBankText));
+  var _tltCard  = @Html.Raw(Json.Encode(Resources.DelayedPaymentCard));
+  var _tltBank  = @Html.Raw(Json.Encode(Resources.DelayedPaymentTransfer));
+
+  // Bootstrap 5 tooltip (idempotent init/update)
+  function initTooltips(scope) {
+    var els = (scope || document).querySelectorAll('[data-bs-toggle="tooltip"]');
+    els.forEach(function (el) {
+      if (el._tip) { el._tip.dispose(); }
+      el._tip = new bootstrap.Tooltip(el);
+    });
+  }
+
+  function disptext() {
+    var des  = _cardText;
+    var tltp = _tltCard;
+    if ($("#PaymentId").val() == "2") {
+      des  = _bankText;
+      tltp = _tltBank;
+    }
+    $(".description").html(des); // allow rich text from resources
+
+    var tools = document.getElementById('tools');
+    if (tools) {
+      if (tools._tip) { tools._tip.dispose(); }
+      tools.setAttribute('data-bs-original-title', tltp);
+      tools._tip = new bootstrap.Tooltip(tools);
+    }
+  }
+
+  // Safe HTML decode (used in Bootbox messages)
+  function DecodeHtml(str) { return $('<div/>').html(str).text(); }
+
+  // Simple String.format polyfill (if missing)
+  if (!String.format) {
+    String.format = function (s) {
+      var args = Array.prototype.slice.call(arguments, 1);
+      return s.replace(/\{(\d+)\}/g, function (m, i) { return (typeof args[i] !== 'undefined') ? args[i] : m; });
+    };
+  }
+
+  // Always fetch the latest anti-forgery token from the partial
+  function getToken() {
+    var $t = $('input[name="__RequestVerificationToken"]');
+    return $t.length ? $t.val() : '';
+  }
+
+  // Init on first render of the partial
+  $(function () {
+    initTooltips(document);
+    disptext();
+  });
+
+  // Re-init after any dynamic changes (delegated handlers to survive re-renders)
+
+  // Payment mode -> update description & tooltip
+  $(document).on('change', '#PaymentId', disptext);
+
+  // All checkboxes under #checks must be checked to enable submit
+  $(document).on('click', '#checks .custom-control-input', function () {
+    var chk = $('#checks :checkbox').not(":checked").length === 0;
+    $("#sub_res").prop("disabled", !chk);
+  });
+
+  // Children cannot exceed Persons
+  $(document).on('change', 'input[name=Children], input[name=Person]', function () {
+    var ch  = parseInt($('input[name=Children]').val() || '0', 10);
+    var ppl = parseInt($('input[name=Person]').val() || '0', 10);
+    if (ch >= ppl) {
+      var titl1 = "";
+      var mess1 = "<span class='fa fa-warning mr-2' style='font-size:4em; color:#9c27b0'></span>" + "@Resources.Unaccompanied";
+      bootbox.alert({ title: titl1, closeButton: false, className: "text-center", message: mess1, backdrop: true });
+    }
+  });
+
+  // Repeater check by Email (idempotent; uses fresh token each call)
+  $(document).on('change', 'input[name=Email]', function () {
+    var email = ($(this).val() || '').trim();
+    if (!email || $(this).hasClass("input-validation-error")) return;
+
+    $.post('@Url.Action("RepeaterCheck", "Reservation")',
+      { __RequestVerificationToken: getToken(), email: email },
+      function (data) {
+        if (data && data.Gid > 0) {
+          bootbox.dialog({
+            title: String.format('@Resources.RepeaterFormTitle', data.Gname),
+            closeButton: false,
+            backdrop: true,
+            message:
+              "<div class='col-lg-12'>" +
+                "<div class='mb-3'>" + String.format(DecodeHtml('@Resources.RepeaterFormText'), '@_hd.Name') + "</div>" +
+                "<hr/>" +
+                "<p>Email : <b>" + email + "</b><br/>" +
+                "Name : <b>" + (data.Gname || '') + "</b><br/>" +
+                "Phone : <b>" + (data.Gphone || '') + "</b><br/></p>" +
+              "</div>" +
+              String.format(DecodeHtml('@Resources.RepeaterFormText1'), (data.Gname || '')),
+            buttons: {
+              confirm: {
+                label: DecodeHtml("<i class='fa fa-check'></i> ") + '@Resources.RepeaterFormOk',
+                callback: function () {
+                  $('input[name=GuestName]').val(data.Gname || '');
+                  $('input[name=tel]').val(data.Gphone || '');
+                  $('input[name=GuestId]').val(data.Gid || '');
+                  $('#CountryId').val(data.Gcou || '');
+                  $('#cusdata :input').valid();
+                }
+              },
+              cancel: {
+                label: DecodeHtml("<i class='fa fa-times'></i> ") + '@Resources.RepeaterFormChange'
+              }
+            }
+          });
+        }
+      }
+    );
+  });
+
+  // Country → suggest culture switch
+  $(document).on('change', 'select[name=CountryId]', function () {
+    var countryId = $(this).val();
+    $.get('@Url.Action("LangCheck", "Reservation")', { country: countryId }, function (data) {
+      if (data && data.Message && data.Message.length) {
+        bootbox.dialog({
+          title: "@Resources.Warning",
+          closeButton: true,
+          className: "text-center",
+          message: "<i class='fa-solid fa-font-awesome' style='font-size:4em;color:#9c27b0'></i><br/><br/>" + data.Message,
+          swapButtonOrder: true,
+          backdrop: true,
+          buttons: {
+            confirm: {
+              label: "<i class='fa fa-check'></i> " + data.UserLanguage,
+              callback: function () {
+                $.get('@Url.Action("SetCulture","Base")', { culture: data.UserSeo }, function () {
+                  setTimeout(function () { location.reload(); }, 1000);
+                });
+              }
+            }
+          }
+        });
+      }
+    });
+  });
+</script>
+
+@*@Scripts.Render("~/bundles/jqueryval")
+    <script>
+        $(function () {
+            if (typeof $.validator !== 'undefined' && $.validator.methods) {
+                $.validator.methods.number = function (value, element) {
+                    if (this.optional(element)) return true;
+                    // Normalize localized number
+                    value = value.replace(/\./g, '').replace(',', '.');
+                    return !isNaN(value) && isFinite(value);
+                };
+
+                $.validator.methods["date"] = function (value, element) { return true; }
+            } else {
+                console.warn("jQuery Validation plugin not loaded yet.");
+            }
+        });
+    </script>
+
+    <script>
+            $(function () {
+                $('[data-bs-toggle="tooltip"]').tooltip();
+                disptext();
+            });
+
+        function disptext() {
+            var des = "@Html.Raw(string.Format(Resources.CardLinkTxt,"Viva payments"))";
+            var tltp = '@Resources.DelayedPaymentCard';
+            if ($("#PaymentId").val() == 2) {
+                des = '@Html.Raw(Resources.PaymentBankText)';
+                tltp = '@Resources.DelayedPaymentTransfer';
+            }
+            $(".description").text(des);
+            $("div#tools").attr('data-original-title', tltp);
+        }
+
+        $("#PaymentId").change(disptext);
+
+        function DecodeHtml(str) {
+            return $('<div/>').html(str).text();
+        };
+    </script>
+    <script>
+
+        var titl1 = "";
+        var mess1 = "<span class='fa fa-warning mr-2' style='font-size:4em; color:#9c27b0'></span>" + "@Resources.Unaccompanied";
+        var token = $('input[name="__RequestVerificationToken"]').val();
+
+        $(".custom-control-input").click(function () {
+            var chk = $('#checks :checkbox').not(":checked").length == 0;
+            $("#sub_res").prop("disabled", !chk);
+        });
+
+        $("input[name=Children]").change(function () {
+            if ($(this).val() >= $("input[name=Person]").val()) {
+                bootbox.alert({ title: titl1, closeButton: false, className: "text-center", message: mess1, backdrop: true });
+            }
+        });
+
+        $("input[name=Email]").change(function () {
+            const email = $(this).val().trim();
+            if (email && !$(this).hasClass("input-validation-error")) {
+                $.post('@Url.Action("RepeaterCheck", "Reservation")', { __RequestVerificationToken: token, email: email }, function (data) {
+                    if (data.Gid > 0) {
+                        bootbox.dialog({
+                            title: String.format('@Resources.RepeaterFormTitle', data.Gname),
+                            closeButton: false,
+                            backdrop: true,
+                            message: `<div class='col-lg-12'><div class='mb-3'>${String.format(DecodeHtml('@Resources.RepeaterFormText'), '@_hd.Name')}</div><hr/><p> Email : <b>${email}</b><br /> Name : <b>${data.Gname}</b><br /> Phone : <b>${data.Gphone}</b><br /></div>${String.format(DecodeHtml('@Resources.RepeaterFormText1'), data.Gname)}`,
+                            buttons: {
+                                confirm: {
+                                    label: DecodeHtml("<i class='fa fa-check'></i> ") + '@Resources.RepeaterFormOk',
+                                    callback: function () {
+                                        $('input[name=GuestName]').val(data.Gname);
+                                        $('input[name=tel]').val(data.Gphone);
+                                        $('input[name=GuestId]').val(data.Gid);
+                                        $('#CountryId').val(data.Gcou);
+                                        $('#cusdata :input').valid();
+                                    }
+                                },
+                                cancel: {
+                                    label: DecodeHtml("<i class='fa fa-times'></i> ") + '@Resources.RepeaterFormChange',
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+        });
+
+        $("select[name=CountryId]").change(function () {
+            const countryId = $(this).val();
+            $.get('@Url.Action("LangCheck", "Reservation")', { country: countryId }, function (data) {
+                if (data.Message.length) {
+                    bootbox.dialog({
+                        title: "@Resources.Warning",
+                        closeButton: true,
+                        className: "text-center",
+                        message: "<i class='fa-solid fa-font-awesome' style='font-size:4em;color:#9c27b0'></i><br/><br/>" + data.Message,
+                        swapButtonOrder: true,
+                        backdrop: true,
+                        buttons: {
+                            confirm: {
+                                label: "<i class='fa fa-check'></i> " + data.UserLanguage,
+                                callback: function () {
+                                    $.get('@Url.Action("SetCulture","Base")', { culture: data.UserSeo }, function () {
+                                        setTimeout(function () { location.reload(); }, 1000);
+                                    });
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        });
+    </script>*@
