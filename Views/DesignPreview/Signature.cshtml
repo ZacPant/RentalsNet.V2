@@ -458,7 +458,7 @@
 
             @if (spaces.Count > 0)
             {
-                <div class="rhv-carousel rhv-facility-carousel">
+                <div class="rhv-carousel rhv-facility-carousel rhv-width">
 
                     <div class="rhv-track" data-rhv-track="true"
                          tabindex="0"
@@ -504,18 +504,34 @@
                 {
                     var room = spaces[i];
 
-                    <details id="@("rhv-room-" + i)">
+                    var roomStyle = (room.HtmlStyle ?? "").Trim().ToUpperInvariant();
+                    var themed = rhv && (roomStyle == "GALLERY"
+                        || roomStyle == "TABS_GAL"
+                        || roomStyle == "TABS4");
+
+                    <details id="@("rhv-room-" + i)"
+                             class="@(themed ? "rhv-theme-disclosure" : "")">
                         <summary>@room.Heading</summary>
 
-                        <p class="reading-text">@room.Text</p>
-
-                        @foreach (var detail in room.PublicDetails)
+                        @if (themed)
                         {
-                            <p class="reading-text">@detail</p>
+                            @Html.Partial("_HouseTheme", room)
                         }
-                        <button type="button" class="presentation-link" data-presentation-open="@room.Anchor">
-                            @(greek ? "Φωτογραφίες και πληροφορίες" : "Photos & details")
-                        </button>
+                        else
+                        {
+                            <p class="reading-text">@room.Text</p>
+
+                            foreach (var detail in room.PublicDetails)
+                            {
+                                <p class="reading-text">@detail</p>
+                            }
+
+                            <button type="button"
+                                    class="presentation-link"
+                                    data-presentation-open="@room.Anchor">
+                                @(greek ? "Φωτογραφίες και πληροφορίες" : "Photos & details")
+                            </button>
+                        }
                     </details>
                 }
 
@@ -588,7 +604,12 @@
         </section>
     }
 
-    @if (services != null)
+    @if (services != null && rhv)
+    {
+        ViewData["PreviewWebsite"] = home.Website;
+        @Html.Partial("_ServicesEditorial", services)
+    }
+    else if (services != null)
     {
         var image = serviceImage;
 

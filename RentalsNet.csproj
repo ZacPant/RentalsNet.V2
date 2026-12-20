@@ -1530,6 +1530,8 @@
     <Content Include="Views\DesignPreview\Signature.cshtml" />
     <Content Include="Views\DesignPreview\_SectionDetails.cshtml" />
     <Content Include="Views\DesignPreview\_ContentDialogs.cshtml" />
+    <Content Include="Views\DesignPreview\_HouseTheme.cshtml" />
+    <Content Include="Views\DesignPreview\_ServicesEditorial.cshtml" />
     <Content Include="Scripts\presentation-dialogs.js" />
     <Content Include="Content\design-preview.css" />
     <Content Include="Views\Account\_ExternalLoginsListPartial.cshtml" />

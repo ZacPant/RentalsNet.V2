@@ -17,7 +17,7 @@ namespace RentalsNet.Helpers
     {
         private static PLweb2Entities CreateDb() => new PLweb2Entities();
 
-        public static int House => 1;
+        public static int House => 2;
 
         public static RentalHouses HouseData()
         {

@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
     'use strict';
     var dialog = document.getElementById('presentation-dialog');
     if (!dialog || typeof dialog.showModal !== 'function') return;
@@ -23,6 +23,38 @@
         source.after(ui);
         index = Math.max(0, Math.min(index || 0, links.length - 1));
 
+        var thumbs = [];
+
+        if (current.thumbnails && links.length > 1) {
+            var strip = document.createElement('div');
+            strip.className = 'rhv-lightbox-thumbs';
+
+            links.forEach(function (a, i) {
+                var button = document.createElement('button');
+                var thumb = document.createElement('img');
+
+                button.type = 'button';
+                button.setAttribute('aria-label',
+                    (i + 1) + ' / ' + links.length + ' ' + (a.dataset.alt || ''));
+
+                thumb.src = a.href;
+                thumb.alt = '';
+                thumb.loading = 'lazy';
+
+                button.appendChild(thumb);
+
+                button.addEventListener('click', function () {
+                    index = i;
+                    show();
+                });
+
+                strip.appendChild(button);
+                thumbs.push(button);
+            });
+
+            figure.appendChild(strip);
+        }
+
         function show() {
             var a = links[index];
             image.alt = a.dataset.alt || '';
@@ -33,6 +65,11 @@
             prev.disabled = index === 0;
             next.disabled = index === links.length - 1;
             current.index = index;
+
+            thumbs.forEach(function (button, i) {
+                button.setAttribute('aria-pressed',
+                    i === index ? 'true' : 'false');
+            });
         }
 
         movePhoto = function (delta) {
@@ -60,15 +97,30 @@
 
     function render(state) {
         var template = document.getElementById('presentation-' + state.key);
-        if (!template || !template.content) return false;
+        var theme = document.getElementById('presentation-content-' + state.key);
+        if (!theme && (!template || !template.content)) return false;
         current = state;
-        body.replaceChildren(template.content.cloneNode(true));
+
+        if (theme) {
+            var heading = document.createElement('h2');
+            heading.id = 'presentation-dialog-title';
+            heading.tabIndex = -1;
+            heading.textContent = theme.dataset.title;
+
+            var content = theme.cloneNode(true);
+            content.removeAttribute('id');
+
+            body.replaceChildren(heading, content);
+        } else {
+            body.replaceChildren(template.content.cloneNode(true));
+        }
         if (state.photos) {
             var sources = body.querySelector('[data-presentation-sources]');
             state.photos.forEach(function (photo) {
                 var a = document.createElement('a');
                 a.href = photo.href;
                 a.dataset.alt = photo.alt;
+                a.dataset.caption = photo.caption || '';
                 sources.appendChild(a);
             });
         }
@@ -79,7 +131,8 @@
     }
 
     function open(state, trigger) {
-        if (!document.getElementById('presentation-' + state.key)) return false;
+        if (!document.getElementById('presentation-' + state.key) &&
+            !document.getElementById('presentation-content-' + state.key)) return false;
         if (dialog.open) history.push(current);
         else { opener = trigger; history = []; }
         if (!render(state)) return false;
@@ -97,13 +150,26 @@
         if (!trigger) return;
         var state = { key: trigger.dataset.presentationOpen, index: 0 };
         if (trigger.dataset.presentationLightbox) {
-            var links = Array.from(document.querySelectorAll('[data-presentation-lightbox]'))
-                .filter(function (a) { return a.dataset.presentationLightbox === trigger.dataset.presentationLightbox; });
+            var group = trigger.closest('[data-house-gallery]');
+
+            var links = Array.from(
+                (group || document).querySelectorAll('[data-presentation-lightbox]')
+            ).filter(function (a) {
+                return a.dataset.presentationLightbox === trigger.dataset.presentationLightbox
+                    && !a.hasAttribute('data-gallery-all');
+            });
+
             state.key = 'lightbox';
-            state.index = links.indexOf(trigger);
+            state.index = Math.max(0, links.indexOf(trigger));
+            state.thumbnails = !!group;
+
             state.photos = links.map(function (a) {
                 var image = a.querySelector('img');
-                return { href: a.href, alt: image ? image.alt : '' };
+                return {
+                    href: a.href,
+                    alt: a.dataset.alt || (image ? image.alt : ''),
+                    caption: a.dataset.caption || ''
+                };
             });
         }
         if (open(state, trigger)) e.preventDefault();
