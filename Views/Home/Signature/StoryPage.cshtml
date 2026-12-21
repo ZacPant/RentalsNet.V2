@@ -1,0 +1,129 @@
+﻿@using System
+@using System.Linq
+@using RentalsNet.Models
+@model SitePresentationModel
+
+@{
+    Layout = "~/Views/Shared/_LayoutSignature.cshtml";
+
+    var node = Model.CurrentPage;
+    var home = Model.Home;
+    var greek = Model.Language == "el";
+
+    var hero = node.Photos.FirstOrDefault(
+        x => x.PhotoRole == "Hero");
+
+    var allowed = new[]
+    {
+        "OverlappingImages",
+        "ParallaxBackground",
+        "ImageText",
+        "PhotoGallery"
+    };
+
+    var introField = String.IsNullOrWhiteSpace(
+        node.Field("Text")) ? "Description" : "Text";
+}
+
+<header class="story-header">
+    <a class="brand" href="@Url.Action("Index", "Home")">
+        @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
+        {
+            <img src="@Url.Content(home.LogoUrl)"
+                 alt="@home.Name" />
+        }
+        else
+        {
+            @home.Name
+        }
+    </a>
+
+    <div class="story-header-actions">
+        <a class="story-book-button"
+           href="@Url.Action("Book", "Home")">
+            @(greek ? "Κράτηση" : "Book now")
+        </a>
+
+        <details class="story-menu">
+            <summary aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </summary>
+
+            <nav>
+                <a href="@Url.Action("Index", "Home")">
+                    @(greek ? "Αρχική" : "Home")
+                </a>
+
+                @foreach (var page in Model.StoryPages)
+                {
+                    <a href="@Url.RouteUrl("StoryPage",
+                        new { slug = page.Row.Name })">
+                        @page.Heading
+                    </a>
+                }
+            </nav>
+        </details>
+    </div>
+</header>
+
+<main class="story-page">
+
+    <section class="story-hero @(hero == null ?
+        "story-hero-empty" : "")">
+
+        @if (hero != null)
+        {
+            <img src="@Url.Content(hero.PhotoPath)"
+                 alt="@(String.IsNullOrWhiteSpace(hero.Alt)
+                    ? node.Heading : hero.Alt)"
+                 fetchpriority="high" />
+        }
+
+        <div class="story-hero-copy">
+            <h1>@node.Heading</h1>
+        </div>
+    </section>
+
+    @if (!node.Children.Any(x =>
+            x.Row.HtmlStyle == "OverlappingImages") &&
+         !String.IsNullOrWhiteSpace(node.Field(introField)))
+    {
+        <section class="story-opening story-copy">
+            @Html.Raw(node.SafeHtmlField(introField))
+        </section>
+    }
+
+    @foreach (var section in node.Children
+        .OrderBy(x => x.Row.DisplayOrder))
+    {
+        var style = section.Row.HtmlStyle;
+
+        if (allowed.Contains(style))
+        {
+            @Html.Partial(
+                "~/Views/Shared/Story/_" + style + ".cshtml",
+                new LayoutSectionModel
+                {
+                    Page = Model,
+                    Node = section
+                })
+        }
+    }
+
+    @Html.Partial(
+        "~/Views/Shared/Story/_PhotoGallery.cshtml",
+        new LayoutSectionModel
+        {
+            Page = Model,
+            Node = node
+        })
+
+    <nav class="story-end">
+        <a href="@Url.Action("Index", "Home")">
+            @(greek ? "Επιστροφή στην αρχική" : "Back to home")
+        </a>
+    </nav>
+
+</main>

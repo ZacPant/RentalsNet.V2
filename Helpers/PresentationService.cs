@@ -229,6 +229,36 @@ namespace RentalsNet.Helpers
             }
         }
 
+        public PresentationHome LoadSiteIdentity(
+            int houseId, int version)
+        {
+            using (var db = new PLweb2Entities())
+            {
+                var h = db.RentalHouses.AsNoTracking()
+                    .Where(x => x.HouseId == houseId)
+                    .Select(x => new
+                    {
+                        x.HouseId, x.Name, x.Address,
+                        x.Website, x.Logo,
+                        x.MetaTitle, x.MetaDescription
+                    }).SingleOrDefault();
+
+                if (h == null) return null;
+
+                return new PresentationHome
+                {
+                    HouseId = h.HouseId,
+                    Name = h.Name,
+                    Address = h.Address,
+                    Website = WebsiteUrl(h.Website),
+                    LogoUrl = VersionedAssetPath(
+                        h.Logo, houseId, version),
+                    MetaTitle = PlainText(h.MetaTitle),
+                    MetaDescription = PlainText(h.MetaDescription)
+                };
+            }
+        }
+
         public PresentationLayoutNode LoadLayout(
             int houseId, int languageId, int version)
         {
@@ -339,6 +369,14 @@ namespace RentalsNet.Helpers
 
                 var photosById =
                     originalPhotos.ToDictionary(x => x.Id);
+
+                foreach (var photo in photos)
+                {
+                    PresentationPhoto source;
+                    if (photosById.TryGetValue(
+                        photo.PhotoId, out source))
+                        photo.Alt = source.Alt;
+                }
 
                 var detailRows = db.RentalKeimena
                     .AsNoTracking()

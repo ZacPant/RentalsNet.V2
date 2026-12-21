@@ -1,0 +1,72 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var photos = node.Photos.Where(
+        x => x.PhotoRole == "Story")
+        .OrderBy(x => x.DisplayOrder).ToList();
+
+    var parent = Model.Page.CurrentPage;
+
+    var firstOverlap = parent == null ? null :
+        parent.Children
+            .Where(x => x.Row.HtmlStyle == "OverlappingImages")
+            .OrderBy(x => x.Row.DisplayOrder)
+            .FirstOrDefault();
+
+    var parentField = parent != null &&
+        !String.IsNullOrWhiteSpace(parent.Field("Text"))
+        ? "Text" : "Description";
+
+    var hasParentCopy = parent != null &&
+        Object.ReferenceEquals(node, firstOverlap) &&
+        !String.IsNullOrWhiteSpace(parent.Field(parentField)) &&
+        parent.Field(parentField) != node.Field("Text");
+
+    var hasCopy = hasParentCopy ||
+        !String.IsNullOrWhiteSpace(node.Field("Title")) ||
+        !String.IsNullOrWhiteSpace(node.Field("Text"));
+
+    var cssClass = hasCopy ? "" : "story-no-copy";
+}
+
+@if (photos.Count > 0 || hasCopy)
+{
+    <section class="story-overlap story-container @cssClass">
+
+        @if (hasCopy)
+        {
+            <div class="story-copy">
+                @if (!String.IsNullOrWhiteSpace(node.Field("Title")))
+                {
+                    <h2>@node.Field("Title")</h2>
+                }
+
+                @if (hasParentCopy)
+                {
+                    @Html.Raw(parent.SafeHtmlField(parentField))
+                }
+
+                @Html.Raw(node.SafeHtmlField("Text"))
+            </div>
+        }
+
+        @if (photos.Count > 0)
+        {
+            <div class="story-composition">
+                @foreach (var photo in photos)
+                {
+                    <figure>
+                        <img src="@Url.Content(photo.PhotoPath)"
+                             alt="@(photo.Alt ?? "")"
+                             loading="lazy"
+                             decoding="async" />
+                    </figure>
+                }
+            </div>
+        }
+
+    </section>
+}

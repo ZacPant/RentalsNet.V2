@@ -1,0 +1,58 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+
+    var stories = node.Children
+        .Where(x => x.Row.HtmlStyle == "StoryPage")
+        .OrderBy(x => x.Row.DisplayOrder)
+        .ToList();
+
+    var anchor = "section-" + node.Row.DivisionId;
+}
+
+@if (stories.Count > 0)
+{
+    <section id="@anchor"
+             class="story-overview rhv-width">
+
+        <header class="story-overview-heading">
+
+            <h2>@node.Heading</h2>
+
+            @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
+            {
+                <div class="reading-text">
+                    @Html.Raw(node.SafeHtmlField("Text"))
+                </div>
+            }
+
+        </header>
+
+        <div class="story-overview-grid">
+
+            @foreach (var story in stories)
+            {
+                <a class="story-overview-card"
+                   href="@Url.RouteUrl("StoryPage",
+                        new { slug = story.Row.Name })">
+
+                    @if (!String.IsNullOrWhiteSpace(story.CoverUrl))
+                    {
+                        <img src="@Url.Content(story.CoverUrl)"
+                             alt=""
+                             loading="lazy"
+                             decoding="async" />
+                    }
+
+                    <h3>@story.Heading</h3>
+
+                </a>
+            }
+
+        </div>
+
+    </section>
+}

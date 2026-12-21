@@ -1,0 +1,61 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+
+    var services = node.Children
+        .OrderBy(x => x.Row.DisplayOrder)
+        .ToList();
+
+    var anchor = "section-" + node.Row.DivisionId;
+}
+
+@if (services.Count > 0)
+{
+    <section id="@anchor"
+             class="service-icons rhv-width">
+
+        <header class="service-icons-heading">
+            <h2>@node.Heading</h2>
+
+            @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
+            {
+                <div class="reading-text">
+                    @Html.Raw(node.SafeHtmlField("Text"))
+                </div>
+            }
+        </header>
+
+        <div class="service-icons-grid">
+
+            @foreach (var service in services)
+            {
+                <div class="service-icon-item">
+
+                    @if (!String.IsNullOrWhiteSpace(service.Field("Icon")))
+                    {
+                        <span class="material-icons"
+                              aria-hidden="true">@service.Field("Icon")</span>
+                    }
+
+                    <h3>@service.Heading</h3>
+
+                </div>
+            }
+
+        </div>
+
+        <a class="service-icons-link"
+           href="@Url.Action("Main", "Home",
+                    new { pagename = node.Row.SourceName })">
+
+            @(greek ? "Ανακαλύψτε τις υπηρεσίες μας"
+                    : "Discover our services")
+
+        </a>
+
+    </section>
+}

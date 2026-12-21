@@ -1518,6 +1518,15 @@
     <Content Include="Views\Home\Signature\_ContentDialogs.cshtml" />
     <Content Include="Views\Shared\_LayoutSignature.cshtml" />
     <Content Include="Content\signature.css" />
+    <Content Include="Views\Home\Signature\_StoryOverview.cshtml" />
+    <Content Include="Views\Home\Signature\_ServiceIcons.cshtml" />
+    <Content Include="Views\Home\Signature\StoryPage.cshtml" />
+    <Content Include="Views\Shared\Story\_OverlappingImages.cshtml" />
+    <Content Include="Views\Shared\Story\_ParallaxBackground.cshtml" />
+    <Content Include="Views\Shared\Story\_ImageText.cshtml" />
+    <Content Include="Views\Shared\Story\_PhotoGallery.cshtml" />
+    <Content Include="Content\story.css" />
+    <Content Include="Scripts\story.js" />
     <Content Include="Views\Home\Signature\_ServicesEditorial.cshtml" />
     <Content Include="Views\DesignPreview\_SectionDetails.cshtml" />
     <Content Include="Views\DesignPreview\_ContentDialogs.cshtml" />

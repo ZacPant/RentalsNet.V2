@@ -159,6 +159,80 @@ namespace RentalsNet.Controllers
             return View(viewModel);
         }
 
+        [HttpGet]
+        [Route("story/{slug}", Name = "StoryPage", Order = -1)]
+        public ActionResult Story(string slug)
+        {
+            var profile = Global.SiteProfile;
+
+            if (profile.LayoutVersion < 2 ||
+                string.IsNullOrWhiteSpace(slug) ||
+                !System.Text.RegularExpressions.Regex.IsMatch(
+                    slug, @"\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z"))
+                return HttpNotFound();
+
+            if (string.IsNullOrWhiteSpace(profile.Template) ||
+                !System.Text.RegularExpressions.Regex.IsMatch(
+                    profile.Template, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+                return HttpNotFound();
+
+            var service = new PresentationService();
+
+            var root = service.LoadLayout(
+                profile.HouseId,
+                Global.Langu,
+                profile.LayoutVersion);
+
+            if (root == null) return HttpNotFound();
+
+            var stories = new List<PresentationLayoutNode>();
+            var queue = new Queue<PresentationLayoutNode>();
+            queue.Enqueue(root);
+
+            while (queue.Count > 0)
+            {
+                var item = queue.Dequeue();
+
+                if (string.Equals(item.Row.HtmlStyle,
+                    "StoryPage", StringComparison.OrdinalIgnoreCase))
+                    stories.Add(item);
+
+                foreach (var child in item.Children)
+                    queue.Enqueue(child);
+            }
+
+            var matches = stories.Where(x =>
+                string.Equals(x.Row.Name, slug,
+                    StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (matches.Count != 1)
+                return HttpNotFound();
+
+            var home = service.LoadSiteIdentity(
+                profile.HouseId, profile.LayoutVersion);
+
+            if (home == null) return HttpNotFound();
+
+            var viewPath = "~/Views/Home/" +
+                profile.Template + "/StoryPage.cshtml";
+
+            if (!System.Web.Hosting.HostingEnvironment
+                .VirtualPathProvider.FileExists(viewPath))
+                return HttpNotFound();
+
+            return View(viewPath, new SitePresentationModel
+            {
+                Profile = profile,
+                Home = home,
+                Root = root,
+                CurrentPage = matches[0],
+                StoryPages = stories,
+                Language = System.Threading.Thread
+                    .CurrentThread.CurrentUICulture
+                    .TwoLetterISOLanguageName
+            });
+        }
+
         [Route("booking")]
         public ActionResult Book(NewReservation newReservation)
         {

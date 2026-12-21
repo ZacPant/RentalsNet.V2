@@ -111,6 +111,7 @@ namespace RentalsNet.Models
         public int PhotoId { get; set; }
         public string PhotoRole { get; set; }
         public string PhotoPath { get; set; }
+        public string Alt { get; set; }
         public short DisplayOrder { get; set; }
     }
 
@@ -274,6 +275,9 @@ namespace RentalsNet.Models
     public sealed class SitePresentationModel
     {
         public SiteProfileRecord Profile { get; set; }
+        public PresentationLayoutNode CurrentPage { get; set; }
+        public List<PresentationLayoutNode> StoryPages { get; set; }
+            = new List<PresentationLayoutNode>();
         public PresentationHome Home { get; set; }
         public PresentationLayoutNode Root { get; set; }
         public string Language { get; set; }

@@ -3,6 +3,40 @@
 @{
     Layout = null;
     var home = Model.Home;
+    var story = Model.CurrentPage;
+    var pageTitle = story == null
+        ? home.MetaTitle : story.Heading;
+
+    var description = home.MetaDescription;
+    var canonical = home.Website;
+
+    if (story != null)
+    {
+        var storyDescription = story.Field("Description");
+
+        if (String.IsNullOrWhiteSpace(storyDescription))
+        {
+            storyDescription = story.Field("Text");
+        }
+
+        if (!String.IsNullOrWhiteSpace(storyDescription))
+        {
+            description = storyDescription;
+        }
+
+        if (description != null && description.Length > 160)
+        {
+            description = description.Substring(0, 157) + "...";
+        }
+
+        if (!String.IsNullOrWhiteSpace(canonical))
+        {
+            canonical = new System.Uri(
+                new System.Uri(canonical),
+                "story/" + System.Uri.EscapeDataString(
+                    story.Row.Name)).AbsoluteUri;
+        }
+    }
     var greek = Model.Language == "el";
     var guide = Model.Root.Children.FirstOrDefault(
         x => x.Row.HtmlStyle == "GuestGuide");
@@ -14,9 +48,9 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1" />
 
-    <title>@home.MetaTitle | @home.Name</title>
+    <title>@pageTitle | @home.Name</title>
     <meta name="description"
-          content="@home.MetaDescription" />
+          content="@description" />
 
     @if (System.Web.HttpContext.Current.IsDebuggingEnabled)
     {
@@ -27,13 +61,18 @@
         <meta name="robots" content="index,follow" />
     }
 
-    @if (!String.IsNullOrWhiteSpace(home.Website))
+    @if (!String.IsNullOrWhiteSpace(canonical))
     {
-        <link rel="canonical" href="@home.Website" />
+        <link rel="canonical" href="@canonical" />
     }
 
     <link rel="stylesheet"
           href="@Url.Content("~/Content/signature.css")" />
+    @if (story != null)
+    {
+        <link rel="stylesheet"
+              href="@Url.Content("~/Content/story.css")" />
+    }
 </head>
 <body class="design-signature">
 
@@ -71,5 +110,10 @@
         </a>
     </footer>
     <script defer src="@Url.Content("~/Scripts/signature-gallery.js")"></script>
+    @if (story != null)
+    {
+        <script defer
+                src="@Url.Content("~/Scripts/story.js")"></script>
+    }
 </body>
 </html>

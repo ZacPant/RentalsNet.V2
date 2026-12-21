@@ -1,0 +1,51 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+
+    var photos = node.Photos.Where(
+        x => x.PhotoRole == "Story")
+        .OrderBy(x => x.DisplayOrder).ToList();
+
+    var hasCopy =
+        !String.IsNullOrWhiteSpace(node.Field("Title")) ||
+        !String.IsNullOrWhiteSpace(node.Field("Text"));
+
+    var cssClass = hasCopy ? "" : "story-no-copy";
+}
+
+@if (hasCopy || photos.Count > 0)
+{
+    <section class="story-image-text story-container @cssClass">
+
+        @if (photos.Count > 0)
+        {
+            <div class="story-picture-grid">
+                @foreach (var photo in photos)
+                {
+                    <figure>
+                        <img src="@Url.Content(photo.PhotoPath)"
+                             alt="@(photo.Alt ?? "")"
+                             loading="lazy"
+                             decoding="async" />
+                    </figure>
+                }
+            </div>
+        }
+
+        @if (hasCopy)
+        {
+            <div class="story-copy">
+                @if (!String.IsNullOrWhiteSpace(node.Field("Title")))
+                {
+                    <h2>@node.Field("Title")</h2>
+                }
+
+                @Html.Raw(node.SafeHtmlField("Text"))
+            </div>
+        }
+
+    </section>
+}
