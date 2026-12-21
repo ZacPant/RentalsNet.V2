@@ -1,22 +1,15 @@
 ﻿@using System
 @using System.Linq
-@using System.Collections.Generic
 @model RentalsNet.Models.LayoutSectionModel
 
 @{
     var node = Model.Node;
-    var greek = Model.Page.Language == "el";
 
-    var photos = node.GalleryPhotos
-        .Where(x => !String.IsNullOrWhiteSpace(x.Url))
+    var photos = node.Photos
+        .Where(x => x.PhotoRole == "Gallery" &&
+            !String.IsNullOrWhiteSpace(x.PhotoPath))
+        .OrderBy(x => x.DisplayOrder)
         .ToList();
-
-    if (photos.Count == 0)
-    {
-        photos = ViewData["SignatureArchitecturePhotos"]
-            as List<RentalsNet.Models.PresentationPhoto>
-            ?? new List<RentalsNet.Models.PresentationPhoto>();
-    }
 
     var copyNode = node;
 
@@ -31,54 +24,58 @@
 
 <section id="@anchor" class="rhv-design">
 
-    <div class="rhv-width rhv-design-intro">
+    <div class="architecture-layout rhv-width @(photos.Count == 0 ? "architecture-no-photos" : "")">
 
-        @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
+        @if (photos.Count > 0)
+        {
+            <div class="rhv-carousel rhv-design-carousel">
 
-        <div class="reading-text rhv-rich-copy">
-            @Html.Raw(copyNode.SafeHtmlField("Text"))
+                <div class="rhv-track"
+                     data-rhv-track="true"
+                     tabindex="0"
+                     aria-label="@node.Heading">
+
+                    @foreach (var photo in photos)
+                    {
+                        <a href="@Url.Content(photo.PhotoPath)"
+                           data-presentation-lightbox="design"
+                           target="_blank" rel="noopener">
+
+                            <img src="@Url.Content(photo.PhotoPath)"
+                                 alt="@(photo.Alt ?? node.Heading)"
+                                 loading="lazy"
+                                 decoding="async" />
+
+                        </a>
+                    }
+
+                </div>
+
+                <div class="rhv-carousel-controls" hidden>
+
+                    <button type="button" data-rhv-prev
+                            aria-label="Previous">‹</button>
+
+                    <span data-rhv-status></span>
+
+                    <button type="button" data-rhv-next
+                            aria-label="Next">›</button>
+
+                </div>
+
+            </div>
+        }
+
+        <div class="rhv-design-intro">
+
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
+
+            <div class="reading-text rhv-rich-copy">
+                @Html.Raw(copyNode.SafeHtmlField("Text"))
+            </div>
+
         </div>
 
     </div>
-
-    @if (photos.Count > 0)
-    {
-        <div class="rhv-carousel rhv-design-carousel">
-
-            <div class="rhv-track"
-                 data-rhv-track="true"
-                 tabindex="0"
-                 aria-label="@node.Heading">
-
-                @foreach (var photo in photos)
-                {
-                    <a href="@Url.Content(photo.Url)"
-                       data-presentation-lightbox="design"
-                       target="_blank" rel="noopener">
-
-                        <img src="@Url.Content(photo.Url)"
-                             alt="@photo.Alt"
-                             loading="lazy"
-                             decoding="async" />
-
-                    </a>
-                }
-
-            </div>
-
-            <div class="rhv-carousel-controls" hidden>
-
-                <button type="button" data-rhv-prev
-                        aria-label="Previous">‹</button>
-
-                <span data-rhv-status></span>
-
-                <button type="button" data-rhv-next
-                        aria-label="Next">›</button>
-
-            </div>
-
-        </div>
-    }
 
 </section>

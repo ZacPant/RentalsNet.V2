@@ -6,10 +6,27 @@
     var node = Model.Node;
     var greek = Model.Page.Language == "el";
 
+    var serviceStory = ViewData["ServiceStory"] is bool
+        && (bool)ViewData["ServiceStory"];
+
     var photos = node.GalleryPhotos
         .Where(x => !String.IsNullOrWhiteSpace(x.Url))
         .GroupBy(x => x.Url, StringComparer.OrdinalIgnoreCase)
         .Select(g => g.First()).ToList();
+
+    if (serviceStory &&
+        !String.IsNullOrWhiteSpace(node.CoverUrl) &&
+        !photos.Any(x => String.Equals(
+            x.Url, node.CoverUrl,
+            StringComparison.OrdinalIgnoreCase)))
+    {
+        photos.Insert(0, new RentalsNet.Models.PresentationPhoto
+        {
+            Id = -1,
+            Url = node.CoverUrl,
+            Alt = node.Heading
+        });
+    }
 
     var first = photos.FirstOrDefault(x =>
         String.Equals(x.Url, node.CoverUrl,
@@ -79,6 +96,11 @@
     }
 
     <div class="rhv-photo-story-copy">
+
+        @if (serviceStory)
+        {
+            <h2>@node.Heading</h2>
+        }
 
         <div class="reading-text rhv-rich-copy">@Html.Raw(node.SafeHtmlField("Text"))</div>
 

@@ -13,6 +13,24 @@
     var hero = node.Photos.FirstOrDefault(
         x => x.PhotoRole == "Hero");
 
+    var isServices = string.Equals(
+        node.Row.HtmlStyle,
+        "ServiceIcons",
+        StringComparison.OrdinalIgnoreCase);
+
+    var isDestination = string.Equals(
+        node.Row.HtmlStyle,
+        "DestinationStory",
+        StringComparison.OrdinalIgnoreCase);
+
+    var heroUrl = hero == null
+        ? ((isDestination || isServices) ? node.CoverUrl : null)
+        : hero.PhotoPath;
+
+    var heroAlt = hero == null ||
+        String.IsNullOrWhiteSpace(hero.Alt)
+        ? node.Heading : hero.Alt;
+
     var allowed = new[]
     {
         "OverlappingImages",
@@ -70,14 +88,13 @@
 
 <main class="story-page">
 
-    <section class="story-hero @(hero == null ?
+    <section class="story-hero @(String.IsNullOrWhiteSpace(heroUrl) ?
         "story-hero-empty" : "")">
 
-        @if (hero != null)
+        @if (!String.IsNullOrWhiteSpace(heroUrl))
         {
-            <img src="@Url.Content(hero.PhotoPath)"
-                 alt="@(String.IsNullOrWhiteSpace(hero.Alt)
-                    ? node.Heading : hero.Alt)"
+            <img src="@Url.Content(heroUrl)"
+                 alt="@heroAlt"
                  fetchpriority="high" />
         }
 
@@ -124,7 +141,67 @@
         </section>
     }
 
-    @foreach (var section in node.Children
+    @if (isDestination)
+    {
+        <div class="story-container destination-topic-list">
+
+            @foreach (var topic in node.Children
+                .Where(x => x.Row.HtmlStyle == "MapGallery")
+                .OrderBy(x => x.Row.DisplayOrder))
+            {
+                @Html.Partial(
+                    "~/Views/Home/Signature/_MapGallery.cshtml",
+                    new LayoutSectionModel
+                    {
+                        Page = Model,
+                        Node = topic
+                    })
+            }
+
+        </div>
+    }
+
+    @if (isServices)
+    {
+        <div class="story-container service-story-list">
+
+            @foreach (var service in node.Children
+                .Where(x => x.Row.HtmlStyle == "ServiceDetail")
+                .OrderBy(x => x.Row.DisplayOrder))
+            {
+                <article class="service-story">
+
+                    @Html.Partial(
+                        "~/Views/Home/Signature/_PhotoStory.cshtml",
+                        new LayoutSectionModel
+                        {
+                            Page = Model,
+                            Node = service
+                        },
+                        new ViewDataDictionary
+                        {
+                            { "ServiceStory", true }
+                        })
+
+                </article>
+            }
+
+        </div>
+
+        <div class="story-container service-story-request">
+            <a class="presentation-link"
+               href="@Url.Action("Main", "Home",
+                    new { pagename = node.Row.SourceName })">
+
+                @(greek
+                    ? "Πληροφορίες και αίτημα υπηρεσιών"
+                    : "Service information and requests")
+
+            </a>
+        </div>
+    }
+
+    @foreach (var section in node.Children.Where(x => !isServices)
         .OrderBy(x => x.Row.DisplayOrder))
     {
         var style = section.Row.HtmlStyle;

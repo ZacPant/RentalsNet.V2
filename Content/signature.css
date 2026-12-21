@@ -3152,3 +3152,132 @@ body.design-signature .material-icons {
 }
 
 /* END SIGNATURE TYPOGRAPHY */
+/* ARCHITECTURE SPLIT */
+
+.architecture-layout {
+    display: grid;
+    grid-template-columns: minmax(0,1.45fr) minmax(0,1fr);
+    grid-template-areas: "gallery copy";
+    align-items: center;
+    gap: clamp(35px,5vw,85px);
+}
+
+.architecture-layout .rhv-design-carousel {
+    grid-area: gallery;
+    min-width: 0;
+    width: 100%;
+}
+
+.architecture-layout .rhv-design-intro {
+    grid-area: copy;
+    width: auto;
+    max-width: none;
+    text-align: left;
+    margin: 0;
+}
+
+.architecture-layout .rhv-design-intro .reading-text {
+    max-width: none;
+    margin: 0;
+    text-align: left;
+}
+
+.architecture-layout .rhv-design-carousel .rhv-track {
+    grid-auto-columns: 100%;
+    gap: 0;
+    padding: 0;
+    scroll-padding-inline: 0;
+    scrollbar-width: none;
+}
+
+.architecture-layout .rhv-track::-webkit-scrollbar {
+    display: none;
+}
+
+.architecture-layout .rhv-track > a {
+    aspect-ratio: 3 / 2;
+}
+
+.architecture-layout .rhv-design-carousel img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.architecture-no-photos {
+    grid-template-columns: 1fr;
+    grid-template-areas: "copy";
+}
+
+@media(max-width:760px) {
+
+    .architecture-layout {
+        grid-template-columns: minmax(0,1fr);
+        grid-template-areas:
+            "copy"
+            "gallery";
+        gap: 30px;
+    }
+
+    .architecture-no-photos {
+        grid-template-areas: "copy";
+    }
+
+    .architecture-layout .rhv-design-intro {
+        text-align: left;
+    }
+
+    .architecture-layout .rhv-carousel-controls {
+        padding-top: 12px;
+    }
+}
+
+/* END ARCHITECTURE SPLIT */
+/* BOOKING SPLIT */
+
+.rhv-v4 .rhv-final {
+    padding: clamp(60px,8vw,120px) 0;
+}
+
+.booking-split {
+    display: grid;
+    grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
+    gap: clamp(40px,6vw,90px);
+    align-items: center;
+}
+
+.booking-cover {
+    margin: 0;
+}
+
+.booking-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.booking-copy {
+    text-align: left;
+}
+
+.booking-no-cover {
+    display: block;
+}
+
+.booking-no-cover .booking-copy {
+    text-align: center;
+}
+
+@media(max-width:760px) {
+
+    .booking-split {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .booking-copy {
+        text-align: left;
+    }
+}
+
+/* END BOOKING SPLIT */

@@ -193,8 +193,8 @@ namespace RentalsNet.Controllers
             {
                 var item = queue.Dequeue();
 
-                if (string.Equals(item.Row.HtmlStyle,
-                    "StoryPage", StringComparison.OrdinalIgnoreCase))
+                if (new[] { "StoryPage", "DestinationStory", "ServiceIcons" }
+                    .Contains(item.Row.HtmlStyle, StringComparer.OrdinalIgnoreCase))
                     stories.Add(item);
 
                 foreach (var child in item.Children)

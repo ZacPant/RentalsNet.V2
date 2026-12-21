@@ -49,8 +49,7 @@
         </div>
 
         <a class="service-icons-link"
-           href="@Url.Action("Main", "Home",
-                    new { pagename = node.Row.SourceName })">
+           href="@Url.RouteUrl("StoryPage", new { slug = node.Row.Name })">
 
             @(greek ? "Ανακαλύψτε τις υπηρεσίες μας"
                     : "Discover our services")

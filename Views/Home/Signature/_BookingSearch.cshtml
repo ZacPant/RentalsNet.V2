@@ -1,9 +1,16 @@
-﻿@using System.Linq
+﻿@using System
+@using System.Linq
 @model RentalsNet.Models.LayoutSectionModel
 
 @{
     var node = Model.Node;
     var greek = Model.Page.Language == "el";
+
+    var cover = node.Photos.FirstOrDefault(
+        x => x.PhotoRole == "Cover");
+
+    var hasCover = cover != null &&
+        !String.IsNullOrWhiteSpace(cover.PhotoPath);
 
     var intro = Model.Page.Root.Children.FirstOrDefault(
         x => x.Row.HtmlStyle == "HeroIntro");
@@ -20,29 +27,43 @@
 
 <section id="@anchor" class="rhv-final">
 
-    @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
+    <div class="booking-split rhv-width @(hasCover ? "" : "booking-no-cover")">
 
-    <p>@tagline</p>
+        @if (hasCover)
+        {
+            <figure class="booking-cover">
+                <img src="@Url.Content(cover.PhotoPath)"
+                     alt="@Model.Page.Home.Name"
+                     loading="lazy"
+                     decoding="async" />
+            </figure>
+        }
 
-    <a class="rhv-button rhv-button-white"
-       href="@Url.Action("Book", "Home")">
+        <div class="booking-copy">
 
-        @(greek ? "Διαθεσιμότητα" : "Check availability")
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
-    </a>
+            <p>@tagline</p>
 
-    @if (guide != null)
-    {
-        <div class="rhv-booking-guide">
+            <a class="rhv-button rhv-button-white"
+               href="@Url.Action("Book", "Home")">
 
-            <a href="@Url.Action("Main", "Home",
-                    new { pagename = guide.Row.SourceName })">
-
-                @guide.Heading
+                @(greek ? "Διαθεσιμότητα" : "Check availability")
 
             </a>
 
+            @if (guide != null)
+            {
+                <div class="rhv-booking-guide">
+                    <a href="@Url.Action("Main", "Home",
+                         new { pagename = guide.Row.SourceName })">
+                        @guide.Heading
+                    </a>
+                </div>
+            }
+
         </div>
-    }
+
+    </div>
 
 </section>

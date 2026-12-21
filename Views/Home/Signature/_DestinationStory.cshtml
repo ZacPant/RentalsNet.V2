@@ -1,19 +1,11 @@
 ﻿@using System
-@using System.Linq
 @model RentalsNet.Models.LayoutSectionModel
 
 @{
     var node = Model.Node;
     var greek = Model.Page.Language == "el";
 
-    var image = Convert.ToString(
-        ViewData["SignatureIslandImage"]
-    );
-
-    if (String.IsNullOrWhiteSpace(image))
-    {
-        image = node.CoverUrl;
-    }
+    var image = node.CoverUrl;
 
     var actionLabel = node.Field("ActionLabel");
 
@@ -25,21 +17,11 @@
     }
 
     var anchor = "section-" + node.Row.DivisionId;
-    var panelId = "layout-detail-" + node.Row.LayoutId;
-    var headingId = panelId + "-title";
-
-    var fallback = Url.Action(
-        "Main", "Home",
-        new { pagename = node.Row.SourceName }
-    );
 }
 
-<section id="@anchor"
-         class="destination-section"
-         data-inline-gallery>
+<section id="@anchor" class="destination-section">
 
-    <div class="destination-overview rhv-width @(String.IsNullOrWhiteSpace(image) ? "destination-no-image" : "")"
-         data-inline-grid>
+    <div class="destination-overview rhv-width @(String.IsNullOrWhiteSpace(image) ? "destination-no-image" : "")">
 
         <div class="destination-copy">
 
@@ -54,88 +36,20 @@
         @if (!String.IsNullOrWhiteSpace(image))
         {
             <figure class="destination-cover">
-
                 <img src="@Url.Content(image)"
                      alt="@node.Heading"
                      loading="lazy"
                      decoding="async" />
-
             </figure>
         }
 
         <a class="destination-link presentation-link"
-           href="@fallback"
-           data-inline-card
-           aria-controls="@panelId"
-           aria-expanded="false">
+           href="@Url.RouteUrl("StoryPage",
+                new { slug = node.Row.Name })">
 
             @actionLabel
 
         </a>
-
-    </div>
-
-    <div class="rhv-inline-host rhv-width destination-detail"
-         data-inline-host
-         hidden>
-
-        <article class="rhv-inline-panel"
-                 id="@panelId"
-                 role="region"
-                 aria-labelledby="@headingId"
-                 data-inline-panel
-                 hidden>
-
-            <div class="rhv-inline-panel-header">
-
-                <h3 id="@headingId"
-                    tabindex="-1"
-                    data-inline-heading>
-
-                    @actionLabel
-
-                </h3>
-
-                <button type="button"
-                        class="rhv-inline-close"
-                        data-inline-close>
-
-                    @(greek ? "Κλείσιμο" : "Close")
-
-                </button>
-
-            </div>
-
-            <div class="destination-topics">
-
-                @foreach (var child in node.Children
-                    .OrderBy(x => x.Row.DisplayOrder))
-                {
-                    var style = child.Row.HtmlStyle;
-
-                    if (!String.IsNullOrWhiteSpace(style) &&
-                        System.Text.RegularExpressions.Regex.IsMatch(
-                            style, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
-                    {
-                        var partial = "~/Views/Home/Signature/_" +
-                            style + ".cshtml";
-
-                        if (System.Web.Hosting.HostingEnvironment
-                            .VirtualPathProvider.FileExists(partial))
-                        {
-                            @Html.Partial(partial,
-                                new RentalsNet.Models.LayoutSectionModel
-                                {
-                                    Page = Model.Page,
-                                    Node = child
-                                })
-                        }
-                    }
-                }
-
-            </div>
-
-        </article>
 
     </div>
 

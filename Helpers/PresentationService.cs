@@ -316,7 +316,10 @@ namespace RentalsNet.Helpers
                         WHERE L.Version = @p1
                             AND L.Active = 1
                             AND M.Active = 1
-                            AND P.Active = 1
+                            AND (P.Active = 1 OR
+                                (@p1 >= 2 AND
+                                 L.HtmlStyle = N'ArchitectureStory' AND
+                                 M.PhotoRole = N'Gallery'))
                             AND D.HouseId = @p0
                             AND P.HouseId = @p0
                         ORDER BY M.DisplayOrder, M.PhotoId",
