@@ -10,7 +10,7 @@ namespace RentalsNet.Helpers
 {
     public sealed class PresentationService
     {
-        public PresentationHome LoadHome(int houseId, int languageId)
+        public PresentationHome LoadHome(int houseId, int languageId, int version = 1)
         {
             if (houseId != 1 && houseId != 2)
                 throw new ArgumentOutOfRangeException(nameof(houseId));
@@ -60,23 +60,13 @@ namespace RentalsNet.Helpers
                         ? PlainText(value) : string.Empty;
                 };
 
-                var rawPhotos = db.RentalPhotos.AsNoTracking()
-                    .Where(x => x.HouseId == houseId &&
-                        x.Active && x.PhotoPath != null && x.PhotoPath != "")
-                    .OrderByDescending(x => x.Main)
-                    .ThenBy(x => x.DisplayOrder)
-                    .ThenBy(x => x.Id)
-                    .Select(x => new
-                    {
-                        x.Id, x.DivId, x.FileTypeId, x.PhotoPath,
-                        x.Main, x.Gallery, x.Orient, x.DisplayOrder
-                    }).ToList();
+                var rawPhotos = LoadSourcePhotos(db, houseId, version);
 
                 var photos = rawPhotos.Select(x => new PresentationPhoto
                 {
                     Id = x.Id,
                     DivisionId = x.DivId,
-                    Url = AssetPath(x.PhotoPath),
+                    Url = version >= 2 ? LayoutAssetPath(x.PhotoPath) : AssetPath(x.PhotoPath),
                     Main = x.Main,
                     Gallery = x.Gallery,
                     Portrait = x.Orient,
@@ -101,14 +91,14 @@ namespace RentalsNet.Helpers
                     .Select(x => new PresentationDetail
                     {
                         Text = read(x.FileTypeId, x.Id, "Text"),
-                        IconUrl = string.IsNullOrWhiteSpace(x.Icon) || x.Icon.Trim().EndsWith("/") ? null : AssetPath(x.Icon)
+                        IconUrl = string.IsNullOrWhiteSpace(x.Icon) || x.Icon.Trim().EndsWith("/") ? null : VersionedAssetPath(x.Icon, houseId, version)
                     }).Where(x => !string.IsNullOrWhiteSpace(x.Text)).ToList();
 
                 Func<RentalDivisions, PresentationSection> section = d =>
                 {
                     var items = photoGroups[d.Id].ToList();
                     var main = items.FirstOrDefault(p => p.Main && !p.Portrait);
-                    var icon = AssetPath(d.Icon);
+                    var icon = VersionedAssetPath(d.Icon, houseId, version);
 
                     return new PresentationSection
                     {
@@ -185,7 +175,7 @@ namespace RentalsNet.Helpers
 
                 if (hero == null)
                 {
-                    var fallback = AssetPath(h.MetaImage);
+                    var fallback = VersionedAssetPath(h.MetaImage, houseId, version);
                     if (!string.IsNullOrEmpty(fallback))
                         hero = new PresentationPhoto
                         {
@@ -216,7 +206,7 @@ namespace RentalsNet.Helpers
                     Name = h.Name,
                     Address = h.Address,
                     Website = WebsiteUrl(h.Website),
-                    LogoUrl = AssetPath(h.Logo),
+                    LogoUrl = VersionedAssetPath(h.Logo, houseId, version),
                     MetaTitle = PlainText(h.MetaTitle),
                     MetaDescription = PlainText(h.MetaDescription),
                     Capacity = h.Capacity,
@@ -284,7 +274,7 @@ namespace RentalsNet.Helpers
                         SELECT M.LayoutId,
                                M.PhotoId,
                                M.PhotoRole,
-                               P.PhotoPath,
+                               CASE WHEN @p1 >= 2 THEN COALESCE(NULLIF(P.PhotoPathV2, N''), P.PhotoPath) ELSE P.PhotoPath END AS PhotoPath,
                                M.DisplayOrder
                         FROM dbo.RentalLayoutPhotos M
                         JOIN dbo.RentalPhotos P
@@ -328,21 +318,7 @@ namespace RentalsNet.Helpers
                             ? PlainText(value) : string.Empty;
                     };
 
-                var originalPhotos = db.RentalPhotos
-                    .AsNoTracking()
-                    .Where(x => x.HouseId == houseId &&
-                        x.Active &&
-                        x.PhotoPath != null &&
-                        x.PhotoPath != "")
-                    .OrderByDescending(x => x.Main)
-                    .ThenBy(x => x.DisplayOrder)
-                    .ThenBy(x => x.Id)
-                    .Select(x => new
-                    {
-                        x.Id, x.DivId, x.FileTypeId,
-                        x.PhotoPath, x.Main,
-                        x.Gallery, x.Orient, x.DisplayOrder
-                    }).ToList()
+                var originalPhotos = LoadSourcePhotos(db, houseId, version)
                     .Select(x => new PresentationPhoto
                     {
                         Id = x.Id,
@@ -433,7 +409,7 @@ namespace RentalsNet.Helpers
                         ?? original.FirstOrDefault();
 
                     node.CoverUrl = cover == null
-                        ? LayoutAssetPath(row.SourceIcon)
+                        ? VersionedAssetPath(row.SourceIcon, houseId, version)
                         : cover.PhotoPath;
 
                     if (string.IsNullOrWhiteSpace(node.CoverUrl) &&
@@ -449,7 +425,7 @@ namespace RentalsNet.Helpers
 
                             IconUrl = string.IsNullOrWhiteSpace(x.Icon)
                                 || x.Icon.Trim().EndsWith("/")
-                                ? null : LayoutAssetPath(x.Icon)
+                                ? null : VersionedAssetPath(x.Icon, houseId, version)
                         })
                         .Where(x => !string.IsNullOrWhiteSpace(x.Text))
                         .ToList();
@@ -467,6 +443,71 @@ namespace RentalsNet.Helpers
                 return nodes.Values.SingleOrDefault(
                     x => !x.Row.ParentLayoutId.HasValue);
             }
+        }
+
+        public sealed class SourcePhotoRow
+        {
+            public int Id { get; set; }
+            public int DivId { get; set; }
+            public int FileTypeId { get; set; }
+            public string PhotoPath { get; set; }
+            public bool Main { get; set; }
+            public bool Gallery { get; set; }
+            public bool Orient { get; set; }
+            public short? DisplayOrder { get; set; }
+        }
+
+        private static List<SourcePhotoRow> LoadSourcePhotos(
+            PLweb2Entities db, int houseId, int version)
+        {
+            return db.Database.SqlQuery<SourcePhotoRow>(@"
+                SELECT P.Id, P.DivId, P.FileTypeId,
+                       A.PhotoPath,
+                       P.Main, P.Gallery, P.Orient,
+                       P.DisplayOrder
+                FROM dbo.RentalPhotos P
+                CROSS APPLY (VALUES (
+                    CASE WHEN @p1 >= 2
+                        THEN COALESCE(
+                            NULLIF(P.PhotoPathV2, N''),
+                            P.PhotoPath)
+                        ELSE P.PhotoPath
+                    END
+                )) A(PhotoPath)
+                WHERE P.HouseId = @p0
+                    AND P.Active = 1
+                    AND NULLIF(A.PhotoPath, N'') IS NOT NULL
+                ORDER BY P.Main DESC, P.DisplayOrder, P.Id",
+                houseId, version).ToList();
+        }
+
+        private static string VersionedAssetPath(
+            string source, int houseId, int version)
+        {
+            var path = AssetPath(source);
+
+            if (version < 2 || string.IsNullOrWhiteSpace(path))
+                return path;
+
+            if (Regex.IsMatch(path, @"\.(jpg|webp)$",
+                RegexOptions.IgnoreCase))
+            {
+                if (houseId == 1)
+                {
+                    path = Regex.Replace(path,
+                        @"^~/img/12/", "~/img/11/",
+                        RegexOptions.IgnoreCase);
+                }
+                else if (houseId == 2)
+                {
+                    path = Regex.Replace(path,
+                        @"^~/img/(100|120|121|122|123)/",
+                        "~/img/12/",
+                        RegexOptions.IgnoreCase);
+                }
+            }
+
+            return LayoutAssetPath(path);
         }
 
         private static string LayoutAssetPath(string source)

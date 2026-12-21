@@ -829,7 +829,7 @@ namespace RentalsNet.Helpers
                     website = oth.Website,
                     rname = oth.Name,
                     address = oth.Address,
-                    photo = photos.TryGetValue(oth.HouseId, out var path) ? PicMemoGallery(path) : string.Empty
+                    photo = photos.TryGetValue(oth.HouseId, out var path) ? PictureForGallery(path, oth.HouseId) : string.Empty
                 }).ToList();
 
                 return result;
@@ -1174,7 +1174,84 @@ namespace RentalsNet.Helpers
             return res;
         }
 
+        public sealed class PhotoPathMappingRow
+        {
+            public string PhotoPath { get; set; }
+            public string PhotoPathV2 { get; set; }
+        }
+
+        public static string LocalPhotoPath(
+            string rawPath, int houseId)
+        {
+            if (string.IsNullOrWhiteSpace(rawPath))
+                return string.Empty;
+
+            var path = rawPath.Trim().Replace('\\', '/');
+
+            if (!path.StartsWith("/img/", StringComparison.OrdinalIgnoreCase) &&
+                !path.StartsWith("~/img/", StringComparison.OrdinalIgnoreCase))
+                return rawPath;
+
+            path = "/" + path.TrimStart('~', '/');
+
+            var key = "_photoPathsV2:" + houseId;
+
+            var map = HttpRuntime.Cache[key]
+                as Dictionary<string, string>;
+
+            if (map == null)
+            {
+                using (var db = CreateDb())
+                {
+                    map = db.Database.SqlQuery<PhotoPathMappingRow>(
+                        @"SELECT PhotoPath, PhotoPathV2
+                          FROM dbo.RentalPhotos
+                          WHERE HouseId = @p0
+                            AND PhotoPath IS NOT NULL
+                            AND PhotoPathV2 IS NOT NULL
+                          ORDER BY Id", houseId)
+                        .ToList()
+                        .GroupBy(x => x.PhotoPath,
+                            StringComparer.OrdinalIgnoreCase)
+                        .ToDictionary(g => g.Key,
+                            g => g.First().PhotoPathV2,
+                            StringComparer.OrdinalIgnoreCase);
+                }
+
+                HttpRuntime.Cache.Insert(key, map, null,
+                    DateTime.UtcNow.AddMinutes(5),
+                    Cache.NoSlidingExpiration);
+            }
+
+            string mapped;
+            if (map.TryGetValue(path, out mapped))
+                return mapped;
+
+            if (Regex.IsMatch(path, @"\.(jpg|webp)$",
+                RegexOptions.IgnoreCase))
+            {
+                if (houseId == 1)
+                    return Regex.Replace(path,
+                        @"^/img/12/", "/img/11/",
+                        RegexOptions.IgnoreCase);
+
+                if (houseId == 2)
+                    return Regex.Replace(path,
+                        @"^/img/(100|120|121|122|123)/",
+                        "/img/12/",
+                        RegexOptions.IgnoreCase);
+            }
+
+            return rawPath;
+        }
+
         public static string PictureForGallery(string picturePath)
+        {
+            return PictureForGallery(picturePath, House);
+        }
+
+        private static string PictureForGallery(
+            string picturePath, int houseId)
         {
             try
             {
@@ -1183,13 +1260,14 @@ namespace RentalsNet.Helpers
                     return string.Empty;
                 }
 
+                picturePath = LocalPhotoPath(picturePath, houseId);
                 if (!string.Equals(Path.GetExtension(picturePath), ".jpg", StringComparison.OrdinalIgnoreCase))
                 {
                     return picturePath;
                 }
 
                 var accepts = AcceptsWebp();
-                var webpRel = picturePath.Replace(".jpg", ".webp");
+                var webpRel = Path.ChangeExtension(picturePath, ".webp");
 
                 var hasWebp = WebpExists.GetOrAdd(webpRel, rel =>
                 {
@@ -1208,7 +1286,7 @@ namespace RentalsNet.Helpers
 
         public static string PicMemoGallery(string rawPath)
         {
-            return string.IsNullOrWhiteSpace(rawPath) ? string.Empty : GalleryMap.GetOrAdd(rawPath, p => PictureForGallery(p));
+            return string.IsNullOrWhiteSpace(rawPath) ? string.Empty : PictureForGallery(rawPath);
         }
 
     }

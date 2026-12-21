@@ -36,7 +36,7 @@ namespace RentalsNet.Controllers
             Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
 
             var home = new PresentationService()
-                .LoadHome(id, Global.Langu);
+                .LoadHome(id, Global.Langu, 2);
 
             if (home == null) return HttpNotFound();
 

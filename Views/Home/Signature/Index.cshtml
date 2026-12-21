@@ -162,9 +162,9 @@
 
     if (rhv)
     {
-        heroUrl = localImage("100/Aerial-1") ?? heroUrl;
+        heroUrl = localImage("12/Aerial-1") ?? heroUrl;
 
-        var viewPhoto = localImage("100/Veranda-1");
+        var viewPhoto = localImage("12/Veranda-1");
         if (viewPhoto != null)
         {
             storyAView = new {
@@ -173,7 +173,7 @@
             };
         }
 
-        var villaPhoto = localImage("100/Exterior-2");
+        var villaPhoto = localImage("12/Exterior-2");
         if (villaPhoto != null)
         {
             storyBView = new {
@@ -182,7 +182,7 @@
             };
         }
 
-        var nightPhoto = localImage("100/Exterior-Night-1");
+        var nightPhoto = localImage("12/Exterior-Night-1");
         if (nightPhoto != null)
         {
             panoramaView = new {
@@ -195,7 +195,7 @@
         {
             if (section == house)
             {
-                return localImage("100/Exterior-1") ?? imageOf(section);
+                return localImage("12/Exterior-1") ?? imageOf(section);
             }
             if (section == services)
             {
@@ -213,11 +213,11 @@
 
         var curatedDesign = new[]
         {
-            new { File = "100/ARCHIT2", Alt = "Pool architecture" },
-            new { File = "121/SKALA1", Alt = "Interior architectural detail" },
-            new { File = "100/ARCHIT1", Alt = "Private terrace" },
-            new { File = "120/Pool-area-2", Alt = "Outdoor dining" },
-            new { File = "121/Livingroom-2", Alt = "Villa interior" }
+            new { File = "12/ARCHIT2", Alt = "Pool architecture" },
+            new { File = "12/SKALA1", Alt = "Interior architectural detail" },
+            new { File = "12/ARCHIT1", Alt = "Private terrace" },
+            new { File = "12/Pool-area-2", Alt = "Outdoor dining" },
+            new { File = "12/Livingroom-2", Alt = "Villa interior" }
         }
         .Select(p => new { Url = localImage(p.File), Alt = p.Alt })
         .Where(p => p.Url != null)

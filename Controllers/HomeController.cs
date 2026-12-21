@@ -132,7 +132,7 @@ namespace RentalsNet.Controllers
                     Profile = profile,
 
                     Home = service.LoadHome(
-                        profile.HouseId, Global.Langu),
+                        profile.HouseId, Global.Langu, profile.LayoutVersion),
 
                     Root = service.LoadLayout(
                         profile.HouseId,

@@ -129,12 +129,12 @@
                 <div class="col-md-12 my-3">
                     @if (Model.photos.MimeType == "image/jpeg" || Model.photos.MimeType == "image/png")
                     {
-                        <img src="@Model.photos.PhotoPath" alt="." class="img-fluid" />
+                        <img src="@RentalsNet.Helpers.Global.LocalPhotoPath(Model.photos.PhotoPath, Model.photos.HouseId)" alt="." class="img-fluid" />
 
                     }
                     else if (Model.photos.MimeType == "application/pdf")
                     {
-                        <embed src="@Model.photos.PhotoPath" type="@Model.photos.MimeType" class="responsive" height="100%" width="100%" />
+                        <embed src="@RentalsNet.Helpers.Global.LocalPhotoPath(Model.photos.PhotoPath, Model.photos.HouseId)" type="@Model.photos.MimeType" class="responsive" height="100%" width="100%" />
                     }
                 </div>
                 <div class="form-horizontal">
