@@ -1,0 +1,48 @@
+﻿@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+
+    var intro = Model.Page.Root.Children.FirstOrDefault(
+        x => x.Row.HtmlStyle == "HeroIntro");
+
+    var tagline = intro == null
+        ? Model.Page.Home.Name
+        : intro.Field("Tagline");
+
+    var guide = Model.Page.Root.Children.FirstOrDefault(
+        x => x.Row.HtmlStyle == "GuestGuide");
+
+    var anchor = "section-" + node.Row.DivisionId;
+}
+
+<section id="@anchor" class="rhv-final">
+
+    <h2>@node.Heading</h2>
+
+    <p>@tagline</p>
+
+    <a class="rhv-button rhv-button-white"
+       href="@Url.Action("Book", "Home")">
+
+        @(greek ? "Διαθεσιμότητα" : "Check availability")
+
+    </a>
+
+    @if (guide != null)
+    {
+        <div class="rhv-booking-guide">
+
+            <a href="@Url.Action("Main", "Home",
+                    new { pagename = guide.Row.SourceName })">
+
+                @guide.Heading
+
+            </a>
+
+        </div>
+    }
+
+</section>

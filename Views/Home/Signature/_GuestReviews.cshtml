@@ -1,0 +1,101 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+
+    var reviews = Model.Page.Home.Reviews
+        .Where(x => !String.IsNullOrWhiteSpace(x.Comment))
+        .ToList();
+
+    var selected = reviews.Take(6).ToList();
+    var anchor = "section-" + node.Row.DivisionId;
+}
+
+@if (selected.Count > 0)
+{
+    <section id="@anchor"
+             class="rhv-review rhv-signature-reviews"
+             data-review-rotator
+             data-review-pause-label="@(greek ? "Παύση" : "Pause")"
+             data-review-play-label="@(greek ? "Συνέχεια" : "Resume")">
+
+        <h2>@node.Heading</h2>
+
+        <div class="rhv-review-slides">
+
+            @for (int i = 0; i < selected.Count; i++)
+            {
+                var review = selected[i];
+                var excerpt = review.Comment.Trim();
+
+                if (excerpt.Length > 300)
+                {
+                    var cut = excerpt.LastIndexOf(' ', 300);
+                    if (cut < 160) { cut = 300; }
+                    excerpt = excerpt.Substring(0, cut) + "…";
+                }
+
+                <figure class="rhv-review-slide @(i == 0 ? "is-current" : "")"
+                        data-review-slide
+                        aria-hidden="@(i == 0 ? "false" : "true")">
+
+                    <blockquote>@excerpt</blockquote>
+
+                    <figcaption>
+                        <cite>@review.GuestName</cite>
+                    </figcaption>
+
+                </figure>
+            }
+
+        </div>
+
+        @if (selected.Count > 1)
+        {
+            <div class="rhv-review-nav">
+
+                <button type="button" data-review-prev>
+                    @(greek ? "Προηγούμενη" : "Previous")
+                </button>
+
+                <span data-review-count>1 / @selected.Count</span>
+
+                <button type="button" data-review-next>
+                    @(greek ? "Επόμενη" : "Next")
+                </button>
+
+                <button type="button"
+                        data-review-pause
+                        aria-pressed="false">
+                    @(greek ? "Παύση" : "Pause")
+                </button>
+
+            </div>
+        }
+
+        <details class="rhv-all-reviews" data-all-reviews>
+
+            <summary>
+                @(greek ? "Όλες οι αξιολογήσεις" : "All guest reviews")
+                (@reviews.Count)
+            </summary>
+
+            <div class="rhv-review-list">
+
+                @foreach (var review in reviews)
+                {
+                    <article>
+                        <blockquote>@review.Comment</blockquote>
+                        <cite>@review.GuestName</cite>
+                    </article>
+                }
+
+            </div>
+
+        </details>
+
+    </section>
+}

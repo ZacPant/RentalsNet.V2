@@ -1,0 +1,75 @@
+﻿@using System.Linq
+@model RentalsNet.Models.SitePresentationModel
+@{
+    Layout = null;
+    var home = Model.Home;
+    var greek = Model.Language == "el";
+    var guide = Model.Root.Children.FirstOrDefault(
+        x => x.Row.HtmlStyle == "GuestGuide");
+}
+<!doctype html>
+<html lang="@Model.Language">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>@home.MetaTitle | @home.Name</title>
+    <meta name="description"
+          content="@home.MetaDescription" />
+
+    @if (System.Web.HttpContext.Current.IsDebuggingEnabled)
+    {
+        <meta name="robots" content="noindex,nofollow" />
+    }
+    else
+    {
+        <meta name="robots" content="index,follow" />
+    }
+
+    @if (!String.IsNullOrWhiteSpace(home.Website))
+    {
+        <link rel="canonical" href="@home.Website" />
+    }
+
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/signature.css")" />
+</head>
+<body class="design-signature">
+
+    @RenderBody()
+
+    <footer class="house-footer">
+        @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
+        {
+            <img class="footer-logo"
+                 src="@Url.Content(home.LogoUrl)"
+                 alt="@home.Name"
+                 loading="lazy" />
+        }
+        else
+        {
+            <strong>@home.Name</strong>
+        }
+
+        <p>@home.Address</p>
+
+        @if (guide != null && guide.Row.FooterMenu)
+        {
+            <a href="@Url.Action("Main", "Home",
+                         new { pagename = guide.Row.SourceName })">
+                @guide.Heading
+            </a>
+        }
+
+        <a href="@Url.Action("Terms", "Home")">
+            @(greek ? "Όροι" : "Terms")
+        </a>
+
+        <a href="@Url.Action("Privacy", "Home")">
+            @(greek ? "Απόρρητο" : "Privacy")
+        </a>
+    </footer>
+    <script defer src="@Url.Content("~/Scripts/signature-gallery.js")"></script>
+</body>
+</html>

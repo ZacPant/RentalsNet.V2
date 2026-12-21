@@ -17,7 +17,37 @@ namespace RentalsNet.Helpers
     {
         private static PLweb2Entities CreateDb() => new PLweb2Entities();
 
-        public static int House => 2;
+        public static int SiteId => 12;
+
+        private static readonly Lazy<SiteProfileRecord> currentSite =
+            new Lazy<SiteProfileRecord>(LoadSiteProfile);
+
+        public static SiteProfileRecord SiteProfile =>
+            currentSite.Value;
+
+        public static int House => SiteProfile.HouseId;
+
+        public static int LayoutVersion =>
+            SiteProfile.LayoutVersion;
+
+        private static SiteProfileRecord LoadSiteProfile()
+        {
+            using (var db = CreateDb())
+            {
+                var profile = db.Database.SqlQuery<SiteProfileRecord>(
+                    @"SELECT SiteId, HouseId, LayoutVersion,
+                             Template, Active
+                      FROM dbo.RentalSiteProfiles
+                      WHERE SiteId = @p0 AND Active = 1",
+                    SiteId).SingleOrDefault();
+
+                if (profile == null)
+                    throw new InvalidOperationException(
+                        "Site profile is not configured.");
+
+                return profile;
+            }
+        }
 
         public static RentalHouses HouseData()
         {

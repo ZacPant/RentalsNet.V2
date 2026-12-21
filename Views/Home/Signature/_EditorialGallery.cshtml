@@ -1,0 +1,116 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+
+    var children = node.Children
+        .OrderBy(x => x.Row.DisplayOrder)
+        .ToList();
+
+    var anchor = "section-" + node.Row.DivisionId;
+
+    var fallbackUrl = Url.Action("Main", "Home",
+        new { pagename = node.Row.SourceName });
+}
+
+<section id="@anchor"
+         class="rhv-discover rhv-width rhv-editorial-gallery"
+         data-inline-gallery>
+
+    <h2>@node.Heading</h2>
+
+    <div class="rhv-editorial-spaces" data-inline-grid>
+
+        @for (int i = 0; i < children.Count; i++)
+        {
+            var child = children[i];
+            var panelId = "layout-detail-" + child.Row.LayoutId;
+
+            <a class="rhv-editorial-space @(i % 2 == 1 ? "is-even" : "")"
+               href="@fallbackUrl"
+               data-inline-card
+               aria-controls="@panelId"
+               aria-expanded="false">
+
+                <div class="rhv-editorial-space-photo">
+
+                    @if (!String.IsNullOrWhiteSpace(child.CoverUrl))
+                    {
+                        <img src="@Url.Content(child.CoverUrl)"
+                             alt="@child.Heading"
+                             loading="lazy"
+                             decoding="async" />
+                    }
+
+                </div>
+
+                <h3>@child.Heading</h3>
+
+            </a>
+        }
+
+    </div>
+
+    <div class="rhv-inline-host" data-inline-host hidden>
+
+        @foreach (var child in children)
+        {
+            var style = child.Row.HtmlStyle;
+
+            if (!String.IsNullOrWhiteSpace(style) &&
+                System.Text.RegularExpressions.Regex.IsMatch(
+                    style, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+            {
+                var partial = "~/Views/Home/" +
+                    Model.Page.Profile.Template +
+                    "/_" + style + ".cshtml";
+
+                if (System.Web.Hosting.HostingEnvironment
+                    .VirtualPathProvider.FileExists(partial))
+                {
+                    var panelId =
+                        "layout-detail-" + child.Row.LayoutId;
+
+                    var headingId = panelId + "-title";
+
+                    <article id="@panelId"
+                             class="rhv-inline-panel"
+                             role="region"
+                             aria-labelledby="@headingId"
+                             data-inline-panel
+                             hidden>
+
+                        <div class="rhv-inline-panel-header">
+
+                            <h3 id="@headingId"
+                                tabindex="-1"
+                                data-inline-heading>
+                                @child.Heading
+                            </h3>
+
+                            <button type="button"
+                                    class="rhv-inline-close"
+                                    data-inline-close>
+                                @(greek ? "Κλείσιμο" : "Close")
+                            </button>
+
+                        </div>
+
+                        @Html.Partial(partial,
+                            new RentalsNet.Models.LayoutSectionModel
+                            {
+                                Page = Model.Page,
+                                Node = child
+                            })
+
+                    </article>
+                }
+            }
+        }
+
+    </div>
+
+</section>

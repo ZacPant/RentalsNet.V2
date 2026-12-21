@@ -1,0 +1,57 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+}
+
+@if (!String.IsNullOrWhiteSpace(node.Field("Text")))
+{
+    <div class="reading-text rhv-rich-copy rhv-exp-service-intro">
+        @Html.Raw(node.SafeHtmlField("Text"))
+    </div>
+}
+
+<div class="rhv-exp-service-grid">
+
+    @foreach (var child in node.Children.OrderBy(x => x.Row.DisplayOrder))
+    {
+        var style = child.Row.HtmlStyle;
+
+        if (!String.IsNullOrWhiteSpace(style) &&
+            System.Text.RegularExpressions.Regex.IsMatch(
+                style, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+        {
+            var partial = "~/Views/Home/Signature/_" +
+                style + ".cshtml";
+
+            if (System.Web.Hosting.HostingEnvironment
+                .VirtualPathProvider.FileExists(partial))
+            {
+                @Html.Partial(
+                    partial,
+                    new RentalsNet.Models.LayoutSectionModel
+                    {
+                        Page = Model.Page,
+                        Node = child
+                    })
+            }
+        }
+    }
+
+</div>
+
+<div class="rhv-exp-service-request">
+
+    <a class="presentation-link"
+       href="@Url.Action("Main", "Home", new { pagename = node.Row.SourceName })">
+
+        @(greek
+            ? "Πληροφορίες και αίτημα υπηρεσιών"
+            : "Service information and requests")
+
+    </a>
+
+</div>

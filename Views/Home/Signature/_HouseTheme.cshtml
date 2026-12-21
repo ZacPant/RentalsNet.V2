@@ -1,0 +1,146 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.PresentationSection
+
+@{
+    var greek = ViewData["PreviewGreek"] is bool
+        && (bool)ViewData["PreviewGreek"];
+
+    var style = (Model.HtmlStyle ?? "").Trim().ToUpperInvariant();
+    var kind = style.ToLowerInvariant().Replace("_", "-");
+
+    var photos = Model.Photos
+        .Where(p => !String.IsNullOrWhiteSpace(p.Url))
+        .GroupBy(p => p.Url, StringComparer.OrdinalIgnoreCase)
+        .Select(g => g.First()).ToList();
+
+    if (photos.Count == 0 &&
+        !String.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        photos.Add(new RentalsNet.Models.PresentationPhoto
+        {
+            Url = Model.ImageUrl,
+            Alt = Model.ContentHeading
+        });
+    }
+
+    var groups = Model.DetailGroups
+        .Where(g => g.Items.Count > 0).ToList();
+
+    var visible = style == "TABS_GAL" ? 2 : 4;
+    var galleryKey = "house-" + Model.Anchor;
+}
+
+<div id="presentation-content-@Model.Anchor"
+     class="rhv-theme rhv-theme-type-@kind rhv-theme-@(kind == "gallery" ? "editorial" : kind)"
+     data-title="@Model.ContentHeading">
+
+    @if (!String.IsNullOrWhiteSpace(Model.ContentText))
+    {
+        <div class="rhv-theme-copy">
+            <p class="reading-text">@Model.ContentText</p>
+        </div>
+    }
+
+    @if (groups.Count > 0 || Model.PublicDetails.Count > 0)
+    {
+        <div class="rhv-theme-groups">
+
+            @foreach (var group in groups)
+            {
+                <section class="rhv-theme-group">
+
+                    @if (!String.IsNullOrWhiteSpace(group.Title))
+                    {
+                        <h3>@group.Title</h3>
+                    }
+
+                    <ul>
+                        @foreach (var detail in group.Items)
+                        {
+                            <li>
+                                @if (!String.IsNullOrWhiteSpace(detail.IconUrl))
+                                {
+                                    <img src="@Url.Content(detail.IconUrl)"
+                                         alt="" loading="lazy"
+                                         decoding="async" />
+                                }
+                                else
+                                {
+                                    <span class="rhv-theme-check"
+                                          aria-hidden="true">✓</span>
+                                }
+
+                                <span>@detail.Text</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+
+            @if (groups.Count == 0)
+            {
+                <section class="rhv-theme-group">
+                    <ul>
+                        @foreach (var detail in Model.PublicDetails)
+                        {
+                            <li>
+                                <span class="rhv-theme-check"
+                                      aria-hidden="true">✓</span>
+                                <span>@detail</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+
+        </div>
+    }
+
+    @if (style != "TABS4" && photos.Count > 0)
+    {
+        <div class="rhv-theme-gallery" data-house-gallery>
+
+            @for (int i = 0; i < photos.Count; i++)
+            {
+                var photo = photos[i];
+
+                var alt = String.IsNullOrWhiteSpace(photo.Alt)
+                    ? Model.ContentHeading : photo.Alt;
+
+                <a class="rhv-theme-photo @(i >= visible ? "rhv-theme-hidden" : "")"
+                   href="@Url.Content(photo.Url)"
+                   data-presentation-lightbox="@galleryKey"
+                   data-alt="@alt"
+                   data-caption="@photo.Caption"
+                   target="_blank" rel="noopener">
+
+                    @if (i < visible)
+                    {
+                        <img src="@Url.Content(photo.Url)"
+                             alt="@alt"
+                             loading="lazy"
+                             decoding="async" />
+                    }
+
+                </a>
+            }
+
+            @if (photos.Count > 1)
+            {
+                <a class="rhv-theme-all"
+                   href="@Url.Content(photos[0].Url)"
+                   data-presentation-lightbox="@galleryKey"
+                   data-gallery-all
+                   target="_blank" rel="noopener">
+
+                    @(greek ? "Όλες οι φωτογραφίες" : "View all photos")
+                    (@photos.Count) <span aria-hidden="true">↗</span>
+
+                </a>
+            }
+
+        </div>
+    }
+
+</div>

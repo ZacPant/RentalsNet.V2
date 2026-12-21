@@ -1,0 +1,139 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.SitePresentationModel
+@{
+    var home = Model.Home;
+    var greek = Model.Language == "el";
+    var chapters = home.Sections.Where(x => !x.IsBooking).ToList();
+    var items = chapters.SelectMany(x => new[] { x }.Concat(x.Children))
+        .GroupBy(x => x.Id).Select(x => x.First()).ToList();
+    var services = chapters.FirstOrDefault(x => x.Children.Any(c => c.HtmlStyle == "SERVICE"));
+    var requestUrl = services == null
+        ? null
+        : Url.Action("Main", "Home",
+            new { pagename = services.Name });
+}
+
+<dialog id="presentation-dialog" class="presentation-dialog" aria-labelledby="presentation-dialog-title">
+    <div class="presentation-dialog-bar">
+        <button type="button" class="presentation-link" data-presentation-back hidden>
+            ‹ @(greek ? "Πίσω" : "Back")
+        </button>
+        <button type="button" class="presentation-close" data-presentation-close
+                aria-label="@(greek ? "Κλείσιμο" : "Close")">×</button>
+    </div>
+    <div data-presentation-body></div>
+</dialog>
+
+<template id="presentation-gallery-ui">
+    <figure class="presentation-gallery">
+        <img alt="" decoding="async" />
+        <figcaption data-presentation-caption></figcaption>
+        <div class="presentation-gallery-controls">
+            <button type="button" data-presentation-prev aria-label="@(greek ? "Προηγούμενη φωτογραφία" : "Previous photo")">‹</button>
+            <span data-presentation-position aria-live="polite"></span>
+            <button type="button" data-presentation-next aria-label="@(greek ? "Επόμενη φωτογραφία" : "Next photo")">›</button>
+        </div>
+    </figure>
+</template>
+
+@foreach (var item in items)
+{
+    <template id="presentation-@item.Anchor">
+        <h2 id="presentation-dialog-title" tabindex="-1">@item.ContentHeading</h2>
+
+        @if (item.Photos.Count > 0)
+        {
+            <div data-presentation-sources hidden>
+                @foreach (var photo in item.Photos)
+                {
+                    if (!String.IsNullOrWhiteSpace(photo.Url))
+                    {
+                        <a href="@Url.Content(photo.Url)"
+                           data-alt="@(String.IsNullOrWhiteSpace(photo.Alt) ? item.ContentHeading : photo.Alt)"
+                           data-caption="@photo.Caption"></a>
+                    }
+                }
+            </div>
+        }
+        else if (!String.IsNullOrWhiteSpace(item.ImageUrl))
+        {
+            <div data-presentation-sources hidden>
+                <a href="@Url.Content(item.ImageUrl)" data-alt="@item.ContentHeading"></a>
+            </div>
+        }
+
+        @if (!String.IsNullOrWhiteSpace(item.ContentText))
+        {
+            <p class="reading-text">@item.ContentText</p>
+        }
+
+        @if (!String.IsNullOrWhiteSpace(item.ExternalUrl))
+        {
+            <a class="presentation-link" href="@item.ExternalUrl"
+               target="_blank" rel="noopener noreferrer">@(greek ? "Άνοιγμα χάρτη" : "Open map") ↗</a>
+        }
+
+        @foreach (var group in item.DetailGroups)
+        {
+            <section class="presentation-detail-group">
+                @if (!String.IsNullOrWhiteSpace(group.Title))
+                {
+                    <h3>@group.Title</h3>
+                }
+                <ul>
+                    @foreach (var detail in group.Items)
+                    {
+                        <li>
+                            @if (!String.IsNullOrWhiteSpace(detail.IconUrl))
+                            {
+                                <img src="@Url.Content(detail.IconUrl)" alt="" loading="lazy" />
+                            }
+                            <span class="reading-text">@detail.Text</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (item.Children.Count > 0)
+        {
+            <div class="presentation-child-grid">
+                @foreach (var child in item.Children)
+                {
+                    <button type="button" class="presentation-child" data-presentation-open="@child.Anchor">
+                        @if (!String.IsNullOrWhiteSpace(child.ImageUrl))
+                        {
+                            <img src="@Url.Content(child.ImageUrl)" alt="" loading="lazy" decoding="async" />
+                        }
+                        <span>@child.ContentHeading →</span>
+                    </button>
+                }
+            </div>
+        }
+
+        @if (item.HtmlStyle == "SERVICE" && !String.IsNullOrWhiteSpace(requestUrl))
+        {
+            <a class="presentation-link" href="@requestUrl" target="_blank" rel="noopener noreferrer">
+                @(greek ? "Αίτημα υπηρεσίας στον ιστότοπο" : "Request a service on the live website") ↗
+            </a>
+        }
+    </template>
+}
+
+<template id="presentation-reviews">
+    <h2 id="presentation-dialog-title" tabindex="-1">@(greek ? "Αξιολογήσεις επισκεπτών" : "Guest reviews")</h2>
+    @foreach (var review in home.Reviews)
+    {
+        <article class="presentation-review">
+            <blockquote class="reading-text">@review.Comment</blockquote>
+            <cite>@review.GuestName</cite>
+        </article>
+    }
+</template>
+
+<template id="presentation-lightbox">
+    <h2 id="presentation-dialog-title" tabindex="-1">@(greek ? "Φωτογραφίες" : "Photos")</h2>
+    <div data-presentation-sources hidden></div>
+</template>
+<script defer src="@Url.Content("~/Scripts/presentation-dialogs.js")"></script>

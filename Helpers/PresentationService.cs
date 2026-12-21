@@ -239,6 +239,263 @@ namespace RentalsNet.Helpers
             }
         }
 
+        public PresentationLayoutNode LoadLayout(
+            int houseId, int languageId, int version)
+        {
+            using (var db = new PLweb2Entities())
+            {
+                var rows =
+                    db.Database.SqlQuery<PresentationLayoutRow>(@"
+                        SELECT L.Id AS LayoutId,
+                               L.DivisionId,
+                               L.ParentLayoutId,
+                               D.FileTypeId,
+                               D.Name AS SourceName,
+                               D.Icon AS SourceIcon,
+                               L.Name,
+                               L.HtmlStyle,
+                               L.DisplayOrder,
+                               L.ShowOnIndex,
+                               L.MainMenu,
+                               L.FooterMenu
+                        FROM dbo.RentalDivisionLayouts L
+                        JOIN dbo.RentalDivisions D
+                            ON D.Id = L.DivisionId
+                        WHERE L.Version = @p1
+                            AND L.Active = 1
+                            AND D.HouseId = @p0
+                        ORDER BY L.DisplayOrder, L.Id",
+                        houseId, version).ToList();
+
+                var content = db.RentalGlobalization
+                    .AsNoTracking()
+                    .Where(x => x.HouseId == houseId &&
+                        (x.LanguageId == languageId ||
+                         x.LanguageId == 1) &&
+                        x.FileId.HasValue)
+                    .Select(x => new
+                    {
+                        x.Id, x.FileId, x.EntityId,
+                        x.FieldType, x.LanguageId, x.Value
+                    }).ToList();
+
+                var photos =
+                    db.Database.SqlQuery<PresentationLayoutPhotoRow>(@"
+                        SELECT M.LayoutId,
+                               M.PhotoId,
+                               M.PhotoRole,
+                               P.PhotoPath,
+                               M.DisplayOrder
+                        FROM dbo.RentalLayoutPhotos M
+                        JOIN dbo.RentalPhotos P
+                            ON P.Id = M.PhotoId
+                        JOIN dbo.RentalDivisionLayouts L
+                            ON L.Id = M.LayoutId
+                        JOIN dbo.RentalDivisions D
+                            ON D.Id = L.DivisionId
+                        WHERE L.Version = @p1
+                            AND L.Active = 1
+                            AND M.Active = 1
+                            AND P.Active = 1
+                            AND D.HouseId = @p0
+                            AND P.HouseId = @p0
+                        ORDER BY M.DisplayOrder, M.PhotoId",
+                        houseId, version).ToList();
+
+                foreach (var photo in photos)
+                    photo.PhotoPath = LayoutAssetPath(photo.PhotoPath);
+
+                var originalContent = content
+                    .Where(x => x.FileId.HasValue &&
+                        !string.IsNullOrWhiteSpace(x.Value))
+                    .OrderByDescending(
+                        x => x.LanguageId == languageId)
+                    .ThenBy(x => x.Id)
+                    .GroupBy(x => Tuple.Create(
+                        x.FileId.Value,
+                        x.EntityId,
+                        x.FieldType))
+                    .ToDictionary(g => g.Key, g => g.First().Value);
+
+                Func<int, int, string, string> read =
+                    (fileId, entityId, field) =>
+                    {
+                        string value;
+
+                        return originalContent.TryGetValue(
+                            Tuple.Create(fileId, entityId, field),
+                            out value)
+                            ? PlainText(value) : string.Empty;
+                    };
+
+                var originalPhotos = db.RentalPhotos
+                    .AsNoTracking()
+                    .Where(x => x.HouseId == houseId &&
+                        x.Active &&
+                        x.PhotoPath != null &&
+                        x.PhotoPath != "")
+                    .OrderByDescending(x => x.Main)
+                    .ThenBy(x => x.DisplayOrder)
+                    .ThenBy(x => x.Id)
+                    .Select(x => new
+                    {
+                        x.Id, x.DivId, x.FileTypeId,
+                        x.PhotoPath, x.Main,
+                        x.Gallery, x.Orient, x.DisplayOrder
+                    }).ToList()
+                    .Select(x => new PresentationPhoto
+                    {
+                        Id = x.Id,
+                        DivisionId = x.DivId,
+                        Url = LayoutAssetPath(x.PhotoPath),
+                        Main = x.Main,
+                        Gallery = x.Gallery,
+                        Portrait = x.Orient,
+                        DisplayOrder = x.DisplayOrder,
+                        Alt = read(x.FileTypeId, x.Id, "Title"),
+                        Caption = read(x.FileTypeId, x.Id, "Text")
+                    })
+                    .Where(x => !string.IsNullOrWhiteSpace(x.Url))
+                    .ToList();
+
+                var photosByDivision =
+                    originalPhotos.ToLookup(x => x.DivisionId);
+
+                var photosById =
+                    originalPhotos.ToDictionary(x => x.Id);
+
+                var detailRows = db.RentalKeimena
+                    .AsNoTracking()
+                    .Where(x => x.HouseId == houseId &&
+                        x.Active && x.uClass == "3")
+                    .OrderBy(x => x.DisplayOrder)
+                    .ThenBy(x => x.Id)
+                    .Select(x => new
+                    {
+                        x.Id, x.DivId, x.FileTypeId, x.Icon
+                    }).ToList()
+                    .ToLookup(x => x.DivId);
+
+                var nodes = rows.ToDictionary(
+                    r => r.LayoutId,
+                    r => new PresentationLayoutNode { Row = r });
+
+                foreach (var row in rows)
+                {
+                    var node = nodes[row.LayoutId];
+
+                    var fields = content.Where(x =>
+                        ((x.FileId == 9 &&
+                          x.EntityId == row.LayoutId) ||
+                         (x.FileId != 9 &&
+                          x.FileId == row.FileTypeId &&
+                          x.EntityId == row.DivisionId)) &&
+                         !string.IsNullOrWhiteSpace(x.Value))
+                        .OrderByDescending(
+                            x => x.LanguageId == languageId)
+                        .ThenByDescending(x => x.FileId == 9)
+                        .ThenBy(x => x.Id);
+
+                    foreach (var field in fields)
+                    {
+                        if (node.Fields.ContainsKey(field.FieldType))
+                            continue;
+
+                        node.Fields[field.FieldType] =
+                            PlainText(field.Value);
+
+                        node.HtmlFields[field.FieldType] =
+                            field.Value;
+                    }
+
+                    node.Photos = photos.Where(p =>
+                        p.LayoutId == row.LayoutId &&
+                        !string.IsNullOrWhiteSpace(p.PhotoPath))
+                        .ToList();
+
+                    var original =
+                        photosByDivision[row.DivisionId].ToList();
+
+                    var explicitGallery = node.Photos
+                        .Where(p => p.PhotoRole == "Gallery" &&
+                            photosById.ContainsKey(p.PhotoId))
+                        .Select(p => photosById[p.PhotoId])
+                        .ToList();
+
+                    node.GalleryPhotos = explicitGallery.Count > 0
+                        ? explicitGallery : original;
+
+                    var cover = node.Photos.FirstOrDefault(
+                        p => p.PhotoRole == "Cover");
+
+                    var mainPhoto = original.FirstOrDefault(
+                        p => p.Main && !p.Portrait)
+                        ?? original.FirstOrDefault();
+
+                    node.CoverUrl = cover == null
+                        ? LayoutAssetPath(row.SourceIcon)
+                        : cover.PhotoPath;
+
+                    if (string.IsNullOrWhiteSpace(node.CoverUrl) &&
+                        mainPhoto != null)
+                    {
+                        node.CoverUrl = mainPhoto.Url;
+                    }
+
+                    node.Details = detailRows[row.DivisionId]
+                        .Select(x => new PresentationDetail
+                        {
+                            Text = read(x.FileTypeId, x.Id, "Text"),
+
+                            IconUrl = string.IsNullOrWhiteSpace(x.Icon)
+                                || x.Icon.Trim().EndsWith("/")
+                                ? null : LayoutAssetPath(x.Icon)
+                        })
+                        .Where(x => !string.IsNullOrWhiteSpace(x.Text))
+                        .ToList();
+
+                    PresentationLayoutNode parent;
+
+                    if (row.ParentLayoutId.HasValue &&
+                        nodes.TryGetValue(
+                            row.ParentLayoutId.Value, out parent))
+                    {
+                        parent.Children.Add(node);
+                    }
+                }
+
+                return nodes.Values.SingleOrDefault(
+                    x => !x.Row.ParentLayoutId.HasValue);
+            }
+        }
+
+        private static string LayoutAssetPath(string source)
+        {
+            var path = AssetPath(source);
+
+            if (string.IsNullOrWhiteSpace(path) ||
+                !path.StartsWith("~/",
+                    StringComparison.OrdinalIgnoreCase))
+                return path;
+
+            foreach (var candidate in new[]
+            {
+                path,
+                System.IO.Path.ChangeExtension(path, ".webp"),
+                System.IO.Path.ChangeExtension(path, ".jpg")
+            })
+            {
+                var physical =
+                    System.Web.Hosting.HostingEnvironment.MapPath(
+                        candidate);
+
+                if (System.IO.File.Exists(physical))
+                    return candidate;
+            }
+
+            return path;
+        }
+
         private static string PlainText(string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return string.Empty;

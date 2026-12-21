@@ -1,0 +1,17 @@
+﻿@using System
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var noCopy =
+        String.IsNullOrWhiteSpace(Model.Node.Field("Text"))
+        && Model.Node.Details.Count == 0;
+}
+
+<div class="rhv-atmosphere-story @(noCopy ? "rhv-atmosphere-no-copy" : "")">
+
+    @Html.Partial(
+        "~/Views/Home/Signature/_PhotoStory.cshtml",
+        Model
+    )
+
+</div>

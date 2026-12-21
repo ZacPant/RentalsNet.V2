@@ -103,6 +103,56 @@ namespace RentalsNet.Controllers
         [Route("")]
         public ActionResult Index()
         {
+            var profile = Global.SiteProfile;
+
+            if (profile.LayoutVersion > 1)
+            {
+                if (string.IsNullOrWhiteSpace(profile.Template) ||
+                    !System.Text.RegularExpressions.Regex.IsMatch(
+                        profile.Template, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+                {
+                    return new HttpStatusCodeResult(503,
+                        "Invalid site template");
+                }
+
+                var viewPath = "~/Views/Home/" +
+                    profile.Template + "/Index.cshtml";
+
+                if (!System.Web.Hosting.HostingEnvironment
+                    .VirtualPathProvider.FileExists(viewPath))
+                {
+                    return new HttpStatusCodeResult(503,
+                        "Site template not installed");
+                }
+
+                var service = new PresentationService();
+
+                var model = new SitePresentationModel
+                {
+                    Profile = profile,
+
+                    Home = service.LoadHome(
+                        profile.HouseId, Global.Langu),
+
+                    Root = service.LoadLayout(
+                        profile.HouseId,
+                        Global.Langu,
+                        profile.LayoutVersion),
+
+                    Language = System.Threading.Thread
+                        .CurrentThread.CurrentUICulture
+                        .TwoLetterISOLanguageName
+                };
+
+                if (model.Home == null || model.Root == null)
+                {
+                    return new HttpStatusCodeResult(503,
+                        "Site presentation not configured");
+                }
+
+                return View(viewPath, model);
+            }
+
             var viewModel = HttpRuntime.Cache["_homeView"] != null ? (HomeViewModel)HttpRuntime.Cache.Get("_homeView") : Global.HomeView();
             ViewBag.MetaUrl = Global.HouseData().Website;
             ViewBag.MetaImage = Global.HouseData().MetaImage;

@@ -80,6 +80,211 @@ namespace RentalsNet.Models
         public string IconUrl { get; set; }
     }
 
+    public sealed class SiteProfileRecord
+    {
+        public int SiteId { get; set; }
+        public int HouseId { get; set; }
+        public short LayoutVersion { get; set; }
+        public string Template { get; set; }
+        public bool Active { get; set; }
+    }
+
+    public sealed class PresentationLayoutRow
+    {
+        public int LayoutId { get; set; }
+        public int DivisionId { get; set; }
+        public int? ParentLayoutId { get; set; }
+        public int FileTypeId { get; set; }
+        public string SourceName { get; set; }
+        public string SourceIcon { get; set; }
+        public string Name { get; set; }
+        public string HtmlStyle { get; set; }
+        public short DisplayOrder { get; set; }
+        public bool ShowOnIndex { get; set; }
+        public bool MainMenu { get; set; }
+        public bool FooterMenu { get; set; }
+    }
+
+    public sealed class PresentationLayoutPhotoRow
+    {
+        public int LayoutId { get; set; }
+        public int PhotoId { get; set; }
+        public string PhotoRole { get; set; }
+        public string PhotoPath { get; set; }
+        public short DisplayOrder { get; set; }
+    }
+
+    public sealed class PresentationLayoutNode
+    {
+        public PresentationLayoutRow Row { get; set; }
+
+        public Dictionary<string, string> Fields { get; set; }
+            = new Dictionary<string, string>(
+                System.StringComparer.OrdinalIgnoreCase);
+
+        public Dictionary<string, string> HtmlFields { get; set; }
+            = new Dictionary<string, string>(
+                System.StringComparer.OrdinalIgnoreCase);
+
+        public List<PresentationLayoutPhotoRow> Photos { get; set; }
+            = new List<PresentationLayoutPhotoRow>();
+
+        public List<PresentationLayoutNode> Children { get; set; }
+            = new List<PresentationLayoutNode>();
+
+        public string CoverUrl { get; set; }
+
+        public List<PresentationPhoto> GalleryPhotos { get; set; }
+            = new List<PresentationPhoto>();
+
+        public List<PresentationDetail> Details { get; set; }
+            = new List<PresentationDetail>();
+
+        public string Heading =>
+            !string.IsNullOrWhiteSpace(Field("Title"))
+                ? Field("Title")
+                : !string.IsNullOrWhiteSpace(Field("Description"))
+                    ? Field("Description")
+                    : Row.Name;
+
+        public PresentationSection ToSection(string visualStyle)
+        {
+            var result = new PresentationSection
+            {
+                Id = Row.DivisionId,
+                Name = Row.Name,
+                Title = Heading,
+                Description = Heading,
+                Text = Field("Text"),
+                ImageUrl = CoverUrl,
+                HtmlStyle = visualStyle,
+                Photos = GalleryPhotos
+            };
+
+            AppendDetailGroups(this, result, true);
+
+            return result;
+        }
+
+        private static void AppendDetailGroups(
+            PresentationLayoutNode node,
+            PresentationSection section,
+            bool root)
+        {
+            if (node.Details.Count > 0)
+            {
+                section.DetailGroups.Add(
+                    new PresentationDetailGroup
+                    {
+                        Title = root ? null : node.Heading,
+                        Items = node.Details
+                    });
+            }
+
+            foreach (var child in node.Children)
+                AppendDetailGroups(child, section, false);
+        }
+
+        public string Field(string name)
+        {
+            string value;
+            return Fields.TryGetValue(name, out value)
+                ? value : string.Empty;
+        }
+
+        public string SafeHtmlField(string name)
+        {
+            var value = HtmlField(name);
+
+            if (string.IsNullOrWhiteSpace(value))
+                return System.Net.WebUtility.HtmlEncode(Field(name))
+                    .Replace("\r\n", "\n").Replace("\n", "<br />");
+
+            value = System.Text.RegularExpressions.Regex.Replace(
+                value,
+                @"<(script|style)\b[^>]*>[\s\S]*?</\1\s*>",
+                "",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            var result = new System.Text.StringBuilder();
+            var stack = new Stack<string>();
+
+            var tokens = System.Text.RegularExpressions.Regex.Matches(
+                value, @"<!--[\s\S]*?-->|<[^>]*>|[^<]+|<");
+
+            foreach (System.Text.RegularExpressions.Match token in tokens)
+            {
+                var part = token.Value;
+
+                if (!part.StartsWith("<") || part == "<")
+                {
+                    result.Append(
+                        System.Net.WebUtility.HtmlEncode(
+                            System.Net.WebUtility.HtmlDecode(part)));
+                    continue;
+                }
+
+                var tag = System.Text.RegularExpressions.Regex.Match(
+                    part,
+                    @"^<\s*(/?)\s*(p|br|strong|b|em|i|ul|ol|li)(?=[\s/>])",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                if (!tag.Success) continue;
+
+                var element = tag.Groups[2].Value.ToLowerInvariant();
+                var closing = tag.Groups[1].Value == "/";
+
+                if (element == "br")
+                {
+                    if (!closing) result.Append("<br />");
+                }
+                else if (closing)
+                {
+                    if (!stack.Contains(element)) continue;
+
+                    while (stack.Count > 0)
+                    {
+                        var last = stack.Pop();
+                        result.Append("</" + last + ">");
+
+                        if (last == element) break;
+                    }
+                }
+                else
+                {
+                    result.Append("<" + element + ">");
+                    stack.Push(element);
+                }
+            }
+
+            while (stack.Count > 0)
+                result.Append("</" + stack.Pop() + ">");
+
+            return result.ToString();
+        }
+
+        public string HtmlField(string name)
+        {
+            string value;
+            return HtmlFields.TryGetValue(name, out value)
+                ? value : string.Empty;
+        }
+    }
+
+    public sealed class SitePresentationModel
+    {
+        public SiteProfileRecord Profile { get; set; }
+        public PresentationHome Home { get; set; }
+        public PresentationLayoutNode Root { get; set; }
+        public string Language { get; set; }
+    }
+
+    public sealed class LayoutSectionModel
+    {
+        public SitePresentationModel Page { get; set; }
+        public PresentationLayoutNode Node { get; set; }
+    }
+
     public sealed class DesignPreviewModel
     {
         public PresentationHome Home { get; set; }

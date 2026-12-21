@@ -1,0 +1,17 @@
+﻿@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var listData = new System.Web.Mvc.ViewDataDictionary(ViewData);
+    listData["SignatureGroupsOnly"] = true;
+}
+
+@Html.Partial(
+    "~/Views/Home/Signature/_PhotoStory.cshtml",
+    Model
+)
+
+@Html.Partial(
+    "~/Views/Home/Signature/_GroupedList.cshtml",
+    Model,
+    listData
+)

@@ -1,0 +1,50 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+
+    var groupsOnly =
+        ViewData["SignatureGroupsOnly"] is bool
+        && (bool)ViewData["SignatureGroupsOnly"];
+
+    var groups = node.ToSection("TABS4")
+        .DetailGroups
+        .Where(x => x.Items.Count > 0)
+        .ToList();
+}
+
+<div class="rhv-v2-detail-groups @(groupsOnly ? "rhv-v2-kitchen-groups" : "")">
+
+    @if (!groupsOnly && !String.IsNullOrWhiteSpace(node.Field("Text")))
+    {
+        <div class="reading-text rhv-rich-copy rhv-v2-list-intro">
+            @Html.Raw(node.SafeHtmlField("Text"))
+        </div>
+    }
+
+    <div class="rhv-v2-list-grid">
+
+        @foreach (var group in groups)
+        {
+            <div class="rhv-v2-list-group">
+
+                @if (!String.IsNullOrWhiteSpace(group.Title))
+                {
+                    <h4>@group.Title</h4>
+                }
+
+                <ul>
+                    @foreach (var detail in group.Items)
+                    {
+                        <li>@detail.Text</li>
+                    }
+                </ul>
+
+            </div>
+        }
+
+    </div>
+
+</div>

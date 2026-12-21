@@ -1,0 +1,67 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+
+    var image = node.CoverUrl;
+
+    if (String.IsNullOrWhiteSpace(image))
+    {
+        var photo = node.GalleryPhotos.FirstOrDefault();
+
+        if (photo != null)
+        {
+            image = photo.Url;
+        }
+    }
+
+    Uri mapUri;
+
+    var hasMap = Uri.TryCreate(
+        node.Field("Text").Trim(),
+        UriKind.Absolute,
+        out mapUri
+    )
+    && (mapUri.Scheme == Uri.UriSchemeHttps
+        || mapUri.Scheme == Uri.UriSchemeHttp)
+    && String.IsNullOrEmpty(mapUri.UserInfo);
+}
+
+<section class="map-story">
+
+    @if (!String.IsNullOrWhiteSpace(image))
+    {
+        <figure class="map-story-image">
+
+            <img src="@Url.Content(image)"
+                 alt="@node.Heading"
+                 loading="lazy"
+                 decoding="async" />
+
+        </figure>
+    }
+
+    <h4>@node.Heading</h4>
+
+    <div class="reading-text rhv-rich-copy">
+
+        @Html.Raw(node.SafeHtmlField("Description"))
+
+    </div>
+
+    @if (hasMap)
+    {
+        <a class="presentation-link"
+           href="@mapUri.AbsoluteUri"
+           target="_blank"
+           rel="noopener noreferrer">
+
+            @(greek ? "Προβολή στον χάρτη" : "View on map")
+
+        </a>
+    }
+
+</section>

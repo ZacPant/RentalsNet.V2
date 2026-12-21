@@ -1,0 +1,84 @@
+﻿@using System
+@using System.Linq
+@using System.Collections.Generic
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+
+    var photos = node.GalleryPhotos
+        .Where(x => !String.IsNullOrWhiteSpace(x.Url))
+        .ToList();
+
+    if (photos.Count == 0)
+    {
+        photos = ViewData["SignatureArchitecturePhotos"]
+            as List<RentalsNet.Models.PresentationPhoto>
+            ?? new List<RentalsNet.Models.PresentationPhoto>();
+    }
+
+    var copyNode = node;
+
+    if (String.IsNullOrWhiteSpace(node.Field("Text")))
+    {
+        copyNode = Model.Page.Root.Children.FirstOrDefault(
+            x => x.Row.HtmlStyle == "EditorialGallery") ?? node;
+    }
+
+    var anchor = "section-" + node.Row.DivisionId;
+}
+
+<section id="@anchor" class="rhv-design">
+
+    <div class="rhv-width rhv-design-intro">
+
+        <h2>@node.Heading</h2>
+
+        <div class="reading-text rhv-rich-copy">
+            @Html.Raw(copyNode.SafeHtmlField("Text"))
+        </div>
+
+    </div>
+
+    @if (photos.Count > 0)
+    {
+        <div class="rhv-carousel rhv-design-carousel">
+
+            <div class="rhv-track"
+                 data-rhv-track="true"
+                 tabindex="0"
+                 aria-label="@node.Heading">
+
+                @foreach (var photo in photos)
+                {
+                    <a href="@Url.Content(photo.Url)"
+                       data-presentation-lightbox="design"
+                       target="_blank" rel="noopener">
+
+                        <img src="@Url.Content(photo.Url)"
+                             alt="@photo.Alt"
+                             loading="lazy"
+                             decoding="async" />
+
+                    </a>
+                }
+
+            </div>
+
+            <div class="rhv-carousel-controls" hidden>
+
+                <button type="button" data-rhv-prev
+                        aria-label="Previous">‹</button>
+
+                <span data-rhv-status></span>
+
+                <button type="button" data-rhv-next
+                        aria-label="Next">›</button>
+
+            </div>
+
+        </div>
+    }
+
+</section>

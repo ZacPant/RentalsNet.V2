@@ -1,0 +1,97 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+
+    var photos = node.GalleryPhotos
+        .Where(x => !String.IsNullOrWhiteSpace(x.Url))
+        .GroupBy(x => x.Url, StringComparer.OrdinalIgnoreCase)
+        .Select(g => g.First()).ToList();
+
+    var first = photos.FirstOrDefault(x =>
+        String.Equals(x.Url, node.CoverUrl,
+            StringComparison.OrdinalIgnoreCase))
+        ?? photos.FirstOrDefault();
+}
+
+<div class="rhv-photo-story @(first == null ? "rhv-photo-story-text-only" : "")"
+     data-photo-story>
+
+    @if (first != null)
+    {
+        <div class="rhv-photo-story-media">
+
+            <figure class="rhv-photo-story-frame">
+
+                <div class="rhv-photo-story-image">
+
+                    <img src="@Url.Content(first.Url)"
+                         alt="@(String.IsNullOrWhiteSpace(first.Alt) ? node.Heading : first.Alt)"
+                         loading="lazy"
+                         decoding="async"
+                         data-story-image />
+
+                </div>
+
+                <figcaption class="rhv-photo-story-caption"
+                            data-story-caption>@first.Caption</figcaption>
+
+            </figure>
+
+            @if (photos.Count > 1)
+            {
+                <div class="rhv-photo-story-thumbnails"
+                     aria-label="@(greek ? "Φωτογραφίες" : "Photographs")">
+
+                    @for (int i = 0; i < photos.Count; i++)
+                    {
+                        var photo = photos[i];
+
+                        var alt = String.IsNullOrWhiteSpace(photo.Alt)
+                            ? node.Heading : photo.Alt;
+
+                        var label = (greek
+                            ? "Φωτογραφία " : "Photograph ") + (i + 1);
+
+                        <button type="button"
+                                class="rhv-photo-story-thumbnail"
+                                aria-label="@label"
+                                aria-pressed="@(photo.Id == first.Id ? "true" : "false")"
+                                data-story-thumb="@Url.Content(photo.Url)"
+                                data-alt="@alt"
+                                data-caption="@photo.Caption">
+
+                            <img src="@Url.Content(photo.Url)"
+                                 alt=""
+                                 loading="lazy"
+                                 decoding="async" />
+
+                        </button>
+                    }
+
+                </div>
+            }
+
+        </div>
+    }
+
+    <div class="rhv-photo-story-copy">
+
+        <div class="reading-text rhv-rich-copy">@Html.Raw(node.SafeHtmlField("Text"))</div>
+
+        @if (!String.Equals(node.Row.HtmlStyle, "GroupedGallery", StringComparison.OrdinalIgnoreCase) && node.Details.Count > 0)
+        {
+            <ul>
+                @foreach (var detail in node.Details)
+                {
+                    <li>@detail.Text</li>
+                }
+            </ul>
+        }
+
+    </div>
+
+</div>

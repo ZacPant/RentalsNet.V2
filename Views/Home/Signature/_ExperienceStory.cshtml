@@ -1,0 +1,139 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+
+    var photos = node.Photos
+        .Where(x => x.PhotoRole == "Story")
+        .Where(x => !String.IsNullOrWhiteSpace(x.PhotoPath))
+        .OrderBy(x => x.DisplayOrder)
+        .Take(5).ToList();
+
+    var children = node.Children
+        .OrderBy(x => x.Row.DisplayOrder)
+        .Where(x => !String.IsNullOrWhiteSpace(x.Row.HtmlStyle))
+        .Where(x => System.Text.RegularExpressions.Regex.IsMatch(
+            x.Row.HtmlStyle, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+        .Select(x => new
+        {
+            Node = x,
+            Path = "~/Views/Home/Signature/_" +
+                x.Row.HtmlStyle + ".cshtml"
+        })
+        .Where(x => System.Web.Hosting.HostingEnvironment
+            .VirtualPathProvider.FileExists(x.Path))
+        .ToList();
+
+    var knownPhotos = node.Children
+        .SelectMany(x => x.GalleryPhotos.Concat(
+            x.Children.SelectMany(c => c.GalleryPhotos)))
+        .ToLookup(x => x.Id);
+
+    var anchor = "section-" + node.Row.DivisionId;
+}
+
+<section id="@anchor"
+         class="rhv-experience rhv-width"
+         data-inline-gallery>
+
+    <header class="rhv-exp-heading">
+
+        <h2>@node.Heading</h2>
+
+        @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
+        {
+            <div class="reading-text rhv-rich-copy">
+                @Html.Raw(node.SafeHtmlField("Text"))
+            </div>
+        }
+
+    </header>
+
+    <div class="rhv-exp-composition">
+
+        @for (int i = 0; i < photos.Count; i++)
+        {
+            var photo = photos[i];
+            var original = knownPhotos[photo.PhotoId].FirstOrDefault();
+            var alt = original == null ? "" : original.Alt;
+
+            <figure class="rhv-exp-slot rhv-exp-slot-@(i + 1)">
+                <img src="@Url.Content(photo.PhotoPath)"
+                     alt="@alt"
+                     loading="lazy"
+                     decoding="async" />
+            </figure>
+        }
+
+    </div>
+
+    <div class="rhv-exp-links" data-inline-grid>
+
+        @foreach (var entry in children)
+        {
+            var child = entry.Node;
+            var panelId = "layout-detail-" + child.Row.LayoutId;
+
+            var sourceName = child.Row.SourceName;
+
+            var fallback = child.Row.HtmlStyle == "AtmosphereStory"
+                ? Url.Action("Main", "Home", new { pagename = "house" })
+                : Url.Action("Main", "Home", new { pagename = sourceName });
+
+            <a class="rhv-exp-link"
+               href="@fallback"
+               data-inline-card
+               aria-controls="@panelId"
+               aria-expanded="false">
+                @child.Heading
+            </a>
+        }
+
+    </div>
+
+    <div class="rhv-inline-host" data-inline-host hidden>
+
+        @foreach (var entry in children)
+        {
+            var child = entry.Node;
+            var panelId = "layout-detail-" + child.Row.LayoutId;
+            var headingId = panelId + "-title";
+
+            <article id="@panelId"
+                     class="rhv-inline-panel"
+                     role="region"
+                     aria-labelledby="@headingId"
+                     data-inline-panel hidden>
+
+                <div class="rhv-inline-panel-header">
+
+                    <h3 id="@headingId"
+                        tabindex="-1"
+                        data-inline-heading>
+                        @child.Heading
+                    </h3>
+
+                    <button type="button"
+                            class="rhv-inline-close"
+                            data-inline-close>
+                        @(greek ? "Κλείσιμο" : "Close")
+                    </button>
+
+                </div>
+
+                @Html.Partial(entry.Path,
+                    new RentalsNet.Models.LayoutSectionModel
+                    {
+                        Page = Model.Page,
+                        Node = child
+                    })
+
+            </article>
+        }
+
+    </div>
+
+</section>

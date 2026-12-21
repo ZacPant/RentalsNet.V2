@@ -1,0 +1,419 @@
+﻿@using System
+@using System.Linq
+@using System.Collections.Generic
+@model RentalsNet.Models.SitePresentationModel
+
+@{
+    Layout = "~/Views/Shared/_LayoutSignature.cshtml";
+
+    var home = Model.Home;
+    var greek = Model.Language == "el";
+    var rhv = home.HouseId == 2;
+
+    ViewData["PreviewGreek"] = greek;
+
+    var chapters = home.Sections;
+
+    var house = chapters.FirstOrDefault(x =>
+        String.Equals(x.Name, "house", StringComparison.OrdinalIgnoreCase))
+        ?? chapters.FirstOrDefault(x => !x.IsBooking);
+
+    var island = chapters.FirstOrDefault(x =>
+        x != house && (
+            (x.Name ?? "").ToLowerInvariant().Contains("rhodes") ||
+            (x.Name ?? "").ToLowerInvariant().Contains("symi") ||
+            (x.Name ?? "").ToLowerInvariant().Contains("island")));
+
+    var services = chapters.FirstOrDefault(x =>
+        x != house && x != island &&
+        (x.Name ?? "").ToLowerInvariant().Contains("service"));
+
+    var remaining = chapters.Where(x =>
+        x != house && x != island && x != services && !x.IsBooking).ToList();
+
+    Func<RentalsNet.Models.PresentationSection, string> imageOf = item =>
+    {
+        if (item == null) { return null; }
+
+        if (!String.IsNullOrWhiteSpace(item.ImageUrl)) { return item.ImageUrl; }
+
+        var photo = item.Photos.FirstOrDefault(x =>
+            x.Main && !String.IsNullOrWhiteSpace(x.Url))
+            ?? item.Photos.FirstOrDefault(x =>
+                !String.IsNullOrWhiteSpace(x.Url));
+
+        return photo == null ? null : photo.Url;
+    };
+
+    var heroUrl = home.Hero == null ? null : home.Hero.Url;
+
+    var housePool = house == null
+        ? home.Gallery.Take(0)
+        : house.Photos.Concat(house.Children.SelectMany(x => x.Photos));
+
+    var cards = new[] { house, services, island }
+        .Where(x => x != null).Distinct().ToList();
+
+    var spaces = house == null
+        ? new List<RentalsNet.Models.PresentationSection>()
+        : house.Children.ToList();
+
+    var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    used.Add(heroUrl);
+
+    foreach (var chapter in chapters)
+    {
+        used.Add(imageOf(chapter));
+
+        if (chapter != house)
+        {
+            foreach (var photo in chapter.Photos) { used.Add(photo.Url); }
+
+            foreach (var child in chapter.Children)
+            {
+                used.Add(imageOf(child));
+
+                foreach (var photo in child.Photos) { used.Add(photo.Url); }
+            }
+        }
+    }
+
+    var pool = housePool.Concat(home.Gallery)
+        .Where(x =>
+            !String.IsNullOrWhiteSpace(x.Url) &&
+            !used.Contains(x.Url))
+        .GroupBy(x => x.Url, StringComparer.OrdinalIgnoreCase)
+        .Select(x => x.First()).ToList();
+
+    var storyA = pool.FirstOrDefault(x => x.Portrait)
+        ?? pool.FirstOrDefault();
+
+    if (storyA != null)
+    {
+        used.Add(storyA.Url);
+    }
+
+    var storyB = pool.FirstOrDefault(x =>
+        !x.Portrait && !used.Contains(x.Url))
+        ?? pool.FirstOrDefault(x =>
+            !used.Contains(x.Url));
+
+    if (storyB != null)
+    {
+        used.Add(storyB.Url);
+    }
+
+    var panorama = pool.FirstOrDefault(x =>
+        !x.Portrait && !used.Contains(x.Url));
+
+    if (panorama != null)
+    {
+        used.Add(panorama.Url);
+    }
+
+    foreach (var room in spaces) { used.Add(imageOf(room)); }
+
+    var designPhotos = pool.Where(x =>
+        !used.Contains(x.Url))
+        .Take(10).ToList();
+
+    if (designPhotos.Count == 0)
+    {
+        designPhotos = pool
+            .Where(x => storyA == null || x.Url != storyA.Url)
+            .Where(x => storyB == null || x.Url != storyB.Url)
+            .Where(x => panorama == null || x.Url != panorama.Url)
+            .Take(8).ToList();
+    }
+
+    // RHV PHOTO CURATION
+
+    Func<string, string> localImage = stem =>
+    {
+        foreach (var ext in new[] { ".jpg", ".webp" })
+        {
+            var path = "~/img/" + stem + ext;
+            if (System.IO.File.Exists(Server.MapPath(path)))
+            {
+                return Url.Content(path);
+            }
+        }
+        return null;
+    };
+
+    var storyAView = storyA == null ? null :
+        new { Url = storyA.Url, Alt = storyA.Alt };
+
+    var storyBView = storyB == null ? null :
+        new { Url = storyB.Url, Alt = storyB.Alt };
+
+    var panoramaView = panorama == null ? null :
+        new { Url = panorama.Url, Alt = panorama.Alt };
+
+    var designView = designPhotos
+        .Select(p => new { Url = p.Url, Alt = p.Alt })
+        .ToList();
+
+    var chapterImageOf = imageOf;
+    var roomImageOf = imageOf;
+
+    var serviceImage = imageOf(services);
+    var islandImage = imageOf(island);
+
+    if (rhv)
+    {
+        heroUrl = localImage("100/Aerial-1") ?? heroUrl;
+
+        var viewPhoto = localImage("100/Veranda-1");
+        if (viewPhoto != null)
+        {
+            storyAView = new {
+                Url = viewPhoto,
+                Alt = "Sea view from Rhodes Hilltop Villa"
+            };
+        }
+
+        var villaPhoto = localImage("100/Exterior-2");
+        if (villaPhoto != null)
+        {
+            storyBView = new {
+                Url = villaPhoto,
+                Alt = "Rhodes Hilltop Villa architecture"
+            };
+        }
+
+        var nightPhoto = localImage("100/Exterior-Night-1");
+        if (nightPhoto != null)
+        {
+            panoramaView = new {
+                Url = nightPhoto,
+                Alt = "Rhodes Hilltop Villa at dusk"
+            };
+        }
+
+        chapterImageOf = section =>
+        {
+            if (section == house)
+            {
+                return localImage("100/Exterior-1") ?? imageOf(section);
+            }
+            if (section == services)
+            {
+                return localImage("15/chef") ?? imageOf(section);
+            }
+            if (section == island)
+            {
+                return localImage("13/kastro1") ?? imageOf(section);
+            }
+            return imageOf(section);
+        };
+
+        // A section cover is supplied by its database photo/icon.
+        roomImageOf = imageOf;
+
+        var curatedDesign = new[]
+        {
+            new { File = "100/ARCHIT2", Alt = "Pool architecture" },
+            new { File = "121/SKALA1", Alt = "Interior architectural detail" },
+            new { File = "100/ARCHIT1", Alt = "Private terrace" },
+            new { File = "120/Pool-area-2", Alt = "Outdoor dining" },
+            new { File = "121/Livingroom-2", Alt = "Villa interior" }
+        }
+        .Select(p => new { Url = localImage(p.File), Alt = p.Alt })
+        .Where(p => p.Url != null)
+        .ToList();
+
+        if (curatedDesign.Count > 0)
+        {
+            designView = curatedDesign;
+        }
+
+        serviceImage = localImage("15/spa") ?? serviceImage;
+        islandImage = localImage("13/tsampika") ?? islandImage;
+    }
+
+    var intro = Model.Root.Children.FirstOrDefault(
+        x => x.Row.HtmlStyle == "HeroIntro");
+
+    var tagline = intro == null
+        ? home.Name
+        : intro.Field("Tagline");
+
+    var bookingUrl = Url.Action("Book", "Home");
+
+    ViewData["SignatureArchitecturePhotos"] = designView
+        .Select(x => new RentalsNet.Models.PresentationPhoto
+        {
+            Url = x.Url,
+            Alt = x.Alt
+        }).ToList();
+
+    ViewData["SignatureIslandImage"] = islandImage;
+
+}
+
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+
+<header class="rhv-head">
+    <a class="brand" href="#top">
+        @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
+        {
+            <img src="@Url.Content(home.LogoUrl)" alt="@home.Name" />
+        }
+        else
+        {
+            @home.Name
+        }
+    </a>
+
+    <div class="rhv-head-actions">
+        <a class="rhv-button rhv-button-solid"
+           href="@bookingUrl">
+            @(greek ? "Κράτηση" : "Book now")
+        </a>
+
+        <details class="rhv-menu">
+            <summary aria-label="Menu">
+                <span></span><span></span><span></span>
+            </summary>
+            <nav>
+                <a href="#rhv-story">
+                    @(greek ? "Η ιστορία" : "Discover")
+                </a>
+
+                @foreach (var menuNode in Model.Root.Children
+                    .Where(x => x.Row.MainMenu)
+                    .OrderBy(x => x.Row.DisplayOrder))
+                {
+                    var menuLink =
+                        menuNode.Row.HtmlStyle == "BookingSearch"
+                            ? bookingUrl
+                            : menuNode.Row.ShowOnIndex
+                                ? "#section-" + menuNode.Row.DivisionId
+                                : Url.Action("Main", "Home",
+                                    new { pagename = menuNode.Row.SourceName });
+
+                    <a href="@menuLink">@menuNode.Heading</a>
+                }
+            </nav>
+        </details>
+    </div>
+</header>
+
+<main id="top" class="rhv-v4">
+
+    @foreach (var section in Model.Root.Children
+        .Where(x => x.Row.ShowOnIndex)
+        .OrderBy(x => x.Row.DisplayOrder))
+    {
+        var style = section.Row.HtmlStyle;
+
+        if (!String.IsNullOrWhiteSpace(style) &&
+            System.Text.RegularExpressions.Regex.IsMatch(
+                style, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+        {
+            var partial = "~/Views/Home/" +
+                Model.Profile.Template +
+                "/_" + style + ".cshtml";
+
+            if (System.Web.Hosting.HostingEnvironment
+                .VirtualPathProvider.FileExists(partial))
+            {
+                @Html.Partial(partial, new RentalsNet.Models.LayoutSectionModel
+                {
+                    Page = Model,
+                    Node = section
+                })
+            }
+        }
+    }
+
+</main>
+
+@Html.Partial("~/Views/Home/Signature/_ContentDialogs.cshtml", Model)
+
+<script>
+(function () {
+
+    var carousels = document.querySelectorAll(
+        '.rhv-v4 .rhv-carousel'
+    );
+
+    Array.prototype.forEach.call(carousels, function (carousel) {
+
+        var track = carousel.querySelector('[data-rhv-track]');
+        var controls = carousel.querySelector('.rhv-carousel-controls');
+        var previous = carousel.querySelector('[data-rhv-prev]');
+        var next = carousel.querySelector('[data-rhv-next]');
+        var status = carousel.querySelector('[data-rhv-status]');
+
+        if (!track || !track.firstElementChild) return;
+
+        function step() {
+            return track.firstElementChild.getBoundingClientRect().width
+                + (parseFloat(getComputedStyle(track).columnGap) || 0);
+        }
+
+        function update() {
+            var max = track.scrollWidth - track.clientWidth;
+
+            controls.hidden = max < 3;
+            previous.disabled = track.scrollLeft < 3;
+            next.disabled = track.scrollLeft >= max - 3;
+
+            var current = Math.round(track.scrollLeft / step()) + 1;
+
+            status.textContent =
+                Math.min(current, track.children.length) +
+                ' / ' + track.children.length;
+        }
+
+        function move(direction) {
+            var reduced = window.matchMedia(
+                '(prefers-reduced-motion: reduce)'
+            ).matches;
+
+            track.scrollBy({
+                left: direction * step(),
+                behavior: reduced ? 'auto' : 'smooth'
+            });
+        }
+
+        previous.addEventListener('click', function () { move(-1); });
+        next.addEventListener('click', function () { move(1); });
+
+        track.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+
+        update();
+    });
+
+    Array.prototype.forEach.call(
+        document.querySelectorAll('.rhv-space-card'),
+        function (card) {
+            card.addEventListener('click', function () {
+                var id = card.getAttribute('href').substring(1);
+                var target = document.getElementById(id);
+
+                var dialog = document.getElementById('presentation-dialog');
+                if ((!dialog || typeof dialog.showModal !== 'function') && target) target.open = true;
+            });
+        }
+    );
+
+    var menu = document.querySelector('.rhv-menu');
+
+    if (menu) {
+        Array.prototype.forEach.call(
+            menu.querySelectorAll('a'),
+            function (link) {
+                link.addEventListener('click', function () {
+                    menu.open = false;
+                });
+            }
+        );
+    }
+
+})();
+</script>
