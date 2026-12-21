@@ -316,10 +316,4 @@ namespace RentalsNet.Models
             = new List<PresentationLayoutNode>();
     }
 
-    public sealed class DesignPreviewModel
-    {
-        public PresentationHome Home { get; set; }
-        public string Template { get; set; }
-        public string Language { get; set; }
-    }
 }

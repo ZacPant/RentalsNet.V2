@@ -6,43 +6,22 @@
     var intro = Model.Node;
     var home = Model.Page.Home;
 
-    Func<string, string> imagePath = path =>
-    {
-        if (String.IsNullOrWhiteSpace(path))
-            return null;
-
-        if (path.StartsWith("~/",
-            StringComparison.OrdinalIgnoreCase))
-        {
-            if (System.IO.File.Exists(Server.MapPath(path)))
-                return Url.Content(path);
-
-            var webp = System.IO.Path.ChangeExtension(path, ".webp");
-
-            if (System.IO.File.Exists(Server.MapPath(webp)))
-                return Url.Content(webp);
-
-            var jpg = System.IO.Path.ChangeExtension(path, ".jpg");
-
-            if (System.IO.File.Exists(Server.MapPath(jpg)))
-                return Url.Content(jpg);
-        }
-
-        return Url.Content(path);
-    };
-
     var selectedHero = intro.Photos.FirstOrDefault(
         p => p.PhotoRole == "Hero");
 
-    var heroUrl = imagePath(selectedHero == null
+    var heroPath = selectedHero == null
         ? (home.Hero == null ? null : home.Hero.Url)
-        : selectedHero.PhotoPath);
+        : selectedHero.PhotoPath;
+
+    var heroUrl = String.IsNullOrWhiteSpace(heroPath)
+        ? null
+        : Url.Content(heroPath);
 
     var storyPhotos = intro.Photos
-        .Where(p => p.PhotoRole == "Story")
+        .Where(p => p.PhotoRole == "Story" &&
+            !String.IsNullOrWhiteSpace(p.PhotoPath))
         .OrderBy(p => p.DisplayOrder)
-        .Select(p => imagePath(p.PhotoPath))
-        .Where(p => !String.IsNullOrWhiteSpace(p))
+        .Select(p => Url.Content(p.PhotoPath))
         .ToList();
 }
 

@@ -273,7 +273,6 @@
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Models\PresentationModels.cs" />
     <Compile Include="Helpers\PresentationService.cs" />
-    <Compile Include="Controllers\DesignPreviewController.cs" />
     <Compile Include="Controllers\ManageController.cs" />
     <Compile Include="Controllers\ReservationController.cs" />
     <Compile Include="Controllers\UtilitiesController.cs" />
@@ -1497,9 +1496,6 @@
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
-    <Content Include="Views\DesignPreview\_PreviewShell.cshtml" />
-    <Content Include="Views\DesignPreview\Atelier.cshtml" />
-    <Content Include="Views\DesignPreview\Signature.cshtml" />
     <Content Include="Views\Home\Signature\_HeroIntro.cshtml" />
     <Content Include="Views\Home\Signature\Index.cshtml" />
     <Content Include="Views\Home\Signature\_GroupedList.cshtml" />
@@ -1534,12 +1530,7 @@
     <Content Include="Content\story.css" />
     <Content Include="Scripts\story.js" />
     <Content Include="Views\Home\Signature\_ServicesEditorial.cshtml" />
-    <Content Include="Views\DesignPreview\_SectionDetails.cshtml" />
-    <Content Include="Views\DesignPreview\_ContentDialogs.cshtml" />
-    <Content Include="Views\DesignPreview\_HouseTheme.cshtml" />
-    <Content Include="Views\DesignPreview\_ServicesEditorial.cshtml" />
     <Content Include="Scripts\presentation-dialogs.js" />
-    <Content Include="Content\design-preview.css" />
     <Content Include="Views\Account\_ExternalLoginsListPartial.cshtml" />
     <Content Include="Views\Account\ConfirmEmail.cshtml" />
     <Content Include="Views\Account\ExternalLoginConfirmation.cshtml" />

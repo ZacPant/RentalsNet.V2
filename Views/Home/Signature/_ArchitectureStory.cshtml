@@ -11,13 +11,6 @@
         .OrderBy(x => x.DisplayOrder)
         .ToList();
 
-    var copyNode = node;
-
-    if (String.IsNullOrWhiteSpace(node.Field("Text")))
-    {
-        copyNode = Model.Page.Root.Children.FirstOrDefault(
-            x => x.Row.HtmlStyle == "EditorialGallery") ?? node;
-    }
 
     var anchor = "section-" + node.Row.DivisionId;
 }
@@ -71,7 +64,7 @@
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
             <div class="reading-text rhv-rich-copy">
-                @Html.Raw(copyNode.SafeHtmlField("Text"))
+                @Html.Raw(node.SafeHtmlField("Text"))
             </div>
 
         </div>
