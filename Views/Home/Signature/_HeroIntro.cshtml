@@ -100,7 +100,7 @@
     <div class="rhv-story-grid @(storyPhotos.Count == 0 ? "rhv-no-story-photo" : "")">
 
         <div class="rhv-story-copy">
-            <h2>@intro.Field("Title")</h2>
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", intro)
 
             <p class="reading-text">@intro.Field("Text")</p>
         </div>

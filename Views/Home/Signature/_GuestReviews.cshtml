@@ -22,7 +22,7 @@
              data-review-pause-label="@(greek ? "Παύση" : "Pause")"
              data-review-play-label="@(greek ? "Συνέχεια" : "Resume")">
 
-        <h2>@node.Heading</h2>
+        @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
         <div class="rhv-review-slides">
 

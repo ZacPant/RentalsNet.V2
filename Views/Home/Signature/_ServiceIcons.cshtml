@@ -19,7 +19,7 @@
              class="service-icons rhv-width">
 
         <header class="service-icons-heading">
-            <h2>@node.Heading</h2>
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
             @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
             {

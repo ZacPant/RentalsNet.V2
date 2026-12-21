@@ -43,7 +43,7 @@
 
         <div class="destination-copy">
 
-            <h2>@node.Heading</h2>
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
             <div class="reading-text rhv-rich-copy">
                 @Html.Raw(node.SafeHtmlField("Text"))

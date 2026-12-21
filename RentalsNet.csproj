@@ -1518,6 +1518,7 @@
     <Content Include="Views\Home\Signature\_HouseTheme.cshtml" />
     <Content Include="Views\Home\Signature\_ContentDialogs.cshtml" />
     <Content Include="Views\Shared\_LayoutSignature.cshtml" />
+    <Content Include="Views\Shared\_SectionHeading.cshtml" />
     <Content Include="Content\signature.css" />
     <Content Include="Views\Home\Signature\_StoryOverview.cshtml" />
     <Content Include="Views\Home\Signature\_ServiceIcons.cshtml" />

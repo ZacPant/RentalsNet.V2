@@ -82,7 +82,36 @@
         }
 
         <div class="story-hero-copy">
-            <h1>@node.Heading</h1>
+            @{
+    var homeUrl = Url.Action("Index", "Home");
+
+    var parent = Model.Root.Children.FirstOrDefault(
+        x => x.Children.Any(
+            y => y.Row.LayoutId == node.Row.LayoutId));
+}
+
+<h1>@node.Heading</h1>
+
+<nav class="story-breadcrumb" aria-label="Breadcrumb">
+
+    <a href="@homeUrl">
+        @(greek ? "Αρχική" : "Home")
+    </a>
+
+    @if (parent != null)
+    {
+        <span aria-hidden="true">/</span>
+
+        <a href="@(homeUrl + "#section-" + parent.Row.DivisionId)">
+            @parent.Heading
+        </a>
+    }
+
+    <span aria-hidden="true">/</span>
+
+    <span aria-current="page">@node.Heading</span>
+
+</nav>
         </div>
     </section>
 

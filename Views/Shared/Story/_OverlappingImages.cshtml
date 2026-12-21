@@ -26,6 +26,7 @@
         parent.Field(parentField) != node.Field("Text");
 
     var hasCopy = hasParentCopy ||
+        !String.IsNullOrWhiteSpace(node.Field("Headline")) ||
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
         !String.IsNullOrWhiteSpace(node.Field("Text"));
 
@@ -39,10 +40,7 @@
         @if (hasCopy)
         {
             <div class="story-copy">
-                @if (!String.IsNullOrWhiteSpace(node.Field("Title")))
-                {
-                    <h2>@node.Field("Title")</h2>
-                }
+                @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
                 @if (hasParentCopy)
                 {

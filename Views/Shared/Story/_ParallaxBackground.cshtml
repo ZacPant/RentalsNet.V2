@@ -23,14 +23,12 @@
     </figure>
 }
 
-@if (!String.IsNullOrWhiteSpace(node.Field("Title")) ||
+@if (!String.IsNullOrWhiteSpace(node.Field("Headline")) ||
+        !String.IsNullOrWhiteSpace(node.Field("Title")) ||
      !String.IsNullOrWhiteSpace(node.Field("Text")))
 {
     <section class="story-opening story-copy">
-        @if (!String.IsNullOrWhiteSpace(node.Field("Title")))
-        {
-            <h2>@node.Field("Title")</h2>
-        }
+        @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
         @Html.Raw(node.SafeHtmlField("Text"))
     </section>

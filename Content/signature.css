@@ -2872,3 +2872,283 @@ h2{
         padding:18px;
     }
 }
+
+/* SIGNATURE EDITORIAL REFINEMENT */
+
+.story-overview.rhv-width {
+    width: min(88%, 1380px);
+    margin-inline: auto;
+    padding-block: clamp(75px, 8vw, 130px);
+}
+
+.story-overview-grid {
+    gap: clamp(12px, 1.3vw, 22px);
+}
+
+.story-overview-card {
+    aspect-ratio: 1 / 1;
+    text-decoration: none;
+}
+
+.story-overview-card img,
+.story-overview-card:hover img {
+    position: absolute;
+    inset: 0 auto auto 50%;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    transform: translateX(-50%);
+    transition: none;
+}
+
+.story-overview-card:after {
+    background: linear-gradient(
+        0deg, rgba(20,35,27,.62),
+        transparent 45%);
+}
+
+.rhv-v4 .story-overview-card h3 {
+    font-size: clamp(.85rem, 1vw, 1.05rem);
+    font-weight: 400;
+    letter-spacing: .10em;
+    text-transform: uppercase;
+    padding: 18px 20px;
+}
+
+.rhv-v4 .story-overview-heading h2,
+.rhv-v4 .service-icons-heading h2,
+.rhv-v4 .rhv-design-intro h2,
+.rhv-v4 .rhv-story-copy h2,
+.rhv-v4 .destination-copy h2,
+.rhv-v4 .rhv-signature-reviews h2,
+.rhv-v4 .rhv-final h2 {
+    font-size: clamp(2rem, 3vw, 3.3rem);
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -.015em;
+}
+
+.signature-eyebrow {
+    font-size: .85rem !important;
+    font-weight: 400;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    margin: 0 0 14px;
+}
+
+.rhv-v4 .service-icons-link,
+.rhv-v4 .destination-link,
+.rhv-v4 .rhv-final .rhv-button {
+    border: 1px solid currentColor;
+    padding: 10px 18px;
+    font-size: .85rem;
+    font-weight: 400;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.rhv-v4 .rhv-final {
+    background: #f7f7f3;
+    color: #414b3d;
+}
+
+.rhv-v4 .rhv-final .rhv-button {
+    color: #414b3d;
+}
+
+.rhv-v4 .rhv-final .rhv-button:hover {
+    background: #34463a;
+    color: white;
+}
+
+.house-footer {
+    background: linear-gradient(
+        #efefe9, #dce1d7, #c0cbbd);
+    color: #34463a;
+}
+
+@media(max-width:760px) {
+    .story-overview.rhv-width {
+        width: 88%;
+        padding-block: 65px;
+    }
+
+    .story-overview-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .rhv-v4 .story-overview-card h3 {
+        font-size: .95rem;
+    }
+}
+
+/* END SIGNATURE EDITORIAL REFINEMENT */
+
+/* SECTION HEADING V2 */
+
+.signature-section-heading .signature-eyebrow {
+    font-size: .82rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin: 0 0 12px;
+}
+
+.rhv-v4 .signature-section-heading h2 {
+    font-size: clamp(2rem, 3vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.12;
+    letter-spacing: -.02em;
+    margin: 0 0 24px;
+}
+
+.story-overview.rhv-width {
+    width: min(88%, 1380px);
+    margin-inline: auto;
+}
+
+.story-overview-heading {
+    max-width: 760px;
+    margin: 0 auto clamp(35px, 5vw, 65px);
+}
+
+.story-overview-card img,
+.story-overview-card:hover img {
+    width: auto;
+    max-width: none;
+    height: 100%;
+    inset: 0 auto auto 50%;
+    transform: translateX(-50%);
+}
+
+.rhv-v4 .story-overview-card h3 {
+    font-size: .95rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .10em;
+    padding: 18px;
+}
+
+.rhv-v4 .service-icon-item h3 {
+    font-size: .9rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .055em;
+}
+
+.rhv-v4 .service-icons-link,
+.rhv-v4 .destination-link,
+.rhv-v4 .rhv-final .rhv-button {
+    font-size: .84rem;
+    font-weight: 400;
+    letter-spacing: .06em;
+    padding: 10px 19px;
+    border: 1px solid currentColor;
+    text-transform: uppercase;
+}
+
+/* END SECTION HEADING V2 */
+
+/* SIGNATURE TYPOGRAPHY */
+
+body.design-signature {
+    --signature-font: 'Rajdhani', 'Roboto Condensed',
+        system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+
+    --signature-heading-size: clamp(2rem, 3vw, 3.2rem);
+
+    font-family: var(--signature-font);
+    font-size: medium;
+    font-weight: 300;
+    line-height: 1.5;
+}
+
+body.design-signature .rhv-v4,
+body.design-signature .rhv-head,
+body.design-signature .story-page,
+body.design-signature .story-header,
+body.design-signature .house-footer {
+    font-family: var(--signature-font);
+    font-weight: 300;
+    font-size: inherit;
+    line-height: 1.5;
+}
+
+body.design-signature h1,
+body.design-signature h2,
+body.design-signature h3,
+body.design-signature h4,
+body.design-signature h5,
+body.design-signature h6,
+body.design-signature .rhv-v4 h1,
+body.design-signature .rhv-v4 h2,
+body.design-signature .rhv-v4 h3,
+body.design-signature .story-page h1,
+body.design-signature .story-page h2,
+body.design-signature .story-page h3 {
+    font-family: var(--signature-font);
+    font-weight: 300;
+    line-height: 1.5;
+}
+
+body.design-signature .signature-section-heading h2 {
+    font-family: var(--signature-font);
+    font-size: var(--signature-heading-size);
+    font-weight: 300;
+    line-height: 1.5;
+}
+
+body.design-signature p,
+body.design-signature label,
+body.design-signature .nav-link {
+    font-family: var(--signature-font);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+body.design-signature .rhv-v4 .reading-text,
+body.design-signature .story-page .story-copy,
+body.design-signature .story-page .story-overlap .story-copy {
+    font-family: var(--signature-font);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+body.design-signature .signature-section-heading .signature-eyebrow,
+body.design-signature .story-breadcrumb {
+    font-family: var(--signature-font);
+    font-size: .85rem;
+    font-weight: 400;
+}
+
+body.design-signature .rhv-v4 .story-overview-card h3 {
+    font-family: var(--signature-font);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+body.design-signature .rhv-signature-reviews blockquote,
+body.design-signature .rhv-signature-reviews .rhv-review-slide blockquote,
+body.design-signature .rhv-signature-reviews .rhv-review-list blockquote {
+    font-family: var(--signature-font);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+body.design-signature button,
+body.design-signature input,
+body.design-signature select,
+body.design-signature textarea {
+    font-family: inherit;
+}
+
+body.design-signature .material-icons {
+    font-family: 'Material Icons' !important;
+    font-weight: normal;
+}
+
+/* END SIGNATURE TYPOGRAPHY */
