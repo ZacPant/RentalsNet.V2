@@ -43,13 +43,15 @@
             </figure>
         }
 
-        <a class="destination-link presentation-link"
-           href="@Url.RouteUrl("StoryPage",
-                new { slug = node.Row.Name })">
-
-            @actionLabel
-
-        </a>
+        @if (String.Equals(node.Row.PageTemplate, "StoryPage",
+                          StringComparison.OrdinalIgnoreCase))
+        {
+            <a class="destination-link presentation-link"
+               href="@Url.RouteUrl("StoryPage",
+                    new { slug = node.Row.Name })">
+                @actionLabel
+            </a>
+        }
 
     </div>
 

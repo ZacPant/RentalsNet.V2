@@ -6,7 +6,8 @@
     var node = Model.Node;
 
     var stories = node.Children
-        .Where(x => x.Row.HtmlStyle == "StoryPage")
+        .Where(x => String.Equals(x.Row.PageTemplate, "StoryPage",
+            StringComparison.OrdinalIgnoreCase))
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 

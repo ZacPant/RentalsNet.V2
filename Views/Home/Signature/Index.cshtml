@@ -239,7 +239,7 @@
         ? home.Name
         : intro.Field("Tagline");
 
-    var bookingUrl = Url.Action("Book", "Home");
+
 
     ViewData["SignatureArchitecturePhotos"] = designView
         .Select(x => new RentalsNet.Models.PresentationPhoto
@@ -251,55 +251,6 @@
     ViewData["SignatureIslandImage"] = islandImage;
 
 }
-
-<link rel="stylesheet"
-      href="https://fonts.googleapis.com/icon?family=Material+Icons" />
-
-<header class="rhv-head">
-    <a class="brand" href="#top">
-        @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
-        {
-            <img src="@Url.Content(home.LogoUrl)" alt="@home.Name" />
-        }
-        else
-        {
-            @home.Name
-        }
-    </a>
-
-    <div class="rhv-head-actions">
-        <a class="rhv-button rhv-button-solid"
-           href="@bookingUrl">
-            @(greek ? "Κράτηση" : "Book now")
-        </a>
-
-        <details class="rhv-menu">
-            <summary aria-label="Menu">
-                <span></span><span></span><span></span>
-            </summary>
-            <nav>
-                <a href="#rhv-story">
-                    @(greek ? "Η ιστορία" : "Discover")
-                </a>
-
-                @foreach (var menuNode in Model.Root.Children
-                    .Where(x => x.Row.MainMenu)
-                    .OrderBy(x => x.Row.DisplayOrder))
-                {
-                    var menuLink =
-                        menuNode.Row.HtmlStyle == "BookingSearch"
-                            ? bookingUrl
-                            : menuNode.Row.ShowOnIndex
-                                ? "#section-" + menuNode.Row.DivisionId
-                                : Url.Action("Main", "Home",
-                                    new { pagename = menuNode.Row.SourceName });
-
-                    <a href="@menuLink">@menuNode.Heading</a>
-                }
-            </nav>
-        </details>
-    </div>
-</header>
 
 <main id="top" class="rhv-v4">
 
@@ -401,19 +352,6 @@
             });
         }
     );
-
-    var menu = document.querySelector('.rhv-menu');
-
-    if (menu) {
-        Array.prototype.forEach.call(
-            menu.querySelectorAll('a'),
-            function (link) {
-                link.addEventListener('click', function () {
-                    menu.open = false;
-                });
-            }
-        );
-    }
 
 })();
 </script>

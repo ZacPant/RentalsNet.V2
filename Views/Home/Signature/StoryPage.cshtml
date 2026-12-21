@@ -13,78 +13,39 @@
     var hero = node.Photos.FirstOrDefault(
         x => x.PhotoRole == "Hero");
 
-    var isServices = string.Equals(
-        node.Row.HtmlStyle,
-        "ServiceIcons",
-        StringComparison.OrdinalIgnoreCase);
-
-    var isDestination = string.Equals(
-        node.Row.HtmlStyle,
-        "DestinationStory",
-        StringComparison.OrdinalIgnoreCase);
-
-    var heroUrl = hero == null
-        ? ((isDestination || isServices) ? node.CoverUrl : null)
-        : hero.PhotoPath;
+    var heroUrl = hero == null ? node.CoverUrl : hero.PhotoPath;
 
     var heroAlt = hero == null ||
         String.IsNullOrWhiteSpace(hero.Alt)
         ? node.Heading : hero.Alt;
 
-    var allowed = new[]
+    var groups = new System.Collections.Generic.List<StorySectionGroupModel>();
+
+    foreach (var section in node.Children
+        .OrderBy(x => x.Row.DisplayOrder)
+        .ThenBy(x => x.Row.LayoutId))
     {
-        "OverlappingImages",
-        "ParallaxBackground",
-        "ImageText",
-        "PhotoGallery"
-    };
+        var group = groups.LastOrDefault();
+
+        if (group == null || !String.Equals(
+            group.Nodes[0].Row.HtmlStyle,
+            section.Row.HtmlStyle,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            group = new StorySectionGroupModel
+            {
+                Page = Model
+            };
+
+            groups.Add(group);
+        }
+
+        group.Nodes.Add(section);
+    }
 
     var introField = String.IsNullOrWhiteSpace(
         node.Field("Text")) ? "Description" : "Text";
 }
-
-<header class="story-header">
-    <a class="brand" href="@Url.Action("Index", "Home")">
-        @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
-        {
-            <img src="@Url.Content(home.LogoUrl)"
-                 alt="@home.Name" />
-        }
-        else
-        {
-            @home.Name
-        }
-    </a>
-
-    <div class="story-header-actions">
-        <a class="story-book-button"
-           href="@Url.Action("Book", "Home")">
-            @(greek ? "Κράτηση" : "Book now")
-        </a>
-
-        <details class="story-menu">
-            <summary aria-label="Menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </summary>
-
-            <nav>
-                <a href="@Url.Action("Index", "Home")">
-                    @(greek ? "Αρχική" : "Home")
-                </a>
-
-                @foreach (var page in Model.StoryPages)
-                {
-                    <a href="@Url.RouteUrl("StoryPage",
-                        new { slug = page.Row.Name })">
-                        @page.Heading
-                    </a>
-                }
-            </nav>
-        </details>
-    </div>
-</header>
 
 <main class="story-page">
 
@@ -141,80 +102,37 @@
         </section>
     }
 
-    @if (isDestination)
+    @foreach (var group in groups)
     {
-        <div class="story-container destination-topic-list">
+        var style = group.Nodes[0].Row.HtmlStyle;
 
-            @foreach (var topic in node.Children
-                .Where(x => x.Row.HtmlStyle == "MapGallery")
-                .OrderBy(x => x.Row.DisplayOrder))
+        if (!String.IsNullOrWhiteSpace(style) &&
+            System.Text.RegularExpressions.Regex.IsMatch(
+                style, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+        {
+            var prefix = "~/Views/Shared/Story/_" + style;
+
+            var groupView = prefix + "Group.cshtml";
+            var blockView = prefix + ".cshtml";
+
+            var files = System.Web.Hosting.HostingEnvironment
+                .VirtualPathProvider;
+
+            if (files.FileExists(groupView))
             {
-                @Html.Partial(
-                    "~/Views/Home/Signature/_MapGallery.cshtml",
-                    new LayoutSectionModel
+                @Html.Partial(groupView, group)
+            }
+            else if (files.FileExists(blockView))
+            {
+                foreach (var section in group.Nodes)
+                {
+                    @Html.Partial(blockView, new LayoutSectionModel
                     {
                         Page = Model,
-                        Node = topic
+                        Node = section
                     })
+                }
             }
-
-        </div>
-    }
-
-    @if (isServices)
-    {
-        <div class="story-container service-story-list">
-
-            @foreach (var service in node.Children
-                .Where(x => x.Row.HtmlStyle == "ServiceDetail")
-                .OrderBy(x => x.Row.DisplayOrder))
-            {
-                <article class="service-story">
-
-                    @Html.Partial(
-                        "~/Views/Home/Signature/_PhotoStory.cshtml",
-                        new LayoutSectionModel
-                        {
-                            Page = Model,
-                            Node = service
-                        },
-                        new ViewDataDictionary
-                        {
-                            { "ServiceStory", true }
-                        })
-
-                </article>
-            }
-
-        </div>
-
-        <div class="story-container service-story-request">
-            <a class="presentation-link"
-               href="@Url.Action("Main", "Home",
-                    new { pagename = node.Row.SourceName })">
-
-                @(greek
-                    ? "Πληροφορίες και αίτημα υπηρεσιών"
-                    : "Service information and requests")
-
-            </a>
-        </div>
-    }
-
-    @foreach (var section in node.Children.Where(x => !isServices)
-        .OrderBy(x => x.Row.DisplayOrder))
-    {
-        var style = section.Row.HtmlStyle;
-
-        if (allowed.Contains(style))
-        {
-            @Html.Partial(
-                "~/Views/Shared/Story/_" + style + ".cshtml",
-                new LayoutSectionModel
-                {
-                    Page = Model,
-                    Node = section
-                })
         }
     }
 

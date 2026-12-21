@@ -46,7 +46,7 @@
         .ToList();
 }
 
-<section class="rhv-hero">
+<section id="@("section-" + intro.Row.DivisionId)" class="rhv-hero">
     @if (!String.IsNullOrWhiteSpace(heroUrl))
     {
         <img class="rhv-hero-image"

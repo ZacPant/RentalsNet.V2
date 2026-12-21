@@ -2,6 +2,12 @@
 
 namespace RentalsNet.Models
 {
+    public sealed class PresentationPublicLink
+    {
+        public string Name { get; set; }
+        public string Url { get; set; }
+    }
+
     public sealed class PresentationHome
     {
         public int HouseId { get; set; }
@@ -11,6 +17,11 @@ namespace RentalsNet.Models
         public string LogoUrl { get; set; }
         public string MetaTitle { get; set; }
         public string MetaDescription { get; set; }
+        public string RegistrationNumber { get; set; }
+
+        public List<PresentationPublicLink> SocialLinks { get; set; }
+            = new List<PresentationPublicLink>();
+
         public int? Capacity { get; set; }
         public PresentationPhoto Hero { get; set; }
         public List<PresentationSection> Intro { get; set; } = new List<PresentationSection>();
@@ -97,8 +108,10 @@ namespace RentalsNet.Models
         public int FileTypeId { get; set; }
         public string SourceName { get; set; }
         public string SourceIcon { get; set; }
+        public string SourceAction { get; set; }
         public string Name { get; set; }
         public string HtmlStyle { get; set; }
+        public string PageTemplate { get; set; }
         public short DisplayOrder { get; set; }
         public bool ShowOnIndex { get; set; }
         public bool MainMenu { get; set; }
@@ -112,7 +125,13 @@ namespace RentalsNet.Models
         public string PhotoRole { get; set; }
         public string PhotoPath { get; set; }
         public string Alt { get; set; }
+        public string Caption { get; set; }
         public short DisplayOrder { get; set; }
+        public bool Active { get; set; }
+        public int SourceDivisionId { get; set; }
+        public int SourceFileTypeId { get; set; }
+        public bool SourceMain { get; set; }
+        public bool Portrait { get; set; }
     }
 
     public sealed class PresentationLayoutNode
@@ -287,6 +306,14 @@ namespace RentalsNet.Models
     {
         public SitePresentationModel Page { get; set; }
         public PresentationLayoutNode Node { get; set; }
+    }
+
+    public sealed class StorySectionGroupModel
+    {
+        public SitePresentationModel Page { get; set; }
+
+        public List<PresentationLayoutNode> Nodes { get; set; }
+            = new List<PresentationLayoutNode>();
     }
 
     public sealed class DesignPreviewModel

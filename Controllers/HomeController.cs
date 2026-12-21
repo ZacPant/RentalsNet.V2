@@ -193,8 +193,8 @@ namespace RentalsNet.Controllers
             {
                 var item = queue.Dequeue();
 
-                if (new[] { "StoryPage", "DestinationStory", "ServiceIcons" }
-                    .Contains(item.Row.HtmlStyle, StringComparer.OrdinalIgnoreCase))
+                if (string.Equals(item.Row.PageTemplate, "StoryPage",
+                    StringComparison.OrdinalIgnoreCase))
                     stories.Add(item);
 
                 foreach (var child in item.Children)
@@ -214,7 +214,7 @@ namespace RentalsNet.Controllers
             if (home == null) return HttpNotFound();
 
             var viewPath = "~/Views/Home/" +
-                profile.Template + "/StoryPage.cshtml";
+                profile.Template + "/" + matches[0].Row.PageTemplate + ".cshtml";
 
             if (!System.Web.Hosting.HostingEnvironment
                 .VirtualPathProvider.FileExists(viewPath))

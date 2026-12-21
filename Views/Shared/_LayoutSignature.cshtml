@@ -38,8 +38,74 @@
         }
     }
     var greek = Model.Language == "el";
-    var guide = Model.Root.Children.FirstOrDefault(
-        x => x.Row.HtmlStyle == "GuestGuide");
+    var homeUrl = Url.Action("Index", "Home");
+
+    var menuItems = new System.Collections.Generic.List
+        <RentalsNet.Models.PresentationLayoutNode>();
+
+    Action<RentalsNet.Models.PresentationLayoutNode> collect = null;
+
+    collect = branch =>
+    {
+        foreach (var item in branch.Children
+            .OrderBy(x => x.Row.DisplayOrder)
+            .ThenBy(x => x.Row.LayoutId))
+        {
+            menuItems.Add(item);
+            collect(item);
+        }
+    };
+
+    collect(Model.Root);
+
+    Func<RentalsNet.Models.PresentationLayoutNode, string> menuUrl =
+        item =>
+        {
+            if (String.Equals(item.Row.PageTemplate, "StoryPage",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return Url.RouteUrl("StoryPage",
+                    new { slug = item.Row.Name });
+            }
+
+            var action = (item.Row.SourceAction ?? "").Trim();
+
+            var specialAction = new[]
+            {
+                "Book", "Terms", "Privacy", "Covid"
+            }.FirstOrDefault(x => String.Equals(
+                x, action, StringComparison.OrdinalIgnoreCase));
+
+            if (specialAction != null)
+            {
+                return Url.Action(specialAction, "Home");
+            }
+
+            if (item.Row.ShowOnIndex &&
+                item.Row.ParentLayoutId == Model.Root.Row.LayoutId)
+            {
+                return homeUrl + "#section-" + item.Row.DivisionId;
+            }
+
+            if (String.Equals(action, "Main",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return Url.Action("Main", "Home",
+                    new { pagename = item.Row.SourceName });
+            }
+
+            if (String.Equals(action, "Index",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return homeUrl;
+            }
+
+            return null;
+        };
+
+    var booking = menuItems.FirstOrDefault(x =>
+        String.Equals(x.Row.SourceAction, "Book",
+            StringComparison.OrdinalIgnoreCase));
 }
 <!doctype html>
 <html lang="@Model.Language">
@@ -73,42 +139,126 @@
         <link rel="stylesheet"
               href="@Url.Content("~/Content/story.css")" />
     }
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
 </head>
 <body class="design-signature">
+
+    <header class="rhv-head">
+
+        <a class="brand" href="@homeUrl">
+            @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
+            {
+                <img src="@Url.Content(home.LogoUrl)" alt="@home.Name" />
+            }
+            else
+            {
+                @home.Name
+            }
+        </a>
+
+        <div class="rhv-head-actions">
+
+            @if (booking != null)
+            {
+                <a class="rhv-button rhv-button-solid"
+                   href="@menuUrl(booking)">
+                    @(greek ? "Κράτηση" : "Book now")
+                </a>
+            }
+
+            <details class="rhv-menu">
+                <summary aria-label="Menu">
+                    <span></span><span></span><span></span>
+                </summary>
+
+                <nav>
+                    @foreach (var item in menuItems.Where(x => x.Row.MainMenu))
+                    {
+                        var link = menuUrl(item);
+
+                        if (!String.IsNullOrWhiteSpace(link))
+                        {
+                            <a href="@link">@item.Heading</a>
+                        }
+                    }
+                </nav>
+            </details>
+        </div>
+
+    </header>
 
     @RenderBody()
 
     <footer class="house-footer">
-        @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
-        {
-            <img class="footer-logo"
-                 src="@Url.Content(home.LogoUrl)"
-                 alt="@home.Name"
-                 loading="lazy" />
-        }
-        else
-        {
-            <strong>@home.Name</strong>
-        }
 
-        <p>@home.Address</p>
+        <div class="signature-footer-main">
 
-        @if (guide != null && guide.Row.FooterMenu)
-        {
-            <a href="@Url.Action("Main", "Home",
-                         new { pagename = guide.Row.SourceName })">
-                @guide.Heading
-            </a>
-        }
+            <div class="signature-footer-identity">
+                @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
+                {
+                    <a href="@homeUrl">
+                        <img class="footer-logo"
+                             src="@Url.Content(home.LogoUrl)"
+                             alt="@home.Name"
+                             loading="lazy" />
+                    </a>
+                }
+                else
+                {
+                    <h2>@home.Name</h2>
+                }
 
-        <a href="@Url.Action("Terms", "Home")">
-            @(greek ? "Όροι" : "Terms")
-        </a>
+                <p>@home.Address</p>
+            </div>
 
-        <a href="@Url.Action("Privacy", "Home")">
-            @(greek ? "Απόρρητο" : "Privacy")
-        </a>
+            <nav class="signature-footer-links">
+                @foreach (var item in menuItems.Where(x => x.Row.FooterMenu))
+                {
+                    var link = menuUrl(item);
+
+                    if (!String.IsNullOrWhiteSpace(link))
+                    {
+                        <a href="@link">@item.Heading</a>
+                    }
+                }
+            </nav>
+
+            <div class="signature-footer-social">
+                @foreach (var social in home.SocialLinks)
+                {
+                    <a href="@social.Url"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        @social.Name
+                    </a>
+                }
+            </div>
+
+        </div>
+
+        <div class="signature-footer-bottom">
+            <span>&copy; @DateTime.Now.Year @home.Name</span>
+
+            @if (!String.IsNullOrWhiteSpace(home.RegistrationNumber))
+            {
+                <span>ΜΗΤΕ: @home.RegistrationNumber</span>
+            }
+        </div>
+
     </footer>
+
+    <script>
+        (function () {
+            var menu = document.querySelector('.rhv-menu');
+            if (!menu) return;
+
+            menu.addEventListener('click', function (e) {
+                if (e.target.closest('a')) {
+                    menu.open = false;
+                }
+            });
+        })();
+    </script>
     <script defer src="@Url.Content("~/Scripts/signature-gallery.js")"></script>
     @if (story != null)
     {

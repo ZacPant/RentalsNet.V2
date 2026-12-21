@@ -205,7 +205,7 @@ h2{
 .s-review{background:#34463a;color:#fcfaf1;padding:clamp(75px,10vw,145px) 9vw;text-align:center}
 .s-review .fine-line{margin:0 auto 32px}
 .s-review blockquote{max-width:980px;margin:30px auto;font-size:clamp(1.6rem,3vw,2.7rem)}
-.design-signature .house-footer{background:#eeebe2;color:#344339}
+
 
 /* RESPONSIVE SCROLL */
 
@@ -2962,10 +2962,78 @@ h2{
     color: white;
 }
 
-.house-footer {
-    background: linear-gradient(
-        #efefe9, #dce1d7, #c0cbbd);
+.design-signature .house-footer {
+    padding: 0;
+    text-align: left;
+    background: #e6e9e1;
     color: #34463a;
+}
+
+.signature-footer-main {
+    width: min(88%, 1380px);
+    margin-inline: auto;
+    padding: 65px 0;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+}
+
+.signature-footer-identity .footer-logo {
+    max-width: 220px;
+    max-height: 85px;
+    margin: 0 0 18px;
+}
+
+.signature-footer-identity a {
+    border: 0;
+}
+
+.signature-footer-links,
+.signature-footer-social {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.signature-footer-links a,
+.signature-footer-social a {
+    font-size: .95rem;
+    border-bottom: 1px solid transparent;
+}
+
+.signature-footer-links a:hover,
+.signature-footer-social a:hover {
+    border-bottom-color: currentColor;
+}
+
+.signature-footer-social a {
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+.signature-footer-bottom {
+    padding: 22px 6%;
+    background: #34463a;
+    color: #f5f5ee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    font-size: .85rem;
+}
+
+@media (max-width: 760px) {
+    .signature-footer-main {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 42px 0;
+    }
+
+    .signature-footer-bottom {
+        flex-wrap: wrap;
+    }
 }
 
 @media(max-width:760px) {
@@ -3135,7 +3203,7 @@ body.design-signature .rhv-signature-reviews blockquote,
 body.design-signature .rhv-signature-reviews .rhv-review-slide blockquote,
 body.design-signature .rhv-signature-reviews .rhv-review-list blockquote {
     font-family: var(--signature-font);
-    font-weight: 400;
+    font-weight: 300;
     line-height: 1.5;
 }
 

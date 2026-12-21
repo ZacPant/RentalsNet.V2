@@ -1529,6 +1529,8 @@
     <Content Include="Views\Shared\Story\_ParallaxBackground.cshtml" />
     <Content Include="Views\Shared\Story\_ImageText.cshtml" />
     <Content Include="Views\Shared\Story\_PhotoGallery.cshtml" />
+    <Content Include="Views\Shared\Story\_MapGalleryGroup.cshtml" />
+    <Content Include="Views\Shared\Story\_ServiceDetailGroup.cshtml" />
     <Content Include="Content\story.css" />
     <Content Include="Scripts\story.js" />
     <Content Include="Views\Home\Signature\_ServicesEditorial.cshtml" />

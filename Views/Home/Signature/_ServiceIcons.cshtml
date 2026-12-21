@@ -48,13 +48,15 @@
 
         </div>
 
-        <a class="service-icons-link"
-           href="@Url.RouteUrl("StoryPage", new { slug = node.Row.Name })">
-
-            @(greek ? "Ανακαλύψτε τις υπηρεσίες μας"
-                    : "Discover our services")
-
-        </a>
+        @if (String.Equals(node.Row.PageTemplate, "StoryPage",
+                          StringComparison.OrdinalIgnoreCase))
+        {
+            <a class="service-icons-link"
+               href="@Url.RouteUrl("StoryPage", new { slug = node.Row.Name })">
+                @(greek ? "Ανακαλύψτε τις υπηρεσίες μας"
+                        : "Discover our services")
+            </a>
+        }
 
     </section>
 }

@@ -1230,18 +1230,20 @@ namespace RentalsNet.Helpers
             if (Regex.IsMatch(path, @"\.(jpg|webp)$",
                 RegexOptions.IgnoreCase))
             {
-                if (houseId == 1)
-                    return Regex.Replace(path,
-                        @"^/img/12/", "/img/11/",
-                        RegexOptions.IgnoreCase);
+                string folder = null;
 
-                if (houseId == 2)
-                    return Regex.Replace(path,
-                        @"^/img/(100|120|121|122|123)/",
-                        "/img/12/",
-                        RegexOptions.IgnoreCase);
+                if (houseId == 1) folder = "/img/11/";
+                if (houseId == 2) folder = "/img/12/";
+
+                if (folder != null &&
+                    !File.Exists(HostingEnvironment.MapPath("~" + path)))
+                {
+                    var candidate = folder + Path.GetFileName(path);
+
+                    if (File.Exists(HostingEnvironment.MapPath("~" + candidate)))
+                        return candidate;
+                }
             }
-
             return rawPath;
         }
 
