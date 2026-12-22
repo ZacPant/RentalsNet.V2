@@ -2770,114 +2770,170 @@ h2{
     color: white;
 }
 
-/* Shared footer: a light identity band, deeper navigation and a quiet base. */
+/* Shared footer. The actual property logo and award are the visual anchor. */
 .house-footer.presentation-footer {
     padding: 0;
-    text-align: start;
+    text-align: center;
     color: var(--presentation-ink);
-    background: var(--presentation-footer-light);
+    background: var(--presentation-footer-entry);
     font-family: var(--signature-font, inherit);
 }
-.presentation-footer-upper {
-    background: linear-gradient(180deg, var(--presentation-footer-entry), var(--presentation-footer-light));
-}
 .presentation-footer-inner {
-    width: min(86%, 1180px);
+    width: min(88%, 1260px);
     margin-inline: auto;
 }
-.presentation-footer-main {
-    display: grid;
-    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-    gap: clamp(36px, 8vw, 115px);
-    align-items: start;
-    padding-block: clamp(48px, 6vw, 88px);
-}
-.presentation-footer-identity .footer-logo {
-    display: block;
-    width: auto;
-    max-width: min(100%, 235px);
-    max-height: 85px;
-    margin: 0 0 20px;
-}
-.presentation-footer .presentation-footer-brand {
-    display: inline-block;
-    font-size: 1.55rem;
-    font-weight: 400;
-    border: 0;
-}
-.presentation-footer .presentation-footer-address {
-    font-size: 1rem;
-    line-height: 1.6;
-    margin: 0;
-    max-width: 34ch;
-    overflow-wrap: anywhere;
-}
-.presentation-footer .presentation-footer-heading {
-    font-family: inherit;
-    font-size: .79rem;
-    line-height: 1.5;
-    font-weight: 500;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    margin: 0 0 22px;
-    color: inherit;
+.presentation-footer-upper {
+    background: var(--presentation-footer-entry);
+    border-top: 1px solid var(--presentation-line);
 }
 .presentation-footer-links {
     list-style: none;
     padding: 0;
     margin: 0;
-}
-.presentation-footer-explore {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 28px;
-}
-.presentation-footer-utility,
-.presentation-footer-social {
     display: flex;
-    align-items: flex-start;
     flex-wrap: wrap;
-    gap: 14px 26px;
+    justify-content: center;
+    align-items: center;
 }
-.presentation-footer-links li {
-    min-width: 0;
+.presentation-footer-main-nav {
+    gap: 14px clamp(20px, 3.2vw, 46px);
+    padding-block: clamp(26px, 4vw, 44px);
 }
-.presentation-footer .presentation-footer-links a,
-.presentation-footer .presentation-footer-link {
-    display: inline-block;
+.presentation-footer .presentation-footer-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: inherit;
     font-family: inherit;
+    font-size: .94rem;
     font-weight: 400;
-    font-size: .93rem;
     line-height: 1.5;
     letter-spacing: .045em;
     text-transform: uppercase;
-    color: inherit;
     text-decoration: none;
     border: 0;
     border-bottom: 1px solid transparent;
-    background: transparent;
-    padding: 0 0 3px;
-    cursor: pointer;
-    text-align: start;
+    padding: 3px 0;
     overflow-wrap: anywhere;
 }
-.presentation-footer .presentation-footer-links a:hover,
-.presentation-footer .presentation-footer-link:hover {
+.presentation-footer .presentation-footer-links a:hover {
     border-bottom-color: currentColor;
+}
+.presentation-footer-identity-band {
+    background: linear-gradient(180deg, var(--presentation-footer-entry) 0%, var(--presentation-footer-light) 100%);
+    padding-block: clamp(40px, 6vw, 70px) clamp(30px, 4.5vw, 58px);
+}
+.presentation-footer-marks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: clamp(48px, 9vw, 130px);
+    row-gap: 32px;
+    margin-inline: auto;
+    max-width: 860px;
+}
+.presentation-footer-identity {
+    flex: 0 1 280px;
+    max-width: 100%;
+    min-width: 0;
+    text-align: center;
+}
+.presentation-footer .presentation-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    color: inherit;
+    font-size: 1.7rem;
+    font-weight: 400;
+    border: 0;
+}
+.presentation-footer-identity .footer-logo {
+    display: block;
+    width: 270px;
+    max-width: 100%;
+    height: auto;
+    max-height: 110px;
+    object-fit: contain;
+    margin: 0 auto;
+}
+.presentation-footer .presentation-footer-address {
+    font-size: .99rem;
+    line-height: 1.6;
+    margin: 14px auto 0;
+    overflow-wrap: anywhere;
+}
+.presentation-footer .presentation-footer-award {
+    display: inline-flex;
+    flex: 0 1 260px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+}
+.presentation-footer-award img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 260px);
+    max-height: 118px;
+    object-fit: contain;
+    margin: auto;
+}
+.presentation-footer-award-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-block: 4px;
+    border-bottom: 1px solid transparent;
+    font-size: .84rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .065em;
+    line-height: 1.4;
+}
+.presentation-footer-award-label .material-icons {
+    font-size: 1.05rem;
+    line-height: 1;
+}
+.presentation-footer-award:hover .presentation-footer-award-label {
+    border-bottom-color: currentColor;
+}
+.presentation-footer-social {
+    margin-top: clamp(32px, 5vw, 55px);
+    gap: 14px 28px;
+}
+.presentation-footer .presentation-footer-social a {
+    font-size: .82rem;
+    gap: 8px;
+}
+.presentation-footer-social a .fab,
+.presentation-footer-social a .svg-inline--fa,
+.presentation-footer-social a .material-icons {
+    font-size: 1.27rem;
+    line-height: 1;
+    flex-shrink: 0;
+    color: var(--presentation-accent);
 }
 .presentation-footer-middle {
     background: var(--presentation-footer-middle);
     color: var(--presentation-footer-on-dark);
 }
-.presentation-footer-secondary {
-    padding-block: clamp(30px, 4vw, 50px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-    gap: 34px clamp(35px, 6vw, 80px);
-    align-items: start;
+.presentation-footer-utility {
+    gap: 10px 28px;
+    padding-block: 16px;
 }
-.presentation-footer-secondary .presentation-footer-heading {
-    margin-bottom: 15px;
+.presentation-footer .presentation-footer-utility a {
+    font-size: .83rem;
 }
 .presentation-footer-bottom {
     background: var(--presentation-footer-deep);
@@ -2888,28 +2944,37 @@ h2{
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 16px 28px;
-    padding-block: 20px;
-    font-size: .82rem;
+    gap: 12px 24px;
+    padding-block: 16px;
+    font-size: .85rem;
+    font-weight: 400;
 }
 .presentation-footer-legal {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 26px;
+    gap: 6px 26px;
+    justify-content: center;
+    text-align: center;
+    flex: 1 1 auto;
 }
 .presentation-footer .presentation-footer-top {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    letter-spacing: .065em;
-    text-transform: uppercase;
+    justify-content: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
     color: inherit;
-    border: 0;
-    font-size: .8rem;
 }
 .presentation-footer-top .material-icons {
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     line-height: 1;
+}
+.presentation-footer .presentation-footer-top:hover {
+    background: var(--presentation-footer-on-dark);
+    color: var(--presentation-footer-deep);
 }
 .presentation-footer a:focus-visible,
 .presentation-footer button:focus-visible {
@@ -2917,32 +2982,41 @@ h2{
     outline-offset: 4px;
 }
 @media (max-width: 760px) {
-    .presentation-footer-inner {
-        width: 88%;
+    .presentation-footer-main-nav {
+        gap: 10px 20px;
+        padding-block: 24px;
     }
-    .presentation-footer-main,
-    .presentation-footer-secondary {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 32px;
+    .presentation-footer .presentation-footer-main-nav a {
+        font-size: .85rem;
     }
-    .presentation-footer-explore {
-        gap: 12px 18px;
+    .presentation-footer-marks {
+        gap: 28px;
     }
-    .presentation-footer-utility,
+    .presentation-footer-identity {
+        flex-basis: 100%;
+    }
+    .presentation-footer-identity .footer-logo {
+        width: 220px;
+        max-height: 90px;
+    }
+    .presentation-footer .presentation-footer-award {
+        flex-basis: 100%;
+    }
+    .presentation-footer-award img {
+        max-width: 220px;
+        max-height: 95px;
+    }
     .presentation-footer-social {
         gap: 12px 20px;
-    }
-    .presentation-footer .presentation-footer-links a,
-    .presentation-footer .presentation-footer-link {
-        font-size: .86rem;
+        margin-top: 30px;
     }
     .presentation-footer-meta {
-        gap: 12px;
+        justify-content: center;
+        gap: 10px;
     }
-}
-@media (max-width: 340px) {
-    .presentation-footer-explore {
-        grid-template-columns: minmax(0, 1fr);
+    .presentation-footer-legal {
+        flex-basis: 100%;
+        gap: 5px 16px;
     }
 }
 

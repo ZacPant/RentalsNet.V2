@@ -97,6 +97,10 @@
               href="@Url.Content("~/Content/story.css")" />
     }
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+    @if (home.SocialLinks.Any(x => !String.IsNullOrWhiteSpace(x.IconClass)))
+    {
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    }
     @RenderSection("head", required: false)
     <link rel="stylesheet" href="@Url.Content("~/Content/presentation-operations.css")" />
 </head>

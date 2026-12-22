@@ -244,16 +244,27 @@ namespace RentalsNet.Helpers
             return db.RentalThirdPartyData.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.Social)
                 .OrderBy(x => x.Id)
-                .Select(x => new { x.Partner, x.confirmUrl })
+                .Select(x => new { x.Partner, x.confirmUrl, x.cancelUrl })
                 .ToList()
                 .Select(x => new PresentationPublicLink
                 {
                     Name = PlainText(x.Partner),
-                    Url = SafeExternalUrl(x.confirmUrl)
+                    Url = SafeExternalUrl(x.confirmUrl),
+                    IconClass = SocialIconClass(x.cancelUrl)
                 })
                 .Where(x => !String.IsNullOrWhiteSpace(x.Name) &&
                             !String.IsNullOrWhiteSpace(x.Url))
                 .ToList();
+        }
+
+        // The Classic footer already stores Font Awesome brand icons in cancelUrl.
+        // Reuse the configured icon, allowing only a brand icon class token.
+        private static string SocialIconClass(string value)
+        {
+            var match = Regex.Match((value ?? "").Trim(),
+                @"\A(?:(?:fab|fa-brands|fa)\s+)?(fa-[a-z0-9-]+)(?:\s+fa-fw)?\z",
+                RegexOptions.IgnoreCase);
+            return match.Success ? match.Groups[1].Value.ToLowerInvariant() : null;
         }
 
         public PresentationHome LoadSiteIdentity(
