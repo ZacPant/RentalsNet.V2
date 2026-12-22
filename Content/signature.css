@@ -3475,11 +3475,110 @@ body.design-signature .editorial-hero h1 {
     color: var(--presentation-accent);
     background: #fff;
 }
+/* Editorial introduction: the copy and the uncropped photo pair
+   remain independent, so even long translations cannot break the overlap. */
 .editorial-introduction.layout-story {
     padding-block: clamp(55px, 7vw, 100px);
+    --editorial-photo-saturation: .35;
 }
-.editorial-introduction .layout-story-primary img {
-    aspect-ratio: 5 / 4;
+.editorial-introduction .layout-story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+    grid-template-rows: auto;
+    align-items: start;
+    gap: clamp(24px, 4vw, 70px);
+}
+.editorial-introduction .layout-story-copy {
+    grid-column: 1;
+    grid-row: 1;
+    padding-bottom: 0;
+}
+.editorial-introduction .layout-story-grid.layout-no-story-photo {
+    grid-template-columns: minmax(0, 1fr);
+}
+.editorial-introduction-media {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-self: end;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    --editorial-inset: clamp(45px, 7vw, 110px);
+}
+.editorial-introduction-media.has-pair {
+    padding-inline-start: var(--editorial-inset);
+}
+.editorial-introduction-media .layout-story-primary {
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+.editorial-introduction-media .layout-story-primary img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 600px;
+    aspect-ratio: auto;
+    object-fit: contain;
+    filter: saturate(var(--editorial-photo-saturation));
+}
+.editorial-introduction-media .layout-story-secondary {
+    position: relative;
+    align-self: flex-start;
+    width: min(60%, 340px);
+    min-width: 0;
+    margin: calc(-1 * clamp(48px, 8vw, 115px)) 0 0 calc(-1 * var(--editorial-inset));
+    border: 6px solid var(--presentation-paper);
+    background: var(--presentation-paper);
+    box-sizing: border-box;
+}
+.editorial-introduction-media .layout-story-secondary img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 300px;
+    aspect-ratio: auto;
+    object-fit: contain;
+    filter: saturate(var(--editorial-photo-saturation));
+}
+@media (max-width: 760px) {
+    .editorial-introduction .layout-story-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+    }
+    .editorial-introduction-media {
+        grid-column: 1;
+        grid-row: 2;
+        --editorial-inset: 32px;
+    }
+    .editorial-introduction-media .layout-story-primary img {
+        max-height: min(600px, 75vh);
+    }
+    .editorial-introduction-media .layout-story-secondary {
+        width: min(65%, 240px);
+        margin-top: -48px;
+        border-width: 4px;
+    }
+}
+
+/* Aegean hero: let the island's colours emerge on entry. */
+[data-presentation-theme="aegean"] .layout-hero.editorial-hero .layout-hero-image {
+    animation: aegeanColorReveal 6s ease-in-out both;
+}
+@keyframes aegeanColorReveal {
+    0%, 15% { filter: saturate(.15); }
+    100% { filter: saturate(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-presentation-theme="aegean"] .layout-hero.editorial-hero .layout-hero-image {
+        animation: none;
+    }
 }
 [data-presentation-theme="aegean"] .layout-home .layout-final {
     background: var(--presentation-soft-paper);
