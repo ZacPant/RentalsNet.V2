@@ -104,8 +104,8 @@ BEGIN TRY
 
     IF EXISTS (SELECT 1 FROM @HeroSelection H
         WHERE (SELECT COUNT(*) FROM @PhotoSource P
-            WHERE LOWER(P.Name)=H.Name AND NULLIF(P.PhotoPath,N'') IS NOT NULL) <> 1)
-        THROW 51005, 'The three selected introduction photos must each exist exactly once in the old photo library.', 1;
+            WHERE LOWER(P.Name)=H.Name AND P.Active=1 AND NULLIF(P.PhotoPath,N'') IS NOT NULL) <> 1)
+        THROW 51005, 'The three selected introduction photos must each have exactly one active entry with a valid path in the old photo library.', 1;
 
     DECLARE @Candidates TABLE (
         LayoutId int NOT NULL, Usage nvarchar(10) NOT NULL,
@@ -172,7 +172,8 @@ BEGIN TRY
     UPDATE @Candidates SET Enabled=0 WHERE LayoutId=@Intro AND Usage=N'Main';
     INSERT @Candidates
     SELECT @Intro,N'Main',P.PhotoId,0,H.Position,1
-    FROM @HeroSelection H JOIN @PhotoSource P ON LOWER(P.Name)=H.Name;
+    FROM @HeroSelection H JOIN @PhotoSource P ON LOWER(P.Name)=H.Name
+        AND P.Active=1 AND NULLIF(P.PhotoPath,N'') IS NOT NULL;
 
     ;WITH UniquePhoto AS (
         SELECT C.*,ROW_NUMBER() OVER(PARTITION BY C.LayoutId,C.Usage,C.PhotoId
