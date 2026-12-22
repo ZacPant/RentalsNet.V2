@@ -22,26 +22,11 @@
     var social = home.SocialLinks.Where(x => !String.IsNullOrWhiteSpace(x.Url)
         && !String.IsNullOrWhiteSpace(x.Name)).ToList();
 
-    // The presentation service sorts Main awards first, then newest first.
     var hasAwards = home.AwardIds.Count > 0;
     var homeUrl = Url.Action("Index", "Home");
 }
 
 <footer class="house-footer presentation-footer">
-
-    @if (main.Count > 0)
-    {
-        <div class="presentation-footer-upper">
-            <nav class="presentation-footer-inner" aria-label="@(greek ? "Μενού" : "Menu")">
-                <ul class="presentation-footer-links presentation-footer-main-nav">
-                    @foreach (var link in main)
-                    {
-                        <li><a href="@link.Url">@link.Node.Heading</a></li>
-                    }
-                </ul>
-            </nav>
-        </div>
-    }
 
     <div class="presentation-footer-identity-band">
         <div class="presentation-footer-inner">
@@ -58,21 +43,14 @@
                             @home.Name
                         }
                     </a>
-                    @if (!String.IsNullOrWhiteSpace(home.Address))
-                    {
-                        <p class="presentation-footer-address">@home.Address</p>
-                    }
                 </div>
 
                 @if (hasAwards)
                 {
-                    <button class="presentation-footer-award" type="button" data-operation-open="presentation-awards">
-                        <img src="@Url.Action("AwardImage", "Base", new { id = home.AwardIds.First(), area = "" })"
-                             alt="" loading="lazy" decoding="async" />
-                        <span class="presentation-footer-award-label">
-                            @(greek ? "Όλες οι διακρίσεις" : "All awards")
-                            <span class="material-icons" aria-hidden="true">open_in_full</span>
-                        </span>
+                    <button class="presentation-footer-award" type="button" data-operation-open="presentation-awards"
+                            aria-label="@(greek ? "Διακρίσεις" : "Awards")"
+                            title="@(greek ? "Διακρίσεις" : "Awards")">
+                        <span class="material-icons" aria-hidden="true">workspace_premium</span>
                     </button>
                 }
             </div>
@@ -102,6 +80,20 @@
             }
         </div>
     </div>
+
+    @if (main.Count > 0)
+    {
+        <div class="presentation-footer-nav-band">
+            <nav class="presentation-footer-inner" aria-label="@(greek ? "Μενού" : "Menu")">
+                <ul class="presentation-footer-links presentation-footer-main-nav">
+                    @foreach (var link in main)
+                    {
+                        <li><a href="@link.Url">@link.Node.Heading</a></li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    }
 
     @if (useful.Count > 0)
     {
