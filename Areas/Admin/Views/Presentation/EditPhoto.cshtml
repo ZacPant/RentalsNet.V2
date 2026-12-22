@@ -6,7 +6,7 @@
     ViewBag.Title = Model.Id == 0 ? "Προσθήκη φωτογραφίας" : "Επεξεργασία φωτογραφίας";
 }
 <h4>@ViewBag.Title</h4>
-@using (Html.BeginForm("EditPhoto", "Presentation", FormMethod.Post, new { enctype = "multipart/form-data" }))
+@using (Html.BeginForm("EditPhoto", "Presentation", new { id = "" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
 {
     @Html.AntiForgeryToken()
     @Html.HiddenFor(m => m.Id)

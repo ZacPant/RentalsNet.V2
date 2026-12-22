@@ -164,7 +164,8 @@ namespace RentalsNet.Areas.Admin.Controllers
         public ActionResult EditSection(int? id, int? parentId)
         {
             PresentationSectionEdit model;
-            if (id.HasValue)
+            // An explicit parent is the new-child context, not an existing record id.
+            if (id.HasValue && !parentId.HasValue)
             {
                 var row = Sections().SingleOrDefault(x => x.Id == id.Value);
                 if (row == null) return HttpNotFound();
@@ -283,7 +284,9 @@ namespace RentalsNet.Areas.Admin.Controllers
         public ActionResult EditPhoto(int? id, int? sectionId, string usage = "Detail")
         {
             PresentationPhotoEdit model;
-            if (id.HasValue)
+            // The section list supplies sectionId for a NEW assignment. Never mistake
+            // an ambient route id (the section id) for an existing photo record.
+            if (id.HasValue && !sectionId.HasValue)
             {
                 var row = Photos().SingleOrDefault(x => x.Id == id.Value);
                 if (row == null || !row.LayoutId.HasValue) return HttpNotFound();
@@ -411,9 +414,42 @@ namespace RentalsNet.Areas.Admin.Controllers
                 throw;
             }
 
-            TempData["PresentationMessage"] = written == null ? "Η φωτογραφία αποθηκεύτηκε." :
-                "Η φωτογραφία αποθηκεύτηκε σε JPG και WebP (ποιότητα 88).";
+            var sectionName = Sections().Where(x => x.Id == model.SectionId)
+                .Select(x => x.Name).FirstOrDefault();
+            TempData["PresentationMessage"] = (written == null ? "Η φωτογραφία αποθηκεύτηκε." :
+                "Η φωτογραφία αποθηκεύτηκε σε JPG και WebP (ποιότητα 88).") +
+                " Ενότητα: " + sectionName + " / " + model.Usage;
             return Back(model.SectionId, model.Usage);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult DeletePhoto(int photoRecordId, int sectionId, string usage, int languageId)
+        {
+            if (photoRecordId <= 0 || !ValidUsage(usage) || !Sections().Any(x => x.Id == sectionId))
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                // Id identifies an assignment; PhotoId can legitimately appear in many sections.
+                var row = Photos().SingleOrDefault(x => x.Id == photoRecordId &&
+                    x.LayoutId == sectionId && x.Usage == usage);
+                if (row == null) return HttpNotFound();
+
+                // The EDMX has a foreign key from texts to the exact photo assignment.
+                // Refuse to touch an inconsistent cross-house reference.
+                if (db.RentalPresentationTexts.Any(x => x.PhotoRecordId == row.Id && x.HouseId != HouseId))
+                    return new HttpStatusCodeResult(HttpStatusCode.Conflict);
+
+                var captions = Texts().Where(x => x.PhotoRecordId == row.Id).ToList();
+                db.RentalPresentationTexts.RemoveRange(captions);
+                db.RentalPresentationPhotos.Remove(row);
+                db.SaveChanges();
+                tx.Commit();
+            }
+
+            TempData["PresentationMessage"] =
+                "Η εγγραφή φωτογραφίας και οι συνδεδεμένες λεζάντες διαγράφηκαν. Τα αρχεία εικόνας διατηρήθηκαν.";
+            return Back(sectionId, usage, languageId);
         }
 
         // A caption belongs to one photo assignment, not to the section as a whole.
@@ -453,8 +489,8 @@ namespace RentalsNet.Areas.Admin.Controllers
             int? photoRecordId = null, bool newCaption = false)
         {
             PresentationTextEdit model;
-            // Photo context takes precedence over any ambient route id from the section list.
-            if (id.HasValue && !photoRecordId.HasValue)
+            // New section text or caption context takes precedence over an ambient route id.
+            if (id.HasValue && !sectionId.HasValue && !photoRecordId.HasValue)
             {
                 var row = Texts().SingleOrDefault(x => x.Id == id.Value);
                 if (row == null || !row.LayoutId.HasValue) return HttpNotFound();
