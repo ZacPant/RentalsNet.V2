@@ -12,13 +12,15 @@
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 
+    var composed = String.Equals(node.Row.HtmlStyle, "StoryComposition",
+        StringComparison.OrdinalIgnoreCase);
     var anchor = "section-" + node.Row.DivisionId;
 }
 
 @if (stories.Count > 0)
 {
     <section id="@anchor"
-             class="story-overview layout-width">
+             class="story-overview layout-width @(composed ? "story-composition" : "")">
 
         <header class="story-overview-heading">
 
@@ -33,27 +35,69 @@
 
         </header>
 
-        <div class="story-overview-grid">
+        @if (composed)
+        {
+            <div class="story-composition-grid">
+                @foreach (var story in stories)
+                {
+                    var primary = story.MainPhotos.FirstOrDefault(p => p.Active &&
+                        p.DisplayOrder == 1 && !String.IsNullOrWhiteSpace(p.PhotoPath));
+                    var secondary = story.MainPhotos.FirstOrDefault(p => p.Active &&
+                        p.DisplayOrder == 2 && !String.IsNullOrWhiteSpace(p.PhotoPath));
 
-            @foreach (var story in stories)
-            {
-                <a class="story-overview-card"
-                   href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, story)">
+                    <a class="story-composition-card"
+                       href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, story)">
+                        @if (primary != null || secondary != null)
+                        {
+                            <div class="story-composition-media @(primary != null && secondary != null ? "has-pair" : "")">
+                                @if (primary != null)
+                                {
+                                    <figure class="story-composition-primary">
+                                        <img src="@Url.Content(primary.PhotoPath)" alt="@primary.Alt"
+                                             loading="lazy" decoding="async" />
+                                    </figure>
+                                }
+                                @if (secondary != null)
+                                {
+                                    <figure class="story-composition-secondary">
+                                        <img src="@Url.Content(secondary.PhotoPath)" alt="@secondary.Alt"
+                                             loading="lazy" decoding="async" />
+                                    </figure>
+                                }
+                            </div>
+                        }
+                        <div class="story-composition-caption">
+                            <h3>@story.Heading</h3>
+                            <span class="story-composition-arrow" aria-hidden="true">&#8594;</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="story-overview-grid">
 
-                    @if (!String.IsNullOrWhiteSpace(story.CoverUrl))
-                    {
-                        <img src="@Url.Content(story.CoverUrl)"
-                             alt=""
-                             loading="lazy"
-                             decoding="async" />
-                    }
+                @foreach (var story in stories)
+                {
+                    <a class="story-overview-card"
+                       href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, story)">
 
-                    <h3>@story.Heading</h3>
+                        @if (!String.IsNullOrWhiteSpace(story.CoverUrl))
+                        {
+                            <img src="@Url.Content(story.CoverUrl)"
+                                 alt=""
+                                 loading="lazy"
+                                 decoding="async" />
+                        }
 
-                </a>
-            }
+                        <h3>@story.Heading</h3>
 
-        </div>
+                    </a>
+                }
+
+            </div>
+        }
 
     </section>
 }

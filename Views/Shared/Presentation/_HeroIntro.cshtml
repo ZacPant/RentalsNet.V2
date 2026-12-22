@@ -10,11 +10,11 @@
     var greek = Model.Page.Language == "el";
 
     var selectedHero = intro.UsesOrderedContent
-        ? intro.Photos.FirstOrDefault()
+        ? (editorial ? intro.Photos.FirstOrDefault(p => p.DisplayOrder == 1) : intro.Photos.FirstOrDefault())
         : intro.Photos.FirstOrDefault(p => p.PhotoRole == "Hero");
 
     var heroPath = selectedHero == null
-        ? (home.Hero == null ? null : home.Hero.Url)
+        ? (editorial || home.Hero == null ? null : home.Hero.Url)
         : selectedHero.PhotoPath;
 
     var heroUrl = String.IsNullOrWhiteSpace(heroPath)
@@ -22,20 +22,12 @@
         : Url.Content(heroPath);
 
     var storyPhotos = (intro.UsesOrderedContent
-        ? intro.Photos.Skip(1)
+        ? (editorial ? intro.Photos.Where(p => p.DisplayOrder == 2 || p.DisplayOrder == 3) : intro.Photos.Skip(1))
         : intro.Photos.Where(p => p.PhotoRole == "Story"))
         .Where(p => !String.IsNullOrWhiteSpace(p.PhotoPath))
         .OrderBy(p => p.DisplayOrder)
         .Select(p => Url.Content(p.PhotoPath))
         .ToList();
-
-    // EditorialIntro uses the same Main sequence: first photo is the hero,
-    // the second (when present) is its inset, the rest illustrate the introduction.
-    var insetUrl = editorial && storyPhotos.Count > 0 ? storyPhotos[0] : null;
-    if (editorial && storyPhotos.Count > 0)
-    {
-        storyPhotos.RemoveAt(0);
-    }
 
     var tagline = intro.Field("Tagline");
     if (String.IsNullOrWhiteSpace(tagline))
@@ -53,45 +45,8 @@
         (nextSection == null ? null : "#section-" + nextSection.Row.DivisionId);
 }
 
-@if (editorial)
-{
-    <section id="@("section-" + intro.Row.DivisionId)"
-             class="editorial-hero layout-width @(String.IsNullOrWhiteSpace(heroUrl) ? "editorial-hero-no-image" : "")">
-        <div class="editorial-hero-copy">
-            @if (!String.Equals(tagline, home.Name, StringComparison.OrdinalIgnoreCase))
-            {
-                <p class="signature-eyebrow">@home.Name</p>
-            }
-            <h1>@tagline</h1>
-            @if (!String.IsNullOrWhiteSpace(home.Address))
-            {
-                <p class="editorial-hero-location">@home.Address</p>
-            }
-            @if (!String.IsNullOrWhiteSpace(discoverUrl))
-            {
-                <a class="layout-button" href="@discoverUrl">@(greek ? "Ανακαλύψτε το σπίτι" : "Discover the house")</a>
-            }
-        </div>
-
-        @if (!String.IsNullOrWhiteSpace(heroUrl))
-        {
-            <div class="editorial-hero-media @(String.IsNullOrWhiteSpace(insetUrl) ? "" : "editorial-hero-with-inset")">
-                <figure class="editorial-hero-primary">
-                    <img src="@heroUrl" alt="@home.Name" fetchpriority="high" />
-                </figure>
-                @if (!String.IsNullOrWhiteSpace(insetUrl))
-                {
-                    <figure class="editorial-hero-inset">
-                        <img src="@insetUrl" alt="" decoding="async" />
-                    </figure>
-                }
-            </div>
-        }
-    </section>
-}
-else
-{
-<section id="@("section-" + intro.Row.DivisionId)" class="layout-hero">
+<section id="@("section-" + intro.Row.DivisionId)"
+         class="layout-hero @(editorial ? "editorial-hero" : "")">
     @if (!String.IsNullOrWhiteSpace(heroUrl))
     {
         <img class="layout-hero-image"
@@ -102,14 +57,23 @@ else
 
     <div class="layout-hero-content">
         <p class="layout-eyebrow">@home.Name</p>
-        <h1>@intro.Field("Tagline")</h1>
+        <h1>@(editorial ? tagline : intro.Field("Tagline"))</h1>
         <p>@home.Address</p>
 
-        <a href="#layout-facts" class="layout-hero-scroll"
-           aria-label="Discover the residence">&#8595;</a>
+        @if (editorial)
+        {
+            if (!String.IsNullOrWhiteSpace(discoverUrl))
+            {
+                <a class="layout-button editorial-hero-link" href="@discoverUrl">@(greek ? "Ανακαλύψτε το σπίτι" : "Discover the house")</a>
+            }
+        }
+        else
+        {
+            <a href="#layout-facts" class="layout-hero-scroll"
+               aria-label="Discover the residence">&#8595;</a>
+        }
     </div>
 </section>
-}
 
 @if (!editorial || facts.Count > 0)
 {
@@ -184,3 +148,4 @@ else
     </div>
 </section>
 }
+

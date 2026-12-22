@@ -149,7 +149,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             }), "Id", "Label", model.ParentId);
 
             var styles = rows.Select(x => x.HtmlStyle).Concat(new[] {
-                "Signature", "Atelier", "HeroIntro", "EditorialIntro", "CarouselText", "StoryOverview", "IconList",
+                "Signature", "Atelier", "HeroIntro", "EditorialIntro", "CarouselText", "StoryOverview", "StoryComposition", "IconList",
                 "GuestReviews", "ImageTextLink", "EditorialGallery", "GuestGuide", "LegalText",
                 "PhotoStory", "PhotoGallery", "GroupedGallery", "GroupedList", "InfoList",
                 "TabbedInfo", "ImageText", "MapGallery", "DetailList", "ServiceDetail"
@@ -767,3 +767,4 @@ namespace RentalsNet.Areas.Admin.Controllers
         }
     }
 }
+

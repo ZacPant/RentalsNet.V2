@@ -188,6 +188,8 @@ namespace RentalsNet.Helpers
             // Both introduction styles use the same content and image assignments.
             if (string.Equals(style, "EditorialIntro", StringComparison.OrdinalIgnoreCase))
                 style = "HeroIntro";
+            if (string.Equals(style, "StoryComposition", StringComparison.OrdinalIgnoreCase))
+                style = "StoryOverview";
 
             return (LayoutView(profile) != null ? SharedView(style, true) : null)
                 ?? HomeView(profile, node.Row.HtmlStyle, true);
@@ -237,3 +239,4 @@ namespace RentalsNet.Helpers
         }
     }
 }
+
