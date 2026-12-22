@@ -1,14 +1,18 @@
 ﻿@using System.Linq
-@model RentalsNet.Models.SitePresentationModel
+@model object
 @{
     Layout = null;
-    var home = Model.Home;
-    var story = Model.CurrentPage;
-    var pageTitle = story == null
-        ? home.MetaTitle : story.Heading;
+    var operation = System.Web.HttpContext.Current.Items["PresentationOperationShell"] as RentalsNet.Models.SitePresentationModel;
+    var page = Model as RentalsNet.Models.SitePresentationModel ?? operation;
+    var home = page.Home;
+    var story = page.CurrentPage;
+    var pageTitle = operation != null
+        ? (Convert.ToString(ViewBag.Title) ?? Resources.BookNow)
+        : (story == null ? home.MetaTitle : story.Heading);
+    if (String.IsNullOrWhiteSpace(pageTitle)) { pageTitle = Resources.BookNow; }
 
-    var description = home.MetaDescription;
-    var canonical = home.Website;
+    var description = operation != null ? "" : home.MetaDescription;
+    var canonical = operation != null ? null : home.Website;
 
     if (story != null)
     {
@@ -38,7 +42,7 @@
                         story.Row.Name)).AbsoluteUri;
         }
     }
-    var greek = Model.Language == "el";
+    var greek = page.Language == "el";
     var homeUrl = Url.Action("Index", "Home");
 
     var menuItems = new System.Collections.Generic.List
@@ -57,10 +61,10 @@
         }
     };
 
-    collect(Model.Root);
+    collect(page.Root);
 
     Func<RentalsNet.Models.PresentationLayoutNode, string> menuUrl =
-        item => RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, item);
+        item => RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, page, item);
 
     var booking = menuItems.FirstOrDefault(x =>
         RentalsNet.Helpers.PresentationTemplates.IsBookingPage(x) ||
@@ -68,7 +72,7 @@
             StringComparison.OrdinalIgnoreCase));
 }
 <!doctype html>
-<html lang="@Model.Language">
+<html lang="@page.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport"
@@ -78,7 +82,7 @@
     <meta name="description"
           content="@description" />
 
-    @if (System.Web.HttpContext.Current.IsDebuggingEnabled)
+    @if (operation != null || System.Web.HttpContext.Current.IsDebuggingEnabled)
     {
         <meta name="robots" content="noindex,nofollow" />
     }
@@ -92,6 +96,14 @@
         <link rel="canonical" href="@canonical" />
     }
 
+    @if (operation != null)
+    {
+        <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap.css")" />
+        @Scripts.Render("~/bundles/jquery")
+        @Scripts.Render("~/bundles/bootstrap")
+        @Scripts.Render("~/bundles/jqueryval")
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    }
     @RenderSection("framework", required: false)
     <link rel="stylesheet"
           href="@Url.Content("~/Content/signature.css")" />
@@ -102,6 +114,7 @@
     }
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
     @RenderSection("head", required: false)
+    <link rel="stylesheet" href="@Url.Content("~/Content/presentation-operations.css")" />
 </head>
 <body class="design-signature">
 
@@ -149,7 +162,16 @@
 
     </header>
 
-    @RenderBody()
+    @if (operation != null)
+    {
+        <main class="operation-page layout-width">
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        @RenderBody()
+    }
 
     <footer class="house-footer">
 
@@ -171,6 +193,12 @@
                 }
 
                 <p>@home.Address</p>
+                @if (home.AwardIds.Count > 0)
+                {
+                    <button class="operation-footer-link" type="button" data-operation-open="presentation-awards">
+                        @(greek ? "Διακρίσεις" : "Awards")
+                    </button>
+                }
             </div>
 
             <nav class="signature-footer-links">
@@ -209,6 +237,11 @@
 
     </footer>
 
+    @if (home.AwardIds.Count > 0)
+    {
+        @Html.Partial("~/Views/Shared/Presentation/_AwardsDialog.cshtml", page)
+    }
+
     <script>
         (function () {
             var menu = document.querySelector('.layout-menu');
@@ -222,7 +255,13 @@
         })();
     </script>
     @RenderSection("scripts", required: false)
+    @if (operation != null)
+    {
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/v4-shims.min.js"></script>
+    }
     <script defer src="@Url.Content("~/Scripts/layout-gallery.js")"></script>
+    <script defer src="@Url.Content("~/Scripts/presentation-operations.js")"></script>
     @if (story != null)
     {
         <script defer

@@ -207,6 +207,10 @@ namespace RentalsNet.Helpers
                     Address = h.Address,
                     Email = h.Email,
                     RegistrationNumber = PlainText(h.Mite),
+                    AwardIds = version >= 2 ? db.RentalAwards.AsNoTracking()
+                        .Where(x => x.HouseId == houseId && x.Contents != null)
+                        .OrderByDescending(x => x.Main).ThenByDescending(x => x.InsDate)
+                        .Select(x => x.Id).ToList() : new List<int>(),
                     SocialLinks = version >= 2
                         ? LoadSocialLinks(db, houseId)
                         : new List<PresentationPublicLink>(),
@@ -275,6 +279,10 @@ namespace RentalsNet.Helpers
                     Address = h.Address,
                     Email = h.Email,
                     RegistrationNumber = PlainText(h.Mite),
+                    AwardIds = version >= 2 ? db.RentalAwards.AsNoTracking()
+                        .Where(x => x.HouseId == houseId && x.Contents != null)
+                        .OrderByDescending(x => x.Main).ThenByDescending(x => x.InsDate)
+                        .Select(x => x.Id).ToList() : new List<int>(),
                     SocialLinks = version >= 2
                         ? LoadSocialLinks(db, houseId)
                         : new List<PresentationPublicLink>(),

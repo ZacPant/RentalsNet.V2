@@ -5,14 +5,8 @@
 
 @{
     var node = Model.Page.CurrentPage;
-    var greek = Model.Page.Language == "el";
 
-    var lastService = node.Children
-        .Where(x => String.Equals(
-            x.Row.HtmlStyle, "ServiceDetail",
-            StringComparison.OrdinalIgnoreCase))
-        .OrderBy(x => x.Row.DisplayOrder)
-        .ThenBy(x => x.Row.LayoutId)
+    var lastService = RentalsNet.Helpers.PresentationTemplates.ServiceChoices(node)
         .LastOrDefault();
 
     var showRequest = lastService != null &&
@@ -46,14 +40,14 @@
 @if (showRequest)
 {
     <div class="story-container service-story-request">
-        <a class="presentation-link"
-           href="@Url.Action("Main", "Home",
-                new { pagename = node.Row.SourceName })">
-
-            @(greek
-                ? "Πληροφορίες και αίτημα υπηρεσιών"
-                : "Service information and requests")
-
-        </a>
+        <button type="button" class="layout-button"
+                data-operation-open="@("service-request-" + node.Row.LayoutId)">
+            @Resources.ServiceRequestBtn
+        </button>
     </div>
+    @Html.Partial("~/Views/Shared/Presentation/_ServiceRequestDialog.cshtml", new LayoutSectionModel
+    {
+        Page = Model.Page,
+        Node = node
+    })
 }

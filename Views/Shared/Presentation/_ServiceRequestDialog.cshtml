@@ -1,0 +1,50 @@
+﻿@using System
+@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model LayoutSectionModel
+@{
+    var node = Model.Node;
+    var services = PresentationTemplates.ServiceChoices(node);
+    var greek = Model.Page.Language == "el";
+    var dialogId = "service-request-" + node.Row.LayoutId;
+    var titleId = dialogId + "-title";
+}
+@if (services.Count > 0)
+{
+    <dialog id="@dialogId" class="operation-dialog" aria-labelledby="@titleId">
+        <header class="operation-dialog-header">
+            <h2 id="@titleId">@Resources.ServiceRequestTitle</h2>
+            <button type="button" class="operation-close" data-operation-close
+                    aria-label="@(greek ? "Κλείσιμο" : "Close")">×</button>
+        </header>
+        <div class="operation-dialog-body">
+            <p>@Resources.ServiceRequestText</p>
+            @using (Html.BeginForm("RequestServices", "Base", new { area = "" },
+                FormMethod.Post, new { @class = "operation-form", data_service_request = "true" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="sectionId" value="@node.Row.LayoutId" />
+                <fieldset class="operation-service-choices">
+                    <legend>@(greek ? "Επιλέξτε υπηρεσίες" : "Select services")</legend>
+                    @foreach (var service in services)
+                    {
+                        <label class="operation-checkbox">
+                            <input type="checkbox" name="serviceIds" value="@service.Row.LayoutId" />
+                            <span>@service.Heading</span>
+                        </label>
+                    }
+                </fieldset>
+                <label class="operation-field">
+                    <span>@(greek ? "Email της κράτησής σας" : "Reservation email")</span>
+                    <input type="email" name="email" required maxlength="254" autocomplete="email" />
+                </label>
+                <p class="operation-status" data-service-status role="status" aria-live="polite"></p>
+                <div class="operation-dialog-actions">
+                    <a class="layout-button" href="@Url.Action("Book", "Home")"
+                       data-service-book hidden>@Resources.BookNow</a>
+                    <button class="layout-button layout-button-solid" type="submit">@Resources.Submit</button>
+                </div>
+            }
+        </div>
+    </dialog>
+}

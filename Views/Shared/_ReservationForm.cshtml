@@ -216,7 +216,10 @@
     </div>
 }
 
-@Scripts.Render("~/bundles/jqueryval")
+@if (System.Web.HttpContext.Current.Items["PresentationOperationShell"] == null)
+{
+    @Scripts.Render("~/bundles/jqueryval")
+}
 
 <script>
     // Patch jQuery Validate methods ONCE (idempotent)
@@ -306,16 +309,16 @@
   // Re-init after any dynamic changes (delegated handlers to survive re-renders)
 
   // Payment mode -> update description & tooltip
-  $(document).on('change', '#PaymentId', disptext);
+  $(document).off('change.reservationForm', '#PaymentId').on('change.reservationForm', '#PaymentId', disptext);
 
   // All checkboxes under #checks must be checked to enable submit
-  $(document).on('click', '#checks .custom-control-input', function () {
+  $(document).off('click.reservationForm', '#checks .custom-control-input').on('click.reservationForm', '#checks .custom-control-input', function () {
     var chk = $('#checks :checkbox').not(":checked").length === 0;
     $("#sub_res").prop("disabled", !chk);
   });
 
   // Children cannot exceed Persons
-  $(document).on('change', 'input[name=Children], input[name=Person]', function () {
+  $(document).off('change.reservationForm', 'input[name=Children], input[name=Person]').on('change.reservationForm', 'input[name=Children], input[name=Person]', function () {
     var ch  = parseInt($('input[name=Children]').val() || '0', 10);
     var ppl = parseInt($('input[name=Person]').val() || '0', 10);
     if (ch >= ppl) {
@@ -326,7 +329,7 @@
   });
 
   // Repeater check by Email (idempotent; uses fresh token each call)
-  $(document).on('change', 'input[name=Email]', function () {
+  $(document).off('change.reservationForm', 'input[name=Email]').on('change.reservationForm', 'input[name=Email]', function () {
     var email = ($(this).val() || '').trim();
     if (!email || $(this).hasClass("input-validation-error")) return;
 
@@ -369,7 +372,7 @@
   });
 
   // Country → suggest culture switch
-  $(document).on('change', 'select[name=CountryId]', function () {
+  $(document).off('change.reservationForm', 'select[name=CountryId]').on('change.reservationForm', 'select[name=CountryId]', function () {
     var countryId = $(this).val();
     $.get('@Url.Action("LangCheck", "Reservation")', { country: countryId }, function (data) {
       if (data && data.Message && data.Message.length) {

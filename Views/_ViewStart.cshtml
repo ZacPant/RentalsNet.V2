@@ -1,3 +1,18 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Reservation/confirmation views keep their existing models and actions.
+    // Classic and all other controllers continue using their original layout.
+    var controller = Convert.ToString(System.Web.HttpContext.Current.Request.RequestContext.RouteData.Values["controller"]);
+    var action = Convert.ToString(System.Web.HttpContext.Current.Request.RequestContext.RouteData.Values["action"]);
+    if (String.Equals(controller, "Reservation", StringComparison.OrdinalIgnoreCase) &&
+        !String.Equals(action, "Reviews", StringComparison.OrdinalIgnoreCase))
+    {
+        var shell = RentalsNet.Helpers.PresentationTemplates.OperationShell();
+        if (shell != null)
+        {
+            System.Web.HttpContext.Current.Items["PresentationOperationShell"] = shell;
+            Layout = RentalsNet.Helpers.PresentationTemplates.LayoutView(shell.Profile);
+        }
+    }
 }

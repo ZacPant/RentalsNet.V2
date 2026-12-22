@@ -1,0 +1,268 @@
+/* Shared operational dialogs and forms. Scoped to the presentation theme, not Classic. */
+body.design-signature {
+    --operation-ink: #414b3d;
+    --operation-accent: #34463a;
+    --operation-surface: #fdfdfb;
+    --operation-field: #f5f4f0;
+    --operation-line: #d8d8cf;
+    --operation-danger: #9c4540;
+}
+
+.operation-modal-open { overflow: hidden; }
+
+.design-signature .operation-dialog,
+.design-signature .modal-content {
+    color: var(--operation-ink);
+    background: var(--operation-surface);
+    font-family: inherit;
+    line-height: 1.55;
+    font-size: 1.05rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 16px 55px rgba(20, 32, 25, .16);
+}
+.design-signature .operation-dialog {
+    box-sizing: border-box;
+    width: min(94vw, 600px);
+    max-height: 91vh;
+    max-height: 91dvh;
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+.design-signature .operation-dialog-wide { width: min(94vw, 900px); }
+.design-signature .operation-dialog::backdrop,
+.design-signature .modal-backdrop { background: #19241d; }
+.design-signature .operation-dialog::backdrop { opacity: .70; }
+.design-signature .modal-backdrop.show { opacity: .70; }
+
+.design-signature .operation-dialog-header,
+.design-signature .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: clamp(20px, 4vw, 34px) clamp(20px, 5vw, 38px) 20px;
+    background: transparent;
+    border-bottom: 1px solid var(--operation-line);
+    color: inherit;
+    text-align: start;
+}
+.design-signature .operation-dialog-header h2,
+.design-signature .modal-title {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    font-weight: 400;
+    line-height: 1.18;
+    letter-spacing: .01em;
+    color: inherit;
+}
+.design-signature .modal-header .modalTitle {
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    color: inherit;
+    margin: 0;
+}
+.design-signature .operation-close,
+.design-signature .modal-header .close {
+    background: transparent;
+    border: 0;
+    color: var(--operation-accent);
+    font: inherit;
+    font-size: 1.8rem;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+}
+.design-signature .modal-header .close:empty::before { content: "×"; }
+.design-signature .modal-header .btn-close { margin: 0; flex-shrink: 0; }
+.design-signature .operation-dialog-body,
+.design-signature .modal-body {
+    padding: clamp(20px, 5vw, 38px);
+    font-size: 1.05rem !important;
+    color: inherit;
+}
+.design-signature .modal-body > .col-lg-12,
+.design-signature .modal-body > .col-lg-10 { width: 100%; margin: 0; }
+.design-signature .modal-body i.fa,
+.design-signature .modal-body .fa-warning,
+.design-signature .modal-body .svg-inline--fa,
+.design-signature .modal-body .fa-solid {
+    font-size: 1.45rem !important;
+    color: var(--operation-accent) !important;
+    vertical-align: middle;
+}
+.design-signature .operation-dialog-actions,
+.design-signature .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.design-signature .modal-footer {
+    border-top: 1px solid var(--operation-line);
+    padding: 20px clamp(20px, 5vw, 38px) 28px;
+}
+.design-signature .modal-footer:empty { display: none; }
+.design-signature .booking-engine .btn,
+.design-signature .operation-page .btn,
+.design-signature .modal .btn {
+    background: transparent;
+    border: 1px solid var(--operation-accent);
+    border-radius: 0;
+    min-height: 45px;
+    padding: 10px 19px;
+    font: inherit;
+    font-size: .96rem;
+    text-transform: uppercase;
+    letter-spacing: .035em;
+    color: var(--operation-accent);
+    box-shadow: none;
+}
+.design-signature .booking-engine .btn-primary,
+.design-signature .operation-page .btn-primary,
+.design-signature .modal .btn-primary,
+.design-signature .modal .btn-success,
+.design-signature .modal .btn-dark {
+    color: white;
+    background: var(--operation-accent);
+}
+.design-signature .booking-engine .btn:hover,
+.design-signature .operation-page .btn:hover,
+.design-signature .modal .btn:hover {
+    color: white;
+    background: var(--operation-accent);
+}
+.design-signature .operation-dialog button:disabled,
+.design-signature .booking-engine button:disabled,
+.design-signature .operation-page button:disabled { opacity: .55; cursor: not-allowed; }
+.design-signature .operation-dialog [hidden] { display: none !important; }
+.design-signature .operation-dialog :focus-visible,
+.design-signature .modal :focus-visible,
+.design-signature .operation-page :focus-visible { outline: 2px solid var(--operation-accent); outline-offset: 3px; }
+
+.design-signature .operation-service-choices {
+    margin: 22px 0 24px;
+    padding: 0;
+    border: 0;
+}
+.design-signature .operation-service-choices legend {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+.design-signature .operation-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--operation-line);
+}
+.design-signature .operation-checkbox input { width: 17px; height: 17px; margin-top: .22em; flex: none; }
+.design-signature .operation-form input[type=checkbox],
+.design-signature .operation-page input[type=checkbox],
+.design-signature .booking-engine input[type=checkbox] { accent-color: var(--operation-accent); }
+.design-signature .operation-field { display: grid; gap: 7px; }
+.design-signature .operation-field input,
+.design-signature .operation-page .form-control:not(.btn),
+.design-signature .operation-page .form-select,
+.design-signature .booking-engine .form-control:not(.btn),
+.design-signature .booking-engine .form-select,
+.design-signature .modal .form-control:not(.btn) {
+    min-height: 45px;
+    width: 100%;
+    box-shadow: none;
+    border: 1px solid var(--operation-line);
+    border-radius: 0;
+    background: var(--operation-field);
+    color: inherit;
+    font: inherit;
+    padding: 10px 13px;
+}
+.design-signature .operation-page input[readonly],
+.design-signature .booking-engine input[readonly] { background: #eeeee7; }
+.design-signature .operation-status { margin: 16px 0; }
+.design-signature .operation-status:empty { display: none; }
+.design-signature .operation-form .operation-dialog-actions { margin-top: 22px; }
+.design-signature .operation-form .layout-button { cursor: pointer; }
+.design-signature .operation-footer-link {
+    display: inline-block;
+    margin-top: 14px;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.design-signature .operation-awards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    align-items: center;
+    gap: 24px;
+}
+.design-signature .operation-awards img { max-width: 100%; width: auto; height: auto; max-height: 65vh; margin: auto; object-fit: contain; }
+.design-signature .booking-offers-link { margin-inline-start: 18px; }
+
+.design-signature .operation-page {
+    max-width: 1080px;
+    min-height: 45vh;
+    margin: 0 auto;
+    padding-block: clamp(36px, 6vw, 85px);
+    font-size: 1.05rem;
+    color: var(--operation-ink);
+}
+.design-signature .operation-page .accordion-item {
+    border: 1px solid var(--operation-line);
+    border-radius: 0;
+}
+.design-signature .operation-page .accordion-button,
+.design-signature .booking-engine .accordion-button {
+    background: #f1f0eb;
+    color: var(--operation-ink);
+    border-radius: 0;
+    box-shadow: none;
+    font: inherit;
+    font-weight: 500;
+    padding: 16px 20px;
+}
+.design-signature .operation-page .accordion-body,
+.design-signature .booking-engine #Reserve > .accordion-body { padding-block: 26px; }
+.design-signature .operation-page .input-group,
+.design-signature .booking-engine .input-group { gap: 10px; align-items: baseline; }
+.design-signature .operation-page .form-group,
+.design-signature .booking-engine .form-group { margin-bottom: 14px; min-width: 0; flex: 1 1 0; }
+.design-signature .operation-page .form-label,
+.design-signature .booking-engine .form-label { margin-bottom: 6px; font-size: .95rem; }
+.design-signature .operation-page .tab-pane,
+.design-signature .booking-engine .tab-pane { padding-block: 16px; }
+.design-signature .operation-page .info-text,
+.design-signature .booking-engine .info-text { font-size: 1.2rem; font-weight: 500; margin: 0 0 12px; }
+.design-signature .operation-page .custom-control,
+.design-signature .booking-engine .custom-control { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.design-signature .operation-page .custom-control input,
+.design-signature .booking-engine .custom-control input { flex-shrink: 0; margin-top: .45em; }
+.design-signature .operation-page .text-danger,
+.design-signature .booking-engine .text-danger { color: var(--operation-danger) !important; }
+.design-signature .operation-page .table,
+.design-signature .modal .table { --bs-table-color: var(--operation-ink); color: var(--operation-ink); }
+.design-signature .modal .table th { font-weight: 500; }
+.design-signature .modal .modal-dialog { margin: 1.75rem auto; }
+.design-signature .modal .modal-content { max-height: calc(100dvh - 3.5rem); overflow: auto; }
+.design-signature .modal .modal-body { overflow: auto; }
+@media (max-width: 600px) {
+    .design-signature .operation-page { width: calc(100% - 32px); }
+    .design-signature .modal .modal-dialog { margin: .75rem; }
+    .design-signature .modal .modal-content { max-height: calc(100dvh - 1.5rem); }
+    .design-signature .modal-footer, .design-signature .operation-dialog-actions { gap: 8px; }
+    .design-signature .operation-dialog-actions > *, .design-signature .modal-footer > button { flex: 1 1 auto; }
+    .design-signature .booking-offers-link { margin-inline-start: 10px; }
+}

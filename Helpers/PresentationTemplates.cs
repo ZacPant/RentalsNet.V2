@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Linq;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Web.Hosting;
 using System.Web.Mvc;
@@ -154,6 +156,42 @@ namespace RentalsNet.Helpers
 
             return (LayoutView(profile) != null ? SharedView(style, true) : null)
                 ?? HomeView(profile, node.Row.HtmlStyle, true);
+        }
+
+        public static List<PresentationLayoutNode> ServiceChoices(
+            PresentationLayoutNode parent)
+        {
+            return parent == null
+                ? new List<PresentationLayoutNode>()
+                : parent.Children.Where(x => String.Equals(x.Row.HtmlStyle,
+                        "ServiceDetail", StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(x => x.Row.DisplayOrder)
+                    .ThenBy(x => x.Row.LayoutId).ToList();
+        }
+
+        // Operational views keep their original form model and share the configured
+        // presentation shell through the current request.
+        public static SitePresentationModel OperationShell()
+        {
+            var profile = Global.SiteProfile;
+            if (profile.LayoutVersion < 2) return null;
+
+            var service = new PresentationService();
+            var root = service.LoadLayout(profile.HouseId, Global.Langu, profile.LayoutVersion);
+            if (root == null) return null;
+
+            profile = ForRoot(profile, root);
+            if (LayoutView(profile) == null) return null;
+            var home = service.LoadSiteIdentity(profile.HouseId, profile.LayoutVersion);
+            if (home == null) return null;
+
+            return new SitePresentationModel
+            {
+                Profile = profile,
+                Home = home,
+                Root = root,
+                Language = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName
+            };
         }
 
         public static string StoryBlock(string style, bool group)

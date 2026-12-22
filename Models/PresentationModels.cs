@@ -23,6 +23,7 @@ namespace RentalsNet.Models
         public List<PresentationPublicLink> SocialLinks { get; set; }
             = new List<PresentationPublicLink>();
 
+        public List<int> AwardIds { get; set; } = new List<int>();
         public int? Capacity { get; set; }
         public PresentationPhoto Hero { get; set; }
         public List<PresentationSection> Intro { get; set; } = new List<PresentationSection>();

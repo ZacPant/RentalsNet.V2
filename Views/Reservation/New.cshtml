@@ -4,6 +4,7 @@
 @{
     var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
     var ms = ViewData.ModelState.Values;
+    var operation = System.Web.HttpContext.Current.Items["PresentationOperationShell"] != null;
 }
 @section head {
 }
@@ -44,7 +45,9 @@
 </div>
 
 @section scripts {
-    @Scripts.Render("~/bundles/jqueryval")
+    @if (!operation)
+    {
+        @Scripts.Render("~/bundles/jqueryval")
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
     <script>
@@ -221,4 +224,5 @@
         });
     </script>
 
+    }
 }

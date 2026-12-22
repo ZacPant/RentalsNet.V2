@@ -59,7 +59,10 @@
 </div>
 
 @section scripts {
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    @if (System.Web.HttpContext.Current.Items["PresentationOperationShell"] == null)
+    {
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    }
     <script>
         $(function () {
             if (typeof $.validator !== 'undefined' && $.validator.methods) {

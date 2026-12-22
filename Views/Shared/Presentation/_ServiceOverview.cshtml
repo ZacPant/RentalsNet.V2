@@ -35,15 +35,23 @@
 
 </div>
 
-<div class="layout-exp-service-request">
-
-    <a class="presentation-link"
-       href="@Url.Action("Main", "Home", new { pagename = node.Row.SourceName })">
-
-        @(greek
-            ? "Πληροφορίες και αίτημα υπηρεσιών"
-            : "Service information and requests")
-
-    </a>
-
-</div>
+@if (RentalsNet.Helpers.PresentationTemplates.ServiceChoices(node).Count > 0)
+{
+    <div class="layout-exp-service-request">
+        <button type="button" class="layout-button"
+                data-operation-open="@("service-request-" + node.Row.LayoutId)">
+            @Resources.ServiceRequestBtn
+        </button>
+    </div>
+    @Html.Partial("~/Views/Shared/Presentation/_ServiceRequestDialog.cshtml", Model)
+}
+else
+{
+    var link = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node);
+    if (!String.IsNullOrWhiteSpace(link))
+    {
+        <div class="layout-exp-service-request">
+            <a class="presentation-link" href="@link">@Resources.ServiceRequestBtn</a>
+        </div>
+    }
+}

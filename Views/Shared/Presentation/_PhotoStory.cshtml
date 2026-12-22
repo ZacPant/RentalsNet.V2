@@ -32,6 +32,12 @@
         String.Equals(x.Url, node.CoverUrl,
             StringComparison.OrdinalIgnoreCase))
         ?? photos.FirstOrDefault();
+
+    var thumbnails = serviceStory && first != null
+        ? photos.Where(x => !String.Equals(x.Url, first.Url,
+            StringComparison.OrdinalIgnoreCase)).ToList()
+        : photos;
+    var galleryKey = "story-service-" + node.Row.LayoutId;
 }
 
 <div class="layout-photo-story @(first == null ? "layout-photo-story-text-only" : "")"
@@ -39,7 +45,7 @@
 
     @if (first != null)
     {
-        <div class="layout-photo-story-media">
+        <div class="layout-photo-story-media" data-house-gallery="@(serviceStory ? "true" : null)">
 
             <figure class="layout-photo-story-frame">
 
@@ -47,7 +53,7 @@
                 {
                     <a class="layout-photo-story-image"
                        href="@Url.Content(first.Url)"
-                       data-presentation-lightbox="story-images"
+                       data-presentation-lightbox="@galleryKey"
                        data-caption="@first.Caption"
                        target="_blank" rel="noopener">
                         <img src="@Url.Content(first.Url)"
@@ -75,26 +81,26 @@
 
             </figure>
 
-            @if (photos.Count > 1)
+            @if (serviceStory ? thumbnails.Count > 0 : thumbnails.Count > 1)
             {
                 <div class="layout-photo-story-thumbnails"
                      aria-label="@(greek ? "Φωτογραφίες" : "Photographs")">
 
-                    @for (int i = 0; i < photos.Count; i++)
+                    @for (int i = 0; i < thumbnails.Count; i++)
                     {
-                        var photo = photos[i];
+                        var photo = thumbnails[i];
 
                         var alt = String.IsNullOrWhiteSpace(photo.Alt)
                             ? node.Heading : photo.Alt;
 
                         var label = (greek
-                            ? "Φωτογραφία " : "Photograph ") + (i + 1);
+                            ? "Φωτογραφία " : "Photograph ") + (i + (serviceStory ? 2 : 1));
 
                         if (serviceStory)
                         {
                             <a class="layout-photo-story-thumbnail"
                                href="@Url.Content(photo.Url)"
-                               data-presentation-lightbox="@("story-service-" + node.Row.LayoutId)"
+                               data-presentation-lightbox="@galleryKey"
                                data-alt="@alt"
                                data-caption="@photo.Caption"
                                aria-label="@label"

@@ -10,10 +10,11 @@
     var items = chapters.SelectMany(x => new[] { x }.Concat(x.Children))
         .GroupBy(x => x.Id).Select(x => x.First()).ToList();
     var services = chapters.FirstOrDefault(x => x.Children.Any(c => c.HtmlStyle == "SERVICE"));
-    var requestUrl = services == null
+    var serviceNode = services == null ? null : Model.Root.Children
+        .FirstOrDefault(x => x.Row.DivisionId == services.Id);
+    var requestUrl = serviceNode == null
         ? null
-        : Url.Action("Main", "Home",
-            new { pagename = services.Name });
+        : RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, serviceNode);
 }
 
 <dialog id="presentation-dialog" class="presentation-dialog @(lightboxOnly ? "story-photo-dialog" : "")" aria-labelledby="presentation-dialog-title">
