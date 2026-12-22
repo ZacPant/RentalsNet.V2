@@ -1666,7 +1666,7 @@ h2{
 }
 
 .layout-hero-image {
-    object-position: 50% 90%;
+    object-position: 50% 72%;
 }
 
 /* Staggered editorial gallery */
@@ -1724,7 +1724,7 @@ h2{
     }
 
     .layout-hero-image {
-        object-position: 62% 90%;
+        object-position: 62% 72%;
     }
 
     .layout-editorial-spaces {
