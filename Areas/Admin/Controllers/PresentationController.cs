@@ -416,6 +416,13 @@ namespace RentalsNet.Areas.Admin.Controllers
             return Back(model.SectionId, model.Usage);
         }
 
+        // A caption belongs to one photo assignment, not to the section as a whole.
+        private IQueryable<RentalPresentationTexts> PhotoCaptions(int sectionId, string usage, int languageId, int photoRecordId)
+        {
+            return Texts().Where(x => x.TextKind == "Photo" && x.LayoutId == sectionId &&
+                x.Usage == usage && x.LanguageId == languageId && x.PhotoRecordId == photoRecordId);
+        }
+
         private void TextChoices(PresentationTextEdit model)
         {
             CommonChoices(model.SectionId, model.Usage, model.LanguageId);
@@ -428,14 +435,26 @@ namespace RentalsNet.Areas.Admin.Controllers
                 .OrderBy(x => x.LayoutId).ThenBy(x => x.Usage).ThenBy(x => x.DisplayOrder).ToList()
                 .Select(x => new { x.Id, Label = x.LayoutId + " / " + x.Usage + " / " + x.Name }),
                 "Id", "Label", model.PhotoRecordId);
+
+            if (model.CaptionMode && model.PhotoRecordId.HasValue)
+            {
+                ViewBag.CaptionSectionName = Sections().Where(x => x.Id == model.SectionId)
+                    .Select(x => x.Name).FirstOrDefault();
+                ViewBag.CaptionPhotoName = Photos().Where(x => x.Id == model.PhotoRecordId.Value)
+                    .Select(x => x.Name).FirstOrDefault();
+                ViewBag.CaptionRecords = PhotoCaptions(model.SectionId, model.Usage, model.LanguageId,
+                    model.PhotoRecordId.Value).AsNoTracking().OrderBy(x => x.DisplayOrder)
+                    .ThenBy(x => x.FieldType).ThenBy(x => x.Id).ToList();
+            }
         }
 
         [HttpGet]
         public ActionResult EditText(int? id, int? sectionId, string usage = "Detail", int languageId = 2,
-            int? photoRecordId = null)
+            int? photoRecordId = null, bool newCaption = false)
         {
             PresentationTextEdit model;
-            if (id.HasValue)
+            // Photo context takes precedence over any ambient route id from the section list.
+            if (id.HasValue && !photoRecordId.HasValue)
             {
                 var row = Texts().SingleOrDefault(x => x.Id == id.Value);
                 if (row == null || !row.LayoutId.HasValue) return HttpNotFound();
@@ -445,7 +464,8 @@ namespace RentalsNet.Areas.Admin.Controllers
                     TextKind = row.TextKind, LanguageId = row.LanguageId, FieldType = row.FieldType,
                     Value = row.Value, DisplayOrder = row.DisplayOrder, Active = row.Active,
                     ItemId = row.ItemId, ItemName = row.ItemName, ItemClass = row.ItemClass,
-                    IconPath = row.IconPath, PhotoRecordId = row.PhotoRecordId
+                    IconPath = row.IconPath, PhotoRecordId = row.PhotoRecordId,
+                    CaptionMode = row.TextKind == "Photo" && row.PhotoRecordId.HasValue
                 };
             }
             else
@@ -454,9 +474,19 @@ namespace RentalsNet.Areas.Admin.Controllers
                     !ValidUsage(usage) || !db.RentalLanguage.Any(x => x.Id == languageId)) return HttpNotFound();
                 if (photoRecordId.HasValue && !Photos().Any(x => x.Id == photoRecordId.Value &&
                     x.LayoutId == sectionId && x.Usage == usage)) return HttpNotFound();
+                if (photoRecordId.HasValue && !newCaption)
+                {
+                    var existing = PhotoCaptions(sectionId.Value, usage, languageId, photoRecordId.Value)
+                        .OrderByDescending(x => x.Active)
+                        .ThenByDescending(x => x.FieldType == "Text" && x.DisplayOrder == 1)
+                        .ThenBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
+                    if (existing != null)
+                        return RedirectToAction("EditText", new { id = existing.Id });
+                }
                 model = new PresentationTextEdit
                 {
                     SectionId = sectionId.Value, Usage = usage, LanguageId = languageId,
+                    CaptionMode = photoRecordId.HasValue,
                     Active = true, TextKind = photoRecordId.HasValue ? "Photo" : "Section",
                     FieldType = "Text", DisplayOrder = 1, PhotoRecordId = photoRecordId
                 };
@@ -470,6 +500,19 @@ namespace RentalsNet.Areas.Admin.Controllers
         {
             var row = model.Id == 0 ? null : Texts().SingleOrDefault(x => x.Id == model.Id);
             if (model.Id != 0 && row == null) return HttpNotFound();
+
+            if (model.CaptionMode)
+            {
+                if (!model.PhotoRecordId.HasValue || (row != null &&
+                    (row.TextKind != "Photo" || row.PhotoRecordId != model.PhotoRecordId ||
+                     row.LayoutId != model.SectionId || row.Usage != model.Usage)))
+                    return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+
+                // Do not allow the section-text duplicate check to be applied to a photo caption.
+                model.TextKind = "Photo";
+                ModelState.Remove("TextKind");
+            }
+
             if (!Sections().Any(x => x.Id == model.SectionId) ||
                 !ValidUsage(model.Usage) || !db.RentalLanguage.Any(x => x.Id == model.LanguageId))
                 ModelState.AddModelError("", "Μη έγκυρη ενότητα, χρήση ή γλώσσα.");
@@ -487,6 +530,12 @@ namespace RentalsNet.Areas.Admin.Controllers
                     x.LayoutId == model.SectionId && x.Usage == model.Usage && x.LanguageId == model.LanguageId &&
                     x.FieldType == model.FieldType && x.DisplayOrder == model.DisplayOrder))
                 ModelState.AddModelError("", "Υπάρχει ήδη ενεργό κείμενο με το ίδιο πεδίο, γλώσσα και σειρά.");
+
+            if (model.Active && model.TextKind == "Photo" && model.PhotoRecordId.HasValue &&
+                PhotoCaptions(model.SectionId, model.Usage, model.LanguageId, model.PhotoRecordId.Value)
+                    .Any(x => x.Id != model.Id && x.Active && x.FieldType == model.FieldType &&
+                        x.DisplayOrder == model.DisplayOrder))
+                ModelState.AddModelError("", "Υπάρχει ήδη ενεργή λεζάντα για αυτή τη φωτογραφία, με το ίδιο πεδίο, γλώσσα και σειρά. Επιλέξτε την από τις υπάρχουσες λεζάντες.");
 
             if (!ModelState.IsValid)
             {

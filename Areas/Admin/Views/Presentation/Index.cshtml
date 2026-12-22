@@ -116,7 +116,7 @@
                                         </td>
                                         <td>
                                             @Html.ActionLink("Επεξ.", "EditPhoto", new { id = photo.Id }, new { @class = "btn btn-sm btn-outline-secondary" })
-                                            @Html.ActionLink("Λεζάντα +", "EditText", new { sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId, photoRecordId = photo.Id }, new { @class = "btn btn-sm btn-link" })
+                                            @Html.ActionLink("Λεζάντα +", "EditText", new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId, photoRecordId = photo.Id }, new { @class = "btn btn-sm btn-link" })
                                         </td>
                                     </tr>
                                 }

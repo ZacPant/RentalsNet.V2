@@ -72,6 +72,7 @@ namespace RentalsNet.Areas.Admin.Data
     public sealed class PresentationTextEdit
     {
         public int Id { get; set; }
+        public bool CaptionMode { get; set; }
         public int SectionId { get; set; }
         [Required, StringLength(10)]
         public string Usage { get; set; }

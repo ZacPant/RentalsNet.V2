@@ -3,22 +3,63 @@
 @using System.Web.Mvc
 @model RentalsNet.Areas.Admin.Data.PresentationTextEdit
 @{
-    ViewBag.Title = Model.Id == 0 ? "Προσθήκη κειμένου" : "Επεξεργασία κειμένου";
+    ViewBag.Title = Model.CaptionMode
+        ? (Model.Id == 0 ? "Προσθήκη λεζάντας" : "Επεξεργασία λεζάντας")
+        : (Model.Id == 0 ? "Προσθήκη κειμένου" : "Επεξεργασία κειμένου");
+    var captions = ViewBag.CaptionRecords as List<RentalsNet.Models.RentalPresentationTexts>;
 }
 <h4>@ViewBag.Title</h4>
+@if (Model.CaptionMode && captions != null)
+{
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        @if (captions.Count > 0)
+        {
+            <span class="text-muted">Υπάρχουσες λεζάντες:</span>
+            foreach (var caption in captions)
+            {
+                var label = caption.FieldType + " / " + caption.DisplayOrder + (caption.Active ? "" : " (ανενεργή)");
+                @Html.ActionLink(label, "EditText", new { id = caption.Id },
+                    new { @class = caption.Id == Model.Id ? "btn btn-sm btn-secondary" : "btn btn-sm btn-outline-secondary" })
+            }
+        }
+        @if (Model.Id > 0)
+        {
+            @Html.ActionLink("Νέα λεζάντα", "EditText", new { id = "", sectionId = Model.SectionId, usage = Model.Usage,
+                languageId = Model.LanguageId, photoRecordId = Model.PhotoRecordId, newCaption = true },
+                new { @class = "btn btn-sm btn-outline-primary" })
+        }
+    </div>
+}
 @using (Html.BeginForm())
 {
     @Html.AntiForgeryToken()
     @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.CaptionMode)
     @Html.ValidationSummary(false, "", new { @class = "text-danger" })
     <div class="row g-3 mb-3">
         <div class="col-md-4">
             @Html.LabelFor(m => m.SectionId, "Ενότητα", new { @class = "form-label" })
-            @Html.DropDownListFor(m => m.SectionId, (SelectList)ViewBag.SectionId, new { @class = "form-select" })
+            @if (Model.CaptionMode)
+            {
+                @Html.HiddenFor(m => m.SectionId)
+                <div class="form-control-plaintext">@ViewBag.CaptionSectionName</div>
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.SectionId, (SelectList)ViewBag.SectionId, new { @class = "form-select" })
+            }
         </div>
         <div class="col-md-4">
             @Html.LabelFor(m => m.Usage, "Χρήση", new { @class = "form-label" })
-            @Html.DropDownListFor(m => m.Usage, (SelectList)ViewBag.Usage, new { @class = "form-select" })
+            @if (Model.CaptionMode)
+            {
+                @Html.HiddenFor(m => m.Usage)
+                <div class="form-control-plaintext">@Model.Usage</div>
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.Usage, (SelectList)ViewBag.Usage, new { @class = "form-select" })
+            }
         </div>
         <div class="col-md-4">
             @Html.LabelFor(m => m.LanguageId, "Γλώσσα", new { @class = "form-label" })
@@ -26,7 +67,15 @@
         </div>
         <div class="col-md-4">
             @Html.LabelFor(m => m.TextKind, "Τύπος κειμένου", new { @class = "form-label" })
-            @Html.DropDownListFor(m => m.TextKind, (SelectList)ViewBag.TextKind, new { @class = "form-select" })
+            @if (Model.CaptionMode)
+            {
+                @Html.HiddenFor(m => m.TextKind)
+                <div class="form-control-plaintext">Photo — Λεζάντα</div>
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.TextKind, (SelectList)ViewBag.TextKind, new { @class = "form-select" })
+            }
         </div>
         <div class="col-md-4">
             @Html.LabelFor(m => m.FieldType, "Πεδίο", new { @class = "form-label" })
@@ -45,7 +94,15 @@
     </div>
     <div class="mb-3" id="photo-fields">
         @Html.LabelFor(m => m.PhotoRecordId, "Φωτογραφία για τίτλο / λεζάντα", new { @class = "form-label" })
-        @Html.DropDownListFor(m => m.PhotoRecordId, (SelectList)ViewBag.PhotoRecordId, "Επιλέξτε", new { @class = "form-select" })
+        @if (Model.CaptionMode)
+        {
+            @Html.HiddenFor(m => m.PhotoRecordId)
+            <div class="form-control-plaintext">@ViewBag.CaptionPhotoName</div>
+        }
+        else
+        {
+            @Html.DropDownListFor(m => m.PhotoRecordId, (SelectList)ViewBag.PhotoRecordId, "Επιλέξτε", new { @class = "form-select" })
+        }
     </div>
     <div class="row g-3 mb-3" id="item-fields">
         <div class="col-md-3">
