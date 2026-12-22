@@ -101,6 +101,24 @@ namespace RentalsNet.Helpers
                 ?? HomeView(profile, template, false);
         }
 
+        // Both themes use the same hierarchy for their navigation.
+        public static List<PresentationLayoutNode> NavigationItems(PresentationLayoutNode root)
+        {
+            var items = new List<PresentationLayoutNode>();
+            Action<PresentationLayoutNode> collect = null;
+            collect = branch =>
+            {
+                foreach (var item in branch.Children.OrderBy(x => x.Row.DisplayOrder)
+                    .ThenBy(x => x.Row.LayoutId))
+                {
+                    items.Add(item);
+                    collect(item);
+                }
+            };
+            if (root != null) collect(root);
+            return items;
+        }
+
         // URL selection is also shared. A page's configured template takes
         // precedence over the original division's legacy action.
         public static string NodeUrl(UrlHelper url, SitePresentationModel page,

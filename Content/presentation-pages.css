@@ -73,21 +73,21 @@
 .booking-engine { max-width: 100%; }
 .booking-engine .accordion-button {
     font-size: 1.1rem;
-    color: #333d33;
-    background: #f5f3ee;
+    color: var(--presentation-ink-strong, #333d33);
+    background: var(--presentation-subtle, #f5f3ee);
 }
 .booking-engine .accordion-button:not(.collapsed) {
-    background: #ebe8e0;
-    color: #333d33;
+    background: var(--presentation-subtle-active, #ebe8e0);
+    color: var(--presentation-ink-strong, #333d33);
 }
 .booking-engine .accordion-item {
-    border-color: #d8d8cf;
+    border-color: var(--presentation-line, #d8d8cf);
 }
 .booking-engine .accordion-header { margin: 0; }
 .booking-engine .fc .fc-button-primary,
 .booking-engine .btn-primary {
-    background-color: #34463a;
-    border-color: #34463a;
+    background-color: var(--presentation-accent, #34463a);
+    border-color: var(--presentation-accent, #34463a);
     color: white;
 }
 .booking-engine .form-group {
@@ -105,7 +105,7 @@
 /* Booking and enquiries share the property's visual language. */
 .booking-page {
     --booking-line: rgba(65,75,61,.24);
-    --booking-field: #f5f4f0;
+    --booking-field: var(--presentation-field, #f5f4f0);
 }
 .booking-page [hidden] { display: none !important; }
 .booking-hero {
@@ -116,7 +116,7 @@
     place-items: center;
     overflow: hidden;
     color: #fff;
-    background: #526257;
+    background: var(--presentation-hero-fallback, #526257);
     text-align: center;
 }
 .booking-hero img {
@@ -189,7 +189,7 @@
 }
 #booking-date-search input { background: transparent; }
 .booking-page input:focus, .booking-page textarea:focus {
-    outline: 1px solid var(--layout-green, #34463a);
+    outline: 1px solid var(--layout-green, var(--presentation-accent, #34463a));
     outline-offset: 2px;
 }
 .booking-page .layout-button {

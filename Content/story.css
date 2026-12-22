@@ -1,8 +1,8 @@
 ﻿.story-header,.story-page{
-    --story-ink:#414b3d;
-    --story-green:#34463a;
-    --story-accent:#586b57;
-    --story-paper:#fdfdfb;
+    --story-ink:var(--presentation-ink, #414b3d);
+    --story-green:var(--presentation-accent, #34463a);
+    --story-accent:var(--presentation-accent-muted, #586b57);
+    --story-paper:var(--presentation-paper, #fdfdfb);
     color:var(--story-ink);
     background:var(--story-paper);
 }
@@ -82,7 +82,7 @@
     align-items:flex-end;
     margin:0;
     color:white;
-    background:#526257;
+    background:var(--presentation-hero-fallback, #526257);
 }
 
 .story-hero img{

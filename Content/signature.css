@@ -1,4 +1,33 @@
 ﻿@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&display=swap');
+/* Presentation palette. Another theme can override these variables on its body
+   without duplicating reusable page, story, form or footer styles. */
+:root {
+    --presentation-ink: #414b3d;
+    --presentation-accent: #34463a;
+    --presentation-accent-hover: #55674e;
+    --presentation-accent-muted: #586b57;
+    --presentation-accent-secondary: #49594a;
+    --presentation-ink-strong: #333d33;
+    --presentation-background: #f8f6f0;
+    --presentation-paper: #fdfdfb;
+    --presentation-sand: #eee9e0;
+    --presentation-line: #d8d8cf;
+    --presentation-field: #f5f4f0;
+    --presentation-hero-fallback: #526257;
+    --presentation-control: #f1f0eb;
+    --presentation-readonly: #eeeee7;
+    --presentation-backdrop: #19241d;
+    --presentation-subtle: #f5f3ee;
+    --presentation-subtle-active: #ebe8e0;
+    --presentation-dialog-paper: #faf8f3;
+    --presentation-soft-paper: #f7f6f1;
+    --presentation-footer-entry: #f4f3ed;
+    --presentation-footer-light: #e6e9e1;
+    --presentation-footer-middle: #526455;
+    --presentation-footer-deep: #29392e;
+    --presentation-footer-on-dark: #f7f6f1;
+}
+
 /* SHARED FOUNDATION */
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -91,7 +120,7 @@ h2{
 
 /* SIGNATURE BASE */
 
-.design-signature{background:#f8f6f0;color:#333d33}
+.design-signature{background:var(--presentation-background, #f8f6f0);color:var(--presentation-ink-strong, #333d33)}
 .design-signature .detail-card{border-top:1px solid #bcbfb0;padding:28px 25px 28px 0;margin-right:25px}
 .design-signature .detail-card h3{font-size:1.7rem;color:#364736}
 
@@ -130,11 +159,11 @@ h2{
 /* RHV SIGNATURE PATCH 4 */
 
 .layout-head,.layout-home{
-    --layout-ink:#414b3d;
-    --layout-green:#34463a;
-    --layout-sand:#eee9e0;
-    --layout-line:#d8d8cf;
-    --layout-white:#fdfdfb;
+    --layout-ink:var(--presentation-ink, #414b3d);
+    --layout-green:var(--presentation-accent, #34463a);
+    --layout-sand:var(--presentation-sand, #eee9e0);
+    --layout-line:var(--presentation-line, #d8d8cf);
+    --layout-white:var(--presentation-paper, #fdfdfb);
     font-family:Rajdhani,"Roboto Condensed",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
     color:var(--layout-ink);
     font-weight:400;
@@ -214,18 +243,18 @@ h2{
 }
 
 .layout-button:hover{
-    background:#34463a;
+    background:var(--presentation-accent, #34463a);
     color:#fff;
 }
 
 .layout-button-solid{
-    background:#34463a;
-    border-color:#34463a;
+    background:var(--presentation-accent, #34463a);
+    border-color:var(--presentation-accent, #34463a);
     color:#fff;
 }
 
 .layout-button-solid:hover{
-    background:#55674e;
+    background:var(--presentation-accent-hover, #55674e);
 }
 
 .layout-button-white{
@@ -235,7 +264,7 @@ h2{
 
 .layout-button-white:hover{
     background:white;
-    color:#34463a;
+    color:var(--presentation-accent, #34463a);
 }
 
 .layout-menu{
@@ -275,7 +304,10 @@ h2{
 
 .layout-menu nav a{
     display:block;
-    font-size:1.2rem;
+    font-size:1rem;
+    text-transform:uppercase;
+    letter-spacing:.055em;
+    font-weight:400;
     padding:12px 0;
     border-bottom:1px solid #e8e8e1;
 }
@@ -290,7 +322,7 @@ h2{
     display:flex;
     align-items:flex-end;
     justify-content:center;
-    background:#34463a;
+    background:var(--presentation-accent, #34463a);
     color:#fff;
     overflow:hidden;
 }
@@ -499,7 +531,7 @@ h2{
     min-height:clamp(330px,37vw,620px);
     isolation:isolate;
     overflow:hidden;
-    background:#34463a;
+    background:var(--presentation-accent, #34463a);
     color:#fff;
 }
 
@@ -705,7 +737,7 @@ h2{
 }
 
 .layout-island{
-    background:#f7f6f1;
+    background:var(--presentation-soft-paper, #f7f6f1);
 }
 
 .layout-more{
@@ -980,9 +1012,9 @@ h2{
 .presentation-link{appearance:none;display:inline-block;background:transparent;border:0;border-bottom:1px solid currentColor;padding:.45em 0;margin:.5em .9em .5em 0;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
 .presentation-link:hover{opacity:.7}
 .presentation-links{display:flex;flex-wrap:wrap;gap:.5rem}
-.presentation-dialog{width:min(94vw,960px);max-width:96vw;max-height:90vh;height:auto;padding:0 2.4rem 2.4rem;border:0;background:#faf8f3;color:#242821;font-family:inherit;overflow:auto;overscroll-behavior:contain}
+.presentation-dialog{width:min(94vw,960px);max-width:96vw;max-height:90vh;height:auto;padding:0 2.4rem 2.4rem;border:0;background:var(--presentation-dialog-paper, #faf8f3);color:#242821;font-family:inherit;overflow:auto;overscroll-behavior:contain}
 .presentation-dialog::backdrop{background:rgba(20,24,20,.75)}
-.presentation-dialog-bar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#faf8f3;padding:.6rem 0;border-bottom:1px solid #d5d4cb;z-index:2}
+.presentation-dialog-bar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:var(--presentation-dialog-paper, #faf8f3);padding:.6rem 0;border-bottom:1px solid #d5d4cb;z-index:2}
 .presentation-close{margin-left:auto;background:transparent;border:0;font:inherit;font-size:2rem;line-height:1;cursor:pointer;padding:.5rem;color:inherit}
 .presentation-dialog h2{font-size:clamp(1.7rem,4vw,2.7rem);font-weight:500;line-height:1.15;margin:1.2rem 0}
 .presentation-dialog .reading-text{white-space:pre-line;font-size:1.06rem;line-height:1.7}
@@ -1020,7 +1052,7 @@ h2{
 
 .layout-theme {
     --theme-line: #d7d9d0;
-    --theme-accent: #49594a;
+    --theme-accent: var(--presentation-accent-secondary, #49594a);
     display: grid;
     gap: clamp(18px, 3vw, 36px);
     padding: 18px 0 25px;
@@ -1229,7 +1261,7 @@ h2{
 }
 
 .layout-lightbox-thumbs button[aria-pressed="true"] {
-    border-color: #49594a;
+    border-color: var(--presentation-accent-secondary, #49594a);
 }
 
 .layout-lightbox-thumbs img {
@@ -1349,7 +1381,7 @@ h2{
 .layout-services-editorial {
     --service-gap: clamp(24px, 5vw, 75px);
     --service-line: #d3d9ce;
-    --service-ink: #49594a;
+    --service-ink: var(--presentation-accent-secondary, #49594a);
     --service-thumb-width: 100px;
     padding-block: clamp(65px, 9vw, 120px);
 }
@@ -2411,7 +2443,7 @@ h2{
 /* Shared destination presentation */
 
 .destination-section {
-    background: #f7f6f1;
+    background: var(--presentation-soft-paper, #f7f6f1);
     padding: clamp(45px, 6vw, 95px) 0;
 }
 
@@ -2556,7 +2588,7 @@ h2{
     display:flex;
     align-items:flex-end;
     overflow:hidden;
-    background:#526257;
+    background:var(--presentation-hero-fallback, #526257);
     color:white;
 }
 
@@ -2634,7 +2666,7 @@ h2{
 }
 
 .service-icons-link:hover{
-    background:#34463a;
+    background:var(--presentation-accent, #34463a);
     color:white;
 }
 
@@ -2726,89 +2758,191 @@ h2{
 
 .layout-home .layout-final {
     background: #f7f7f3;
-    color: #414b3d;
+    color: var(--presentation-ink, #414b3d);
 }
 
 .layout-home .layout-final .layout-button {
-    color: #414b3d;
+    color: var(--presentation-ink, #414b3d);
 }
 
 .layout-home .layout-final .layout-button:hover {
-    background: #34463a;
+    background: var(--presentation-accent, #34463a);
     color: white;
 }
 
-.design-signature .house-footer {
+/* Shared footer: a light identity band, deeper navigation and a quiet base. */
+.house-footer.presentation-footer {
     padding: 0;
-    text-align: left;
-    background: #e6e9e1;
-    color: #34463a;
+    text-align: start;
+    color: var(--presentation-ink);
+    background: var(--presentation-footer-light);
+    font-family: var(--signature-font, inherit);
 }
-
-.signature-footer-main {
-    width: min(88%, 1380px);
+.presentation-footer-upper {
+    background: linear-gradient(180deg, var(--presentation-footer-entry), var(--presentation-footer-light));
+}
+.presentation-footer-inner {
+    width: min(86%, 1180px);
     margin-inline: auto;
-    padding: 65px 0;
+}
+.presentation-footer-main {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr;
-    gap: 48px;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: clamp(36px, 8vw, 115px);
     align-items: start;
+    padding-block: clamp(48px, 6vw, 88px);
 }
-
-.signature-footer-identity .footer-logo {
-    max-width: 220px;
+.presentation-footer-identity .footer-logo {
+    display: block;
+    width: auto;
+    max-width: min(100%, 235px);
     max-height: 85px;
-    margin: 0 0 18px;
+    margin: 0 0 20px;
 }
-
-.signature-footer-identity a {
+.presentation-footer .presentation-footer-brand {
+    display: inline-block;
+    font-size: 1.55rem;
+    font-weight: 400;
     border: 0;
 }
-
-.signature-footer-links,
-.signature-footer-social {
+.presentation-footer .presentation-footer-address {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 34ch;
+    overflow-wrap: anywhere;
+}
+.presentation-footer .presentation-footer-heading {
+    font-family: inherit;
+    font-size: .79rem;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin: 0 0 22px;
+    color: inherit;
+}
+.presentation-footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.presentation-footer-explore {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 28px;
+}
+.presentation-footer-utility,
+.presentation-footer-social {
     display: flex;
-    flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 14px 26px;
 }
-
-.signature-footer-links a,
-.signature-footer-social a {
-    font-size: .95rem;
+.presentation-footer-links li {
+    min-width: 0;
+}
+.presentation-footer .presentation-footer-links a,
+.presentation-footer .presentation-footer-link {
+    display: inline-block;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: .93rem;
+    line-height: 1.5;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    color: inherit;
+    text-decoration: none;
+    border: 0;
     border-bottom: 1px solid transparent;
+    background: transparent;
+    padding: 0 0 3px;
+    cursor: pointer;
+    text-align: start;
+    overflow-wrap: anywhere;
 }
-
-.signature-footer-links a:hover,
-.signature-footer-social a:hover {
+.presentation-footer .presentation-footer-links a:hover,
+.presentation-footer .presentation-footer-link:hover {
     border-bottom-color: currentColor;
 }
-
-.signature-footer-social a {
-    text-transform: uppercase;
-    letter-spacing: .06em;
+.presentation-footer-middle {
+    background: var(--presentation-footer-middle);
+    color: var(--presentation-footer-on-dark);
 }
-
-.signature-footer-bottom {
-    padding: 22px 6%;
-    background: #34463a;
-    color: #f5f5ee;
+.presentation-footer-secondary {
+    padding-block: clamp(30px, 4vw, 50px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: 34px clamp(35px, 6vw, 80px);
+    align-items: start;
+}
+.presentation-footer-secondary .presentation-footer-heading {
+    margin-bottom: 15px;
+}
+.presentation-footer-bottom {
+    background: var(--presentation-footer-deep);
+    color: var(--presentation-footer-on-dark);
+}
+.presentation-footer-meta {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 15px;
-    font-size: .85rem;
+    gap: 16px 28px;
+    padding-block: 20px;
+    font-size: .82rem;
 }
-
+.presentation-footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 26px;
+}
+.presentation-footer .presentation-footer-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: .065em;
+    text-transform: uppercase;
+    color: inherit;
+    border: 0;
+    font-size: .8rem;
+}
+.presentation-footer-top .material-icons {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+.presentation-footer a:focus-visible,
+.presentation-footer button:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+}
 @media (max-width: 760px) {
-    .signature-footer-main {
-        grid-template-columns: 1fr;
-        gap: 30px;
-        padding: 42px 0;
+    .presentation-footer-inner {
+        width: 88%;
     }
-
-    .signature-footer-bottom {
-        flex-wrap: wrap;
+    .presentation-footer-main,
+    .presentation-footer-secondary {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+    }
+    .presentation-footer-explore {
+        gap: 12px 18px;
+    }
+    .presentation-footer-utility,
+    .presentation-footer-social {
+        gap: 12px 20px;
+    }
+    .presentation-footer .presentation-footer-links a,
+    .presentation-footer .presentation-footer-link {
+        font-size: .86rem;
+    }
+    .presentation-footer-meta {
+        gap: 12px;
+    }
+}
+@media (max-width: 340px) {
+    .presentation-footer-explore {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

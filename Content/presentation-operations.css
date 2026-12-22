@@ -1,10 +1,10 @@
 /* Shared operational dialogs and forms. Scoped to the presentation theme, not Classic. */
 body.design-signature {
-    --operation-ink: #414b3d;
-    --operation-accent: #34463a;
-    --operation-surface: #fdfdfb;
-    --operation-field: #f5f4f0;
-    --operation-line: #d8d8cf;
+    --operation-ink: var(--presentation-ink, #414b3d);
+    --operation-accent: var(--presentation-accent, #34463a);
+    --operation-surface: var(--presentation-paper, #fdfdfb);
+    --operation-field: var(--presentation-field, #f5f4f0);
+    --operation-line: var(--presentation-line, #d8d8cf);
     --operation-danger: #9c4540;
 }
 
@@ -33,7 +33,7 @@ body.design-signature {
 }
 .design-signature .operation-dialog-wide { width: min(94vw, 900px); }
 .design-signature .operation-dialog::backdrop,
-.design-signature .modal-backdrop { background: #19241d; }
+.design-signature .modal-backdrop { background: var(--presentation-backdrop, #19241d); }
 .design-signature .operation-dialog::backdrop { opacity: .70; }
 .design-signature .modal-backdrop.show { opacity: .70; }
 
@@ -187,7 +187,7 @@ body.design-signature {
     padding: 10px 13px;
 }
 .design-signature .operation-page input[readonly],
-.design-signature .booking-engine input[readonly] { background: #eeeee7; }
+.design-signature .booking-engine input[readonly] { background: var(--presentation-readonly, #eeeee7); }
 .design-signature .operation-status { margin: 16px 0; }
 .design-signature .operation-status:empty { display: none; }
 .design-signature .operation-form .operation-dialog-actions { margin-top: 22px; }
@@ -226,7 +226,7 @@ body.design-signature {
 }
 .design-signature .operation-page .accordion-button,
 .design-signature .booking-engine .accordion-button {
-    background: #f1f0eb;
+    background: var(--presentation-control, #f1f0eb);
     color: var(--operation-ink);
     border-radius: 0;
     box-shadow: none;

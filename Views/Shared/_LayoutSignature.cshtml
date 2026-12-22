@@ -45,23 +45,7 @@
     var greek = page.Language == "el";
     var homeUrl = Url.Action("Index", "Home");
 
-    var menuItems = new System.Collections.Generic.List
-        <RentalsNet.Models.PresentationLayoutNode>();
-
-    Action<RentalsNet.Models.PresentationLayoutNode> collect = null;
-
-    collect = branch =>
-    {
-        foreach (var item in branch.Children
-            .OrderBy(x => x.Row.DisplayOrder)
-            .ThenBy(x => x.Row.LayoutId))
-        {
-            menuItems.Add(item);
-            collect(item);
-        }
-    };
-
-    collect(page.Root);
+    var menuItems = RentalsNet.Helpers.PresentationTemplates.NavigationItems(page.Root);
 
     Func<RentalsNet.Models.PresentationLayoutNode, string> menuUrl =
         item => RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, page, item);
@@ -116,7 +100,7 @@
     @RenderSection("head", required: false)
     <link rel="stylesheet" href="@Url.Content("~/Content/presentation-operations.css")" />
 </head>
-<body class="design-signature">
+<body class="design-signature" id="page-top">
 
     <header class="layout-head">
 
@@ -142,7 +126,7 @@
             }
 
             <details class="layout-menu">
-                <summary aria-label="Menu">
+                <summary aria-label="@(greek ? "Μενού" : "Menu")">
                     <span></span><span></span><span></span>
                 </summary>
 
@@ -173,74 +157,7 @@
         @RenderBody()
     }
 
-    <footer class="house-footer">
-
-        <div class="signature-footer-main">
-
-            <div class="signature-footer-identity">
-                @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
-                {
-                    <a href="@homeUrl">
-                        <img class="footer-logo"
-                             src="@Url.Content(home.LogoUrl)"
-                             alt="@home.Name"
-                             loading="lazy" />
-                    </a>
-                }
-                else
-                {
-                    <h2>@home.Name</h2>
-                }
-
-                <p>@home.Address</p>
-                @if (home.AwardIds.Count > 0)
-                {
-                    <button class="operation-footer-link" type="button" data-operation-open="presentation-awards">
-                        @(greek ? "Διακρίσεις" : "Awards")
-                    </button>
-                }
-            </div>
-
-            <nav class="signature-footer-links">
-                @foreach (var item in menuItems.Where(x => x.Row.FooterMenu))
-                {
-                    var link = menuUrl(item);
-
-                    if (!String.IsNullOrWhiteSpace(link))
-                    {
-                        <a href="@link">@item.Heading</a>
-                    }
-                }
-            </nav>
-
-            <div class="signature-footer-social">
-                @foreach (var social in home.SocialLinks)
-                {
-                    <a href="@social.Url"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        @social.Name
-                    </a>
-                }
-            </div>
-
-        </div>
-
-        <div class="signature-footer-bottom">
-            <span>&copy; @DateTime.Now.Year @home.Name</span>
-
-            @if (!String.IsNullOrWhiteSpace(home.RegistrationNumber))
-            {
-                <span>ΜΗΤΕ: @home.RegistrationNumber</span>
-            }
-        </div>
-
-    </footer>
-
-    @if (home.AwardIds.Count > 0)
-    {
-        @Html.Partial("~/Views/Shared/Presentation/_AwardsDialog.cshtml", page)
-    }
+    @Html.Partial("~/Views/Shared/Presentation/_PresentationFooter.cshtml", page)
 
     <script>
         (function () {

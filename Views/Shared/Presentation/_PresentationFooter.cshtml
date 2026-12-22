@@ -1,0 +1,125 @@
+﻿@using System
+@using System.Linq
+@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model SitePresentationModel
+@{
+    var home = Model.Home;
+    var greek = Model.Language == "el";
+    var links = PresentationTemplates.NavigationItems(Model.Root)
+        .Where(x => x.Row.MainMenu || x.Row.FooterMenu)
+        .Select(x => new { Node = x, Url = PresentationTemplates.NodeUrl(Url, Model, x) })
+        .Where(x => !String.IsNullOrWhiteSpace(x.Url))
+        .ToList();
+
+    var useful = links.Where(x => x.Node.Row.FooterMenu)
+        .GroupBy(x => x.Url, StringComparer.OrdinalIgnoreCase)
+        .Select(x => x.First()).ToList();
+    var explore = links.Where(x => x.Node.Row.MainMenu &&
+        !useful.Any(y => String.Equals(y.Url, x.Url, StringComparison.OrdinalIgnoreCase)))
+        .GroupBy(x => x.Url, StringComparer.OrdinalIgnoreCase)
+        .Select(x => x.First()).ToList();
+    var social = home.SocialLinks.Where(x => !String.IsNullOrWhiteSpace(x.Url)
+        && !String.IsNullOrWhiteSpace(x.Name)).ToList();
+}
+
+<footer class="house-footer presentation-footer">
+
+    <div class="presentation-footer-upper">
+        <div class="presentation-footer-inner presentation-footer-main">
+
+            <div class="presentation-footer-identity">
+                @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
+                {
+                    <a href="@Url.Action("Index", "Home")" class="presentation-footer-brand">
+                        <img class="footer-logo" src="@Url.Content(home.LogoUrl)"
+                             alt="@home.Name" loading="lazy" />
+                    </a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Index", "Home")" class="presentation-footer-brand">@home.Name</a>
+                }
+
+                @if (!String.IsNullOrWhiteSpace(home.Address))
+                {
+                    <p class="presentation-footer-address">@home.Address</p>
+                }
+            </div>
+
+            @if (explore.Count > 0)
+            {
+                <nav aria-label="@(greek ? "Περιηγηθείτε" : "Explore")">
+                    <h2 class="presentation-footer-heading">@(greek ? "Περιηγηθείτε" : "Explore")</h2>
+                    <ul class="presentation-footer-links presentation-footer-explore">
+                        @foreach (var link in explore)
+                        {
+                            <li><a href="@link.Url">@link.Node.Heading</a></li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+
+    @if (useful.Count > 0 || home.AwardIds.Count > 0 || social.Count > 0)
+    {
+        <div class="presentation-footer-middle">
+            <div class="presentation-footer-inner presentation-footer-secondary">
+                @if (useful.Count > 0 || home.AwardIds.Count > 0)
+                {
+                    <nav aria-label="@(greek ? "Πληροφορίες" : "Information")">
+                        <h2 class="presentation-footer-heading">@(greek ? "Πληροφορίες" : "Information")</h2>
+                        <ul class="presentation-footer-links presentation-footer-utility">
+                            @foreach (var link in useful)
+                            {
+                                <li><a href="@link.Url">@link.Node.Heading</a></li>
+                            }
+                            @if (home.AwardIds.Count > 0)
+                            {
+                                <li>
+                                    <button type="button" class="presentation-footer-link" data-operation-open="presentation-awards">
+                                        @(greek ? "Διακρίσεις" : "Awards")
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+                @if (social.Count > 0)
+                {
+                    <nav aria-label="@(greek ? "Κοινωνικά δίκτυα" : "Social media")">
+                        <h2 class="presentation-footer-heading">@(greek ? "Ακολουθήστε μας" : "Follow us")</h2>
+                        <ul class="presentation-footer-links presentation-footer-social">
+                            @foreach (var item in social)
+                            {
+                                <li><a href="@item.Url" target="_blank" rel="noopener noreferrer">@item.Name</a></li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="presentation-footer-bottom">
+        <div class="presentation-footer-inner presentation-footer-meta">
+            <div class="presentation-footer-legal">
+                <span>&copy; @DateTime.Now.Year @home.Name</span>
+                @if (!String.IsNullOrWhiteSpace(home.RegistrationNumber))
+                {
+                    <span>ΜΗΤΕ: @home.RegistrationNumber</span>
+                }
+            </div>
+            <a class="presentation-footer-top" href="#page-top">
+                @(greek ? "Στην κορυφή" : "Back to top")
+                <span class="material-icons" aria-hidden="true">keyboard_arrow_up</span>
+            </a>
+        </div>
+    </div>
+</footer>
+
+@if (home.AwardIds.Count > 0)
+{
+    @Html.Partial("~/Views/Shared/Presentation/_AwardsDialog.cshtml", Model)
+}
