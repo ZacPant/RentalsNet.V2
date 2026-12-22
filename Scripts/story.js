@@ -1,6 +1,25 @@
 ﻿(function(){
     "use strict";
 
+    // The header can resize with the logo, fonts or responsive layout.
+    // Measure it independently of the parallax (service pages have none).
+    var action = document.querySelector("[data-story-sticky-action]");
+    var header = document.querySelector(".layout-head, .story-header");
+    if (action && header) {
+        function updateActionOffset() {
+            action.style.setProperty("--story-header-height",
+                Math.ceil(header.getBoundingClientRect().height) + "px");
+        }
+
+        updateActionOffset();
+        window.addEventListener("resize", updateActionOffset);
+        window.addEventListener("load", updateActionOffset);
+        if (typeof ResizeObserver !== "undefined") {
+            var headerObserver = new ResizeObserver(updateActionOffset);
+            headerObserver.observe(header);
+        }
+    }
+
     var images = document.querySelectorAll(
         "[data-story-parallax] img");
 

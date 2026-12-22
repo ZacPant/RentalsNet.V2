@@ -55,6 +55,10 @@
         group.Nodes.Add(section);
     }
 
+    var serviceChoices = RentalsNet.Helpers.PresentationTemplates.ServiceChoices(node);
+    var showServiceRequest = groups.SelectMany(g => g.Nodes).Any(x =>
+        serviceChoices.Any(service => service.Row.LayoutId == x.Row.LayoutId));
+
     var introField = String.IsNullOrWhiteSpace(
         node.Field("Text")) ? "Description" : "Text";
 }
@@ -109,6 +113,18 @@
 </nav>
         </div>
     </section>
+
+    @if (showServiceRequest)
+    {
+        <div class="story-sticky-action" data-story-sticky-action>
+            <div class="story-sticky-action-inner">
+                <button type="button" class="layout-button layout-button-solid"
+                        data-operation-open="@("service-request-" + node.Row.LayoutId)">
+                    @Resources.ServiceRequestBtn
+                </button>
+            </div>
+        </div>
+    }
 
     @if ((node.UsesOrderedContent || !node.Children.Any(x =>
             x.Row.HtmlStyle == "OverlappingImages")) &&
@@ -211,6 +227,16 @@
     </nav>
 
 </main>
+
+@if (showServiceRequest)
+{
+    @Html.Partial("~/Views/Shared/Presentation/_ServiceRequestDialog.cshtml",
+        new LayoutSectionModel
+        {
+            Page = Model,
+            Node = node
+        })
+}
 
 @Html.Partial("~/Views/Shared/Presentation/_ContentDialogs.cshtml",
     Model, new ViewDataDictionary { { "LightboxOnly", true } })

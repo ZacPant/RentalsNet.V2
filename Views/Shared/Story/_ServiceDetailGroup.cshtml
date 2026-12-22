@@ -1,18 +1,5 @@
-﻿@using System
-@using System.Linq
-@using RentalsNet.Models
+﻿@using RentalsNet.Models
 @model StorySectionGroupModel
-
-@{
-    var node = Model.Page.CurrentPage;
-
-    var lastService = RentalsNet.Helpers.PresentationTemplates.ServiceChoices(node)
-        .LastOrDefault();
-
-    var showRequest = lastService != null &&
-        Model.Nodes.Any(x =>
-            x.Row.LayoutId == lastService.Row.LayoutId);
-}
 
 <div class="story-container service-story-list">
 
@@ -36,18 +23,3 @@
     }
 
 </div>
-
-@if (showRequest)
-{
-    <div class="story-container service-story-request">
-        <button type="button" class="layout-button"
-                data-operation-open="@("service-request-" + node.Row.LayoutId)">
-            @Resources.ServiceRequestBtn
-        </button>
-    </div>
-    @Html.Partial("~/Views/Shared/Presentation/_ServiceRequestDialog.cshtml", new LayoutSectionModel
-    {
-        Page = Model.Page,
-        Node = node
-    })
-}

@@ -658,18 +658,6 @@
     display: block;
 }
 
-.service-story-request {
-    text-align: center;
-    padding-bottom: 65px;
-}
-
-.service-story-request .presentation-link {
-    border: 1px solid currentColor;
-    padding: 12px 22px;
-    font-size: .85rem;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-}
 
 @media(max-width:760px) {
 
@@ -807,3 +795,46 @@
 }
 
 /* END SERVICE EDITORIAL FLOW */
+
+/* Page actions remain available below the sticky site header. */
+.story-sticky-action {
+    position: sticky;
+    top: var(--story-header-height, 107px);
+    z-index: 25;
+    background: var(--story-paper);
+    border-bottom: 1px solid #e8e8e2;
+}
+.story-sticky-action-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: min(86%, 1180px);
+    margin-inline: auto;
+    padding-block: 12px;
+}
+.story-sticky-action .layout-button {
+    cursor: pointer;
+}
+.story-page .story-sticky-action .layout-button-solid {
+    background: var(--story-green);
+    color: #fff;
+    border-color: var(--story-green);
+}
+.story-page .story-sticky-action .layout-button-solid:hover {
+    background: var(--story-accent);
+    border-color: var(--story-accent);
+}
+@media (max-width: 760px) {
+    .story-sticky-action {
+        top: var(--story-header-height, 79px);
+    }
+    .story-sticky-action-inner {
+        width: 88%;
+        padding-block: 8px;
+        justify-content: center;
+    }
+    .story-sticky-action .layout-button {
+        font-size: .85rem;
+        padding: 9px 18px;
+    }
+}
