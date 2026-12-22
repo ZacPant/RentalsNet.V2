@@ -513,6 +513,7 @@
     <Content Include="iCal\events.ics" />
     <Content Include="img\12\Aerial-1.jpg" />
     <Content Include="img\12\Aerial-1.webp" />
+    <Content Include="img\12\Aerial-2.jpg" />
     <Content Include="img\12\Aerial-3.jpg" />
     <Content Include="img\12\Aerial-3.webp" />
     <Content Include="img\12\ARCHIT1.jpg" />
@@ -547,6 +548,12 @@
     <Content Include="img\12\DETAIL2.webp" />
     <Content Include="img\12\DETAIL3.jpg" />
     <Content Include="img\12\DETAIL3.webp" />
+    <Content Include="img\12\ARCHIT3.jpg" />
+    <Content Include="img\12\BREAKFAST1.jpg" />
+    <Content Include="img\12\BREAKFAST2.jpg" />
+    <Content Include="img\12\CORNER1.jpg" />
+    <Content Include="img\12\ARCHIT4.jpg" />
+    <Content Include="img\12\Pool-area-4.jpg" />
     <Content Include="img\12\Pool-Area-7.jpg" />
     <Content Include="img\12\Exterior-1.jpg" />
     <Content Include="img\12\Exterior-1.webp" />
@@ -604,7 +611,6 @@
     <Content Include="img\12\Misc-Night-2.jpg" />
     <Content Include="img\12\Misc-Night-2.webp" />
     <Content Include="img\12\OUTDOOR1.jpg" />
-    <Content Include="img\12\OUTDOOR1.webp" />
     <Content Include="img\12\OUTDOOR2.jpg" />
     <Content Include="img\12\OUTDOOR2.webp" />
     <Content Include="img\12\OUTDOOR3.jpg" />
@@ -643,6 +649,7 @@
     <Content Include="img\12\TABLE2.webp" />
     <Content Include="img\12\Veranda-1.jpg" />
     <Content Include="img\12\Veranda-1.webp" />
+    <Content Include="img\12\Veranda-2.jpg" />
     <Content Include="img\12\WC.jpg" />
     <Content Include="img\12\WC.webp" />
     <Content Include="img\10\IMG_20190505_221930 1.jpg" />
@@ -774,6 +781,7 @@
     <Content Include="img\11\yard30.webp" />
     <Content Include="img\11\yard8.jpg" />
     <Content Include="img\11\yard8.webp" />
+    <Content Include="img\12\Sunset.jpg" />
     <Content Include="img\13\dysalonas.jpg" />
     <Content Include="img\13\dysalonas.webp" />
     <Content Include="img\13\dysalonas2.jpg" />
@@ -1388,6 +1396,19 @@
     <Content Include="Content\bootstrap-grid.rtl.css.map" />
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
+    <Content Include="img\12\Aerial-2.webp" />
+    <Content Include="img\12\Garden-2.webp" />
+    <Content Include="img\12\Pool-area-4.webp" />
+    <Content Include="img\12\Pool-area-5.webp" />
+    <Content Include="img\12\Pool-Area-7.webp" />
+    <Content Include="img\12\Pool.webp" />
+    <Content Include="img\12\Veranda-2.webp" />
+    <Content Include="img\12\ARCHIT3.webp" />
+    <Content Include="img\12\BREAKFAST1.webp" />
+    <Content Include="img\12\BREAKFAST2.webp" />
+    <Content Include="img\12\CORNER1.webp" />
+    <Content Include="img\12\ARCHIT4.webp" />
+    <Content Include="img\12\WP_20151201_17_00_41_Pro.webp" />
     <None Include="packages.config" />
     <None Include="Properties\PublishProfiles\RHVrelease.pubxml" />
     <None Include="Properties\PublishProfiles\TestProfile.pubxml" />
