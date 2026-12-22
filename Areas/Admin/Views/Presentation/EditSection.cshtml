@@ -1,0 +1,62 @@
+@using System.Web.Mvc
+@model RentalsNet.Areas.Admin.Data.PresentationSectionEdit
+@{
+    ViewBag.Title = Model.Id == 0 ? "Νέα θυγατρική ενότητα" : "Επεξεργασία ενότητας";
+}
+<h4>@ViewBag.Title</h4>
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    <div class="row g-3">
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.Name, "Όνομα (slug)", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", maxlength = "100", required = "required" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.ParentId, "Γονική ενότητα", new { @class = "form-label" })
+            @if (Model.IsRoot)
+            {
+                <p class="form-control-plaintext">Αρχική σελίδα</p>
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.ParentId, (SelectList)ViewBag.ParentId, "Επιλέξτε", new { @class = "form-select" })
+            }
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.HtmlStyle, "HtmlStyle", new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.HtmlStyle, (SelectList)ViewBag.HtmlStyle, "—", new { @class = "form-select" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.PageTemplate, "PageTemplate", new { @class = "form-label" })
+            @if (Model.IsRoot)
+            {
+                <p class="form-control-plaintext">Index</p>
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.PageTemplate, (SelectList)ViewBag.PageTemplate, "—", new { @class = "form-select" })
+            }
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.DisplayOrder, "DisplayOrder", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.DisplayOrder, new { @class = "form-control", type = "number", min = "0", max = "32767", required = "required" })
+        </div>
+    </div>
+    <div class="my-3 d-flex flex-wrap gap-3">
+        <label>@Html.CheckBoxFor(m => m.HasCategories, new { @class = "form-check-input" }) HasCategories</label>
+        @if (!Model.IsRoot)
+        {
+            <label>@Html.CheckBoxFor(m => m.ShowOnIndex, new { @class = "form-check-input" }) ShowOnIndex</label>
+            <label>@Html.CheckBoxFor(m => m.Active, new { @class = "form-check-input" }) Active</label>
+        }
+        <label>@Html.CheckBoxFor(m => m.MainMenu, new { @class = "form-check-input" }) MainMenu</label>
+        <label>@Html.CheckBoxFor(m => m.FooterMenu, new { @class = "form-check-input" }) FooterMenu</label>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+        @Html.ActionLink("Επιστροφή", "Index", new { id = Model.Id == 0 ? Model.ParentId : Model.Id }, new { @class = "btn btn-outline-secondary" })
+    </div>
+}

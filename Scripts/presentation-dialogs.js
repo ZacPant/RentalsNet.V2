@@ -100,6 +100,7 @@
         var theme = document.getElementById('presentation-content-' + state.key);
         if (!theme && (!template || !template.content)) return false;
         current = state;
+        dialog.classList.toggle('is-photo-lightbox', state.key === 'lightbox');
 
         if (theme) {
             var heading = document.createElement('h2');
@@ -188,6 +189,7 @@
     dialog.addEventListener('close', function () {
         document.documentElement.classList.remove('presentation-modal-open');
         body.replaceChildren();
+        dialog.classList.remove('is-photo-lightbox');
         history = [];
         movePhoto = null;
         if (opener && opener.isConnected) opener.focus();

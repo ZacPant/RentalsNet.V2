@@ -249,6 +249,9 @@
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
     <Compile Include="Areas\Admin\Controllers\AdminController.cs" />
+    <Compile Include="Areas\Admin\Controllers\PresentationController.cs" />
+    <Compile Include="Areas\Admin\Data\PresentationAdminModels.cs" />
+    <Compile Include="Areas\Admin\Data\PresentationPhotoFiles.cs" />
     <Compile Include="Areas\Admin\Controllers\RentalAwardsController.cs" />
     <Compile Include="Areas\Admin\Controllers\RentalBookTempController.cs" />
     <Compile Include="Areas\Admin\Controllers\RentalDivisionsController.cs" />
@@ -333,7 +336,7 @@
     <Compile Include="Models\RentalCountry.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\RentalDivisionLayouts_New.cs">
+    <Compile Include="Models\RentalPresentationSections.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\RentalDivisions.cs">
@@ -378,7 +381,7 @@
     <Compile Include="Models\RentalPhotos.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\RentalPhotosV2.cs">
+    <Compile Include="Models\RentalPresentationPhotos.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\RentalPictureBinary.cs">
@@ -426,7 +429,7 @@
     <Compile Include="Models\RentalTemporary.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\RentalTextsV2.cs">
+    <Compile Include="Models\RentalPresentationTexts.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\RentalThirdPartyData.cs">
@@ -1280,6 +1283,14 @@
     <Content Include="img\Yalitzi\HouseInfo_en.pdf" />
     <Content Include="img\Yalitzi\HouseInfo_gr.pdf" />
     <Content Include="Areas\Admin\Views\Admin\EmailNotification.cshtml" />
+    <Content Include="Areas\Admin\Views\Presentation\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Presentation\EditSection.cshtml" />
+    <Content Include="Areas\Admin\Views\Presentation\EditPhoto.cshtml" />
+    <Content Include="Areas\Admin\Views\Presentation\EditText.cshtml" />
+    <Content Include="img\presentation\**\*.jpg" />
+    <Content Include="img\presentation\**\*.jpeg" />
+    <Content Include="img\presentation\**\*.png" />
+    <Content Include="img\presentation\**\*.webp" />
     <Content Include="Areas\Admin\Views\Admin\IcalUpdate.cshtml" />
     <Content Include="Areas\Admin\Views\Admin\LanguagesTab.cshtml" />
     <Content Include="Areas\Admin\Views\Admin\_SideActions.cshtml" />

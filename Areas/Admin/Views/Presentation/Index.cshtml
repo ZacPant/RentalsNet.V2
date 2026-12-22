@@ -1,0 +1,190 @@
+@using System
+@using System.Linq
+@using RentalsNet.Areas.Admin.Data
+@model PresentationAdminIndex
+@{
+    ViewBag.Title = "Διαχείριση παρουσίασης";
+    var current = Model.Section;
+}
+
+<h3 class="mb-3">Διαχείριση παρουσίασης</h3>
+
+@if (TempData["PresentationMessage"] != null)
+{
+    <div class="alert alert-success" role="status">@TempData["PresentationMessage"]</div>
+}
+
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <h5>Ενότητες</h5>
+        <div class="list-group">
+            @foreach (var entry in Model.Sections)
+            {
+                var selected = current != null && current.Id == entry.Id;
+                <a class="list-group-item list-group-item-action @(selected ? "active" : "")"
+                   href="@Url.Action("Index", new { id = entry.Id, usage = Model.Usage, languageId = Model.LanguageId })"
+                   style="padding-left:@(12 + Math.Min(entry.Depth, 6) * 13)px">
+                    @entry.Name
+                    <small class="ms-1">(@entry.DisplayOrder)</small>
+                    @if (!entry.Active)
+                    {
+                        <small class="d-block">Ανενεργή</small>
+                    }
+                </a>
+            }
+        </div>
+    </aside>
+    <div class="col-lg-9">
+        @if (current == null)
+        {
+            <p class="alert alert-info">Δεν υπάρχουν ακόμη ενότητες παρουσίασης για αυτό το σπίτι.</p>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="mb-1">@current.Name</h4>
+                    <div class="text-muted">@current.HtmlStyle / @current.PageTemplate</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    @Html.ActionLink("Επεξεργασία ενότητας", "EditSection", new { id = current.Id }, new { @class = "btn btn-outline-primary btn-sm" })
+                    @Html.ActionLink("Νέα θυγατρική", "EditSection", new { parentId = current.Id }, new { @class = "btn btn-outline-secondary btn-sm" })
+                </div>
+            </div>
+
+            <form method="get" action="@Url.Action("Index")" class="row g-2 align-items-end mb-4">
+                <input type="hidden" name="id" value="@current.Id" />
+                <div class="col-auto">
+                    <label class="form-label" for="usage">Περιεχόμενο</label>
+                    @Html.DropDownList("usage", new SelectList(new[] { "Main", "Detail" }, Model.Usage), new { @class = "form-select", id = "usage" })
+                </div>
+                <div class="col-auto">
+                    <label class="form-label" for="languageId">Γλώσσα κειμένων</label>
+                    @Html.DropDownList("languageId", new SelectList(Model.Languages, "Id", "Name", Model.LanguageId), new { @class = "form-select", id = "languageId" })
+                </div>
+                <div class="col-auto"><button type="submit" class="btn btn-primary">Εμφάνιση</button></div>
+            </form>
+
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">Φωτογραφίες (@Model.Photos.Count)</h5>
+                @Html.ActionLink("Προσθήκη φωτογραφίας", "EditPhoto", new { sectionId = current.Id, usage = Model.Usage }, new { @class = "btn btn-outline-primary btn-sm" })
+            </div>
+
+            @if (Model.Photos.Where(x => x.Active).GroupBy(x => x.DisplayOrder).Any(g => g.Count() > 1))
+            {
+                <p class="alert alert-warning py-2 small">Υπάρχουν ενεργές φωτογραφίες με ίδιο DisplayOrder. Δώστε ξεχωριστή σειρά για σαφή θέση στη σελίδα.</p>
+            }
+
+            @if (Model.Photos.Count == 0)
+            {
+                <p class="text-muted">Δεν υπάρχουν εικόνες σε αυτή τη χρήση.</p>
+            }
+            else
+            {
+                using (Html.BeginForm("SavePhotoOrder", "Presentation", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="sectionId" value="@current.Id" />
+                    <input type="hidden" name="usage" value="@Model.Usage" />
+                    <input type="hidden" name="languageId" value="@Model.LanguageId" />
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead><tr><th>Προεπισκόπηση</th><th>Όνομα / path</th><th>Σειρά</th><th>Ενεργή</th><th></th></tr></thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.Photos.Count; i++)
+                                {
+                                    var photo = Model.Photos[i];
+                                    <tr>
+                                        <td style="width:112px">
+                                            <input type="hidden" name="rows[@i].Id" value="@photo.Id" />
+                                            @if (!String.IsNullOrWhiteSpace(photo.PhotoPath))
+                                            {
+                                                <img src="@Url.Content(photo.PhotoPath)" alt="@photo.Name" loading="lazy"
+                                                     style="width:100px;height:68px;object-fit:contain;background:#f4f4f4" />
+                                            }
+                                        </td>
+                                        <td style="max-width:260px;overflow-wrap:anywhere">
+                                            <strong>@photo.Name</strong><br />
+                                            <small class="text-muted">@photo.PhotoPath</small>
+                                        </td>
+                                        <td style="width:95px">
+                                            <input class="form-control form-control-sm" type="number" min="0" max="1000000"
+                                                   name="rows[@i].DisplayOrder" value="@photo.DisplayOrder" required aria-label="Σειρά @photo.Name" />
+                                        </td>
+                                        <td>
+                                            @Html.CheckBox("rows[" + i + "].Active", photo.Active, new { @class = "form-check-input", aria_label = "Ενεργή " + photo.Name })
+                                        </td>
+                                        <td>
+                                            @Html.ActionLink("Επεξ.", "EditPhoto", new { id = photo.Id }, new { @class = "btn btn-sm btn-outline-secondary" })
+                                            @Html.ActionLink("Λεζάντα +", "EditText", new { sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId, photoRecordId = photo.Id }, new { @class = "btn btn-sm btn-link" })
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn-primary btn-sm" type="submit">Αποθήκευση σειράς φωτογραφιών</button>
+                }
+            }
+
+            <hr class="my-4" />
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">Κείμενα (@Model.Texts.Count)</h5>
+                @Html.ActionLink("Προσθήκη κειμένου", "EditText", new { sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-primary btn-sm" })
+            </div>
+
+            @if (Model.Texts.Count == 0)
+            {
+                <p class="text-muted">Δεν υπάρχουν κείμενα για αυτή τη γλώσσα και χρήση.</p>
+            }
+            else
+            {
+                using (Html.BeginForm("SaveTextOrder", "Presentation", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="sectionId" value="@current.Id" />
+                    <input type="hidden" name="usage" value="@Model.Usage" />
+                    <input type="hidden" name="languageId" value="@Model.LanguageId" />
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead><tr><th>Τύπος / πεδίο</th><th>Κείμενο</th><th>Σειρά</th><th>Ενεργό</th><th></th></tr></thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.Texts.Count; i++)
+                                {
+                                    var text = Model.Texts[i];
+                                    var preview = System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(text.Value ?? "", "<[^>]*>", " "));
+                                    if (preview.Length > 180) { preview = preview.Substring(0, 180) + "…"; }
+                                    <tr>
+                                        <td>
+                                            <input type="hidden" name="rows[@i].Id" value="@text.Id" />
+                                            @text.TextKind / <strong>@text.FieldType</strong>
+                                            @if (text.PhotoRecordId.HasValue)
+                                            {
+                                                var photo = Model.Photos.FirstOrDefault(x => x.Id == text.PhotoRecordId.Value);
+                                                <small class="d-block text-muted">@(photo == null ? text.PhotoRecordId.ToString() : photo.Name)</small>
+                                            }
+                                            @if (text.ItemId.HasValue)
+                                            {
+                                                <small class="d-block text-muted">@text.ItemName (#@text.ItemId)</small>
+                                            }
+                                        </td>
+                                        <td style="overflow-wrap:anywhere">@preview</td>
+                                        <td style="width:95px">
+                                            <input class="form-control form-control-sm" type="number" min="0" max="1000000"
+                                                   name="rows[@i].DisplayOrder" value="@text.DisplayOrder" required aria-label="Σειρά @text.FieldType" />
+                                        </td>
+                                        <td>
+                                            @Html.CheckBox("rows[" + i + "].Active", text.Active, new { @class = "form-check-input", aria_label = "Ενεργό " + text.FieldType })
+                                        </td>
+                                        <td>@Html.ActionLink("Επεξ.", "EditText", new { id = text.Id }, new { @class = "btn btn-sm btn-outline-secondary" })</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Αποθήκευση σειράς κειμένων</button>
+                }
+            }
+        }
+    </div>
+</div>

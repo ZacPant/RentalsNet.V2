@@ -12,27 +12,29 @@ namespace RentalsNet.Models
     using System;
     using System.Collections.Generic;
     
-    public partial class RentalPhotosV2
+    public partial class RentalPresentationTexts
     {
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-        public RentalPhotosV2()
-        {
-            this.RentalTextsV2 = new HashSet<RentalTextsV2>();
-        }
-    
         public int Id { get; set; }
-        public int PhotoId { get; set; }
+        public Nullable<int> TextId { get; set; }
         public int HouseId { get; set; }
         public Nullable<int> LayoutId { get; set; }
         public string Usage { get; set; }
-        public string Name { get; set; }
-        public string PhotoPath { get; set; }
-        public bool Portrait { get; set; }
+        public string TextKind { get; set; }
+        public int LanguageId { get; set; }
+        public string FieldType { get; set; }
+        public string Value { get; set; }
         public int DisplayOrder { get; set; }
         public bool Active { get; set; }
+        public Nullable<int> ItemId { get; set; }
+        public string ItemName { get; set; }
+        public string ItemClass { get; set; }
+        public string IconPath { get; set; }
+        public Nullable<int> PhotoRecordId { get; set; }
+        public Nullable<int> SourceFileId { get; set; }
+        public Nullable<int> SourceEntityId { get; set; }
+        public string SourceFileName { get; set; }
     
         public virtual RentalHouses RentalHouses { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<RentalTextsV2> RentalTextsV2 { get; set; }
+        public virtual RentalPresentationPhotos RentalPresentationPhotos { get; set; }
     }
 }

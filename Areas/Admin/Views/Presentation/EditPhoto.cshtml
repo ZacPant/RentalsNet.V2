@@ -1,0 +1,113 @@
+@using System
+@using System.Collections.Generic
+@using System.Web.Mvc
+@model RentalsNet.Areas.Admin.Data.PresentationPhotoEdit
+@{
+    ViewBag.Title = Model.Id == 0 ? "Προσθήκη φωτογραφίας" : "Επεξεργασία φωτογραφίας";
+}
+<h4>@ViewBag.Title</h4>
+@using (Html.BeginForm("EditPhoto", "Presentation", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="mb-3">
+                @Html.LabelFor(m => m.SectionId, "Ενότητα", new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.SectionId, (SelectList)ViewBag.SectionId, new { @class = "form-select" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Usage, "Χρήση", new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.Usage, (SelectList)ViewBag.Usage, new { @class = "form-select" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Name, "Όνομα", new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", maxlength = "100" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.PhotoPath, "Εικόνα από τη βιβλιοθήκη / διαδρομή", new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.PhotoPath, new { @class = "form-control", list = "presentation-paths", maxlength = "300" })
+                <datalist id="presentation-paths">
+                    @foreach (var path in (IEnumerable<string>)ViewBag.Paths)
+                    {
+                        <option value="@path"></option>
+                    }
+                </datalist>
+                <small class="text-muted">Η ίδια φωτογραφία μπορεί να αντιστοιχιστεί σε πολλές ενότητες.</small>
+            </div>
+            <div class="mb-3">
+                <label for="upload" class="form-label">Νέο αρχείο (JPG, PNG, WebP)</label>
+                <input type="file" id="upload" name="upload" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    @Html.LabelFor(m => m.Aspect, "Αναλογία", new { @class = "form-label" })
+                    @Html.DropDownListFor(m => m.Aspect, (SelectList)ViewBag.Aspect, new { @class = "form-select" })
+                </div>
+                <div class="col-6">
+                    @Html.LabelFor(m => m.MaxWidth, "Μέγιστο πλάτος (px)", new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.MaxWidth, new { @class = "form-control", type = "number", min = "0", max = "6000" })
+                    <small class="text-muted">0 = χωρίς σμίκρυνση</small>
+                </div>
+            </div>
+            <p class="small text-muted">Η προσαρμογή δημιουργεί νέο αρχείο JPEG, χωρίς να πειράζει το αρχικό. Η προεπιλογή Original δεν περικόπτει.</p>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.DisplayOrder, "DisplayOrder", new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.DisplayOrder, new { @class = "form-control", type = "number", min = "0", max = "1000000", required = "required" })
+            </div>
+            <div class="d-flex gap-3 mb-3">
+                <label>@Html.CheckBoxFor(m => m.Active, new { @class = "form-check-input" }) Active</label>
+                <label>@Html.CheckBoxFor(m => m.Portrait, new { @class = "form-check-input" }) Portrait</label>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+                @Html.ActionLink("Επιστροφή", "Index", new { id = Model.SectionId, usage = Model.Usage }, new { @class = "btn btn-outline-secondary" })
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h5>Προεπισκόπηση</h5>
+            <div style="background:#f2f2ef;max-width:100%">
+                <img id="photo-preview" alt="Προεπισκόπηση εικόνας" src="@(String.IsNullOrWhiteSpace(Model.PhotoPath) ? null : Url.Content(Model.PhotoPath))"
+                     style="width:100%;height:auto;object-fit:contain;display:block" />
+            </div>
+            <p class="small text-muted mt-2" id="photo-dimensions" aria-live="polite"></p>
+        </div>
+    </div>
+}
+@section scripts {
+<script>
+(function () {
+    var path = document.getElementById('PhotoPath');
+    var upload = document.getElementById('upload');
+    var aspect = document.getElementById('Aspect');
+    var preview = document.getElementById('photo-preview');
+    var dimensions = document.getElementById('photo-dimensions');
+    var objectUrl = null;
+    function frame() {
+        var ratio = aspect.value;
+        preview.style.aspectRatio = ratio === 'Original' ? 'auto' : ratio.replace(':', ' / ');
+        preview.style.objectFit = ratio === 'Original' ? 'contain' : 'cover';
+        if (preview.naturalWidth) dimensions.textContent = preview.naturalWidth + ' × ' + preview.naturalHeight + ' px';
+    }
+    function refresh() {
+        if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+        if (upload.files.length) {
+            objectUrl = URL.createObjectURL(upload.files[0]);
+            preview.src = objectUrl;
+        } else {
+            var value = path.value.trim().replace(/^~\//, '/');
+            if (/^(\/img\/|https?:\/\/)/i.test(value)) preview.src = value;
+            else preview.removeAttribute('src');
+        }
+        frame();
+    }
+    preview.addEventListener('load', frame);
+    preview.addEventListener('error', function () { dimensions.textContent = 'Η προεπισκόπηση δεν είναι διαθέσιμη.'; });
+    path.addEventListener('change', refresh);
+    upload.addEventListener('change', refresh);
+    aspect.addEventListener('change', frame);
+    frame();
+})();
+</script>
+}

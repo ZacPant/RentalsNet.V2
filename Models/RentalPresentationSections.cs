@@ -12,7 +12,7 @@ namespace RentalsNet.Models
     using System;
     using System.Collections.Generic;
     
-    public partial class RentalDivisionLayouts_New
+    public partial class RentalPresentationSections
     {
         public int Id { get; set; }
         public int HouseId { get; set; }

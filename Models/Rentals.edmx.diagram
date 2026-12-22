@@ -105,13 +105,13 @@
         <AssociationConnector Association="Rentals.FK_dbo_AspNetUserClaims_dbo_AspNetUsers_UserId" />
         <AssociationConnector Association="Rentals.FK_dbo_AspNetUserLogins_dbo_AspNetUsers_UserId" />
         <AssociationConnector Association="Rentals.AspNetUserRoles" />
-        <EntityTypeShape EntityType="Rentals.RentalDivisionLayouts_New" Width="1.5" PointX="3" PointY="13.625" />
-        <EntityTypeShape EntityType="Rentals.RentalPhotosV2" Width="1.5" PointX="3" PointY="18.625" />
-        <EntityTypeShape EntityType="Rentals.RentalTextsV2" Width="1.5" PointX="6.25" PointY="30.375" />
-        <AssociationConnector Association="Rentals.FK_RentalDivisionLayouts_New_House" />
-        <AssociationConnector Association="Rentals.FK_RentalPhotosV2_House" />
-        <AssociationConnector Association="Rentals.FK_RentalTextsV2_House" />
-        <AssociationConnector Association="Rentals.FK_RentalTextsV2_Photo" />
+        <EntityTypeShape EntityType="Rentals.RentalPresentationSections" Width="1.5" PointX="3" PointY="13.625" />
+        <EntityTypeShape EntityType="Rentals.RentalPresentationPhotos" Width="1.5" PointX="3" PointY="18.625" />
+        <EntityTypeShape EntityType="Rentals.RentalPresentationTexts" Width="1.5" PointX="6.25" PointY="30.375" />
+        <AssociationConnector Association="Rentals.FK_RentalPresentationSections_House" />
+        <AssociationConnector Association="Rentals.FK_RentalPresentationPhotos_House" />
+        <AssociationConnector Association="Rentals.FK_RentalPresentationTexts_House" />
+        <AssociationConnector Association="Rentals.FK_RentalPresentationTexts_Photo" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

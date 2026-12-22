@@ -81,11 +81,19 @@
                         Database administration
                     </a>
                     <div class="dropdown-menu" aria-labelledby="bDropdown">
+                        @if (Global.LayoutVersion >= 2)
+                        {
+                            @Html.ActionLink("Διαχείριση παρουσίασης", "Index", "Presentation", new { area = "Admin" }, new { @class = "dropdown-item fw-semibold" })
+                            <div class="dropdown-divider"></div>
+                        }
                         @Html.ActionLink("Υπηρεσίες", "Index", "RentalServiceList", new { area = "Admin" }, new { @class = "dropdown-item" })
                         <div class="dropdown-divider"></div>
-                        @Html.ActionLink("Φωτογραφίες", "Index", "RentalPhotos", new { area = "Admin" }, new { @class = "dropdown-item" })
-                        @Html.ActionLink("Κείμενα", "Index", "RentalKeimena", new { area = "Admin" }, new { @class = "dropdown-item" })
-                        @Html.ActionLink("Κατηγορίες", "Tree", "RentalDivisions", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        @if (Global.LayoutVersion < 2)
+                        {
+                            @Html.ActionLink("Φωτογραφίες", "Index", "RentalPhotos", new { area = "Admin" }, new { @class = "dropdown-item" })
+                            @Html.ActionLink("Κείμενα", "Index", "RentalKeimena", new { area = "Admin" }, new { @class = "dropdown-item" })
+                            @Html.ActionLink("Κατηγορίες", "Tree", "RentalDivisions", new { area = "Admin" }, new { @class = "dropdown-item" })
+                        }
                         <div class="dropdown-divider"></div>
                         @Html.ActionLink("File Mapping", "Index", "RentalFileMapping", new { area = "Admin" }, new { @class = "dropdown-item" })
                     </div>

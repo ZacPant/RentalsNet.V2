@@ -1,0 +1,101 @@
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Web.Mvc;
+using RentalsNet.Models;
+
+namespace RentalsNet.Areas.Admin.Data
+{
+    public sealed class PresentationSectionChoice
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public int Depth { get; set; }
+        public bool Active { get; set; }
+        public short DisplayOrder { get; set; }
+    }
+
+    public sealed class PresentationAdminIndex
+    {
+        public int HouseId { get; set; }
+        public RentalPresentationSections Section { get; set; }
+        public string Usage { get; set; }
+        public int LanguageId { get; set; }
+        public List<PresentationSectionChoice> Sections { get; set; }
+        public List<RentalLanguage> Languages { get; set; }
+        public List<RentalPresentationPhotos> Photos { get; set; }
+        public List<RentalPresentationTexts> Texts { get; set; }
+    }
+
+    public sealed class PresentationSectionEdit
+    {
+        public int Id { get; set; }
+        public int? ParentId { get; set; }
+        [Required, StringLength(100)]
+        public string Name { get; set; }
+        [StringLength(100)]
+        public string HtmlStyle { get; set; }
+        [StringLength(100)]
+        public string PageTemplate { get; set; }
+        [Range(0, 32767)]
+        public short DisplayOrder { get; set; }
+        public bool HasCategories { get; set; }
+        public bool ShowOnIndex { get; set; }
+        public bool MainMenu { get; set; }
+        public bool FooterMenu { get; set; }
+        public bool Active { get; set; }
+        public bool IsRoot { get; set; }
+    }
+
+    public sealed class PresentationPhotoEdit
+    {
+        public int Id { get; set; }
+        public int SectionId { get; set; }
+        [Required, StringLength(10)]
+        public string Usage { get; set; }
+        [StringLength(100)]
+        public string Name { get; set; }
+        [StringLength(300)]
+        public string PhotoPath { get; set; }
+        [Range(0, 1000000)]
+        public int DisplayOrder { get; set; }
+        public bool Active { get; set; }
+        public bool Portrait { get; set; }
+        public string Aspect { get; set; }
+        [Range(0, 6000)]
+        public int MaxWidth { get; set; }
+    }
+
+    public sealed class PresentationTextEdit
+    {
+        public int Id { get; set; }
+        public int SectionId { get; set; }
+        [Required, StringLength(10)]
+        public string Usage { get; set; }
+        [Required, StringLength(20)]
+        public string TextKind { get; set; }
+        public int LanguageId { get; set; }
+        [Required, StringLength(100)]
+        public string FieldType { get; set; }
+        [AllowHtml]
+        public string Value { get; set; }
+        [Range(0, 1000000)]
+        public int DisplayOrder { get; set; }
+        public bool Active { get; set; }
+        public int? ItemId { get; set; }
+        [StringLength(300)]
+        public string ItemName { get; set; }
+        [StringLength(128)]
+        public string ItemClass { get; set; }
+        [StringLength(500)]
+        public string IconPath { get; set; }
+        public int? PhotoRecordId { get; set; }
+    }
+
+    public sealed class PresentationOrderEdit
+    {
+        public int Id { get; set; }
+        [Range(0, 1000000)]
+        public int DisplayOrder { get; set; }
+        public bool Active { get; set; }
+    }
+}

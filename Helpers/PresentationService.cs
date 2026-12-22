@@ -292,7 +292,7 @@ namespace RentalsNet.Helpers
         {
             using (var db = new PLweb2Entities())
             {
-                if (version >= 2 && db.RentalDivisionLayouts_New
+                if (version >= 2 && db.RentalPresentationSections
                     .AsNoTracking().Any(x => x.HouseId == houseId &&
                         !x.ParentId.HasValue && x.Active))
                 {
@@ -545,7 +545,7 @@ namespace RentalsNet.Helpers
         private static PresentationLayoutNode LoadOrderedLayout(
             PLweb2Entities db, int houseId, int languageId, bool detail)
         {
-            var rows = db.RentalDivisionLayouts_New.AsNoTracking()
+            var rows = db.RentalPresentationSections.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.Active)
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
 
@@ -559,11 +559,11 @@ namespace RentalsNet.Helpers
                 .Select(x => new { x.Id, x.Name, x.FilePath, x.FileTypeId })
                 .ToList().ToDictionary(x => x.Id);
 
-            var photos = db.RentalPhotosV2.AsNoTracking()
+            var photos = db.RentalPresentationPhotos.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue && x.Active)
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
 
-            var texts = db.RentalTextsV2.AsNoTracking()
+            var texts = db.RentalPresentationTexts.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
                     x.Active && (x.LanguageId == languageId || x.LanguageId == 1))
                 .ToList()
@@ -718,8 +718,8 @@ namespace RentalsNet.Helpers
             return nodes.Values.SingleOrDefault(x => !x.Row.ParentLayoutId.HasValue);
         }
 
-        private static RentalTextsV2 PreferredText(
-            IEnumerable<RentalTextsV2> rows, int languageId)
+        private static RentalPresentationTexts PreferredText(
+            IEnumerable<RentalPresentationTexts> rows, int languageId)
         {
             return rows.OrderByDescending(x => x.LanguageId == languageId)
                 .ThenBy(x => x.Id).FirstOrDefault();

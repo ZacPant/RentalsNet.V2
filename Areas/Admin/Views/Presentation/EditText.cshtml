@@ -1,0 +1,111 @@
+@using System
+@using System.Collections.Generic
+@using System.Web.Mvc
+@model RentalsNet.Areas.Admin.Data.PresentationTextEdit
+@{
+    ViewBag.Title = Model.Id == 0 ? "Προσθήκη κειμένου" : "Επεξεργασία κειμένου";
+}
+<h4>@ViewBag.Title</h4>
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.SectionId, "Ενότητα", new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.SectionId, (SelectList)ViewBag.SectionId, new { @class = "form-select" })
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.Usage, "Χρήση", new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.Usage, (SelectList)ViewBag.Usage, new { @class = "form-select" })
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.LanguageId, "Γλώσσα", new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.LanguageId, (SelectList)ViewBag.LanguageId, new { @class = "form-select" })
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.TextKind, "Τύπος κειμένου", new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.TextKind, (SelectList)ViewBag.TextKind, new { @class = "form-select" })
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.FieldType, "Πεδίο", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.FieldType, new { @class = "form-control", list = "presentation-fields", maxlength = "100", required = "required" })
+            <datalist id="presentation-fields">
+                @foreach (var field in (IEnumerable<string>)ViewBag.Fields)
+                {
+                    <option value="@field"></option>
+                }
+            </datalist>
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.DisplayOrder, "DisplayOrder", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.DisplayOrder, new { @class = "form-control", type = "number", min = "0", max = "1000000", required = "required" })
+        </div>
+    </div>
+    <div class="mb-3" id="photo-fields">
+        @Html.LabelFor(m => m.PhotoRecordId, "Φωτογραφία για τίτλο / λεζάντα", new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.PhotoRecordId, (SelectList)ViewBag.PhotoRecordId, "Επιλέξτε", new { @class = "form-select" })
+    </div>
+    <div class="row g-3 mb-3" id="item-fields">
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.ItemId, "ItemId", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.ItemId, new { @class = "form-control", type = "number" })
+            <small class="text-muted">Κενό για νέο στοιχείο. Ίδιο ID για μεταφράσεις του.</small>
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.ItemName, "ItemName", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.ItemName, new { @class = "form-control" })
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.ItemClass, "ItemClass", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.ItemClass, new { @class = "form-control" })
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.IconPath, "IconPath", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.IconPath, new { @class = "form-control" })
+        </div>
+    </div>
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Value, "Κείμενο / HTML", new { @class = "form-label" })
+        <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Μορφοποίηση κειμένου">
+            <button type="button" class="btn btn-outline-secondary" data-wrap="p">Παράγραφος</button>
+            <button type="button" class="btn btn-outline-secondary" data-wrap="strong"><strong>Έντονα</strong></button>
+            <button type="button" class="btn btn-outline-secondary" data-wrap="em"><em>Πλάγια</em></button>
+            <button type="button" class="btn btn-outline-secondary" data-wrap="li">Στοιχείο λίστας</button>
+            <button type="button" class="btn btn-outline-secondary" data-wrap="ul">Λίστα</button>
+            <button type="button" class="btn btn-outline-secondary" data-wrap="br">Νέα γραμμή</button>
+        </div>
+        @Html.TextAreaFor(m => m.Value, new { @class = "form-control", rows = "12", style = "max-width:100%;font-size:1rem" })
+        <small class="text-muted">Για τα Section κείμενα, τα πεδία που ανήκουν στο ίδιο block έχουν το ίδιο DisplayOrder.</small>
+    </div>
+    <label class="mb-3">@Html.CheckBoxFor(m => m.Active, new { @class = "form-check-input" }) Active</label>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+        @Html.ActionLink("Επιστροφή", "Index", new { id = Model.SectionId, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-secondary" })
+    </div>
+}
+@section scripts {
+<script>
+(function () {
+    var kind = document.getElementById('TextKind');
+    var editor = document.getElementById('Value');
+    function fields() {
+        document.getElementById('photo-fields').hidden = kind.value !== 'Photo';
+        document.getElementById('item-fields').hidden = kind.value !== 'Item';
+    }
+    kind.addEventListener('change', fields);
+    fields();
+    document.querySelectorAll('[data-wrap]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var tag = button.dataset.wrap, from = editor.selectionStart, to = editor.selectionEnd;
+            var selected = editor.value.slice(from, to);
+            var open = '<' + tag + '>', close = tag === 'br' ? '' : '</' + tag + '>';
+            editor.setRangeText(tag === 'br' ? '<br />' : open + selected + close, from, to, 'end');
+            editor.focus();
+            if (tag !== 'br') editor.setSelectionRange(from + open.length, from + open.length + selected.length);
+        });
+    });
+})();
+</script>
+}

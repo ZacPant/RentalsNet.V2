@@ -3097,3 +3097,106 @@ body.design-signature .material-icons {
 }
 
 /* END BOOKING SPLIT */
+
+
+/* Photo-only lightbox: keep the heading accessible without using image space. */
+.presentation-dialog.is-photo-lightbox {
+    width: max-content;
+    max-width: 96vw;
+    max-height: 95vh;
+    max-height: 95dvh;
+    height: auto;
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    background: #19201b;
+    color: #fff;
+}
+.presentation-dialog.is-photo-lightbox .presentation-lightbox-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+}
+.presentation-dialog.is-photo-lightbox .presentation-dialog-bar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+    z-index: 3;
+}
+.presentation-dialog.is-photo-lightbox .presentation-dialog-bar button {
+    pointer-events: auto;
+    background: rgba(25,32,27,.7);
+    color: #fff;
+    border: 0;
+    padding: 7px 12px;
+}
+.presentation-dialog.is-photo-lightbox .presentation-close {
+    font-size: 1.8rem;
+}
+.presentation-dialog.is-photo-lightbox .presentation-gallery {
+    position: relative;
+    margin: 0;
+    overflow: visible;
+}
+.presentation-dialog.is-photo-lightbox .presentation-gallery > img {
+    display: block;
+    margin: 0 auto;
+    width: auto;
+    height: auto;
+    max-width: 96vw;
+    max-height: 92vh;
+    max-height: 92dvh;
+    object-fit: contain;
+    background: transparent;
+}
+.presentation-dialog.is-photo-lightbox .presentation-gallery-controls {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    margin: 0;
+    pointer-events: none;
+}
+.presentation-dialog.is-photo-lightbox .presentation-gallery-controls button,
+.presentation-dialog.is-photo-lightbox [data-presentation-position] {
+    pointer-events: auto;
+    background: rgba(25,32,27,.7);
+    color: white;
+    border: none;
+}
+.presentation-dialog.is-photo-lightbox [data-presentation-position] {
+    padding: 5px 12px;
+}
+.presentation-dialog.is-photo-lightbox .presentation-gallery figcaption:not([hidden]) {
+    position: absolute;
+    bottom: 64px;
+    left: 8px;
+    right: 8px;
+    width: fit-content;
+    max-width: calc(100% - 16px);
+    margin: auto;
+    background: rgba(25,32,27,.7);
+    color: white;
+    padding: 6px 12px;
+}
+.presentation-dialog.is-photo-lightbox .presentation-gallery:has(.layout-lightbox-thumbs) > img {
+    max-height: 76vh;
+    max-height: 76dvh;
+}
+.presentation-dialog.is-photo-lightbox .presentation-gallery:has(.layout-lightbox-thumbs) .presentation-gallery-controls {
+    bottom: 110px;
+}
+.presentation-dialog.is-photo-lightbox .presentation-gallery:has(.layout-lightbox-thumbs) figcaption {
+    bottom: 160px;
+}

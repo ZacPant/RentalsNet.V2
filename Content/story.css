@@ -346,20 +346,6 @@
     text-decoration:none;
 }
 
-.story-photo-dialog{
-    width:min(96vw,1600px);
-    max-width:96vw;
-}
-
-.story-photo-dialog .presentation-dialog-bar{
-    padding:.3rem 0;
-}
-
-.story-photo-dialog .presentation-gallery>img{
-    height:min(72vh,1000px);
-    background:transparent;
-}
-
 @media(max-width:760px){
 
     .story-header{
@@ -444,14 +430,6 @@
         gap:20px;
     }
 
-    .story-photo-dialog{
-        width:100%;
-        max-width:100%;
-    }
-
-    .story-photo-dialog .presentation-gallery>img{
-        height:min(65vh,650px);
-    }
 }
 
 /* STORY HERO TYPOGRAPHY */

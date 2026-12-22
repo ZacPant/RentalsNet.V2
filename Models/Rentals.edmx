@@ -197,7 +197,7 @@
           <Property Name="Tel" Type="nchar" MaxLength="5" />
           <Property Name="LanguageId" Type="int" />
         </EntityType>
-        <EntityType Name="RentalDivisionLayouts_New">
+        <EntityType Name="RentalPresentationSections">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
@@ -424,7 +424,7 @@
           <Property Name="DisplayOrder" Type="smallint" />
           <Property Name="PhotoPathV2" Type="nvarchar" MaxLength="100" />
         </EntityType>
-        <EntityType Name="RentalPhotosV2">
+        <EntityType Name="RentalPresentationPhotos">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
@@ -585,7 +585,7 @@
           <Property Name="GuestId" Type="int" />
           <Property Name="Uid" Type="nvarchar" MaxLength="250" />
         </EntityType>
-        <EntityType Name="RentalTextsV2">
+        <EntityType Name="RentalPresentationTexts">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
@@ -1423,59 +1423,59 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_RentalDivisionLayouts_New_House">
+        <Association Name="FK_RentalPresentationSections_House">
           <End Role="RentalHouses" Type="Self.RentalHouses" Multiplicity="1" />
-          <End Role="RentalDivisionLayouts_New" Type="Self.RentalDivisionLayouts_New" Multiplicity="*" />
+          <End Role="RentalPresentationSections" Type="Self.RentalPresentationSections" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="RentalHouses">
               <PropertyRef Name="HouseId" />
             </Principal>
-            <Dependent Role="RentalDivisionLayouts_New">
+            <Dependent Role="RentalPresentationSections">
               <PropertyRef Name="HouseId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
         <!--Errors Found During Generation:
-warning 6035: The relationship 'FK_RentalDivisionLayouts_New_Parent' has columns that are not part of the key of the table on the primary side of the relationship. The relationship was excluded.
-        <Association Name="FK_RentalDivisionLayouts_New_Parent" />-->
-        <Association Name="FK_RentalPhotosV2_House">
+warning 6035: The relationship 'FK_RentalPresentationSections_Parent' has columns that are not part of the key of the table on the primary side of the relationship. The relationship was excluded.
+        <Association Name="FK_RentalPresentationSections_Parent" />-->
+        <Association Name="FK_RentalPresentationPhotos_House">
           <End Role="RentalHouses" Type="Self.RentalHouses" Multiplicity="1" />
-          <End Role="RentalPhotosV2" Type="Self.RentalPhotosV2" Multiplicity="*" />
+          <End Role="RentalPresentationPhotos" Type="Self.RentalPresentationPhotos" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="RentalHouses">
               <PropertyRef Name="HouseId" />
             </Principal>
-            <Dependent Role="RentalPhotosV2">
+            <Dependent Role="RentalPresentationPhotos">
               <PropertyRef Name="HouseId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
         <!--Errors Found During Generation:
-warning 6035: The relationship 'FK_RentalPhotosV2_Layout' has columns that are not part of the key of the table on the primary side of the relationship. The relationship was excluded.
-        <Association Name="FK_RentalPhotosV2_Layout" />-->
-        <Association Name="FK_RentalTextsV2_House">
+warning 6035: The relationship 'FK_RentalPresentationPhotos_Layout' has columns that are not part of the key of the table on the primary side of the relationship. The relationship was excluded.
+        <Association Name="FK_RentalPresentationPhotos_Layout" />-->
+        <Association Name="FK_RentalPresentationTexts_House">
           <End Role="RentalHouses" Type="Self.RentalHouses" Multiplicity="1" />
-          <End Role="RentalTextsV2" Type="Self.RentalTextsV2" Multiplicity="*" />
+          <End Role="RentalPresentationTexts" Type="Self.RentalPresentationTexts" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="RentalHouses">
               <PropertyRef Name="HouseId" />
             </Principal>
-            <Dependent Role="RentalTextsV2">
+            <Dependent Role="RentalPresentationTexts">
               <PropertyRef Name="HouseId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
         <!--Errors Found During Generation:
-warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are not part of the key of the table on the primary side of the relationship. The relationship was excluded.
-        <Association Name="FK_RentalTextsV2_Layout" />-->
-        <Association Name="FK_RentalTextsV2_Photo">
-          <End Role="RentalPhotosV2" Type="Self.RentalPhotosV2" Multiplicity="0..1" />
-          <End Role="RentalTextsV2" Type="Self.RentalTextsV2" Multiplicity="*" />
+warning 6035: The relationship 'FK_RentalPresentationTexts_Layout' has columns that are not part of the key of the table on the primary side of the relationship. The relationship was excluded.
+        <Association Name="FK_RentalPresentationTexts_Layout" />-->
+        <Association Name="FK_RentalPresentationTexts_Photo">
+          <End Role="RentalPresentationPhotos" Type="Self.RentalPresentationPhotos" Multiplicity="0..1" />
+          <End Role="RentalPresentationTexts" Type="Self.RentalPresentationTexts" Multiplicity="*" />
           <ReferentialConstraint>
-            <Principal Role="RentalPhotosV2">
+            <Principal Role="RentalPresentationPhotos">
               <PropertyRef Name="Id" />
             </Principal>
-            <Dependent Role="RentalTextsV2">
+            <Dependent Role="RentalPresentationTexts">
               <PropertyRef Name="PhotoRecordId" />
             </Dependent>
           </ReferentialConstraint>
@@ -1493,7 +1493,7 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
           <EntitySet Name="RentalCardResponseData" EntityType="Self.RentalCardResponseData" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalCardSentData" EntityType="Self.RentalCardSentData" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalCountry" EntityType="Self.RentalCountry" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="RentalDivisionLayouts_New" EntityType="Self.RentalDivisionLayouts_New" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RentalPresentationSections" EntityType="Self.RentalPresentationSections" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalDivisions" EntityType="Self.RentalDivisions" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalExceptions" EntityType="Self.RentalExceptions" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalFileMapping" EntityType="Self.RentalFileMapping" Schema="dbo" store:Type="Tables" />
@@ -1508,7 +1508,7 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
           <EntitySet Name="RentalPayment" EntityType="Self.RentalPayment" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalPaymentData" EntityType="Self.RentalPaymentData" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalPhotos" EntityType="Self.RentalPhotos" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="RentalPhotosV2" EntityType="Self.RentalPhotosV2" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RentalPresentationPhotos" EntityType="Self.RentalPresentationPhotos" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalPictureBinary" EntityType="Self.RentalPictureBinary" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalPrice" EntityType="Self.RentalPrice" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalReviews" EntityType="Self.RentalReviews" Schema="dbo" store:Type="Tables" />
@@ -1519,7 +1519,7 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
           <EntitySet Name="RentalSugCat" EntityType="Self.RentalSugCat" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalSuggestions" EntityType="Self.RentalSuggestions" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalTemporary" EntityType="Self.RentalTemporary" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="RentalTextsV2" EntityType="Self.RentalTextsV2" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RentalPresentationTexts" EntityType="Self.RentalPresentationTexts" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalThirdPartyData" EntityType="Self.RentalThirdPartyData" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK__Divisions__FileT__2E51B1C3" Association="Self.FK__Divisions__FileT__2E51B1C3">
             <End Role="RentalFileMapping" EntitySet="RentalFileMapping" />
@@ -1781,21 +1781,21 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
             <End Role="AspNetUsers" EntitySet="AspNetUsers" />
             <End Role="AspNetUserRoles" EntitySet="AspNetUserRoles" />
           </AssociationSet>
-          <AssociationSet Name="FK_RentalDivisionLayouts_New_House" Association="Self.FK_RentalDivisionLayouts_New_House">
+          <AssociationSet Name="FK_RentalPresentationSections_House" Association="Self.FK_RentalPresentationSections_House">
             <End Role="RentalHouses" EntitySet="RentalHouses" />
-            <End Role="RentalDivisionLayouts_New" EntitySet="RentalDivisionLayouts_New" />
+            <End Role="RentalPresentationSections" EntitySet="RentalPresentationSections" />
           </AssociationSet>
-          <AssociationSet Name="FK_RentalPhotosV2_House" Association="Self.FK_RentalPhotosV2_House">
+          <AssociationSet Name="FK_RentalPresentationPhotos_House" Association="Self.FK_RentalPresentationPhotos_House">
             <End Role="RentalHouses" EntitySet="RentalHouses" />
-            <End Role="RentalPhotosV2" EntitySet="RentalPhotosV2" />
+            <End Role="RentalPresentationPhotos" EntitySet="RentalPresentationPhotos" />
           </AssociationSet>
-          <AssociationSet Name="FK_RentalTextsV2_House" Association="Self.FK_RentalTextsV2_House">
+          <AssociationSet Name="FK_RentalPresentationTexts_House" Association="Self.FK_RentalPresentationTexts_House">
             <End Role="RentalHouses" EntitySet="RentalHouses" />
-            <End Role="RentalTextsV2" EntitySet="RentalTextsV2" />
+            <End Role="RentalPresentationTexts" EntitySet="RentalPresentationTexts" />
           </AssociationSet>
-          <AssociationSet Name="FK_RentalTextsV2_Photo" Association="Self.FK_RentalTextsV2_Photo">
-            <End Role="RentalPhotosV2" EntitySet="RentalPhotosV2" />
-            <End Role="RentalTextsV2" EntitySet="RentalTextsV2" />
+          <AssociationSet Name="FK_RentalPresentationTexts_Photo" Association="Self.FK_RentalPresentationTexts_Photo">
+            <End Role="RentalPresentationPhotos" EntitySet="RentalPresentationPhotos" />
+            <End Role="RentalPresentationTexts" EntitySet="RentalPresentationTexts" />
           </AssociationSet>
         </EntityContainer>
       </Schema></edmx:StorageModels>
@@ -2093,9 +2093,9 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
           <NavigationProperty Name="RentalTemporary" Relationship="Self.FK__RentalTem__House__4C6C248F" FromRole="RentalHouses" ToRole="RentalTemporary" />
           <NavigationProperty Name="RentalServiceList" Relationship="Self.FK__ServiceLi__House__60DD3190" FromRole="RentalHouses" ToRole="RentalServiceList" />
           <NavigationProperty Name="RentalThirdPartyData" Relationship="Self.FK__ThirdPart__House__5E00C4E5" FromRole="RentalHouses" ToRole="RentalThirdPartyData" />
-          <NavigationProperty Name="RentalDivisionLayouts_New" Relationship="Rentals.FK_RentalDivisionLayouts_New_House" FromRole="RentalHouses" ToRole="RentalDivisionLayouts_New" />
-          <NavigationProperty Name="RentalPhotosV2" Relationship="Rentals.FK_RentalPhotosV2_House" FromRole="RentalHouses" ToRole="RentalPhotosV2" />
-          <NavigationProperty Name="RentalTextsV2" Relationship="Rentals.FK_RentalTextsV2_House" FromRole="RentalHouses" ToRole="RentalTextsV2" />
+          <NavigationProperty Name="RentalPresentationSections" Relationship="Rentals.FK_RentalPresentationSections_House" FromRole="RentalHouses" ToRole="RentalPresentationSections" />
+          <NavigationProperty Name="RentalPresentationPhotos" Relationship="Rentals.FK_RentalPresentationPhotos_House" FromRole="RentalHouses" ToRole="RentalPresentationPhotos" />
+          <NavigationProperty Name="RentalPresentationTexts" Relationship="Rentals.FK_RentalPresentationTexts_House" FromRole="RentalHouses" ToRole="RentalPresentationTexts" />
         </EntityType>
         <EntityType Name="RentalImage">
           <Key>
@@ -3442,24 +3442,24 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
             <End Role="AspNetRoles" EntitySet="AspNetRoles" />
             <End Role="AspNetUsers" EntitySet="AspNetUsers" />
           </AssociationSet>
-          <EntitySet Name="RentalDivisionLayouts_New" EntityType="Rentals.RentalDivisionLayouts_New" />
-          <EntitySet Name="RentalPhotosV2" EntityType="Rentals.RentalPhotosV2" />
-          <EntitySet Name="RentalTextsV2" EntityType="Rentals.RentalTextsV2" />
-          <AssociationSet Name="FK_RentalDivisionLayouts_New_House" Association="Rentals.FK_RentalDivisionLayouts_New_House">
+          <EntitySet Name="RentalPresentationSections" EntityType="Rentals.RentalPresentationSections" />
+          <EntitySet Name="RentalPresentationPhotos" EntityType="Rentals.RentalPresentationPhotos" />
+          <EntitySet Name="RentalPresentationTexts" EntityType="Rentals.RentalPresentationTexts" />
+          <AssociationSet Name="FK_RentalPresentationSections_House" Association="Rentals.FK_RentalPresentationSections_House">
             <End Role="RentalHouses" EntitySet="RentalHouses" />
-            <End Role="RentalDivisionLayouts_New" EntitySet="RentalDivisionLayouts_New" />
+            <End Role="RentalPresentationSections" EntitySet="RentalPresentationSections" />
           </AssociationSet>
-          <AssociationSet Name="FK_RentalPhotosV2_House" Association="Rentals.FK_RentalPhotosV2_House">
+          <AssociationSet Name="FK_RentalPresentationPhotos_House" Association="Rentals.FK_RentalPresentationPhotos_House">
             <End Role="RentalHouses" EntitySet="RentalHouses" />
-            <End Role="RentalPhotosV2" EntitySet="RentalPhotosV2" />
+            <End Role="RentalPresentationPhotos" EntitySet="RentalPresentationPhotos" />
           </AssociationSet>
-          <AssociationSet Name="FK_RentalTextsV2_House" Association="Rentals.FK_RentalTextsV2_House">
+          <AssociationSet Name="FK_RentalPresentationTexts_House" Association="Rentals.FK_RentalPresentationTexts_House">
             <End Role="RentalHouses" EntitySet="RentalHouses" />
-            <End Role="RentalTextsV2" EntitySet="RentalTextsV2" />
+            <End Role="RentalPresentationTexts" EntitySet="RentalPresentationTexts" />
           </AssociationSet>
-          <AssociationSet Name="FK_RentalTextsV2_Photo" Association="Rentals.FK_RentalTextsV2_Photo">
-            <End Role="RentalPhotosV2" EntitySet="RentalPhotosV2" />
-            <End Role="RentalTextsV2" EntitySet="RentalTextsV2" />
+          <AssociationSet Name="FK_RentalPresentationTexts_Photo" Association="Rentals.FK_RentalPresentationTexts_Photo">
+            <End Role="RentalPresentationPhotos" EntitySet="RentalPresentationPhotos" />
+            <End Role="RentalPresentationTexts" EntitySet="RentalPresentationTexts" />
           </AssociationSet>
           </EntityContainer>
         <EntityType Name="AspNetRoles">
@@ -3575,7 +3575,7 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
           <End Type="Rentals.AspNetRoles" Role="AspNetRoles" Multiplicity="*" />
           <End Type="Rentals.AspNetUsers" Role="AspNetUsers" Multiplicity="*" />
         </Association>
-        <EntityType Name="RentalDivisionLayouts_New">
+        <EntityType Name="RentalPresentationSections">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
@@ -3592,9 +3592,9 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
           <Property Name="MainMenu" Type="Boolean" Nullable="false" />
           <Property Name="FooterMenu" Type="Boolean" Nullable="false" />
           <Property Name="SourceDivisionId" Type="Int32" />
-          <NavigationProperty Name="RentalHouses" Relationship="Rentals.FK_RentalDivisionLayouts_New_House" FromRole="RentalDivisionLayouts_New" ToRole="RentalHouses" />
+          <NavigationProperty Name="RentalHouses" Relationship="Rentals.FK_RentalPresentationSections_House" FromRole="RentalPresentationSections" ToRole="RentalHouses" />
         </EntityType>
-        <EntityType Name="RentalPhotosV2">
+        <EntityType Name="RentalPresentationPhotos">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
@@ -3608,10 +3608,10 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
           <Property Name="Portrait" Type="Boolean" Nullable="false" />
           <Property Name="DisplayOrder" Type="Int32" Nullable="false" />
           <Property Name="Active" Type="Boolean" Nullable="false" />
-          <NavigationProperty Name="RentalHouses" Relationship="Rentals.FK_RentalPhotosV2_House" FromRole="RentalPhotosV2" ToRole="RentalHouses" />
-          <NavigationProperty Name="RentalTextsV2" Relationship="Rentals.FK_RentalTextsV2_Photo" FromRole="RentalPhotosV2" ToRole="RentalTextsV2" />
+          <NavigationProperty Name="RentalHouses" Relationship="Rentals.FK_RentalPresentationPhotos_House" FromRole="RentalPresentationPhotos" ToRole="RentalHouses" />
+          <NavigationProperty Name="RentalPresentationTexts" Relationship="Rentals.FK_RentalPresentationTexts_Photo" FromRole="RentalPresentationPhotos" ToRole="RentalPresentationTexts" />
         </EntityType>
-        <EntityType Name="RentalTextsV2">
+        <EntityType Name="RentalPresentationTexts">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
@@ -3634,53 +3634,53 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
           <Property Name="SourceFileId" Type="Int32" />
           <Property Name="SourceEntityId" Type="Int32" />
           <Property Name="SourceFileName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="RentalHouses" Relationship="Rentals.FK_RentalTextsV2_House" FromRole="RentalTextsV2" ToRole="RentalHouses" />
-          <NavigationProperty Name="RentalPhotosV2" Relationship="Rentals.FK_RentalTextsV2_Photo" FromRole="RentalTextsV2" ToRole="RentalPhotosV2" />
+          <NavigationProperty Name="RentalHouses" Relationship="Rentals.FK_RentalPresentationTexts_House" FromRole="RentalPresentationTexts" ToRole="RentalHouses" />
+          <NavigationProperty Name="RentalPresentationPhotos" Relationship="Rentals.FK_RentalPresentationTexts_Photo" FromRole="RentalPresentationTexts" ToRole="RentalPresentationPhotos" />
         </EntityType>
-        <Association Name="FK_RentalDivisionLayouts_New_House">
+        <Association Name="FK_RentalPresentationSections_House">
           <End Type="Rentals.RentalHouses" Role="RentalHouses" Multiplicity="1" />
-          <End Type="Rentals.RentalDivisionLayouts_New" Role="RentalDivisionLayouts_New" Multiplicity="*" />
+          <End Type="Rentals.RentalPresentationSections" Role="RentalPresentationSections" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="RentalHouses">
               <PropertyRef Name="HouseId" />
             </Principal>
-            <Dependent Role="RentalDivisionLayouts_New">
+            <Dependent Role="RentalPresentationSections">
               <PropertyRef Name="HouseId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_RentalPhotosV2_House">
+        <Association Name="FK_RentalPresentationPhotos_House">
           <End Type="Rentals.RentalHouses" Role="RentalHouses" Multiplicity="1" />
-          <End Type="Rentals.RentalPhotosV2" Role="RentalPhotosV2" Multiplicity="*" />
+          <End Type="Rentals.RentalPresentationPhotos" Role="RentalPresentationPhotos" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="RentalHouses">
               <PropertyRef Name="HouseId" />
             </Principal>
-            <Dependent Role="RentalPhotosV2">
+            <Dependent Role="RentalPresentationPhotos">
               <PropertyRef Name="HouseId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_RentalTextsV2_House">
+        <Association Name="FK_RentalPresentationTexts_House">
           <End Type="Rentals.RentalHouses" Role="RentalHouses" Multiplicity="1" />
-          <End Type="Rentals.RentalTextsV2" Role="RentalTextsV2" Multiplicity="*" />
+          <End Type="Rentals.RentalPresentationTexts" Role="RentalPresentationTexts" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="RentalHouses">
               <PropertyRef Name="HouseId" />
             </Principal>
-            <Dependent Role="RentalTextsV2">
+            <Dependent Role="RentalPresentationTexts">
               <PropertyRef Name="HouseId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_RentalTextsV2_Photo">
-          <End Type="Rentals.RentalPhotosV2" Role="RentalPhotosV2" Multiplicity="0..1" />
-          <End Type="Rentals.RentalTextsV2" Role="RentalTextsV2" Multiplicity="*" />
+        <Association Name="FK_RentalPresentationTexts_Photo">
+          <End Type="Rentals.RentalPresentationPhotos" Role="RentalPresentationPhotos" Multiplicity="0..1" />
+          <End Type="Rentals.RentalPresentationTexts" Role="RentalPresentationTexts" Multiplicity="*" />
           <ReferentialConstraint>
-            <Principal Role="RentalPhotosV2">
+            <Principal Role="RentalPresentationPhotos">
               <PropertyRef Name="Id" />
             </Principal>
-            <Dependent Role="RentalTextsV2">
+            <Dependent Role="RentalPresentationTexts">
               <PropertyRef Name="PhotoRecordId" />
             </Dependent>
           </ReferentialConstraint>
@@ -4290,9 +4290,9 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
               <ScalarProperty Name="Id" ColumnName="RoleId" />
             </EndProperty>
           </AssociationSetMapping>
-          <EntitySetMapping Name="RentalDivisionLayouts_New">
-            <EntityTypeMapping TypeName="Rentals.RentalDivisionLayouts_New">
-              <MappingFragment StoreEntitySet="RentalDivisionLayouts_New">
+          <EntitySetMapping Name="RentalPresentationSections">
+            <EntityTypeMapping TypeName="Rentals.RentalPresentationSections">
+              <MappingFragment StoreEntitySet="RentalPresentationSections">
                 <ScalarProperty Name="SourceDivisionId" ColumnName="SourceDivisionId" />
                 <ScalarProperty Name="FooterMenu" ColumnName="FooterMenu" />
                 <ScalarProperty Name="MainMenu" ColumnName="MainMenu" />
@@ -4309,9 +4309,9 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="RentalPhotosV2">
-            <EntityTypeMapping TypeName="Rentals.RentalPhotosV2">
-              <MappingFragment StoreEntitySet="RentalPhotosV2">
+          <EntitySetMapping Name="RentalPresentationPhotos">
+            <EntityTypeMapping TypeName="Rentals.RentalPresentationPhotos">
+              <MappingFragment StoreEntitySet="RentalPresentationPhotos">
                 <ScalarProperty Name="Active" ColumnName="Active" />
                 <ScalarProperty Name="DisplayOrder" ColumnName="DisplayOrder" />
                 <ScalarProperty Name="Portrait" ColumnName="Portrait" />
@@ -4325,9 +4325,9 @@ warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are no
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="RentalTextsV2">
-            <EntityTypeMapping TypeName="Rentals.RentalTextsV2">
-              <MappingFragment StoreEntitySet="RentalTextsV2">
+          <EntitySetMapping Name="RentalPresentationTexts">
+            <EntityTypeMapping TypeName="Rentals.RentalPresentationTexts">
+              <MappingFragment StoreEntitySet="RentalPresentationTexts">
                 <ScalarProperty Name="SourceFileName" ColumnName="SourceFileName" />
                 <ScalarProperty Name="SourceEntityId" ColumnName="SourceEntityId" />
                 <ScalarProperty Name="SourceFileId" ColumnName="SourceFileId" />

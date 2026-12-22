@@ -61,8 +61,8 @@ namespace RentalsNet.Models
         public virtual DbSet<AspNetUserClaims> AspNetUserClaims { get; set; }
         public virtual DbSet<AspNetUserLogins> AspNetUserLogins { get; set; }
         public virtual DbSet<AspNetUsers> AspNetUsers { get; set; }
-        public virtual DbSet<RentalDivisionLayouts_New> RentalDivisionLayouts_New { get; set; }
-        public virtual DbSet<RentalPhotosV2> RentalPhotosV2 { get; set; }
-        public virtual DbSet<RentalTextsV2> RentalTextsV2 { get; set; }
+        public virtual DbSet<RentalPresentationSections> RentalPresentationSections { get; set; }
+        public virtual DbSet<RentalPresentationPhotos> RentalPresentationPhotos { get; set; }
+        public virtual DbSet<RentalPresentationTexts> RentalPresentationTexts { get; set; }
     }
 }
