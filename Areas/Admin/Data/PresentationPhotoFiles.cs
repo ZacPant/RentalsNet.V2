@@ -253,7 +253,7 @@ namespace RentalsNet.Areas.Admin.Data
                     // Both encoders use the same oriented, cropped and resized pixels;
                     // WebP is not recompressed from the new JPEG.
                     image.BackgroundColor = MagickColors.White;
-                    image.Alpha(AlphaOption.Remove);
+                    image.Alpha(AlphaAction.Remove);
                     portrait = image.Height > image.Width;
 
                     image.Quality = jpegQuality;
