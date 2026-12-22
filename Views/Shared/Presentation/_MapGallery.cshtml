@@ -6,6 +6,8 @@
     var node = Model.Node;
     var greek = Model.Page.Language == "el";
 
+    var storyLightbox = ViewData["StoryLightbox"] is bool &&
+        (bool)ViewData["StoryLightbox"];
     var image = node.CoverUrl;
 
     if (String.IsNullOrWhiteSpace(image))
@@ -35,10 +37,24 @@
     @if (!String.IsNullOrWhiteSpace(image))
     {
         <figure class="map-story-image">
-            <img src="@Url.Content(image)"
-                 alt="@node.Heading"
-                 loading="lazy"
-                 decoding="async" />
+            @if (storyLightbox)
+            {
+                <a href="@Url.Content(image)"
+                   data-presentation-lightbox="story-images"
+                   target="_blank" rel="noopener">
+                    <img src="@Url.Content(image)"
+                         alt="@node.Heading"
+                         loading="lazy"
+                         decoding="async" />
+                </a>
+            }
+            else
+            {
+                <img src="@Url.Content(image)"
+                     alt="@node.Heading"
+                     loading="lazy"
+                     decoding="async" />
+            }
         </figure>
     }
 

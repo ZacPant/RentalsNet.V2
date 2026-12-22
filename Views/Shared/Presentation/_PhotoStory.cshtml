@@ -43,15 +43,32 @@
 
             <figure class="layout-photo-story-frame">
 
-                <div class="layout-photo-story-image">
+                @if (serviceStory)
+                {
+                    <a class="layout-photo-story-image"
+                       href="@Url.Content(first.Url)"
+                       data-presentation-lightbox="story-images"
+                       data-caption="@first.Caption"
+                       target="_blank" rel="noopener">
+                        <img src="@Url.Content(first.Url)"
+                             alt="@(String.IsNullOrWhiteSpace(first.Alt) ? node.Heading : first.Alt)"
+                             loading="lazy"
+                             decoding="async"
+                             data-story-image />
+                    </a>
+                }
+                else
+                {
+                    <div class="layout-photo-story-image">
 
-                    <img src="@Url.Content(first.Url)"
-                         alt="@(String.IsNullOrWhiteSpace(first.Alt) ? node.Heading : first.Alt)"
-                         loading="lazy"
-                         decoding="async"
-                         data-story-image />
+                        <img src="@Url.Content(first.Url)"
+                             alt="@(String.IsNullOrWhiteSpace(first.Alt) ? node.Heading : first.Alt)"
+                             loading="lazy"
+                             decoding="async"
+                             data-story-image />
 
-                </div>
+                    </div>
+                }
 
                 <figcaption class="layout-photo-story-caption"
                             data-story-caption>@first.Caption</figcaption>
@@ -73,20 +90,38 @@
                         var label = (greek
                             ? "Φωτογραφία " : "Photograph ") + (i + 1);
 
-                        <button type="button"
-                                class="layout-photo-story-thumbnail"
-                                aria-label="@label"
-                                aria-pressed="@(photo.Id == first.Id ? "true" : "false")"
-                                data-story-thumb="@Url.Content(photo.Url)"
-                                data-alt="@alt"
-                                data-caption="@photo.Caption">
+                        if (serviceStory)
+                        {
+                            <a class="layout-photo-story-thumbnail"
+                               href="@Url.Content(photo.Url)"
+                               data-presentation-lightbox="@("story-service-" + node.Row.LayoutId)"
+                               data-alt="@alt"
+                               data-caption="@photo.Caption"
+                               aria-label="@label"
+                               target="_blank" rel="noopener">
+                                <img src="@Url.Content(photo.Url)"
+                                     alt=""
+                                     loading="lazy"
+                                     decoding="async" />
+                            </a>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="layout-photo-story-thumbnail"
+                                    aria-label="@label"
+                                    aria-pressed="@(photo.Id == first.Id ? "true" : "false")"
+                                    data-story-thumb="@Url.Content(photo.Url)"
+                                    data-alt="@alt"
+                                    data-caption="@photo.Caption">
 
-                            <img src="@Url.Content(photo.Url)"
-                                 alt=""
-                                 loading="lazy"
-                                 decoding="async" />
+                                <img src="@Url.Content(photo.Url)"
+                                     alt=""
+                                     loading="lazy"
+                                     decoding="async" />
 
-                        </button>
+                            </button>
+                        }
                     }
 
                 </div>

@@ -66,9 +66,14 @@
 
         @if (!String.IsNullOrWhiteSpace(heroUrl))
         {
-            <img src="@Url.Content(heroUrl)"
-                 alt="@heroAlt"
-                 fetchpriority="high" />
+            <a class="story-hero-photo"
+               href="@Url.Content(heroUrl)"
+               data-presentation-lightbox="story-images"
+               target="_blank" rel="noopener">
+                <img src="@Url.Content(heroUrl)"
+                     alt="@heroAlt"
+                     fetchpriority="high" />
+            </a>
         }
 
         <div class="story-hero-copy">
@@ -200,9 +205,12 @@
     }
 
     <nav class="story-end">
-        <a href="@Url.Action("Index", "Home")">
+        <a class="layout-button" href="@Url.Action("Index", "Home")">
             @(greek ? "Επιστροφή στην αρχική" : "Back to home")
         </a>
     </nav>
 
 </main>
+
+@Html.Partial("~/Views/Shared/Presentation/_ContentDialogs.cshtml",
+    Model, new ViewDataDictionary { { "LightboxOnly", true } })

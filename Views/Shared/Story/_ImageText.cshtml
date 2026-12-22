@@ -23,14 +23,18 @@
 
         @if (photos.Count > 0)
         {
-            <div class="story-picture-grid">
+            <div class="story-composition">
                 @foreach (var photo in photos)
                 {
                     <figure>
-                        <img src="@Url.Content(photo.PhotoPath)"
-                             alt="@(photo.Alt ?? "")"
-                             loading="lazy"
-                             decoding="async" />
+                        <a href="@Url.Content(photo.PhotoPath)"
+                           data-presentation-lightbox="story-images"
+                           target="_blank" rel="noopener">
+                            <img src="@Url.Content(photo.PhotoPath)"
+                                 alt="@(String.IsNullOrWhiteSpace(photo.Alt) ? node.Heading : photo.Alt)"
+                                 loading="lazy"
+                                 decoding="async" />
+                        </a>
                     </figure>
                 }
             </div>
