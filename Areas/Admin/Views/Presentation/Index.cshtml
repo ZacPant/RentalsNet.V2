@@ -1,4 +1,4 @@
-@using System
+﻿@using System
 @using System.Linq
 @using RentalsNet.Areas.Admin.Data
 @model PresentationAdminIndex
@@ -22,7 +22,7 @@
             {
                 var selected = current != null && current.Id == entry.Id;
                 <a class="list-group-item list-group-item-action @(selected ? "active" : "")"
-                   href="@Url.Action("Index", new { id = entry.Id, usage = Model.Usage, languageId = Model.LanguageId })"
+                   href="@Url.Action("Index", new { id = entry.Id, languageId = Model.LanguageId })"
                    style="padding-left:@(12 + Math.Min(entry.Depth, 6) * 13)px">
                     @entry.Name
                     <small class="ms-1">(@entry.DisplayOrder)</small>

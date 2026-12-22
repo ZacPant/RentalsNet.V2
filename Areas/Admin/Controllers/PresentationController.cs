@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
@@ -93,9 +93,8 @@ namespace RentalsNet.Areas.Admin.Controllers
             return RedirectToAction("Index", new { id = sectionId, usage, languageId });
         }
 
-        public ActionResult Index(int? id, string usage = "Detail", int? languageId = null)
+        public ActionResult Index(int? id, string usage = null, int? languageId = null)
         {
-            if (!ValidUsage(usage)) usage = "Detail";
             var choices = SectionChoices();
             var languages = Languages();
             var language = languageId ?? (languages.Any(x => x.Id == 2) ? 2 :
@@ -108,6 +107,9 @@ namespace RentalsNet.Areas.Admin.Controllers
                 var choice = choices.FirstOrDefault(x => x.Depth == 1 && x.Active) ?? choices[0];
                 section = Sections().AsNoTracking().Single(x => x.Id == choice.Id);
             }
+
+            if (!ValidUsage(usage))
+                usage = section == null || section.ShowOnIndex || !section.ParentId.HasValue ? "Main" : "Detail";
 
             var model = new PresentationAdminIndex
             {
