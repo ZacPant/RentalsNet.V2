@@ -6,8 +6,9 @@
     var node = Model.Node;
     var greek = Model.Page.Language == "el";
 
-    var cover = node.Photos.FirstOrDefault(
-        x => x.PhotoRole == "Cover");
+    var cover = node.UsesOrderedContent
+        ? node.MainPhotos.FirstOrDefault()
+        : node.Photos.FirstOrDefault(x => x.PhotoRole == "Cover");
 
     var hasCover = cover != null &&
         !String.IsNullOrWhiteSpace(cover.PhotoPath);

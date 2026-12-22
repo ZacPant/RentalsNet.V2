@@ -70,7 +70,7 @@ namespace RentalsNet.Models
         public bool Portrait { get; set; }
         public bool Main { get; set; }
         public bool Gallery { get; set; }
-        public short? DisplayOrder { get; set; }
+        public int? DisplayOrder { get; set; }
     }
 
     public sealed class PresentationReview
@@ -113,6 +113,7 @@ namespace RentalsNet.Models
         public string HtmlStyle { get; set; }
         public string PageTemplate { get; set; }
         public short DisplayOrder { get; set; }
+        public bool HasCategories { get; set; }
         public bool ShowOnIndex { get; set; }
         public bool MainMenu { get; set; }
         public bool FooterMenu { get; set; }
@@ -126,7 +127,7 @@ namespace RentalsNet.Models
         public string PhotoPath { get; set; }
         public string Alt { get; set; }
         public string Caption { get; set; }
-        public short DisplayOrder { get; set; }
+        public int DisplayOrder { get; set; }
         public bool Active { get; set; }
         public int SourceDivisionId { get; set; }
         public int SourceFileTypeId { get; set; }
@@ -134,9 +135,50 @@ namespace RentalsNet.Models
         public bool Portrait { get; set; }
     }
 
+    public sealed class PresentationContentBlock
+    {
+        public int DisplayOrder { get; set; }
+
+        public Dictionary<string, string> Fields { get; set; }
+            = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+
+        public Dictionary<string, string> HtmlFields { get; set; }
+            = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+    }
+
     public sealed class PresentationLayoutNode
     {
         public PresentationLayoutRow Row { get; set; }
+
+        public bool UsesOrderedContent { get; set; }
+
+        public List<PresentationLayoutPhotoRow> MainPhotos { get; set; }
+            = new List<PresentationLayoutPhotoRow>();
+
+        public List<PresentationLayoutPhotoRow> DetailPhotos { get; set; }
+            = new List<PresentationLayoutPhotoRow>();
+
+        public List<PresentationContentBlock> OrderedTextBlocks { get; set; }
+            = new List<PresentationContentBlock>();
+
+        // A rendering block, never a division or a database record.
+        public PresentationLayoutNode ForStoryBlock(
+            PresentationContentBlock copy,
+            IEnumerable<PresentationLayoutPhotoRow> photos)
+        {
+            return new PresentationLayoutNode
+            {
+                Row = Row,
+                UsesOrderedContent = true,
+                Fields = copy == null
+                    ? new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
+                    : copy.Fields,
+                HtmlFields = copy == null
+                    ? new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
+                    : copy.HtmlFields,
+                Photos = new List<PresentationLayoutPhotoRow>(photos)
+            };
+        }
 
         public Dictionary<string, string> Fields { get; set; }
             = new Dictionary<string, string>(

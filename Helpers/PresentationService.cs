@@ -286,10 +286,18 @@ namespace RentalsNet.Helpers
         }
 
         public PresentationLayoutNode LoadLayout(
-            int houseId, int languageId, int version)
+            int houseId, int languageId, int version, bool detail = false)
         {
             using (var db = new PLweb2Entities())
             {
+                if (version >= 2 && db.RentalDivisionLayouts_New
+                    .AsNoTracking().Any(x => x.HouseId == houseId &&
+                        !x.ParentId.HasValue && x.Active))
+                {
+                    return LoadOrderedLayout(db, houseId, languageId, detail);
+                }
+
+                // Compatibility path for sites not migrated to ordered content.
                 var rows =
                     db.Database.SqlQuery<PresentationLayoutRow>(@"
                         SELECT L.Id AS LayoutId,
@@ -338,7 +346,7 @@ namespace RentalsNet.Helpers
                                P.Main AS SourceMain,
                                P.Orient AS Portrait,
                                CASE WHEN @p1 >= 2 THEN COALESCE(NULLIF(P.PhotoPathV2, N''), P.PhotoPath) ELSE P.PhotoPath END AS PhotoPath,
-                               M.DisplayOrder
+                               CAST(M.DisplayOrder AS int) AS DisplayOrder
                         FROM dbo.RentalLayoutPhotos M
                         JOIN dbo.RentalPhotos P
                             ON P.Id = M.PhotoId
@@ -530,6 +538,233 @@ namespace RentalsNet.Helpers
                 return nodes.Values.SingleOrDefault(
                     x => !x.Row.ParentLayoutId.HasValue);
             }
+        }
+
+        private static PresentationLayoutNode LoadOrderedLayout(
+            PLweb2Entities db, int houseId, int languageId, bool detail)
+        {
+            var rows = db.RentalDivisionLayouts_New.AsNoTracking()
+                .Where(x => x.HouseId == houseId && x.Active)
+                .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
+
+            // Only legacy operational route names are retained during migration;
+            // the hierarchy, images and copy come from the new tables.
+            var sourceIds = rows.Where(x => x.SourceDivisionId.HasValue)
+                .Select(x => x.SourceDivisionId.Value).Distinct().ToList();
+
+            var routes = db.RentalDivisions.AsNoTracking()
+                .Where(x => x.HouseId == houseId && sourceIds.Contains(x.Id))
+                .Select(x => new { x.Id, x.Name, x.FilePath, x.FileTypeId })
+                .ToList().ToDictionary(x => x.Id);
+
+            var photos = db.RentalPhotosV2.AsNoTracking()
+                .Where(x => x.HouseId == houseId && x.LayoutId.HasValue && x.Active)
+                .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
+
+            var texts = db.RentalTextsV2.AsNoTracking()
+                .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
+                    x.Active && (x.LanguageId == languageId || x.LanguageId == 1))
+                .ToList()
+                .Where(x => !string.IsNullOrWhiteSpace(x.Value)).ToList();
+
+            var textByLayout = texts.ToLookup(x => x.LayoutId.Value);
+            var photoByLayout = photos.ToLookup(x => x.LayoutId.Value);
+            var captions = texts.Where(x => x.TextKind == "Photo" &&
+                x.PhotoRecordId.HasValue).ToLookup(x => x.PhotoRecordId.Value);
+
+            var nodes = rows.ToDictionary(x => x.Id, x =>
+            {
+                var old = x.SourceDivisionId.HasValue &&
+                    routes.ContainsKey(x.SourceDivisionId.Value)
+                    ? routes[x.SourceDivisionId.Value] : null;
+
+                return new PresentationLayoutNode
+                {
+                    UsesOrderedContent = true,
+                    Row = new PresentationLayoutRow
+                    {
+                        LayoutId = x.Id,
+                        DivisionId = x.Id,
+                        ParentLayoutId = x.ParentId,
+                        Name = x.Name,
+                        HtmlStyle = x.HtmlStyle,
+                        PageTemplate = x.PageTemplate,
+                        HasCategories = x.HasCategories,
+                        DisplayOrder = x.DisplayOrder,
+                        ShowOnIndex = x.ShowOnIndex,
+                        MainMenu = x.MainMenu,
+                        FooterMenu = x.FooterMenu,
+                        SourceName = old == null ? x.Name : old.Name,
+                        SourceAction = x.PageTemplate == "BookingPage"
+                            ? "Book" : (old == null ? null : old.FilePath),
+                        FileTypeId = old == null ? 0 : old.FileTypeId
+                    }
+                };
+            });
+
+            foreach (var row in rows)
+            {
+                var node = nodes[row.Id];
+                var fields = textByLayout[row.Id];
+                var preferred = detail ? "Detail" : "Main";
+                var other = detail ? "Main" : "Detail";
+
+                // A child displayed inside a Main section may only have
+                // Detail content. Fall back only if no preferred copy exists.
+                var sectionFields = fields.Where(x => x.TextKind == "Section" &&
+                    x.Usage == preferred).ToList();
+                if (sectionFields.Count == 0)
+                    sectionFields = fields.Where(x => x.TextKind == "Section" &&
+                        x.Usage == other).ToList();
+
+                foreach (var group in sectionFields.GroupBy(x => x.DisplayOrder)
+                    .OrderBy(x => x.Key))
+                {
+                    var block = new PresentationContentBlock { DisplayOrder = group.Key };
+                    foreach (var field in group.GroupBy(x => x.FieldType,
+                        StringComparer.OrdinalIgnoreCase))
+                    {
+                        var selected = PreferredText(field, languageId);
+                        if (selected == null) continue;
+                        block.Fields[field.Key] = PlainText(selected.Value);
+                        block.HtmlFields[field.Key] = selected.Value;
+                    }
+                    node.OrderedTextBlocks.Add(block);
+                }
+
+                var first = node.OrderedTextBlocks.FirstOrDefault();
+                if (first != null)
+                {
+                    node.Fields = first.Fields;
+                    node.HtmlFields = first.HtmlFields;
+                }
+
+                foreach (var photo in photoByLayout[row.Id])
+                {
+                    var path = AssetPath(photo.PhotoPath);
+                    if (string.IsNullOrWhiteSpace(path)) continue;
+
+                    var title = PreferredText(captions[photo.Id]
+                        .Where(x => x.FieldType == "Title"), languageId);
+                    var caption = PreferredText(captions[photo.Id]
+                        .Where(x => x.FieldType == "Text"), languageId);
+
+                    var content = new PresentationLayoutPhotoRow
+                    {
+                        LayoutId = row.Id,
+                        PhotoId = photo.PhotoId,
+                        SourceDivisionId = row.Id,
+                        PhotoPath = path,
+                        Alt = title == null ? photo.Name : PlainText(title.Value),
+                        Caption = caption == null ? null : PlainText(caption.Value),
+                        Portrait = photo.Portrait,
+                        DisplayOrder = photo.DisplayOrder,
+                        Active = true
+                    };
+
+                    if (photo.Usage == "Main")
+                        node.MainPhotos.Add(content);
+                    else if (photo.Usage == "Detail")
+                        node.DetailPhotos.Add(content);
+                }
+
+                node.Photos = detail
+                    ? node.DetailPhotos
+                    : (row.ShowOnIndex || node.MainPhotos.Count > 0
+                        ? node.MainPhotos : node.DetailPhotos);
+
+                var mainCover = node.MainPhotos.FirstOrDefault();
+                var detailCover = node.DetailPhotos.FirstOrDefault();
+                var cover = detail ? (detailCover ?? mainCover)
+                    : (mainCover ?? (row.ShowOnIndex ? null : detailCover));
+                node.CoverUrl = cover == null ? null : cover.PhotoPath;
+
+                var gallery = node.DetailPhotos.Count > 0
+                    ? node.DetailPhotos : node.MainPhotos;
+                node.GalleryPhotos = gallery.Select(x => new PresentationPhoto
+                {
+                    Id = x.PhotoId, DivisionId = row.Id,
+                    Url = x.PhotoPath, Alt = x.Alt, Caption = x.Caption,
+                    Portrait = x.Portrait, DisplayOrder = x.DisplayOrder,
+                    Gallery = true
+                }).ToList();
+
+                var items = fields.Where(x => x.TextKind == "Item" &&
+                    x.FieldType == "Text" && x.Usage == preferred).ToList();
+                if (items.Count == 0)
+                    items = fields.Where(x => x.TextKind == "Item" &&
+                        x.FieldType == "Text" && x.Usage == other).ToList();
+
+                node.Details = items.GroupBy(x => x.ItemId ?? x.Id)
+                    .Select(x => PreferredText(x, languageId))
+                    .Where(x => x != null)
+                    .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id)
+                    .Select(x => new PresentationDetail
+                    {
+                        Text = PlainText(x.Value),
+                        IconUrl = string.IsNullOrWhiteSpace(x.IconPath) ||
+                            x.IconPath.Trim().EndsWith("/")
+                            ? null : AssetPath(x.IconPath)
+                    }).ToList();
+
+                PresentationLayoutNode parent;
+                if (row.ParentId.HasValue &&
+                    nodes.TryGetValue(row.ParentId.Value, out parent))
+                    parent.Children.Add(node);
+            }
+
+            return nodes.Values.SingleOrDefault(x => !x.Row.ParentLayoutId.HasValue);
+        }
+
+        private static RentalTextsV2 PreferredText(
+            IEnumerable<RentalTextsV2> rows, int languageId)
+        {
+            return rows.OrderByDescending(x => x.LanguageId == languageId)
+                .ThenBy(x => x.Id).FirstOrDefault();
+        }
+
+        public PresentationHome LoadOrderedHome(
+            int houseId, int version, PresentationLayoutNode root)
+        {
+            var home = LoadSiteIdentity(houseId, version);
+            if (home == null) return null;
+
+            using (var db = new PLweb2Entities())
+            {
+                home.Capacity = db.RentalHouses.AsNoTracking()
+                    .Where(x => x.HouseId == houseId)
+                    .Select(x => x.Capacity).SingleOrDefault();
+
+                var reviews = db.RentalReviews.AsNoTracking()
+                    .Where(x => x.HouseId == houseId && x.Active &&
+                        x.Comment != null && x.Comment != "")
+                    .OrderByDescending(x => x.ComDate)
+                    .Select(x => new { x.Comment, x.GuestName, x.Rating }).ToList();
+
+                home.Reviews = reviews.Select(x => new PresentationReview
+                {
+                    Comment = PlainText(x.Comment),
+                    GuestName = PlainText(x.GuestName)
+                }).ToList();
+                home.ReviewCount = home.Reviews.Count;
+                home.Review = home.Reviews.FirstOrDefault();
+            }
+
+            foreach (var child in root.Children.Where(x => x.Row.ShowOnIndex))
+            {
+                var section = child.ToSection(child.Row.HtmlStyle);
+                section.RouteAction = child.Row.SourceAction;
+                section.Children = child.Children.Select(x =>
+                {
+                    var item = x.ToSection(x.Row.HtmlStyle);
+                    item.ExternalUrl = x.Row.HtmlStyle == "MapGallery"
+                        ? SafeExternalUrl(x.Field("Text")) : null;
+                    return item;
+                }).ToList();
+                home.Sections.Add(section);
+            }
+
+            return home;
         }
 
         public sealed class SourcePhotoRow

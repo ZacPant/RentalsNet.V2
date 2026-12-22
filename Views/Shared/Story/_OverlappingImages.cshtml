@@ -5,7 +5,7 @@
 @{
     var node = Model.Node;
     var photos = node.Photos.Where(
-        x => x.PhotoRole == "Story")
+        x => node.UsesOrderedContent || x.PhotoRole == "Story")
         .OrderBy(x => x.DisplayOrder).ToList();
 
     var parent = Model.Page.CurrentPage;

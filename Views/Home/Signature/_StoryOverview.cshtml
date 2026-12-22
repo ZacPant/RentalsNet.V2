@@ -6,6 +6,7 @@
     var node = Model.Node;
 
     var stories = node.Children
+        .Where(x => !node.UsesOrderedContent || node.Row.HasCategories)
         .Where(x => RentalsNet.Helpers.PresentationTemplates.PageView(
             Model.Page.Profile, x) != null)
         .OrderBy(x => x.Row.DisplayOrder)

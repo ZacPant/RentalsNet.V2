@@ -10,10 +10,13 @@
     var home = Model.Home;
     var greek = Model.Language == "el";
 
-    var hero = node.Photos.FirstOrDefault(
-        x => x.PhotoRole == "Hero");
+    var hero = node.UsesOrderedContent
+        ? node.DetailPhotos.FirstOrDefault()
+        : node.Photos.FirstOrDefault(x => x.PhotoRole == "Hero");
 
-    var heroUrl = hero == null ? node.CoverUrl : hero.PhotoPath;
+    var heroUrl = hero == null
+        ? (node.UsesOrderedContent ? null : node.CoverUrl)
+        : hero.PhotoPath;
 
     var heroAlt = hero == null ||
         String.IsNullOrWhiteSpace(hero.Alt)
@@ -21,7 +24,10 @@
 
     var groups = new System.Collections.Generic.List<StorySectionGroupModel>();
 
-    foreach (var section in node.Children
+    var children = node.UsesOrderedContent && !node.Row.HasCategories
+        ? Enumerable.Empty<PresentationLayoutNode>() : node.Children;
+
+    foreach (var section in children
         .OrderBy(x => x.Row.DisplayOrder)
         .ThenBy(x => x.Row.LayoutId))
     {
@@ -102,6 +108,65 @@
         </section>
     }
 
+    @if (node.UsesOrderedContent)
+    {
+        var photos = node.DetailPhotos;
+        var copy = node.OrderedTextBlocks.Skip(1).ToList();
+
+        if (photos.Count > 1 || copy.Count > 0)
+        {
+            @Html.Partial("~/Views/Shared/Story/_OverlappingImages.cshtml",
+                new LayoutSectionModel
+                {
+                    Page = Model,
+                    Node = node.ForStoryBlock(copy.FirstOrDefault(),
+                        photos.Skip(1).Take(2))
+                })
+        }
+
+        if (photos.Count > 3)
+        {
+            @Html.Partial("~/Views/Shared/Story/_ParallaxBackground.cshtml",
+                new LayoutSectionModel
+                {
+                    Page = Model,
+                    Node = node.ForStoryBlock(null, photos.Skip(3).Take(1))
+                })
+        }
+
+        if (photos.Count > 4 || copy.Count > 1)
+        {
+            @Html.Partial("~/Views/Shared/Story/_ImageText.cshtml",
+                new LayoutSectionModel
+                {
+                    Page = Model,
+                    Node = node.ForStoryBlock(copy.Skip(1).FirstOrDefault(),
+                        photos.Skip(4).Take(2))
+                })
+        }
+
+        foreach (var extra in copy.Skip(2))
+        {
+            @Html.Partial("~/Views/Shared/Story/_ImageText.cshtml",
+                new LayoutSectionModel
+                {
+                    Page = Model,
+                    Node = node.ForStoryBlock(extra,
+                        Enumerable.Empty<PresentationLayoutPhotoRow>())
+                })
+        }
+
+        if (photos.Count > 6)
+        {
+            @Html.Partial("~/Views/Shared/Story/_PhotoGallery.cshtml",
+                new LayoutSectionModel
+                {
+                    Page = Model,
+                    Node = node.ForStoryBlock(null, photos.Skip(6))
+                })
+        }
+    }
+
     @foreach (var group in groups)
     {
         var style = group.Nodes[0].Row.HtmlStyle;
@@ -127,13 +192,16 @@
         }
     }
 
-    @Html.Partial(
-        "~/Views/Shared/Story/_PhotoGallery.cshtml",
-        new LayoutSectionModel
-        {
-            Page = Model,
-            Node = node
-        })
+    @if (!node.UsesOrderedContent)
+    {
+        @Html.Partial(
+            "~/Views/Shared/Story/_PhotoGallery.cshtml",
+            new LayoutSectionModel
+            {
+                Page = Model,
+                Node = node
+            })
+    }
 
     <nav class="story-end">
         <a href="@Url.Action("Index", "Home")">

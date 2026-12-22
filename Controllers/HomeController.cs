@@ -107,6 +107,12 @@ namespace RentalsNet.Controllers
 
             if (profile.LayoutVersion > 1)
             {
+                var service = new PresentationService();
+
+                var root = service.LoadLayout(
+                    profile.HouseId, Global.Langu, profile.LayoutVersion);
+
+                profile = PresentationTemplates.ForRoot(profile, root);
                 var viewPath = PresentationTemplates.IndexView(profile);
 
                 if (viewPath == null)
@@ -115,19 +121,15 @@ namespace RentalsNet.Controllers
                         "Site template not installed");
                 }
 
-                var service = new PresentationService();
-
                 var model = new SitePresentationModel
                 {
                     Profile = profile,
 
-                    Home = service.LoadHome(
-                        profile.HouseId, Global.Langu, profile.LayoutVersion),
+                    Home = root != null && root.UsesOrderedContent
+                        ? service.LoadOrderedHome(profile.HouseId, profile.LayoutVersion, root)
+                        : service.LoadHome(profile.HouseId, Global.Langu, profile.LayoutVersion),
 
-                    Root = service.LoadLayout(
-                        profile.HouseId,
-                        Global.Langu,
-                        profile.LayoutVersion),
+                    Root = root,
 
                     Language = System.Threading.Thread
                         .CurrentThread.CurrentUICulture
@@ -164,10 +166,11 @@ namespace RentalsNet.Controllers
             var root = service.LoadLayout(
                 profile.HouseId,
                 Global.Langu,
-                profile.LayoutVersion);
+                profile.LayoutVersion, true);
 
             if (root == null) return HttpNotFound();
 
+            profile = PresentationTemplates.ForRoot(profile, root);
             var stories = new List<PresentationLayoutNode>();
             var queue = new Queue<PresentationLayoutNode>();
             queue.Enqueue(root);

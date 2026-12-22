@@ -6,8 +6,9 @@
     var intro = Model.Node;
     var home = Model.Page.Home;
 
-    var selectedHero = intro.Photos.FirstOrDefault(
-        p => p.PhotoRole == "Hero");
+    var selectedHero = intro.UsesOrderedContent
+        ? intro.Photos.FirstOrDefault()
+        : intro.Photos.FirstOrDefault(p => p.PhotoRole == "Hero");
 
     var heroPath = selectedHero == null
         ? (home.Hero == null ? null : home.Hero.Url)
@@ -17,9 +18,10 @@
         ? null
         : Url.Content(heroPath);
 
-    var storyPhotos = intro.Photos
-        .Where(p => p.PhotoRole == "Story" &&
-            !String.IsNullOrWhiteSpace(p.PhotoPath))
+    var storyPhotos = (intro.UsesOrderedContent
+        ? intro.Photos.Skip(1)
+        : intro.Photos.Where(p => p.PhotoRole == "Story"))
+        .Where(p => !String.IsNullOrWhiteSpace(p.PhotoPath))
         .OrderBy(p => p.DisplayOrder)
         .Select(p => Url.Content(p.PhotoPath))
         .ToList();

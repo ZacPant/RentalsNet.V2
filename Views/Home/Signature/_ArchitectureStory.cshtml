@@ -6,7 +6,7 @@
     var node = Model.Node;
 
     var photos = node.Photos
-        .Where(x => x.PhotoRole == "Gallery" &&
+        .Where(x => (node.UsesOrderedContent || x.PhotoRole == "Gallery") &&
             !String.IsNullOrWhiteSpace(x.PhotoPath))
         .OrderBy(x => x.DisplayOrder)
         .ToList();

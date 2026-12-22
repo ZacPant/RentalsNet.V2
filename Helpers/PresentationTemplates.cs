@@ -34,6 +34,21 @@ namespace RentalsNet.Helpers
                 (partial ? "_" : "") + name + ".cshtml");
         }
 
+        public static SiteProfileRecord ForRoot(
+            SiteProfileRecord profile, PresentationLayoutNode root)
+        {
+            if (root == null || !root.UsesOrderedContent) return profile;
+
+            return new SiteProfileRecord
+            {
+                SiteId = profile.SiteId,
+                HouseId = profile.HouseId,
+                LayoutVersion = profile.LayoutVersion,
+                Active = profile.Active,
+                Template = root.Row.HtmlStyle
+            };
+        }
+
         public static string IndexView(SiteProfileRecord profile)
         {
             return HomeView(profile, "Index", false);
@@ -50,8 +65,22 @@ namespace RentalsNet.Helpers
 
         public static string SectionView(SiteProfileRecord profile, PresentationLayoutNode node)
         {
-            return node == null || node.Row == null ? null :
-                HomeView(profile, node.Row.HtmlStyle, true);
+            if (node == null || node.Row == null)
+                return null;
+
+            var style = node.Row.HtmlStyle;
+            // Reuse the installed presentation components during the
+            // transition to shared, generically named Razor files.
+            switch (style)
+            {
+                case "CarouselText": style = "ArchitectureStory"; break;
+                case "IconList": style = "ServiceIcons"; break;
+                case "ImageTextLink":
+                    style = node.Row.PageTemplate == "BookingPage"
+                        ? "BookingSearch" : "DestinationStory";
+                    break;
+            }
+            return HomeView(profile, style, true);
         }
 
         public static string StoryBlock(string style, bool group)

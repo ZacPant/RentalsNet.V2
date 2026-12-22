@@ -3,7 +3,7 @@
 
 @{
     var photos = Model.Node.Photos.Where(
-        x => x.PhotoRole == "Gallery")
+        x => Model.Node.UsesOrderedContent || x.PhotoRole == "Gallery")
         .OrderBy(x => x.DisplayOrder).ToList();
 
     var greek = Model.Page.Language == "el";
