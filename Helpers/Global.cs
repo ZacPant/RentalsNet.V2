@@ -8,7 +8,9 @@ using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Caching;
 using System.Web.Hosting;
+
 using Newtonsoft.Json;
+
 using RentalsNet.Models;
 
 namespace RentalsNet.Helpers
@@ -17,7 +19,7 @@ namespace RentalsNet.Helpers
     {
         private static PLweb2Entities CreateDb() => new PLweb2Entities();
 
-        public static int SiteId => 12;
+        public static int SiteId => 11;
 
         private static readonly Lazy<SiteProfileRecord> currentSite =
             new Lazy<SiteProfileRecord>(LoadSiteProfile);

@@ -809,8 +809,8 @@
     <Content Include="img\13\kali1.webp" />
     <Content Include="img\13\kali2.jpg" />
     <Content Include="img\13\kali2.webp" />
-    <Content Include="img\13\kastro1.jpg" />
-    <Content Include="img\13\kastro1.webp" />
+    <Content Include="img\15\kastro1.jpg" />
+    <Content Include="img\15\kastro1.webp" />
     <Content Include="img\13\marath.jpg" />
     <Content Include="img\13\marath.webp" />
     <Content Include="img\13\monument.JPG" />
@@ -867,8 +867,8 @@
     <Content Include="img\13\stnicolas.webp" />
     <Content Include="img\13\stvasil.jpg" />
     <Content Include="img\13\stvasil.webp" />
-    <Content Include="img\13\supermarket.jpg" />
-    <Content Include="img\13\supermarket.webp" />
+    <Content Include="img\15\supermarket.jpg" />
+    <Content Include="img\15\supermarket.webp" />
     <Content Include="img\13\symi.jpg" />
     <Content Include="img\13\symi.webp" />
     <Content Include="img\13\symi10.jpg" />
@@ -909,10 +909,10 @@
     <Content Include="img\13\toli.webp" />
     <Content Include="img\13\trenaki.jpg" />
     <Content Include="img\13\trenaki.webp" />
-    <Content Include="img\13\tsampika.jpg" />
-    <Content Include="img\13\tsampika.webp" />
-    <Content Include="img\13\tsampika1.jpg" />
-    <Content Include="img\13\tsampika1.webp" />
+    <Content Include="img\15\tsampika.jpg" />
+    <Content Include="img\15\tsampika.webp" />
+    <Content Include="img\15\tsampika1.jpg" />
+    <Content Include="img\15\tsampika1.webp" />
     <Content Include="img\15\Airport.jpg" />
     <Content Include="img\15\Airport.webp" />
     <Content Include="img\15\bbq3.jpg" />
@@ -1425,7 +1425,7 @@
     <Content Include="img\12\BREAKFAST2.webp" />
     <Content Include="img\12\CORNER1.webp" />
     <Content Include="img\12\ARCHIT4.webp" />
-    <Content Include="img\12\WP_20151201_17_00_41_Pro.webp" />
+    <Content Include="img\12\Sunset.webp" />
     <None Include="packages.config" />
     <None Include="Properties\PublishProfiles\RHVrelease.pubxml" />
     <None Include="Properties\PublishProfiles\TestProfile.pubxml" />
