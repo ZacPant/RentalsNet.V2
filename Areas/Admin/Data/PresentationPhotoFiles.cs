@@ -41,28 +41,33 @@ namespace RentalsNet.Areas.Admin.Data
             return physical;
         }
 
-        // The property folders follow the /img/11, /img/12 convention.
-        // Include existing shared asset assignments but never fetch remote URLs.
-        internal static System.Collections.Generic.List<string> LibraryPaths(
-            HttpServerUtilityBase server, int houseId, System.Collections.Generic.IEnumerable<string> assignedPaths)
+        // Browse all local image folders, independently of property or DB assignments.
+        // Do not follow junctions/symlinks outside the application's image library.
+        internal static List<string> LibraryPaths(HttpServerUtilityBase server)
         {
-            var paths = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var raw in assignedPaths)
-            {
-                if (!IsLocalImage(raw)) continue;
-                var path = raw.Trim().TrimStart('~');
-                if (File.Exists(PhysicalPath(server, path))) paths.Add(path);
-            }
+            var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var root = Path.GetFullPath(server.MapPath("~/img/"))
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                + Path.DirectorySeparatorChar;
 
-            var folders = new[] { "/img/" + (10 + houseId) + "/", "/img/presentation/" + houseId + "/",
-                "/img/presentation/" + houseId + "/originals/" };
-            foreach (var folder in folders)
+            if (!Directory.Exists(root)) return new List<string>();
+
+            var pending = new Stack<string>();
+            pending.Push(root);
+            while (pending.Count > 0)
             {
-                var physical = server.MapPath("~" + folder);
-                if (!Directory.Exists(physical)) continue;
-                foreach (var file in Directory.EnumerateFiles(physical, "*", SearchOption.TopDirectoryOnly))
+                var physical = pending.Pop();
+                foreach (var directory in Directory.EnumerateDirectories(physical))
                 {
-                    var path = folder + System.IO.Path.GetFileName(file);
+                    if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) == 0)
+                        pending.Push(directory);
+                }
+
+                foreach (var file in Directory.EnumerateFiles(physical))
+                {
+                    if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) continue;
+                    var path = "/img/" + file.Substring(root.Length)
+                        .Replace(Path.DirectorySeparatorChar, '/');
                     if (IsLocalImage(path)) paths.Add(path);
                 }
             }
