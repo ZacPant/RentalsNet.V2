@@ -1521,6 +1521,7 @@
     <Content Include="Views\Shared\Presentation\_MapGallery.cshtml" />
     <Content Include="Views\Shared\Presentation\_ImageTextLink.cshtml" />
     <Content Include="Scripts\layout-gallery.js" />
+    <Content Include="Scripts\booking-page.js" />
     <Content Include="Views\Shared\Presentation\_PhotoGallery.cshtml" />
     <Content Include="Views\Shared\Presentation\_HouseTheme.cshtml" />
     <Content Include="Views\Shared\Presentation\_ContentDialogs.cshtml" />

@@ -26,7 +26,7 @@
     var calendarEl = document.getElementById('calendar');
     var initialLocaleCode = arr[0];
     var nowDate = new Date();
-    var scr = ($('#calendar').width()) / 8;
+    var scr = document.querySelector('[data-booking-page]') ? 12 : ($('#calendar').width()) / 8;
 
     var calendar = new FullCalendar.Calendar(calendarEl, {
       timeZone: 'Europe/Athens',
@@ -34,7 +34,7 @@
       aspectRatio: $(window).width() < 700 ? 1.0 : 1.4,
       initialView: 'multiMonthFourMonth',
       views: {
-        multiMonthFourMonth: { type: 'dayGrid', duration: { months: arr[9] } }
+        multiMonthFourMonth: { type: 'dayGrid', duration: { months: document.querySelector('[data-booking-page]') ? Math.max(1, arr[9]) : arr[9] } }
       },
       multiMonthMaxColumns: 1,
       monthStartFormat: { month: 'short', day: 'numeric', year: '2-digit' },
@@ -61,6 +61,11 @@
         }
       },
       select: function (arg) {
+        if (typeof window.selectBookingDates === "function") {
+          calendar.unselect();
+          window.selectBookingDates(arg.startStr.slice(0, 10), arg.endStr.slice(0, 10));
+          return;
+        }
         var dn = Date.now().toString();
         if (new Date() < arg.start) {
           var ds = moment(arg.start).tz("Europe/Athens").startOf('day').format("LLLL");
@@ -161,6 +166,12 @@
     });
 
     calendar.render();
+    var calendarPanel = document.getElementById('Calend');
+    if (calendarPanel) {
+      calendarPanel.addEventListener('shown.bs.collapse', function () {
+        calendar.updateSize();
+      });
+    }
   });
     </script>
 
@@ -180,6 +191,7 @@
 
     <script>
         $(".collapse").on("shown.bs.collapse", function () {
+            if (document.querySelector('[data-booking-page]')) return;
             const targetOffset = $(this).offset().top - 100; // Adjusted offset
 
             isScrolling = true; // Set flag to prevent conflicts

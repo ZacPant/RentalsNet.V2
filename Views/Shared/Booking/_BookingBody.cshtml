@@ -5,23 +5,23 @@
     var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
     var presentationLayout = ViewData["UsePresentationLayout"] is bool && (bool)ViewData["UsePresentationLayout"];
 }
-<div class="row" style="background-color:white;">
+<div class="row @(presentationLayout ? "booking-engine-row" : "")" style="background-color:white;">
     <div class="col-lg-12 py-4">
         <div class="row my-2">
             <div class="accordion" id="restInfo">
-                <div class="accordion-item">
-                    <h2 class="accordion-header text-center" id="headingZero">
-                        <button class="accordion-button btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#Calend" aria-expanded="true" aria-controls="Calend">
+                <div class="accordion-item @(presentationLayout ? "booking-calendar-item" : "")">
+                    <h2 class="accordion-header text-center @(presentationLayout ? "booking-calendar-header" : "")" id="headingZero">
+                        <button class="accordion-button btn-primary @(presentationLayout ? "collapsed" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#Calend" aria-expanded="@(presentationLayout ? "false" : "true")" aria-controls="Calend">
                             @Html.Raw(Resources.Calendar)
                         </button>
                     </h2>
-                    <div id="Calend" class="accordion-collapse collapse show" aria-labelledby="headingZero" data-bs-parent="#restInfo">
+                    <div id="Calend" class="accordion-collapse collapse @(presentationLayout ? "" : "show")" aria-labelledby="headingZero" data-bs-parent="#restInfo">
                         <div class="accordion-body py-3 px-0">
                             <div id="calendar"></div>
                         </div>
                     </div>
                 </div>
-                <div class="accordion-item">
+                <div class="accordion-item @(presentationLayout ? "booking-reserve-item" : "")">
                     <h2 class="accordion-header" id="headingOne">
                         <button id="reserveBtn" class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Reserve" aria-expanded="false" aria-controls="Reserve">
                             @Resources.ConfirmConfirmTitle
@@ -35,31 +35,34 @@
                     </div>
                 </div>
 
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingTwo">
-                        <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="Name">
-                            @Resources.ReservationPolicy
-                        </button>
-                    </h2>
-                    <div id="Name" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#restInfo">
-                        <div class="accordion-body" style="font-size:smaller;max-height:600px;overflow:auto">
-                            @Html.Raw(string.Format(Resources.PaymentTerms, _hd.Name, Global.MinDays))
+                @if (!presentationLayout)
+                {
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="Name">
+                                @Resources.ReservationPolicy
+                            </button>
+                        </h2>
+                        <div id="Name" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#restInfo">
+                            <div class="accordion-body" style="font-size:smaller;max-height:600px;overflow:auto">
+                                @Html.Raw(string.Format(Resources.PaymentTerms, _hd.Name, Global.MinDays))
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingThree">
-                        <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Reviews" aria-expanded="false" aria-controls="Reviews">
-                            @Resources.GuestReviews
-                        </button>
-                    </h2>
-                    <div id="Reviews" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#restInfo">
-                        <div class="accordion-body" style="max-height:600px;overflow:auto">
-                            @Html.Partial("~/Views/Shared/_Reviews.cshtml", Model.reviews)
+    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button btn-primary collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#Reviews" aria-expanded="false" aria-controls="Reviews">
+                                @Resources.GuestReviews
+                            </button>
+                        </h2>
+                        <div id="Reviews" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#restInfo">
+                            <div class="accordion-body" style="max-height:600px;overflow:auto">
+                                @Html.Partial("~/Views/Shared/_Reviews.cshtml", Model.reviews)
+                            </div>
                         </div>
                     </div>
-                </div>
+                }
             </div>
             @if (!presentationLayout)
             {

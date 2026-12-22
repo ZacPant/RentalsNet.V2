@@ -6,6 +6,13 @@
     Layout = PresentationTemplates.LayoutView(Model.Profile);
     var node = Model.CurrentPage;
     var greek = Model.Language == "el";
+    var today = DateTime.Now.Date.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+    var heroUrl = node.CoverUrl;
+    var heading = node.Field("Headline");
+    if (String.IsNullOrWhiteSpace(heading))
+    {
+        heading = greek ? "Σχεδιάστε τη διαμονή σας" : "Plan your stay";
+    }
 }
 
 @section framework {
@@ -17,32 +24,124 @@
     <link rel="stylesheet" href="@Url.Content("~/Content/presentation-pages.css")" />
 }
 
-<main class="content-page booking-page">
-    <header class="content-page-heading">
-        <h1>@node.Heading</h1>
-        @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
+<main class="booking-page" data-booking-page
+      data-language="@Model.Language"
+      data-check-url="@Url.Action("CheckBookingDates", "Home")"
+      data-prepare-url="@Url.Action("PrepareBookingDates", "Home")">
+    <header class="booking-hero @(String.IsNullOrWhiteSpace(heroUrl) ? "booking-hero-empty" : "")">
+        @if (!String.IsNullOrWhiteSpace(heroUrl))
         {
-            <div class="reading-text">@Html.Raw(node.SafeHtmlField("Text"))</div>
+            <img src="@Url.Content(heroUrl)" alt="@node.Heading" fetchpriority="high" />
         }
+        <div class="booking-hero-copy">
+            <h1>@node.Heading</h1>
+            <nav aria-label="Breadcrumb">
+                <a href="@Url.Action("Index", "Home")">@(greek ? "Αρχική" : "Home")</a>
+                <span aria-hidden="true"> / </span>
+                <span aria-current="page">@node.Heading</span>
+            </nav>
+        </div>
     </header>
 
-    <div class="booking-engine">
-        @Html.Partial("~/Views/Shared/Booking/_BookingBody.cshtml", Model.Booking,
-            new ViewDataDictionary { { "UsePresentationLayout", true } })
-    </div>
-
-    @if (!String.IsNullOrWhiteSpace(Model.Home.Email))
-    {
-        <section class="booking-contact">
-            <h2>@(greek ? "Επικοινωνία" : "Contact")</h2>
-            <p>@Model.Home.Name</p>
-            @if (!String.IsNullOrWhiteSpace(Model.Home.Address))
+    <div class="content-page booking-content">
+        <section class="booking-search" aria-labelledby="booking-search-heading">
+            <h2 id="booking-search-heading">@heading</h2>
+            @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
             {
-                <p>@Model.Home.Address</p>
+                <div class="reading-text">@Html.Raw(node.SafeHtmlField("Text"))</div>
             }
-            <a href="@("mailto:" + Model.Home.Email)">@Model.Home.Email</a>
+            <form id="booking-date-search" autocomplete="off">
+                <label for="booking-arrival">
+                    <span>@(greek ? "Άφιξη" : "Check-in")</span>
+                    <input type="date" id="booking-arrival" name="from" min="@today" required />
+                </label>
+                <label for="booking-departure">
+                    <span>@(greek ? "Αναχώρηση" : "Check-out")</span>
+                    <input type="date" id="booking-departure" name="to" min="@today" required />
+                </label>
+                <button type="submit" class="layout-button layout-button-solid" id="booking-check">
+                    @(greek ? "Έλεγχος διαθεσιμότητας" : "Check availability")
+                </button>
+            </form>
+            <div class="booking-result" aria-live="polite">
+                <p id="booking-status" role="status"></p>
+                <button type="button" class="layout-button layout-button-solid" id="booking-continue" hidden>
+                    @(greek ? "Συνέχεια στην κράτηση" : "Continue to reservation")
+                </button>
+            </div>
+            <button type="button" class="booking-calendar-link" id="booking-calendar-toggle"
+                    aria-expanded="false" aria-controls="Calend">
+                <span class="material-icons" aria-hidden="true">calendar_month</span>
+                @(greek ? "Ημερολόγιο διαθεσιμότητας" : "Availability calendar")
+            </button>
         </section>
-    }
+
+        <div class="booking-engine" id="booking-engine">
+            @Html.Partial("~/Views/Shared/Booking/_BookingBody.cshtml", Model.Booking,
+                new ViewDataDictionary { { "UsePresentationLayout", true } })
+        </div>
+
+        <section class="booking-contact" aria-labelledby="booking-contact-heading">
+            <div class="booking-contact-identity">
+                <h2 id="booking-contact-heading">@(greek ? "Επικοινωνήστε μαζί μας" : "Get in touch")</h2>
+                <p>@Model.Home.Name</p>
+                @if (!String.IsNullOrWhiteSpace(Model.Home.Address))
+                {
+                    <p>@Model.Home.Address</p>
+                }
+                @if (!String.IsNullOrWhiteSpace(Model.Home.Email))
+                {
+                    <a href="@("mailto:" + Model.Home.Email)">@Model.Home.Email</a>
+                }
+            </div>
+            @if (!String.IsNullOrWhiteSpace(Model.Home.Email))
+            {
+                using (Html.BeginForm("BookingContact", "Home", FormMethod.Post,
+                    new { id = "booking-contact-form", @class = "booking-contact-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="booking-contact-fields">
+                        <label for="contact-name">
+                            <span>@(greek ? "Ονοματεπώνυμο" : "Full name") *</span>
+                            <input id="contact-name" name="senderName" autocomplete="name" required minlength="3" maxlength="120" />
+                        </label>
+                        <label for="contact-email">
+                            <span>Email *</span>
+                            <input type="email" id="contact-email" name="senderEmail" autocomplete="email" required maxlength="254" />
+                        </label>
+                        <label for="contact-phone">
+                            <span>@(greek ? "Τηλέφωνο (προαιρετικό)" : "Telephone (optional)")</span>
+                            <input type="tel" id="contact-phone" name="telephone" autocomplete="tel" maxlength="60" />
+                        </label>
+                        <div class="booking-trap" aria-hidden="true">
+                            <label>Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+                        </div>
+                        <input type="hidden" name="from" id="contact-from" />
+                        <input type="hidden" name="to" id="contact-to" />
+                        <label class="booking-message-field" for="contact-message">
+                            <span>@(greek ? "Μήνυμα" : "Message") *</span>
+                            <textarea id="contact-message" name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
+                        </label>
+                    </div>
+                    <div class="booking-contact-actions">
+                        <p id="contact-status" role="status" aria-live="polite"></p>
+                        <button class="layout-button" type="submit">
+                            @(greek ? "Αποστολή μηνύματος" : "Send message")
+                        </button>
+                    </div>
+                }
+            }
+        </section>
+        <section class="booking-policy">
+            <button type="button" class="booking-calendar-link" id="booking-policy-toggle"
+                    data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="Name">
+                @Resources.ReservationPolicy
+            </button>
+            <div class="collapse" id="Name" aria-labelledby="booking-policy-toggle">
+                <div class="reading-text">@Html.Raw(String.Format(Resources.PaymentTerms, Model.Home.Name, Model.Booking.mindays))</div>
+            </div>
+        </section>
+    </div>
 </main>
 
 @section scripts {
@@ -50,6 +149,7 @@
     @Scripts.Render("~/bundles/bootstrap")
     @Scripts.Render("~/bundles/jqueryval")
     @Html.Partial("~/Views/Shared/Booking/_BookingScripts.cshtml", Model.Booking)
+    <script defer src="@Url.Content("~/Scripts/booking-page.js")"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/v4-shims.min.js"></script>
 }

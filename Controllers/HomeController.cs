@@ -289,68 +289,227 @@ namespace RentalsNet.Controllers
             return Json(check, JsonRequestBehavior.AllowGet);
         }
 
+        // Both the original calendar and the Signature date search use the
+        // same calculation. Only the V2 search requires complete, unblocked rates.
+        private static NewReservation CalculateBooking(DateTime start, DateTime end,
+            IList<RentalPrice> prices, bool requireComplete, out decimal originalAmount)
+        {
+            originalAmount = 0m;
+            var quote = new NewReservation
+            {
+                HouseId = Global.House, ReservationType = "reservation",
+                StartDate = start, EndDate = end,
+                Nights = Math.Max(0, (end.Date - start.Date).Days),
+                PaymentDate = DateTime.UtcNow, RecurringAdvance = 0m, RecurringBalance = 0m
+            };
+
+            for (var day = start.Date; day < end.Date; day = day.AddDays(1))
+            {
+                var rate = prices.FirstOrDefault(x => day >= x.WeekStartDate && day <= x.WeekEndDate);
+                if (rate == null || (requireComplete && rate.Blocked))
+                {
+                    if (requireComplete) return null;
+                    continue;
+                }
+
+                var weekday = (int)day.DayOfWeek >= 1 && (int)day.DayOfWeek <= 5;
+                var basePrice = weekday ? rate.WeekDays ?? 0m : rate.WeekEnds ?? 0m;
+                var discounted = (rate.Offer ?? 0m) > 0
+                    ? rate.Offer ?? 0m
+                    : basePrice * (1m - ((rate.Discount ?? 0m) / 100m));
+
+                if (requireComplete && discounted <= 0m) return null;
+                originalAmount += basePrice;
+                quote.Amount += discounted;
+            }
+
+            if (quote.Amount > 500m && start > DateTime.UtcNow.AddDays(90))
+            {
+                quote.IsRecurring = true;
+                quote.PaymentDate = start.AddDays(-40);
+                quote.RecurringAdvance = Math.Ceiling(quote.Amount / 3m);
+                quote.RecurringBalance = quote.Amount - quote.RecurringAdvance;
+            }
+
+            return quote;
+        }
+
         [HttpGet]
         public JsonResult Bookings(DateTime start_date, DateTime end_date)
         {
             var hId = Global.House;
-
-            decimal amount0 = 0m, amount1 = 0m, recadv = 0m, recbal = 0m;
-            var isRec = false;
-            var baldate = DateTime.UtcNow;
-            var daydiff = Math.Max(0, (int)(end_date.Date - start_date.Date).TotalDays);
-
-            if (daydiff > 0)
+            var prices = new List<RentalPrice>();
+            if (end_date.Date > start_date.Date)
             {
                 using (var db = new PLweb2Entities())
                 {
-                    // φόρτωσε όλες τις τιμές ΜΙΑ φορά
-                    var prices = db.RentalPrice.AsNoTracking()
-                    .Where(x => x.HouseId == hId && x.WeekStartDate <= end_date && x.WeekEndDate >= start_date)
-                    .ToList();
-
-                    var d = start_date.Date;
-                    for (var i = 0; i < daydiff; i++, d = d.AddDays(1))
-                    {
-                        var chd = prices.FirstOrDefault(x => d >= x.WeekStartDate && d <= x.WeekEndDate);
-                        if (chd == null)
-                        {
-                            continue; // καμία τιμή για τη μέρα => skip
-                        }
-
-                        var isWeekday = (int)d.DayOfWeek >= 1 && (int)d.DayOfWeek <= 5;
-
-                        var basePrice = isWeekday ? chd.WeekDays ?? 0m : chd.WeekEnds ?? 0m;
-                        var discounted = (chd.Offer ?? 0m) > 0
-                            ? chd.Offer ?? 0m
-                            : basePrice * (1m - ((chd.Discount ?? 0m) / 100m));
-
-                        amount0 += basePrice;
-                        amount1 += discounted;
-                    }
-
-                    if (amount1 > 500m && start_date > DateTime.UtcNow.AddDays(90))
-                    {
-                        isRec = true;
-                        baldate = start_date.AddDays(-40);
-                        recadv = Math.Ceiling(amount1 / 3m);
-                        recbal = amount1 - recadv;
-                    }
+                    prices = db.RentalPrice.AsNoTracking()
+                        .Where(x => x.HouseId == hId && x.WeekStartDate <= end_date && x.WeekEndDate >= start_date)
+                        .ToList();
                 }
             }
 
-            var data = new
+            decimal originalAmount;
+            var quote = CalculateBooking(start_date, end_date, prices, false, out originalAmount);
+            return Json(new
             {
-                start = start_date,
-                end = end_date,
-                nights = daydiff,
-                amnt0 = amount0,
-                amnt1 = amount1,
-                isrec = isRec,
-                bald = baldate,
-                radv = recadv,
-                rbal = recbal
-            };
-            return Json(data, JsonRequestBehavior.AllowGet);
+                start = start_date, end = end_date, nights = quote.Nights,
+                amnt0 = originalAmount, amnt1 = quote.Amount, isrec = quote.IsRecurring,
+                bald = quote.PaymentDate, radv = quote.RecurringAdvance, rbal = quote.RecurringBalance
+            }, JsonRequestBehavior.AllowGet);
+        }
+
+        // Re-read bookings and rates from the database, not the cached calendar.
+        internal static string AvailableBooking(DateTime start, DateTime end,
+            out NewReservation quote, out int minimum)
+        {
+            quote = null;
+            minimum = 0;
+            start = start.Date;
+            end = end.Date;
+            if (start <= DateTime.Now.Date || end <= start)
+                return "invalid";
+
+            var hId = Global.House;
+            using (var db = new PLweb2Entities())
+            {
+                var house = db.RentalHouses.AsNoTracking().SingleOrDefault(x => x.HouseId == hId);
+                if (house == null) return "unavailable";
+
+                var lastDay = db.RentalPrice.AsNoTracking()
+                    .Where(x => x.HouseId == hId && x.WeekDays > 0)
+                    .OrderByDescending(x => x.WeekStartDate)
+                    .Select(x => x.WeekEndDate).FirstOrDefault();
+
+                if (!lastDay.HasValue || end > lastDay.Value.Date)
+                    return "unavailable";
+
+                // A normal checkout day can be the next guest's arrival.
+                // Closed periods are inclusive, just as in Global.BookView.
+                if (db.RentalBookTemp.AsNoTracking().Any(x =>
+                    x.HouseId == hId && x.Confirmed && x.StartDate < end &&
+                    ((x.Details == "House reservation" && x.EndDate > start) ||
+                     (x.Details == "CLOSED - Not available" && x.EndDate >= start))))
+                    return "unavailable";
+
+                minimum = Math.Max(1, Convert.ToInt32(house.MinDays));
+                var exception = db.RentalExceptions.AsNoTracking()
+                    .Where(x => x.HouseId == hId && x.Active && x.StartDate <= start && x.EndDate >= start && x.DayDiff > 0)
+                    .OrderBy(x => x.DayDiff).FirstOrDefault();
+                if (exception != null)
+                    minimum = Math.Min(minimum, Convert.ToInt32(exception.DayDiff));
+
+                if ((end - start).Days < minimum)
+                    return "minimum";
+
+                var prices = db.RentalPrice.AsNoTracking()
+                    .Where(x => x.HouseId == hId && x.WeekStartDate < end && x.WeekEndDate >= start)
+                    .ToList();
+                decimal originalAmount;
+                quote = CalculateBooking(start, end, prices, true, out originalAmount);
+                return quote == null ? "unavailable" : "available";
+            }
+        }
+
+        private static bool BookingDates(string from, string to, out DateTime start, out DateTime end)
+        {
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            var style = System.Globalization.DateTimeStyles.None;
+            var first = DateTime.TryParseExact(from, "yyyy-MM-dd", culture, style, out start);
+            var second = DateTime.TryParseExact(to, "yyyy-MM-dd", culture, style, out end);
+            return first && second;
+        }
+
+        [HttpGet]
+        public JsonResult CheckBookingDates(string from, string to)
+        {
+            Response.Cache.SetNoStore();
+            DateTime start, end;
+            if (Global.LayoutVersion <= 1 || !BookingDates(from, to, out start, out end))
+                return Json(new { status = "invalid" }, JsonRequestBehavior.AllowGet);
+
+            NewReservation quote;
+            int minimum;
+            var status = AvailableBooking(start, end, out quote, out minimum);
+            return Json(new
+            {
+                status, minimum,
+                nights = quote == null ? 0 : quote.Nights.GetValueOrDefault(),
+                amount = quote == null ? 0m : quote.Amount
+            }, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpGet]
+        public ActionResult PrepareBookingDates(string from, string to)
+        {
+            Response.Cache.SetNoStore();
+            DateTime start, end;
+            if (Global.LayoutVersion <= 1 || !BookingDates(from, to, out start, out end))
+                return new HttpStatusCodeResult(400);
+
+            NewReservation quote;
+            int minimum;
+            if (AvailableBooking(start, end, out quote, out minimum) != "available")
+                return new HttpStatusCodeResult(409);
+
+            ViewBag.PaymentId = SelectLists.ValidPayments(null);
+            ViewBag.CountryId = SelectLists.GetCountries(null);
+            return PartialView("_ReservationForm", quote);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult BookingContact(string senderName, string senderEmail,
+            string telephone, string message, string website, string from, string to)
+        {
+            Response.Cache.SetNoStore();
+            senderName = (senderName ?? "").Trim();
+            senderEmail = (senderEmail ?? "").Trim();
+            telephone = (telephone ?? "").Trim();
+            message = (message ?? "").Trim();
+            if (Global.LayoutVersion <= 1 || !string.IsNullOrEmpty(website) ||
+                senderName.Length < 3 || senderName.Length > 120 ||
+                senderEmail.Length > 254 || telephone.Length > 60 ||
+                message.Length < 10 || message.Length > 5000)
+                return Json(new { status = "invalid" });
+
+            try
+            {
+                var address = new System.Net.Mail.MailAddress(senderEmail);
+                if (!string.Equals(address.Address, senderEmail, StringComparison.OrdinalIgnoreCase))
+                    return Json(new { status = "invalid" });
+            }
+            catch (FormatException) { return Json(new { status = "invalid" }); }
+            catch (ArgumentException) { return Json(new { status = "invalid" }); }
+
+            var house = Global.HouseData();
+            if (house == null || string.IsNullOrWhiteSpace(house.Email))
+                return Json(new { status = "error" });
+
+            var limitKey = "booking-contact:" + house.HouseId + ":" + Request.UserHostAddress;
+            if (HttpRuntime.Cache.Add(limitKey, true, null, DateTime.UtcNow.AddSeconds(30),
+                System.Web.Caching.Cache.NoSlidingExpiration,
+                System.Web.Caching.CacheItemPriority.Normal, null) != null)
+                return Json(new { status = "wait" });
+
+            var body = "<p>Name: " + HttpUtility.HtmlEncode(senderName) +
+                "<br/>Email: " + HttpUtility.HtmlEncode(senderEmail) +
+                "<br/>Telephone: " + HttpUtility.HtmlEncode(telephone) + "</p>";
+            DateTime arrival, departure;
+            if (BookingDates(from, to, out arrival, out departure) && departure > arrival)
+                body += "<p>Preferred dates: " + arrival.ToString("yyyy-MM-dd") +
+                    " – " + departure.ToString("yyyy-MM-dd") + "</p>";
+            body += "<p>" + HttpUtility.HtmlEncode(message).Replace("\r\n", "<br/>").Replace("\n", "<br/>") + "</p>";
+
+            // The recipient is always the property's configured email, never a form field.
+            try
+            {
+                if (EmailServices.EmailService("Website enquiry", body, house.Email, house.Name))
+                    return Json(new { status = "sent" });
+            }
+            catch (Exception ex) { Logger.LogException(ex, "Booking contact"); }
+            HttpRuntime.Cache.Remove(limitKey);
+            return Json(new { status = "error" });
         }
 
         [HttpGet]

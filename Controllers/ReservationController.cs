@@ -43,6 +43,31 @@ namespace RentalsNet.Controllers
                 return View(newres);
             }
 
+            // V2 also verifies the dates and the price before a reservation is created.
+            // Do not trust the read-only/hidden fields posted by the browser.
+            if (Global.LayoutVersion > 1)
+            {
+                NewReservation quote;
+                int minimum;
+                var status = HomeController.AvailableBooking(newres.StartDate, newres.EndDate,
+                    out quote, out minimum);
+                if (status != "available" ||
+                    Math.Round(quote.Amount, 2) != Math.Round(newres.Amount, 2) ||
+                    quote.IsRecurring != newres.IsRecurring)
+                {
+                    ModelState.AddModelError("", Resources.Resources.ConfirmInvalidData);
+                    return PrepareErrorView(newres);
+                }
+
+                newres.HouseId = Global.House;
+                newres.ReservationType = "reservation";
+                newres.Amount = quote.Amount;
+                newres.Nights = quote.Nights;
+                newres.PaymentDate = quote.PaymentDate;
+                newres.RecurringAdvance = quote.RecurringAdvance;
+                newres.RecurringBalance = quote.RecurringBalance;
+            }
+
             var sdate = newres.StartDate.Date;
             var edate = newres.EndDate.Date;
 
