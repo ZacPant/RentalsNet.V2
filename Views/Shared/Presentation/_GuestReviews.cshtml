@@ -78,12 +78,13 @@
 
         <details class="layout-all-reviews" data-all-reviews>
 
-            <summary>
+            <summary id="@(anchor + "-review-list-title")">
                 @(greek ? "Όλες οι αξιολογήσεις" : "All guest reviews")
                 (@reviews.Count)
             </summary>
 
-            <div class="layout-review-list">
+            <div class="layout-review-list" role="region" tabindex="0"
+                 aria-labelledby="@(anchor + "-review-list-title")">
 
                 @foreach (var review in reviews)
                 {
