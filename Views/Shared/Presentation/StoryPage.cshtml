@@ -10,8 +10,11 @@
     var home = Model.Home;
     var greek = Model.Language == "el";
 
+    // DisplayOrder sorts the active detail photos; its numeric value is not a slot.
+    var orderedPhotos = node.DetailPhotos.OrderBy(x => x.DisplayOrder).ToList();
+
     var hero = node.UsesOrderedContent
-        ? node.DetailPhotos.FirstOrDefault(x => x.DisplayOrder == 10)
+        ? orderedPhotos.FirstOrDefault()
         : node.Photos.FirstOrDefault(x => x.PhotoRole == "Hero");
 
     var heroUrl = hero == null
@@ -110,49 +113,40 @@
 
     @if (node.UsesOrderedContent)
     {
-        // DisplayOrder is a template position, not an index into active photos.
-        // Missing/inactive positions must never move later images into another block.
-        var photos = node.DetailPhotos;
-        var overlap = photos.Where(x => x.DisplayOrder == 20 || x.DisplayOrder == 30)
-            .GroupBy(x => x.DisplayOrder).OrderBy(x => x.Key)
-            .Select(x => x.First()).ToList();
-        var parallax = photos.Where(x => x.DisplayOrder == 40).Take(1).ToList();
-        var detail = photos.Where(x => x.DisplayOrder == 50 || x.DisplayOrder == 60)
-            .GroupBy(x => x.DisplayOrder).OrderBy(x => x.Key)
-            .Select(x => x.First()).ToList();
-        var gallery = photos.Where(x => x.DisplayOrder >= 70)
-            .OrderBy(x => x.DisplayOrder).ToList();
+        // Allocate only the positions present in the ordered sequence:
+        // 1 hero, 2–3 overlap, 4 parallax, 5–6 image text, 7+ gallery.
+        var photos = orderedPhotos;
         var copy = node.OrderedTextBlocks.Skip(1).ToList();
 
-        if (overlap.Count > 0 || copy.Count > 0)
+        if (photos.Count > 1 || copy.Count > 0)
         {
             @Html.Partial("~/Views/Shared/Story/_OverlappingImages.cshtml",
                 new LayoutSectionModel
                 {
                     Page = Model,
                     Node = node.ForStoryBlock(copy.FirstOrDefault(),
-                        overlap)
+                        photos.Skip(1).Take(2))
                 })
         }
 
-        if (parallax.Count > 0)
+        if (photos.Count > 3)
         {
             @Html.Partial("~/Views/Shared/Story/_ParallaxBackground.cshtml",
                 new LayoutSectionModel
                 {
                     Page = Model,
-                    Node = node.ForStoryBlock(null, parallax)
+                    Node = node.ForStoryBlock(null, photos.Skip(3).Take(1))
                 })
         }
 
-        if (detail.Count > 0 || copy.Count > 1)
+        if (photos.Count > 4 || copy.Count > 1)
         {
             @Html.Partial("~/Views/Shared/Story/_ImageText.cshtml",
                 new LayoutSectionModel
                 {
                     Page = Model,
                     Node = node.ForStoryBlock(copy.Skip(1).FirstOrDefault(),
-                        detail)
+                        photos.Skip(4).Take(2))
                 })
         }
 
@@ -167,13 +161,13 @@
                 })
         }
 
-        if (gallery.Count > 0)
+        if (photos.Count > 6)
         {
             @Html.Partial("~/Views/Shared/Story/_PhotoGallery.cshtml",
                 new LayoutSectionModel
                 {
                     Page = Model,
-                    Node = node.ForStoryBlock(null, gallery)
+                    Node = node.ForStoryBlock(null, photos.Skip(6))
                 })
         }
     }
