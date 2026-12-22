@@ -70,12 +70,12 @@
                 @Html.ActionLink("Προσθήκη φωτογραφίας", "EditPhoto", new { sectionId = current.Id, usage = Model.Usage }, new { @class = "btn btn-outline-primary btn-sm" })
             </div>
 
-            @if (Model.Photos.Where(x => x.Active).GroupBy(x => x.DisplayOrder).Any(g => g.Count() > 1))
+            if (Model.Photos.Where(x => x.Active).GroupBy(x => x.DisplayOrder).Any(g => g.Count() > 1))
             {
                 <p class="alert alert-warning py-2 small">Υπάρχουν ενεργές φωτογραφίες με ίδιο DisplayOrder. Δώστε ξεχωριστή σειρά για σαφή θέση στη σελίδα.</p>
             }
 
-            @if (Model.Photos.Count == 0)
+            if (Model.Photos.Count == 0)
             {
                 <p class="text-muted">Δεν υπάρχουν εικόνες σε αυτή τη χρήση.</p>
             }
@@ -133,7 +133,7 @@
                 @Html.ActionLink("Προσθήκη κειμένου", "EditText", new { sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-primary btn-sm" })
             </div>
 
-            @if (Model.Texts.Count == 0)
+            if (Model.Texts.Count == 0)
             {
                 <p class="text-muted">Δεν υπάρχουν κείμενα για αυτή τη γλώσσα και χρήση.</p>
             }
