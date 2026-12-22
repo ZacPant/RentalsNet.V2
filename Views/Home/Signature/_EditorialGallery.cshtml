@@ -58,56 +58,47 @@
 
         @foreach (var child in children)
         {
-            var style = child.Row.HtmlStyle;
+            var partial = RentalsNet.Helpers.PresentationTemplates.SectionView(
+                Model.Page.Profile, child);
 
-            if (!String.IsNullOrWhiteSpace(style) &&
-                System.Text.RegularExpressions.Regex.IsMatch(
-                    style, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+            if (partial != null)
             {
-                var partial = "~/Views/Home/" +
-                    Model.Page.Profile.Template +
-                    "/_" + style + ".cshtml";
+                var panelId =
+                    "layout-detail-" + child.Row.LayoutId;
 
-                if (System.Web.Hosting.HostingEnvironment
-                    .VirtualPathProvider.FileExists(partial))
-                {
-                    var panelId =
-                        "layout-detail-" + child.Row.LayoutId;
+                var headingId = panelId + "-title";
 
-                    var headingId = panelId + "-title";
+                <article id="@panelId"
+                         class="rhv-inline-panel"
+                         role="region"
+                         aria-labelledby="@headingId"
+                         data-inline-panel
+                         hidden>
 
-                    <article id="@panelId"
-                             class="rhv-inline-panel"
-                             role="region"
-                             aria-labelledby="@headingId"
-                             data-inline-panel
-                             hidden>
+                    <div class="rhv-inline-panel-header">
 
-                        <div class="rhv-inline-panel-header">
+                        <h3 id="@headingId"
+                            tabindex="-1"
+                            data-inline-heading>
+                            @child.Heading
+                        </h3>
 
-                            <h3 id="@headingId"
-                                tabindex="-1"
-                                data-inline-heading>
-                                @child.Heading
-                            </h3>
+                        <button type="button"
+                                class="rhv-inline-close"
+                                data-inline-close>
+                            @(greek ? "Κλείσιμο" : "Close")
+                        </button>
 
-                            <button type="button"
-                                    class="rhv-inline-close"
-                                    data-inline-close>
-                                @(greek ? "Κλείσιμο" : "Close")
-                            </button>
+                    </div>
 
-                        </div>
+                    @Html.Partial(partial,
+                        new RentalsNet.Models.LayoutSectionModel
+                        {
+                            Page = Model.Page,
+                            Node = child
+                        })
 
-                        @Html.Partial(partial,
-                            new RentalsNet.Models.LayoutSectionModel
-                            {
-                                Page = Model.Page,
-                                Node = child
-                            })
-
-                    </article>
-                }
+                </article>
             }
         }
 

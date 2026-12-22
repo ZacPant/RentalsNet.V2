@@ -105,33 +105,24 @@
     @foreach (var group in groups)
     {
         var style = group.Nodes[0].Row.HtmlStyle;
+        var groupView = RentalsNet.Helpers.PresentationTemplates.StoryBlock(
+            style, true);
+        var blockView = RentalsNet.Helpers.PresentationTemplates.StoryBlock(
+            style, false);
 
-        if (!String.IsNullOrWhiteSpace(style) &&
-            System.Text.RegularExpressions.Regex.IsMatch(
-                style, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+        if (groupView != null)
         {
-            var prefix = "~/Views/Shared/Story/_" + style;
-
-            var groupView = prefix + "Group.cshtml";
-            var blockView = prefix + ".cshtml";
-
-            var files = System.Web.Hosting.HostingEnvironment
-                .VirtualPathProvider;
-
-            if (files.FileExists(groupView))
+            @Html.Partial(groupView, group)
+        }
+        else if (blockView != null)
+        {
+            foreach (var section in group.Nodes)
             {
-                @Html.Partial(groupView, group)
-            }
-            else if (files.FileExists(blockView))
-            {
-                foreach (var section in group.Nodes)
+                @Html.Partial(blockView, new LayoutSectionModel
                 {
-                    @Html.Partial(blockView, new LayoutSectionModel
-                    {
-                        Page = Model,
-                        Node = section
-                    })
-                }
+                    Page = Model,
+                    Node = section
+                })
             }
         }
     }

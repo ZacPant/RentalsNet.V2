@@ -107,19 +107,9 @@ namespace RentalsNet.Controllers
 
             if (profile.LayoutVersion > 1)
             {
-                if (string.IsNullOrWhiteSpace(profile.Template) ||
-                    !System.Text.RegularExpressions.Regex.IsMatch(
-                        profile.Template, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
-                {
-                    return new HttpStatusCodeResult(503,
-                        "Invalid site template");
-                }
+                var viewPath = PresentationTemplates.IndexView(profile);
 
-                var viewPath = "~/Views/Home/" +
-                    profile.Template + "/Index.cshtml";
-
-                if (!System.Web.Hosting.HostingEnvironment
-                    .VirtualPathProvider.FileExists(viewPath))
+                if (viewPath == null)
                 {
                     return new HttpStatusCodeResult(503,
                         "Site template not installed");
@@ -166,14 +156,7 @@ namespace RentalsNet.Controllers
             var profile = Global.SiteProfile;
 
             if (profile.LayoutVersion < 2 ||
-                string.IsNullOrWhiteSpace(slug) ||
-                !System.Text.RegularExpressions.Regex.IsMatch(
-                    slug, @"\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z"))
-                return HttpNotFound();
-
-            if (string.IsNullOrWhiteSpace(profile.Template) ||
-                !System.Text.RegularExpressions.Regex.IsMatch(
-                    profile.Template, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+                !PresentationTemplates.ValidSlug(slug))
                 return HttpNotFound();
 
             var service = new PresentationService();
@@ -193,8 +176,7 @@ namespace RentalsNet.Controllers
             {
                 var item = queue.Dequeue();
 
-                if (string.Equals(item.Row.PageTemplate, "StoryPage",
-                    StringComparison.OrdinalIgnoreCase))
+                if (PresentationTemplates.PageView(profile, item) != null)
                     stories.Add(item);
 
                 foreach (var child in item.Children)
@@ -213,11 +195,9 @@ namespace RentalsNet.Controllers
 
             if (home == null) return HttpNotFound();
 
-            var viewPath = "~/Views/Home/" +
-                profile.Template + "/" + matches[0].Row.PageTemplate + ".cshtml";
+            var viewPath = PresentationTemplates.PageView(profile, matches[0]);
 
-            if (!System.Web.Hosting.HostingEnvironment
-                .VirtualPathProvider.FileExists(viewPath))
+            if (viewPath == null)
                 return HttpNotFound();
 
             return View(viewPath, new SitePresentationModel

@@ -35,6 +35,7 @@ namespace RentalsNet.Models
         public byte[] Contents { get; set; }
         public string ContentType { get; set; }
         public Nullable<short> DisplayOrder { get; set; }
+        public string PhotoPathV2 { get; set; }
     
         public virtual RentalDivisions RentalDivisions { get; set; }
         public virtual RentalFileMapping RentalFileMapping { get; set; }

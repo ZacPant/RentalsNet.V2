@@ -48,8 +48,8 @@
 
         </div>
 
-        @if (String.Equals(node.Row.PageTemplate, "StoryPage",
-                          StringComparison.OrdinalIgnoreCase))
+        @if (RentalsNet.Helpers.PresentationTemplates.PageView(
+            Model.Page.Profile, node) != null)
         {
             <a class="service-icons-link"
                href="@Url.RouteUrl("StoryPage", new { slug = node.Row.Name })">

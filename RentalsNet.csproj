@@ -273,6 +273,7 @@
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Models\PresentationModels.cs" />
     <Compile Include="Helpers\PresentationService.cs" />
+    <Compile Include="Helpers\PresentationTemplates.cs" />
     <Compile Include="Controllers\ManageController.cs" />
     <Compile Include="Controllers\ReservationController.cs" />
     <Compile Include="Controllers\UtilitiesController.cs" />
@@ -332,6 +333,9 @@
     <Compile Include="Models\RentalCountry.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\RentalDivisionLayouts_New.cs">
+      <DependentUpon>Rentals.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\RentalDivisions.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
@@ -372,6 +376,9 @@
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\RentalPhotos.cs">
+      <DependentUpon>Rentals.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\RentalPhotosV2.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\RentalPictureBinary.cs">
@@ -417,6 +424,9 @@
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\RentalTemporary.cs">
+      <DependentUpon>Rentals.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\RentalTextsV2.cs">
       <DependentUpon>Rentals.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\RentalThirdPartyData.cs">

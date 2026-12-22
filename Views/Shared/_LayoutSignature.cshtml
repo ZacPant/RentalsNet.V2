@@ -61,8 +61,8 @@
     Func<RentalsNet.Models.PresentationLayoutNode, string> menuUrl =
         item =>
         {
-            if (String.Equals(item.Row.PageTemplate, "StoryPage",
-                StringComparison.OrdinalIgnoreCase))
+            if (RentalsNet.Helpers.PresentationTemplates.PageView(
+                Model.Profile, item) != null)
             {
                 return Url.RouteUrl("StoryPage",
                     new { slug = item.Row.Name });

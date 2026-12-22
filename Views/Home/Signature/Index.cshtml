@@ -14,25 +14,16 @@
         .Where(x => x.Row.ShowOnIndex)
         .OrderBy(x => x.Row.DisplayOrder))
     {
-        var style = section.Row.HtmlStyle;
+        var partial = RentalsNet.Helpers.PresentationTemplates.SectionView(
+            Model.Profile, section);
 
-        if (!String.IsNullOrWhiteSpace(style) &&
-            System.Text.RegularExpressions.Regex.IsMatch(
-                style, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+        if (partial != null)
         {
-            var partial = "~/Views/Home/" +
-                Model.Profile.Template +
-                "/_" + style + ".cshtml";
-
-            if (System.Web.Hosting.HostingEnvironment
-                .VirtualPathProvider.FileExists(partial))
+            @Html.Partial(partial, new RentalsNet.Models.LayoutSectionModel
             {
-                @Html.Partial(partial, new RentalsNet.Models.LayoutSectionModel
-                {
-                    Page = Model,
-                    Node = section
-                })
-            }
+                Page = Model,
+                Node = section
+            })
         }
     }
 

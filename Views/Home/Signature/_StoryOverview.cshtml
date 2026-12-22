@@ -6,8 +6,8 @@
     var node = Model.Node;
 
     var stories = node.Children
-        .Where(x => String.Equals(x.Row.PageTemplate, "StoryPage",
-            StringComparison.OrdinalIgnoreCase))
+        .Where(x => RentalsNet.Helpers.PresentationTemplates.PageView(
+            Model.Page.Profile, x) != null)
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 

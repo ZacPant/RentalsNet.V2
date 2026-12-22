@@ -43,8 +43,8 @@
             </figure>
         }
 
-        @if (String.Equals(node.Row.PageTemplate, "StoryPage",
-                          StringComparison.OrdinalIgnoreCase))
+        @if (RentalsNet.Helpers.PresentationTemplates.PageView(
+            Model.Page.Profile, node) != null)
         {
             <a class="destination-link presentation-link"
                href="@Url.RouteUrl("StoryPage",

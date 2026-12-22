@@ -37,6 +37,9 @@ namespace RentalsNet.Models
             this.RentalTemporary = new HashSet<RentalTemporary>();
             this.RentalServiceList = new HashSet<RentalServiceList>();
             this.RentalThirdPartyData = new HashSet<RentalThirdPartyData>();
+            this.RentalDivisionLayouts_New = new HashSet<RentalDivisionLayouts_New>();
+            this.RentalPhotosV2 = new HashSet<RentalPhotosV2>();
+            this.RentalTextsV2 = new HashSet<RentalTextsV2>();
         }
     
         public int HouseId { get; set; }
@@ -101,5 +104,11 @@ namespace RentalsNet.Models
         public virtual ICollection<RentalServiceList> RentalServiceList { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<RentalThirdPartyData> RentalThirdPartyData { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<RentalDivisionLayouts_New> RentalDivisionLayouts_New { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<RentalPhotosV2> RentalPhotosV2 { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<RentalTextsV2> RentalTextsV2 { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-﻿// T4 code generation is enabled for model 'C:\Users\Admin\Documents\MyWebSites\RentalsNet\Models\Rentals.edmx'. 
+﻿// T4 code generation is enabled for model 'C:\Users\iaBox\source\repos\ZacPant\RentalsNet.V2\Models\Rentals.edmx'. 
 // To enable legacy code generation, change the value of the 'Code Generation Strategy' designer
 // property to 'Legacy ObjectContext'. This property is available in the Properties Window when the model
 // is open in the designer.

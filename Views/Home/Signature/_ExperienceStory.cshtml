@@ -14,17 +14,13 @@
 
     var children = node.Children
         .OrderBy(x => x.Row.DisplayOrder)
-        .Where(x => !String.IsNullOrWhiteSpace(x.Row.HtmlStyle))
-        .Where(x => System.Text.RegularExpressions.Regex.IsMatch(
-            x.Row.HtmlStyle, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
         .Select(x => new
         {
             Node = x,
-            Path = "~/Views/Home/Signature/_" +
-                x.Row.HtmlStyle + ".cshtml"
+            Path = RentalsNet.Helpers.PresentationTemplates.SectionView(
+                Model.Page.Profile, x)
         })
-        .Where(x => System.Web.Hosting.HostingEnvironment
-            .VirtualPathProvider.FileExists(x.Path))
+        .Where(x => x.Path != null)
         .ToList();
 
     var knownPhotos = node.Children

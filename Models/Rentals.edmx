@@ -11,6 +11,8 @@
           </Key>
           <Property Name="Id" Type="nvarchar" MaxLength="128" Nullable="false" />
           <Property Name="Name" Type="nvarchar" MaxLength="256" Nullable="false" />
+          <Property Name="NormalizedName" Type="nvarchar" MaxLength="256" />
+          <Property Name="ConcurrencyStamp" Type="nvarchar(max)" />
         </EntityType>
         <EntityType Name="AspNetUserClaims">
           <Key>
@@ -55,6 +57,10 @@
           <Property Name="LockoutEnabled" Type="bit" Nullable="false" />
           <Property Name="AccessFailedCount" Type="int" Nullable="false" />
           <Property Name="UserName" Type="nvarchar" MaxLength="256" Nullable="false" />
+          <Property Name="NormalizedUserName" Type="nvarchar" MaxLength="256" />
+          <Property Name="NormalizedEmail" Type="nvarchar" MaxLength="256" />
+          <Property Name="ConcurrencyStamp" Type="nvarchar(max)" />
+          <Property Name="LockoutEnd" Type="datetimeoffset" Precision="7" />
         </EntityType>
         <EntityType Name="Log">
           <Key>
@@ -190,6 +196,24 @@
           <Property Name="LimitedToHouses" Type="bit" Nullable="false" />
           <Property Name="Tel" Type="nchar" MaxLength="5" />
           <Property Name="LanguageId" Type="int" />
+        </EntityType>
+        <EntityType Name="RentalDivisionLayouts_New">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="HouseId" Type="int" Nullable="false" />
+          <Property Name="ParentId" Type="int" />
+          <Property Name="Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="HtmlStyle" Type="nvarchar" MaxLength="100" />
+          <Property Name="PageTemplate" Type="nvarchar" MaxLength="100" />
+          <Property Name="DisplayOrder" Type="smallint" Nullable="false" />
+          <Property Name="HasCategories" Type="bit" Nullable="false" />
+          <Property Name="Active" Type="bit" Nullable="false" />
+          <Property Name="ShowOnIndex" Type="bit" Nullable="false" />
+          <Property Name="MainMenu" Type="bit" Nullable="false" />
+          <Property Name="FooterMenu" Type="bit" Nullable="false" />
+          <Property Name="SourceDivisionId" Type="int" />
         </EntityType>
         <EntityType Name="RentalDivisions">
           <Key>
@@ -398,6 +422,22 @@
           <Property Name="Contents" Type="varbinary(max)" />
           <Property Name="ContentType" Type="nvarchar" MaxLength="100" />
           <Property Name="DisplayOrder" Type="smallint" />
+          <Property Name="PhotoPathV2" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="RentalPhotosV2">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="PhotoId" Type="int" Nullable="false" />
+          <Property Name="HouseId" Type="int" Nullable="false" />
+          <Property Name="LayoutId" Type="int" />
+          <Property Name="Usage" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="100" />
+          <Property Name="PhotoPath" Type="nvarchar" MaxLength="300" />
+          <Property Name="Portrait" Type="bit" Nullable="false" />
+          <Property Name="DisplayOrder" Type="int" Nullable="false" />
+          <Property Name="Active" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="RentalPictureBinary">
           <Key>
@@ -544,6 +584,30 @@
           <Property Name="ReservationType" Type="varchar" MaxLength="50" />
           <Property Name="GuestId" Type="int" />
           <Property Name="Uid" Type="nvarchar" MaxLength="250" />
+        </EntityType>
+        <EntityType Name="RentalTextsV2">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="TextId" Type="int" />
+          <Property Name="HouseId" Type="int" Nullable="false" />
+          <Property Name="LayoutId" Type="int" />
+          <Property Name="Usage" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="TextKind" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="LanguageId" Type="int" Nullable="false" />
+          <Property Name="FieldType" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Value" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="DisplayOrder" Type="int" Nullable="false" />
+          <Property Name="Active" Type="bit" Nullable="false" />
+          <Property Name="ItemId" Type="int" />
+          <Property Name="ItemName" Type="nvarchar" MaxLength="300" />
+          <Property Name="ItemClass" Type="nvarchar" MaxLength="128" />
+          <Property Name="IconPath" Type="nvarchar" MaxLength="500" />
+          <Property Name="PhotoRecordId" Type="int" />
+          <Property Name="SourceFileId" Type="int" />
+          <Property Name="SourceEntityId" Type="int" />
+          <Property Name="SourceFileName" Type="nvarchar" MaxLength="100" />
         </EntityType>
         <EntityType Name="RentalThirdPartyData">
           <Key>
@@ -1359,6 +1423,63 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_RentalDivisionLayouts_New_House">
+          <End Role="RentalHouses" Type="Self.RentalHouses" Multiplicity="1" />
+          <End Role="RentalDivisionLayouts_New" Type="Self.RentalDivisionLayouts_New" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RentalHouses">
+              <PropertyRef Name="HouseId" />
+            </Principal>
+            <Dependent Role="RentalDivisionLayouts_New">
+              <PropertyRef Name="HouseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <!--Errors Found During Generation:
+warning 6035: The relationship 'FK_RentalDivisionLayouts_New_Parent' has columns that are not part of the key of the table on the primary side of the relationship. The relationship was excluded.
+        <Association Name="FK_RentalDivisionLayouts_New_Parent" />-->
+        <Association Name="FK_RentalPhotosV2_House">
+          <End Role="RentalHouses" Type="Self.RentalHouses" Multiplicity="1" />
+          <End Role="RentalPhotosV2" Type="Self.RentalPhotosV2" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RentalHouses">
+              <PropertyRef Name="HouseId" />
+            </Principal>
+            <Dependent Role="RentalPhotosV2">
+              <PropertyRef Name="HouseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <!--Errors Found During Generation:
+warning 6035: The relationship 'FK_RentalPhotosV2_Layout' has columns that are not part of the key of the table on the primary side of the relationship. The relationship was excluded.
+        <Association Name="FK_RentalPhotosV2_Layout" />-->
+        <Association Name="FK_RentalTextsV2_House">
+          <End Role="RentalHouses" Type="Self.RentalHouses" Multiplicity="1" />
+          <End Role="RentalTextsV2" Type="Self.RentalTextsV2" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RentalHouses">
+              <PropertyRef Name="HouseId" />
+            </Principal>
+            <Dependent Role="RentalTextsV2">
+              <PropertyRef Name="HouseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <!--Errors Found During Generation:
+warning 6035: The relationship 'FK_RentalTextsV2_Layout' has columns that are not part of the key of the table on the primary side of the relationship. The relationship was excluded.
+        <Association Name="FK_RentalTextsV2_Layout" />-->
+        <Association Name="FK_RentalTextsV2_Photo">
+          <End Role="RentalPhotosV2" Type="Self.RentalPhotosV2" Multiplicity="0..1" />
+          <End Role="RentalTextsV2" Type="Self.RentalTextsV2" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RentalPhotosV2">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="RentalTextsV2">
+              <PropertyRef Name="PhotoRecordId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <EntityContainer Name="RentalsStoreContainer">
           <EntitySet Name="AspNetRoles" EntityType="Self.AspNetRoles" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="AspNetUserClaims" EntityType="Self.AspNetUserClaims" Schema="dbo" store:Type="Tables" />
@@ -1372,6 +1493,7 @@
           <EntitySet Name="RentalCardResponseData" EntityType="Self.RentalCardResponseData" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalCardSentData" EntityType="Self.RentalCardSentData" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalCountry" EntityType="Self.RentalCountry" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RentalDivisionLayouts_New" EntityType="Self.RentalDivisionLayouts_New" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalDivisions" EntityType="Self.RentalDivisions" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalExceptions" EntityType="Self.RentalExceptions" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalFileMapping" EntityType="Self.RentalFileMapping" Schema="dbo" store:Type="Tables" />
@@ -1386,6 +1508,7 @@
           <EntitySet Name="RentalPayment" EntityType="Self.RentalPayment" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalPaymentData" EntityType="Self.RentalPaymentData" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalPhotos" EntityType="Self.RentalPhotos" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RentalPhotosV2" EntityType="Self.RentalPhotosV2" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalPictureBinary" EntityType="Self.RentalPictureBinary" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalPrice" EntityType="Self.RentalPrice" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalReviews" EntityType="Self.RentalReviews" Schema="dbo" store:Type="Tables" />
@@ -1396,6 +1519,7 @@
           <EntitySet Name="RentalSugCat" EntityType="Self.RentalSugCat" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalSuggestions" EntityType="Self.RentalSuggestions" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalTemporary" EntityType="Self.RentalTemporary" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RentalTextsV2" EntityType="Self.RentalTextsV2" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RentalThirdPartyData" EntityType="Self.RentalThirdPartyData" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK__Divisions__FileT__2E51B1C3" Association="Self.FK__Divisions__FileT__2E51B1C3">
             <End Role="RentalFileMapping" EntitySet="RentalFileMapping" />
@@ -1656,6 +1780,22 @@
           <AssociationSet Name="FK_dbo_AspNetUserRoles_dbo_AspNetUsers_UserId" Association="Self.FK_dbo_AspNetUserRoles_dbo_AspNetUsers_UserId">
             <End Role="AspNetUsers" EntitySet="AspNetUsers" />
             <End Role="AspNetUserRoles" EntitySet="AspNetUserRoles" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RentalDivisionLayouts_New_House" Association="Self.FK_RentalDivisionLayouts_New_House">
+            <End Role="RentalHouses" EntitySet="RentalHouses" />
+            <End Role="RentalDivisionLayouts_New" EntitySet="RentalDivisionLayouts_New" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RentalPhotosV2_House" Association="Self.FK_RentalPhotosV2_House">
+            <End Role="RentalHouses" EntitySet="RentalHouses" />
+            <End Role="RentalPhotosV2" EntitySet="RentalPhotosV2" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RentalTextsV2_House" Association="Self.FK_RentalTextsV2_House">
+            <End Role="RentalHouses" EntitySet="RentalHouses" />
+            <End Role="RentalTextsV2" EntitySet="RentalTextsV2" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RentalTextsV2_Photo" Association="Self.FK_RentalTextsV2_Photo">
+            <End Role="RentalPhotosV2" EntitySet="RentalPhotosV2" />
+            <End Role="RentalTextsV2" EntitySet="RentalTextsV2" />
           </AssociationSet>
         </EntityContainer>
       </Schema></edmx:StorageModels>
@@ -1953,6 +2093,9 @@
           <NavigationProperty Name="RentalTemporary" Relationship="Self.FK__RentalTem__House__4C6C248F" FromRole="RentalHouses" ToRole="RentalTemporary" />
           <NavigationProperty Name="RentalServiceList" Relationship="Self.FK__ServiceLi__House__60DD3190" FromRole="RentalHouses" ToRole="RentalServiceList" />
           <NavigationProperty Name="RentalThirdPartyData" Relationship="Self.FK__ThirdPart__House__5E00C4E5" FromRole="RentalHouses" ToRole="RentalThirdPartyData" />
+          <NavigationProperty Name="RentalDivisionLayouts_New" Relationship="Rentals.FK_RentalDivisionLayouts_New_House" FromRole="RentalHouses" ToRole="RentalDivisionLayouts_New" />
+          <NavigationProperty Name="RentalPhotosV2" Relationship="Rentals.FK_RentalPhotosV2_House" FromRole="RentalHouses" ToRole="RentalPhotosV2" />
+          <NavigationProperty Name="RentalTextsV2" Relationship="Rentals.FK_RentalTextsV2_House" FromRole="RentalHouses" ToRole="RentalTextsV2" />
         </EntityType>
         <EntityType Name="RentalImage">
           <Key>
@@ -2091,6 +2234,7 @@
           <NavigationProperty Name="RentalFileMapping" Relationship="Self.FK__RentalPho__FileT__571EBD2C" FromRole="RentalPhotos" ToRole="RentalFileMapping" />
           <NavigationProperty Name="RentalHouses" Relationship="Self.FK__RentalPho__House__5B24583A" FromRole="RentalPhotos" ToRole="RentalHouses" />
           <NavigationProperty Name="RentalPictureBinary" Relationship="Self.FK__RentalPic__Pictu__7F4CAA17" FromRole="RentalPhotos" ToRole="RentalPictureBinary" />
+          <Property Name="PhotoPathV2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
         </EntityType>
         <EntityType Name="RentalPictureBinary">
           <Key>
@@ -3298,6 +3442,25 @@
             <End Role="AspNetRoles" EntitySet="AspNetRoles" />
             <End Role="AspNetUsers" EntitySet="AspNetUsers" />
           </AssociationSet>
+          <EntitySet Name="RentalDivisionLayouts_New" EntityType="Rentals.RentalDivisionLayouts_New" />
+          <EntitySet Name="RentalPhotosV2" EntityType="Rentals.RentalPhotosV2" />
+          <EntitySet Name="RentalTextsV2" EntityType="Rentals.RentalTextsV2" />
+          <AssociationSet Name="FK_RentalDivisionLayouts_New_House" Association="Rentals.FK_RentalDivisionLayouts_New_House">
+            <End Role="RentalHouses" EntitySet="RentalHouses" />
+            <End Role="RentalDivisionLayouts_New" EntitySet="RentalDivisionLayouts_New" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RentalPhotosV2_House" Association="Rentals.FK_RentalPhotosV2_House">
+            <End Role="RentalHouses" EntitySet="RentalHouses" />
+            <End Role="RentalPhotosV2" EntitySet="RentalPhotosV2" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RentalTextsV2_House" Association="Rentals.FK_RentalTextsV2_House">
+            <End Role="RentalHouses" EntitySet="RentalHouses" />
+            <End Role="RentalTextsV2" EntitySet="RentalTextsV2" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RentalTextsV2_Photo" Association="Rentals.FK_RentalTextsV2_Photo">
+            <End Role="RentalPhotosV2" EntitySet="RentalPhotosV2" />
+            <End Role="RentalTextsV2" EntitySet="RentalTextsV2" />
+          </AssociationSet>
           </EntityContainer>
         <EntityType Name="AspNetRoles">
           <Key>
@@ -3308,6 +3471,8 @@
           <NavigationProperty Name="RentalKeimena" Relationship="Rentals.FK__RentalKei__uClas__367CE370" FromRole="AspNetRoles" ToRole="RentalKeimena" />
           <NavigationProperty Name="RentalPayment" Relationship="Rentals.FK__RentalPay__uClas__34949AFE" FromRole="AspNetRoles" ToRole="RentalPayment" />
           <NavigationProperty Name="AspNetUsers" Relationship="Rentals.AspNetUserRoles" FromRole="AspNetRoles" ToRole="AspNetUsers" />
+          <Property Name="NormalizedName" Type="String" MaxLength="256" FixedLength="false" Unicode="true" />
+          <Property Name="ConcurrencyStamp" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
         </EntityType>
         <EntityType Name="AspNetUserClaims">
           <Key>
@@ -3349,6 +3514,10 @@
           <NavigationProperty Name="AspNetUserClaims" Relationship="Rentals.FK_dbo_AspNetUserClaims_dbo_AspNetUsers_UserId" FromRole="AspNetUsers" ToRole="AspNetUserClaims" />
           <NavigationProperty Name="AspNetUserLogins" Relationship="Rentals.FK_dbo_AspNetUserLogins_dbo_AspNetUsers_UserId" FromRole="AspNetUsers" ToRole="AspNetUserLogins" />
           <NavigationProperty Name="AspNetRoles" Relationship="Rentals.AspNetUserRoles" FromRole="AspNetUsers" ToRole="AspNetRoles" />
+          <Property Name="NormalizedUserName" Type="String" MaxLength="256" FixedLength="false" Unicode="true" />
+          <Property Name="NormalizedEmail" Type="String" MaxLength="256" FixedLength="false" Unicode="true" />
+          <Property Name="ConcurrencyStamp" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="LockoutEnd" Type="DateTimeOffset" Precision="7" />
         </EntityType>
         <Association Name="FK__RentalKei__uClas__367CE370">
           <End Type="Rentals.AspNetRoles" Role="AspNetRoles" Multiplicity="1" />
@@ -3405,6 +3574,116 @@
         <Association Name="AspNetUserRoles">
           <End Type="Rentals.AspNetRoles" Role="AspNetRoles" Multiplicity="*" />
           <End Type="Rentals.AspNetUsers" Role="AspNetUsers" Multiplicity="*" />
+        </Association>
+        <EntityType Name="RentalDivisionLayouts_New">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="HouseId" Type="Int32" Nullable="false" />
+          <Property Name="ParentId" Type="Int32" />
+          <Property Name="Name" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="HtmlStyle" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="PageTemplate" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DisplayOrder" Type="Int16" Nullable="false" />
+          <Property Name="HasCategories" Type="Boolean" Nullable="false" />
+          <Property Name="Active" Type="Boolean" Nullable="false" />
+          <Property Name="ShowOnIndex" Type="Boolean" Nullable="false" />
+          <Property Name="MainMenu" Type="Boolean" Nullable="false" />
+          <Property Name="FooterMenu" Type="Boolean" Nullable="false" />
+          <Property Name="SourceDivisionId" Type="Int32" />
+          <NavigationProperty Name="RentalHouses" Relationship="Rentals.FK_RentalDivisionLayouts_New_House" FromRole="RentalDivisionLayouts_New" ToRole="RentalHouses" />
+        </EntityType>
+        <EntityType Name="RentalPhotosV2">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PhotoId" Type="Int32" Nullable="false" />
+          <Property Name="HouseId" Type="Int32" Nullable="false" />
+          <Property Name="LayoutId" Type="Int32" />
+          <Property Name="Usage" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="PhotoPath" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="Portrait" Type="Boolean" Nullable="false" />
+          <Property Name="DisplayOrder" Type="Int32" Nullable="false" />
+          <Property Name="Active" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="RentalHouses" Relationship="Rentals.FK_RentalPhotosV2_House" FromRole="RentalPhotosV2" ToRole="RentalHouses" />
+          <NavigationProperty Name="RentalTextsV2" Relationship="Rentals.FK_RentalTextsV2_Photo" FromRole="RentalPhotosV2" ToRole="RentalTextsV2" />
+        </EntityType>
+        <EntityType Name="RentalTextsV2">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="TextId" Type="Int32" />
+          <Property Name="HouseId" Type="Int32" Nullable="false" />
+          <Property Name="LayoutId" Type="Int32" />
+          <Property Name="Usage" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="TextKind" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="LanguageId" Type="Int32" Nullable="false" />
+          <Property Name="FieldType" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Value" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="DisplayOrder" Type="Int32" Nullable="false" />
+          <Property Name="Active" Type="Boolean" Nullable="false" />
+          <Property Name="ItemId" Type="Int32" />
+          <Property Name="ItemName" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="ItemClass" Type="String" MaxLength="128" FixedLength="false" Unicode="true" />
+          <Property Name="IconPath" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="PhotoRecordId" Type="Int32" />
+          <Property Name="SourceFileId" Type="Int32" />
+          <Property Name="SourceEntityId" Type="Int32" />
+          <Property Name="SourceFileName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="RentalHouses" Relationship="Rentals.FK_RentalTextsV2_House" FromRole="RentalTextsV2" ToRole="RentalHouses" />
+          <NavigationProperty Name="RentalPhotosV2" Relationship="Rentals.FK_RentalTextsV2_Photo" FromRole="RentalTextsV2" ToRole="RentalPhotosV2" />
+        </EntityType>
+        <Association Name="FK_RentalDivisionLayouts_New_House">
+          <End Type="Rentals.RentalHouses" Role="RentalHouses" Multiplicity="1" />
+          <End Type="Rentals.RentalDivisionLayouts_New" Role="RentalDivisionLayouts_New" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RentalHouses">
+              <PropertyRef Name="HouseId" />
+            </Principal>
+            <Dependent Role="RentalDivisionLayouts_New">
+              <PropertyRef Name="HouseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RentalPhotosV2_House">
+          <End Type="Rentals.RentalHouses" Role="RentalHouses" Multiplicity="1" />
+          <End Type="Rentals.RentalPhotosV2" Role="RentalPhotosV2" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RentalHouses">
+              <PropertyRef Name="HouseId" />
+            </Principal>
+            <Dependent Role="RentalPhotosV2">
+              <PropertyRef Name="HouseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RentalTextsV2_House">
+          <End Type="Rentals.RentalHouses" Role="RentalHouses" Multiplicity="1" />
+          <End Type="Rentals.RentalTextsV2" Role="RentalTextsV2" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RentalHouses">
+              <PropertyRef Name="HouseId" />
+            </Principal>
+            <Dependent Role="RentalTextsV2">
+              <PropertyRef Name="HouseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RentalTextsV2_Photo">
+          <End Type="Rentals.RentalPhotosV2" Role="RentalPhotosV2" Multiplicity="0..1" />
+          <End Type="Rentals.RentalTextsV2" Role="RentalTextsV2" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RentalPhotosV2">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="RentalTextsV2">
+              <PropertyRef Name="PhotoRecordId" />
+            </Dependent>
+          </ReferentialConstraint>
         </Association>
         </Schema>
     </edmx:ConceptualModels>
@@ -3758,6 +4037,7 @@
           <EntitySetMapping Name="RentalPhotos">
             <EntityTypeMapping TypeName="Rentals.RentalPhotos">
               <MappingFragment StoreEntitySet="RentalPhotos">
+                <ScalarProperty Name="PhotoPathV2" ColumnName="PhotoPathV2" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="Name" ColumnName="Name" />
                 <ScalarProperty Name="PhotoPath" ColumnName="PhotoPath" />
@@ -3954,6 +4234,8 @@
           <EntitySetMapping Name="AspNetRoles">
             <EntityTypeMapping TypeName="Rentals.AspNetRoles">
               <MappingFragment StoreEntitySet="AspNetRoles">
+                <ScalarProperty Name="ConcurrencyStamp" ColumnName="ConcurrencyStamp" />
+                <ScalarProperty Name="NormalizedName" ColumnName="NormalizedName" />
                 <ScalarProperty Name="Name" ColumnName="Name" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
@@ -3981,6 +4263,10 @@
           <EntitySetMapping Name="AspNetUsers">
             <EntityTypeMapping TypeName="Rentals.AspNetUsers">
               <MappingFragment StoreEntitySet="AspNetUsers">
+                <ScalarProperty Name="LockoutEnd" ColumnName="LockoutEnd" />
+                <ScalarProperty Name="ConcurrencyStamp" ColumnName="ConcurrencyStamp" />
+                <ScalarProperty Name="NormalizedEmail" ColumnName="NormalizedEmail" />
+                <ScalarProperty Name="NormalizedUserName" ColumnName="NormalizedUserName" />
                 <ScalarProperty Name="UserName" ColumnName="UserName" />
                 <ScalarProperty Name="AccessFailedCount" ColumnName="AccessFailedCount" />
                 <ScalarProperty Name="LockoutEnabled" ColumnName="LockoutEnabled" />
@@ -4004,6 +4290,66 @@
               <ScalarProperty Name="Id" ColumnName="RoleId" />
             </EndProperty>
           </AssociationSetMapping>
+          <EntitySetMapping Name="RentalDivisionLayouts_New">
+            <EntityTypeMapping TypeName="Rentals.RentalDivisionLayouts_New">
+              <MappingFragment StoreEntitySet="RentalDivisionLayouts_New">
+                <ScalarProperty Name="SourceDivisionId" ColumnName="SourceDivisionId" />
+                <ScalarProperty Name="FooterMenu" ColumnName="FooterMenu" />
+                <ScalarProperty Name="MainMenu" ColumnName="MainMenu" />
+                <ScalarProperty Name="ShowOnIndex" ColumnName="ShowOnIndex" />
+                <ScalarProperty Name="Active" ColumnName="Active" />
+                <ScalarProperty Name="HasCategories" ColumnName="HasCategories" />
+                <ScalarProperty Name="DisplayOrder" ColumnName="DisplayOrder" />
+                <ScalarProperty Name="PageTemplate" ColumnName="PageTemplate" />
+                <ScalarProperty Name="HtmlStyle" ColumnName="HtmlStyle" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="ParentId" ColumnName="ParentId" />
+                <ScalarProperty Name="HouseId" ColumnName="HouseId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RentalPhotosV2">
+            <EntityTypeMapping TypeName="Rentals.RentalPhotosV2">
+              <MappingFragment StoreEntitySet="RentalPhotosV2">
+                <ScalarProperty Name="Active" ColumnName="Active" />
+                <ScalarProperty Name="DisplayOrder" ColumnName="DisplayOrder" />
+                <ScalarProperty Name="Portrait" ColumnName="Portrait" />
+                <ScalarProperty Name="PhotoPath" ColumnName="PhotoPath" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Usage" ColumnName="Usage" />
+                <ScalarProperty Name="LayoutId" ColumnName="LayoutId" />
+                <ScalarProperty Name="HouseId" ColumnName="HouseId" />
+                <ScalarProperty Name="PhotoId" ColumnName="PhotoId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RentalTextsV2">
+            <EntityTypeMapping TypeName="Rentals.RentalTextsV2">
+              <MappingFragment StoreEntitySet="RentalTextsV2">
+                <ScalarProperty Name="SourceFileName" ColumnName="SourceFileName" />
+                <ScalarProperty Name="SourceEntityId" ColumnName="SourceEntityId" />
+                <ScalarProperty Name="SourceFileId" ColumnName="SourceFileId" />
+                <ScalarProperty Name="PhotoRecordId" ColumnName="PhotoRecordId" />
+                <ScalarProperty Name="IconPath" ColumnName="IconPath" />
+                <ScalarProperty Name="ItemClass" ColumnName="ItemClass" />
+                <ScalarProperty Name="ItemName" ColumnName="ItemName" />
+                <ScalarProperty Name="ItemId" ColumnName="ItemId" />
+                <ScalarProperty Name="Active" ColumnName="Active" />
+                <ScalarProperty Name="DisplayOrder" ColumnName="DisplayOrder" />
+                <ScalarProperty Name="Value" ColumnName="Value" />
+                <ScalarProperty Name="FieldType" ColumnName="FieldType" />
+                <ScalarProperty Name="LanguageId" ColumnName="LanguageId" />
+                <ScalarProperty Name="TextKind" ColumnName="TextKind" />
+                <ScalarProperty Name="Usage" ColumnName="Usage" />
+                <ScalarProperty Name="LayoutId" ColumnName="LayoutId" />
+                <ScalarProperty Name="HouseId" ColumnName="HouseId" />
+                <ScalarProperty Name="TextId" ColumnName="TextId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
           </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

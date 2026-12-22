@@ -18,26 +18,18 @@
 
     @foreach (var child in node.Children.OrderBy(x => x.Row.DisplayOrder))
     {
-        var style = child.Row.HtmlStyle;
+        var partial = RentalsNet.Helpers.PresentationTemplates.SectionView(
+            Model.Page.Profile, child);
 
-        if (!String.IsNullOrWhiteSpace(style) &&
-            System.Text.RegularExpressions.Regex.IsMatch(
-                style, @"\A[A-Za-z][A-Za-z0-9_]*\z"))
+        if (partial != null)
         {
-            var partial = "~/Views/Home/Signature/_" +
-                style + ".cshtml";
-
-            if (System.Web.Hosting.HostingEnvironment
-                .VirtualPathProvider.FileExists(partial))
-            {
-                @Html.Partial(
-                    partial,
-                    new RentalsNet.Models.LayoutSectionModel
-                    {
-                        Page = Model.Page,
-                        Node = child
-                    })
-            }
+            @Html.Partial(
+                partial,
+                new RentalsNet.Models.LayoutSectionModel
+                {
+                    Page = Model.Page,
+                    Node = child
+                })
         }
     }
 
