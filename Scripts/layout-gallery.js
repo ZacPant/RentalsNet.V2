@@ -4,6 +4,26 @@
     var mobile = window.matchMedia("(max-width: 760px)");
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+    // The muted Atelier introduction becomes colorful once, as it enters view.
+    var colorMedia = document.querySelectorAll(
+        '[data-presentation-theme="aegean"] .editorial-introduction-media'
+    );
+
+    if (!reduced.matches && "IntersectionObserver" in window && colorMedia.length) {
+        var colorObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add("is-color-revealed");
+                colorObserver.unobserve(entry.target);
+            });
+        }, { threshold: 0.15 });
+
+        colorMedia.forEach(function (media) {
+            media.classList.add("is-color-reveal-ready");
+            colorObserver.observe(media);
+        });
+    }
+
     document.querySelectorAll("[data-inline-gallery]").forEach(function (section) {
 
         var grid = section.querySelector("[data-inline-grid]");

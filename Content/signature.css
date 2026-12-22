@@ -3479,7 +3479,6 @@ body.design-signature .editorial-hero h1 {
    remain independent, so even long translations cannot break the overlap. */
 .editorial-introduction.layout-story {
     padding-block: clamp(55px, 7vw, 100px);
-    --editorial-photo-saturation: .35;
 }
 .editorial-introduction .layout-story-grid {
     display: grid;
@@ -3499,24 +3498,26 @@ body.design-signature .editorial-hero h1 {
 .editorial-introduction-media {
     grid-column: 2;
     grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-self: end;
-    width: fit-content;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    justify-items: end;
+    width: 100%;
     min-width: 0;
     max-width: 100%;
-    box-sizing: border-box;
-    --editorial-inset: clamp(45px, 7vw, 110px);
 }
 .editorial-introduction-media.has-pair {
-    padding-inline-start: var(--editorial-inset);
+    padding-bottom: 32px;
 }
 .editorial-introduction-media .layout-story-primary {
+    grid-area: 1 / 1;
     width: fit-content;
     min-width: 0;
     max-width: 100%;
     margin: 0;
+}
+.editorial-introduction-media.has-pair .layout-story-primary {
+    max-width: 78%;
 }
 .editorial-introduction-media .layout-story-primary img {
     display: block;
@@ -3526,26 +3527,28 @@ body.design-signature .editorial-hero h1 {
     max-height: 600px;
     aspect-ratio: auto;
     object-fit: contain;
-    filter: saturate(var(--editorial-photo-saturation));
 }
 .editorial-introduction-media .layout-story-secondary {
+    grid-area: 1 / 1;
     position: relative;
-    align-self: flex-start;
-    width: min(60%, 340px);
+    align-self: end;
+    justify-self: end;
+    width: fit-content;
+    max-width: min(70%, 440px);
     min-width: 0;
-    margin: calc(-1 * clamp(48px, 8vw, 115px)) 0 0 calc(-1 * var(--editorial-inset));
+    margin: 0 min(27%, 190px) -32px 0;
     border: 6px solid var(--presentation-paper);
     background: var(--presentation-paper);
     box-sizing: border-box;
 }
 .editorial-introduction-media .layout-story-secondary img {
     display: block;
-    width: 100%;
+    width: auto;
     height: auto;
-    max-height: 300px;
+    max-width: 100%;
+    max-height: 320px;
     aspect-ratio: auto;
     object-fit: contain;
-    filter: saturate(var(--editorial-photo-saturation));
 }
 @media (max-width: 760px) {
     .editorial-introduction .layout-story-grid {
@@ -3555,16 +3558,29 @@ body.design-signature .editorial-hero h1 {
     .editorial-introduction-media {
         grid-column: 1;
         grid-row: 2;
-        --editorial-inset: 32px;
+    }
+    .editorial-introduction-media.has-pair {
+        padding-bottom: 20px;
     }
     .editorial-introduction-media .layout-story-primary img {
         max-height: min(600px, 75vh);
     }
     .editorial-introduction-media .layout-story-secondary {
-        width: min(65%, 240px);
-        margin-top: -48px;
+        max-width: min(70%, 330px);
+        margin: 0 min(27%, 120px) -20px 0;
         border-width: 4px;
     }
+    .editorial-introduction-media .layout-story-secondary img {
+        max-height: 240px;
+    }
+}
+
+/* Reveal the natural colors only when the introduction becomes visible. */
+[data-presentation-theme="aegean"] .editorial-introduction-media.is-color-reveal-ready img {
+    filter: saturate(.15);
+}
+[data-presentation-theme="aegean"] .editorial-introduction-media.is-color-revealed img {
+    animation: aegeanColorReveal 6s ease-in-out both;
 }
 
 /* Aegean hero: let the island's colours emerge on entry. */
@@ -3576,8 +3592,11 @@ body.design-signature .editorial-hero h1 {
     100% { filter: saturate(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-    [data-presentation-theme="aegean"] .layout-hero.editorial-hero .layout-hero-image {
+    [data-presentation-theme="aegean"] .layout-hero.editorial-hero .layout-hero-image,
+    [data-presentation-theme="aegean"] .editorial-introduction-media.is-color-reveal-ready img,
+    [data-presentation-theme="aegean"] .editorial-introduction-media.is-color-revealed img {
         animation: none;
+        filter: none;
     }
 }
 [data-presentation-theme="aegean"] .layout-home .layout-final {
