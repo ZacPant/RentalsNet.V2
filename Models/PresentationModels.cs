@@ -13,6 +13,7 @@ namespace RentalsNet.Models
         public int HouseId { get; set; }
         public string Name { get; set; }
         public string Address { get; set; }
+        public string Email { get; set; }
         public string Website { get; set; }
         public string LogoUrl { get; set; }
         public string MetaTitle { get; set; }
@@ -337,6 +338,7 @@ namespace RentalsNet.Models
     {
         public SiteProfileRecord Profile { get; set; }
         public PresentationLayoutNode CurrentPage { get; set; }
+        public BookViewModel Booking { get; set; }
         public List<PresentationLayoutNode> StoryPages { get; set; }
             = new List<PresentationLayoutNode>();
         public PresentationHome Home { get; set; }

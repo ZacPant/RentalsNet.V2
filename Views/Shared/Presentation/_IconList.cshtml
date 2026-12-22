@@ -53,7 +53,7 @@
             Model.Page.Profile, node) != null)
         {
             <a class="service-icons-link"
-               href="@Url.RouteUrl("StoryPage", new { slug = node.Row.Name })">
+               href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node)">
                 @(greek ? "Ανακαλύψτε τις υπηρεσίες μας"
                         : "Discover our services")
             </a>

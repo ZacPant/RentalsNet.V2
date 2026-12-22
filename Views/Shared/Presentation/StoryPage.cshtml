@@ -86,7 +86,7 @@
     {
         <span aria-hidden="true">/</span>
 
-        <a href="@(homeUrl + "#section-" + parent.Row.DivisionId)">
+        <a href="@(RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, parent) ?? (homeUrl + "#section-" + parent.Row.DivisionId))">
             @parent.Heading
         </a>
     }

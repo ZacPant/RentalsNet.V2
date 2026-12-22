@@ -33,8 +33,9 @@
         {
             canonical = new System.Uri(
                 new System.Uri(canonical),
-                "story/" + System.Uri.EscapeDataString(
-                    story.Row.Name)).AbsoluteUri;
+                RentalsNet.Helpers.PresentationTemplates.IsBookingPage(story)
+                    ? "booking" : "story/" + System.Uri.EscapeDataString(
+                        story.Row.Name)).AbsoluteUri;
         }
     }
     var greek = Model.Language == "el";
@@ -59,51 +60,10 @@
     collect(Model.Root);
 
     Func<RentalsNet.Models.PresentationLayoutNode, string> menuUrl =
-        item =>
-        {
-            if (RentalsNet.Helpers.PresentationTemplates.PageView(
-                Model.Profile, item) != null)
-            {
-                return Url.RouteUrl("StoryPage",
-                    new { slug = item.Row.Name });
-            }
-
-            var action = (item.Row.SourceAction ?? "").Trim();
-
-            var specialAction = new[]
-            {
-                "Book", "Terms", "Privacy", "Covid"
-            }.FirstOrDefault(x => String.Equals(
-                x, action, StringComparison.OrdinalIgnoreCase));
-
-            if (specialAction != null)
-            {
-                return Url.Action(specialAction, "Home");
-            }
-
-            if (item.Row.ShowOnIndex &&
-                item.Row.ParentLayoutId == Model.Root.Row.LayoutId)
-            {
-                return homeUrl + "#section-" + item.Row.DivisionId;
-            }
-
-            if (String.Equals(action, "Main",
-                StringComparison.OrdinalIgnoreCase))
-            {
-                return Url.Action("Main", "Home",
-                    new { pagename = item.Row.SourceName });
-            }
-
-            if (String.Equals(action, "Index",
-                StringComparison.OrdinalIgnoreCase))
-            {
-                return homeUrl;
-            }
-
-            return null;
-        };
+        item => RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, item);
 
     var booking = menuItems.FirstOrDefault(x =>
+        RentalsNet.Helpers.PresentationTemplates.IsBookingPage(x) ||
         String.Equals(x.Row.SourceAction, "Book",
             StringComparison.OrdinalIgnoreCase));
 }
@@ -132,6 +92,7 @@
         <link rel="canonical" href="@canonical" />
     }
 
+    @RenderSection("framework", required: false)
     <link rel="stylesheet"
           href="@Url.Content("~/Content/signature.css")" />
     @if (story != null)
@@ -140,6 +101,7 @@
               href="@Url.Content("~/Content/story.css")" />
     }
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+    @RenderSection("head", required: false)
 </head>
 <body class="design-signature">
 
@@ -259,6 +221,7 @@
             });
         })();
     </script>
+    @RenderSection("scripts", required: false)
     <script defer src="@Url.Content("~/Scripts/layout-gallery.js")"></script>
     @if (story != null)
     {

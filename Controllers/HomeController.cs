@@ -193,6 +193,9 @@ namespace RentalsNet.Controllers
             if (matches.Count != 1)
                 return HttpNotFound();
 
+            if (PresentationTemplates.IsBookingPage(matches[0]))
+                return RedirectToAction("Book");
+
             var home = service.LoadSiteIdentity(
                 profile.HouseId, profile.LayoutVersion);
 
@@ -226,6 +229,47 @@ namespace RentalsNet.Controllers
             ViewBag.Title = Resources.Resources.BookNow;
             ViewBag.MetaUrl = Global.HouseData().Website + "booking";
             ViewBag.MetaImage = Global.HouseData().MetaImage;
+
+            var profile = Global.SiteProfile;
+            if (profile.LayoutVersion > 1)
+            {
+                var service = new PresentationService();
+                var root = service.LoadLayout(profile.HouseId, Global.Langu,
+                    profile.LayoutVersion, true);
+
+                if (root != null)
+                {
+                    profile = PresentationTemplates.ForRoot(profile, root);
+                    var candidates = root.Children
+                        .Where(PresentationTemplates.IsBookingPage)
+                        .ToList();
+
+                    if (candidates.Count == 1)
+                    {
+                        var node = candidates[0];
+                        var path = PresentationTemplates.PageView(profile, node);
+                        var home = service.LoadSiteIdentity(
+                            profile.HouseId, profile.LayoutVersion);
+
+                        if (path != null && home != null)
+                        {
+                            return View(path, new SitePresentationModel
+                            {
+                                Profile = profile,
+                                Home = home,
+                                Root = root,
+                                CurrentPage = node,
+                                Booking = viewModel,
+                                Language = System.Threading.Thread.CurrentThread
+                                    .CurrentUICulture.TwoLetterISOLanguageName
+                            });
+                        }
+                    }
+                }
+            }
+
+            // Preserve the original operational booking route for Classic
+            // and profiles whose new booking page is not configured.
             return View(viewModel);
         }
 

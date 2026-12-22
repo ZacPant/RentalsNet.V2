@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Text.RegularExpressions;
 using System.Web.Hosting;
+using System.Web.Mvc;
 using RentalsNet.Models;
 
 namespace RentalsNet.Helpers
@@ -72,15 +73,64 @@ namespace RentalsNet.Helpers
                 : HomeView(profile, "Index", false);
         }
 
+        public static bool IsBookingPage(PresentationLayoutNode node)
+        {
+            if (node == null || node.Row == null) return false;
+
+            return string.Equals(node.Row.PageTemplate, "BookingPage",
+                StringComparison.OrdinalIgnoreCase) ||
+                (!node.UsesOrderedContent &&
+                    string.IsNullOrWhiteSpace(node.Row.PageTemplate) &&
+                    string.Equals(node.Row.HtmlStyle, "BookingSearch",
+                        StringComparison.OrdinalIgnoreCase));
+        }
+
         public static string PageView(SiteProfileRecord profile, PresentationLayoutNode node)
         {
             if (node == null || node.Row == null || !ValidSlug(node.Row.Name) ||
                 string.Equals(node.Row.PageTemplate, "Index", StringComparison.OrdinalIgnoreCase))
                 return null;
 
+            var template = IsBookingPage(node)
+                ? "BookingPage" : node.Row.PageTemplate;
+
             return (LayoutView(profile) != null
-                ? SharedView(node.Row.PageTemplate, false) : null)
-                ?? HomeView(profile, node.Row.PageTemplate, false);
+                ? SharedView(template, false) : null)
+                ?? HomeView(profile, template, false);
+        }
+
+        // URL selection is also shared. A page's configured template takes
+        // precedence over the original division's legacy action.
+        public static string NodeUrl(UrlHelper url, SitePresentationModel page,
+            PresentationLayoutNode node)
+        {
+            if (node == null || node.Row == null) return null;
+
+            if (IsBookingPage(node))
+                return url.Action("Book", "Home");
+
+            if (PageView(page.Profile, node) != null)
+                return url.RouteUrl("StoryPage", new { slug = node.Row.Name });
+
+            var action = (node.Row.SourceAction ?? "").Trim();
+            foreach (var legacyAction in new[] { "Book", "Terms", "Privacy", "Covid" })
+            {
+                if (string.Equals(action, legacyAction, StringComparison.OrdinalIgnoreCase))
+                    return url.Action(legacyAction, "Home");
+            }
+
+            var home = url.Action("Index", "Home");
+            if (node.Row.ShowOnIndex &&
+                node.Row.ParentLayoutId == page.Root.Row.LayoutId)
+                return home + "#section-" + node.Row.DivisionId;
+
+            if (string.Equals(action, "Main", StringComparison.OrdinalIgnoreCase))
+                return url.Action("Main", "Home", new { pagename = node.Row.SourceName });
+
+            if (string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase))
+                return home;
+
+            return null;
         }
 
         public static string SectionView(SiteProfileRecord profile, PresentationLayoutNode node)

@@ -38,8 +38,7 @@
             @foreach (var story in stories)
             {
                 <a class="story-overview-card"
-                   href="@Url.RouteUrl("StoryPage",
-                        new { slug = story.Row.Name })">
+                   href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, story)">
 
                     @if (!String.IsNullOrWhiteSpace(story.CoverUrl))
                     {

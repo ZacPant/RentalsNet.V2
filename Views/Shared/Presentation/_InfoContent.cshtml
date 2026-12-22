@@ -1,0 +1,66 @@
+﻿@using System
+@using System.Linq
+@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model LayoutSectionModel
+@{
+    var node = Model.Node;
+    var field = String.IsNullOrWhiteSpace(node.Field("Text")) ? "Description" : "Text";
+    var children = node.Children
+        .Where(x => !node.UsesOrderedContent || node.Row.HasCategories)
+        .OrderBy(x => x.Row.DisplayOrder)
+        .ThenBy(x => x.Row.LayoutId);
+}
+
+@if (!String.IsNullOrWhiteSpace(node.Field(field)) &&
+    !String.Equals(node.Field(field), node.Heading, StringComparison.OrdinalIgnoreCase))
+{
+    <div class="reading-text info-copy">@Html.Raw(node.SafeHtmlField(field))</div>
+}
+
+@foreach (var copy in node.OrderedTextBlocks.Skip(1))
+{
+    var block = node.ForStoryBlock(copy, Enumerable.Empty<PresentationLayoutPhotoRow>());
+    <div class="info-copy">
+        @if (!String.IsNullOrWhiteSpace(block.Field("Title")))
+        {
+            <h4>@block.Field("Title")</h4>
+        }
+        @if (!String.IsNullOrWhiteSpace(block.Field("Text")))
+        {
+            <div class="reading-text">@Html.Raw(block.SafeHtmlField("Text"))</div>
+        }
+    </div>
+}
+
+@if (node.Details.Count > 0)
+{
+    <ul class="info-items">
+        @foreach (var item in node.Details)
+        {
+            <li>
+                @if (!String.IsNullOrWhiteSpace(item.IconUrl))
+                {
+                    <img src="@Url.Content(item.IconUrl)" alt="" loading="lazy" />
+                }
+                <span>@item.Text</span>
+            </li>
+        }
+    </ul>
+}
+
+@foreach (var child in children)
+{
+    var partial = PresentationTemplates.SectionView(Model.Page.Profile, child);
+    if (partial != null)
+    {
+        <section class="info-subgroup">
+            <h3>@child.Heading</h3>
+            @Html.Partial(partial, new LayoutSectionModel
+            {
+                Page = Model.Page,
+                Node = child
+            })
+        </section>
+    }
+}

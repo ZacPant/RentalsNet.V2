@@ -21,7 +21,7 @@ namespace RentalsNet.Helpers
                     .Where(x => x.HouseId == houseId)
                     .Select(x => new
                     {
-                        x.HouseId, x.Name, x.Address, x.Website, x.Logo,
+                        x.HouseId, x.Name, x.Address, x.Email, x.Website, x.Logo,
                         x.MetaTitle, x.MetaDescription, x.MetaImage, x.Capacity, x.Mite
                     }).SingleOrDefault();
 
@@ -205,6 +205,7 @@ namespace RentalsNet.Helpers
                     HouseId = h.HouseId,
                     Name = h.Name,
                     Address = h.Address,
+                    Email = h.Email,
                     RegistrationNumber = PlainText(h.Mite),
                     SocialLinks = version >= 2
                         ? LoadSocialLinks(db, houseId)
@@ -260,7 +261,7 @@ namespace RentalsNet.Helpers
                     .Where(x => x.HouseId == houseId)
                     .Select(x => new
                     {
-                        x.HouseId, x.Name, x.Address,
+                        x.HouseId, x.Name, x.Address, x.Email,
                         x.Website, x.Logo,
                         x.MetaTitle, x.MetaDescription, x.Mite
                     }).SingleOrDefault();
@@ -272,6 +273,7 @@ namespace RentalsNet.Helpers
                     HouseId = h.HouseId,
                     Name = h.Name,
                     Address = h.Address,
+                    Email = h.Email,
                     RegistrationNumber = PlainText(h.Mite),
                     SocialLinks = version >= 2
                         ? LoadSocialLinks(db, houseId)

@@ -1,0 +1,55 @@
+﻿@using System
+@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model SitePresentationModel
+@{
+    Layout = PresentationTemplates.LayoutView(Model.Profile);
+    var node = Model.CurrentPage;
+    var greek = Model.Language == "el";
+}
+
+@section framework {
+    <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap.css")" />
+}
+
+@section head {
+    @Html.Partial("~/Views/Shared/Booking/_BookingHead.cshtml", Model.Booking)
+    <link rel="stylesheet" href="@Url.Content("~/Content/presentation-pages.css")" />
+}
+
+<main class="content-page booking-page">
+    <header class="content-page-heading">
+        <h1>@node.Heading</h1>
+        @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
+        {
+            <div class="reading-text">@Html.Raw(node.SafeHtmlField("Text"))</div>
+        }
+    </header>
+
+    <div class="booking-engine">
+        @Html.Partial("~/Views/Shared/Booking/_BookingBody.cshtml", Model.Booking,
+            new ViewDataDictionary { { "UsePresentationLayout", true } })
+    </div>
+
+    @if (!String.IsNullOrWhiteSpace(Model.Home.Email))
+    {
+        <section class="booking-contact">
+            <h2>@(greek ? "Επικοινωνία" : "Contact")</h2>
+            <p>@Model.Home.Name</p>
+            @if (!String.IsNullOrWhiteSpace(Model.Home.Address))
+            {
+                <p>@Model.Home.Address</p>
+            }
+            <a href="@("mailto:" + Model.Home.Email)">@Model.Home.Email</a>
+        </section>
+    }
+</main>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.Partial("~/Views/Shared/Booking/_BookingScripts.cshtml", Model.Booking)
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/v4-shims.min.js"></script>
+}

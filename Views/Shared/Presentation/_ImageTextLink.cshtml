@@ -5,8 +5,7 @@
 @{
     var node = Model.Node;
     var greek = Model.Page.Language == "el";
-    var isBooking = String.Equals(node.Row.PageTemplate, "BookingPage", StringComparison.OrdinalIgnoreCase)
-        || String.Equals(node.Row.HtmlStyle, "BookingSearch", StringComparison.OrdinalIgnoreCase);
+    var isBooking = RentalsNet.Helpers.PresentationTemplates.IsBookingPage(node);
     var cover = node.UsesOrderedContent
         ? node.MainPhotos.FirstOrDefault()
         : node.Photos.FirstOrDefault(x => x.PhotoRole == "Cover");
@@ -39,6 +38,8 @@
     }
 
     var anchor = "section-" + node.Row.DivisionId;
+    var link = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node);
+    var guideLink = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, guide);
 }
 
 @if (isBooking)
@@ -64,17 +65,16 @@
             <p>@tagline</p>
 
             <a class="layout-button layout-button-white"
-               href="@Url.Action("Book", "Home")">
+               href="@link">
 
                 @(greek ? "Διαθεσιμότητα" : "Check availability")
 
             </a>
 
-            @if (guide != null)
+            @if (guide != null && !String.IsNullOrWhiteSpace(guideLink))
             {
                 <div class="layout-booking-guide">
-                    <a href="@Url.Action("Main", "Home",
-                         new { pagename = guide.Row.SourceName })">
+                    <a href="@guideLink">
                         @guide.Heading
                     </a>
                 </div>
@@ -116,8 +116,7 @@ else
             Model.Page.Profile, node) != null)
         {
             <a class="destination-link presentation-link"
-               href="@Url.RouteUrl("StoryPage",
-                    new { slug = node.Row.Name })">
+               href="@link">
                 @actionLabel
             </a>
         }
