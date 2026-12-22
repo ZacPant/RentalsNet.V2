@@ -104,7 +104,8 @@
     @RenderSection("head", required: false)
     <link rel="stylesheet" href="@Url.Content("~/Content/presentation-operations.css")" />
 </head>
-<body class="design-signature" id="page-top">
+<body class="design-signature" id="page-top"
+      data-presentation-theme="@RentalsNet.Helpers.PresentationTemplates.ThemeName(page.Profile)">
 
     <header class="layout-head">
 

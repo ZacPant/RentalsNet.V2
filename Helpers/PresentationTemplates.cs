@@ -40,10 +40,23 @@ namespace RentalsNet.Helpers
         // The root chooses the visual theme; page and section templates are shared.
         public static string LayoutView(SiteProfileRecord profile)
         {
-            if (profile == null || !ValidName(profile.Template))
-                return null;
+            return profile == null ? null : RootLayoutView(profile.Template);
+        }
 
-            return Existing("~/Views/Shared/_Layout" + profile.Template + ".cshtml");
+        // Atelier is a theme of the same presentation shell, not a second site layout.
+        public static string RootLayoutView(string template)
+        {
+            if (!ValidName(template)) return null;
+            var shell = string.Equals(template, "Atelier", StringComparison.OrdinalIgnoreCase)
+                ? "Signature" : template;
+            return Existing("~/Views/Shared/_Layout" + shell + ".cshtml");
+        }
+
+        public static string ThemeName(SiteProfileRecord profile)
+        {
+            return profile != null &&
+                string.Equals(profile.Template, "Atelier", StringComparison.OrdinalIgnoreCase)
+                ? "aegean" : "signature";
         }
 
         private static string SharedView(string name, bool partial)
@@ -171,6 +184,10 @@ namespace RentalsNet.Helpers
                     case "DestinationStory": style = "ImageTextLink"; break;
                 }
             }
+
+            // Both introduction styles use the same content and image assignments.
+            if (string.Equals(style, "EditorialIntro", StringComparison.OrdinalIgnoreCase))
+                style = "HeroIntro";
 
             return (LayoutView(profile) != null ? SharedView(style, true) : null)
                 ?? HomeView(profile, node.Row.HtmlStyle, true);

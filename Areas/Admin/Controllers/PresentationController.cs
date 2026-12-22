@@ -149,7 +149,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             }), "Id", "Label", model.ParentId);
 
             var styles = rows.Select(x => x.HtmlStyle).Concat(new[] {
-                "Signature", "Atelier", "HeroIntro", "CarouselText", "StoryOverview", "IconList",
+                "Signature", "Atelier", "HeroIntro", "EditorialIntro", "CarouselText", "StoryOverview", "IconList",
                 "GuestReviews", "ImageTextLink", "EditorialGallery", "GuestGuide", "LegalText",
                 "PhotoStory", "PhotoGallery", "GroupedGallery", "GroupedList", "InfoList",
                 "TabbedInfo", "ImageText", "MapGallery", "DetailList", "ServiceDetail"
@@ -223,8 +223,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 model.ShowOnIndex = false;
                 if (string.IsNullOrWhiteSpace(model.HtmlStyle) ||
                     !SafeTemplateName(model.HtmlStyle) ||
-                    !System.Web.Hosting.HostingEnvironment.VirtualPathProvider.FileExists(
-                        "~/Views/Shared/_Layout" + model.HtmlStyle + ".cshtml"))
+                    PresentationTemplates.RootLayoutView(model.HtmlStyle) == null)
                     ModelState.AddModelError("HtmlStyle", "Επιλέξτε διαθέσιμο template για την αρχική.");
             }
             else

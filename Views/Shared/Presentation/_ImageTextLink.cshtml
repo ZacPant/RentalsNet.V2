@@ -14,11 +14,14 @@
         !String.IsNullOrWhiteSpace(cover.PhotoPath);
 
     var intro = Model.Page.Root.Children.FirstOrDefault(
-        x => x.Row.HtmlStyle == "HeroIntro");
+        x => x.Row.HtmlStyle == "HeroIntro" ||
+             x.Row.HtmlStyle == "EditorialIntro");
 
-    var tagline = intro == null
-        ? Model.Page.Home.Name
-        : intro.Field("Tagline");
+    var tagline = intro == null ? null : intro.Field("Tagline");
+    if (String.IsNullOrWhiteSpace(tagline))
+    {
+        tagline = Model.Page.Home.Name;
+    }
 
     var guide = Model.Page.Root.Children.FirstOrDefault(
         x => x.Row.HtmlStyle == "GuestGuide");

@@ -29,6 +29,36 @@
     --presentation-footer-on-dark: #f7f6f1;
 }
 
+/* Alternate palette; the same components, typography and spacing apply.
+   The root's configured template selects the palette. */
+[data-presentation-theme="aegean"] {
+    --presentation-ink: #31556a;
+    --presentation-accent: #345a75;
+    --presentation-accent-hover: #476d87;
+    --presentation-accent-muted: #547f93;
+    --presentation-accent-secondary: #466f84;
+    --presentation-ink-strong: #304b5a;
+    --presentation-background: #f7f9fa;
+    --presentation-paper: #ffffff;
+    --presentation-sand: #eaf1f3;
+    --presentation-line: #d7e1e5;
+    --presentation-field: #f5f8f9;
+    --presentation-hero-fallback: #56798b;
+    --presentation-control: #edf2f4;
+    --presentation-readonly: #e8eff2;
+    --presentation-backdrop: #203b4b;
+    --presentation-subtle: #f3f6f7;
+    --presentation-subtle-active: #e5eef2;
+    --presentation-dialog-paper: #ffffff;
+    --presentation-soft-paper: #f7f9fa;
+    --presentation-footer-entry: #ffffff;
+    --presentation-footer-light: #edf3f5;
+    --presentation-footer-nav: #dce8ed;
+    --presentation-footer-middle: #456b80;
+    --presentation-footer-deep: #264657;
+    --presentation-footer-on-dark: #f9fcfd;
+}
+
 /* SHARED FOUNDATION */
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -3406,4 +3436,93 @@ body.design-signature .material-icons {
 }
 .presentation-dialog.is-photo-lightbox .presentation-gallery:has(.layout-lightbox-thumbs) figcaption {
     bottom: 160px;
+}
+
+
+/* EditorialIntro — alternative composition for any residence.
+   Unlike the full-bleed hero, both the photograph and the copy have room to breathe. */
+.editorial-hero.layout-width {
+    width: min(90%, 1440px);
+    display: grid;
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.35fr);
+    gap: clamp(35px, 6vw, 100px);
+    align-items: center;
+    padding-block: clamp(44px, 6vw, 100px) clamp(55px, 7vw, 110px);
+}
+.editorial-hero-copy {
+    max-width: 470px;
+    padding-block: 20px;
+}
+body.design-signature .editorial-hero h1 {
+    font-size: clamp(2.6rem, 4.4vw, 4.9rem);
+    line-height: 1.12;
+    letter-spacing: -.025em;
+    margin: 0 0 24px;
+}
+.editorial-hero-location {
+    margin-bottom: 32px;
+    color: var(--presentation-accent-muted);
+}
+.editorial-hero-media {
+    min-width: 0;
+    position: relative;
+}
+.editorial-hero-with-inset {
+    padding: 0 0 6% 6%;
+}
+.editorial-hero-primary img {
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    object-position: center;
+}
+.editorial-hero-inset {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 29%;
+    border: 6px solid var(--presentation-paper);
+    background: var(--presentation-paper);
+}
+.editorial-hero-inset img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+}
+.editorial-hero-no-image.layout-width {
+    grid-template-columns: minmax(0,1fr);
+}
+.editorial-introduction.layout-story {
+    padding-block: clamp(45px, 7vw, 100px);
+    border-top: 1px solid var(--presentation-line);
+}
+.editorial-introduction .layout-story-primary img {
+    aspect-ratio: 5 / 4;
+}
+[data-presentation-theme="aegean"] .layout-home .layout-final {
+    background: var(--presentation-soft-paper);
+}
+[data-presentation-theme="aegean"] .story-overview-card:after {
+    background: linear-gradient(0deg, rgba(28,48,61,.66), transparent 46%);
+}
+@media (max-width: 760px) {
+    .editorial-hero.layout-width {
+        width: 88%;
+        grid-template-columns: minmax(0,1fr);
+        gap: 25px;
+        padding-block: 35px 48px;
+    }
+    .editorial-hero-copy {
+        padding: 0;
+    }
+    body.design-signature .editorial-hero h1 {
+        font-size: clamp(2.3rem, 8.5vw, 3.4rem);
+        margin-bottom: 15px;
+    }
+    .editorial-hero-location {
+        margin-bottom: 22px;
+    }
+    .editorial-hero-inset {
+        border-width: 4px;
+    }
 }
