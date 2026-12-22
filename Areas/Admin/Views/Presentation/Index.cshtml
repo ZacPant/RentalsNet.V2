@@ -24,7 +24,7 @@
                 <a class="list-group-item list-group-item-action @(selected ? "active" : "")"
                    href="@Url.Action("Index", new { id = entry.Id, languageId = Model.LanguageId })"
                    style="padding-left:@(12 + Math.Min(entry.Depth, 6) * 13)px">
-                    @entry.Name
+                    <span class="@(entry.Depth <= 1 ? "fw-bold" : "")">@entry.Name</span>
                     <small class="ms-1">(@entry.DisplayOrder)</small>
                     @if (!entry.Active)
                     {
