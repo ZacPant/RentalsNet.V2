@@ -10,6 +10,8 @@
 {
     @Html.AntiForgeryToken()
     @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.CropX)
+    @Html.HiddenFor(m => m.CropY)
     @Html.ValidationSummary(false, "", new { @class = "text-danger" })
     <div class="row g-4">
         <div class="col-lg-6">
@@ -51,7 +53,7 @@
                     <small class="text-muted">0 = χωρίς σμίκρυνση</small>
                 </div>
             </div>
-            <p class="small text-muted">Η προσαρμογή δημιουργεί νέο αρχείο JPEG, χωρίς να πειράζει το αρχικό. Η προεπιλογή Original δεν περικόπτει.</p>
+            <p class="small text-muted">Η νέα ή επεξεργασμένη εικόνα αποθηκεύεται σε JPG και WebP (88), χωρίς να πειράζει το αρχικό. Η επιλογή Original δεν περικόπτει.</p>
             <div class="mb-3">
                 @Html.LabelFor(m => m.DisplayOrder, "DisplayOrder", new { @class = "form-label" })
                 @Html.TextBoxFor(m => m.DisplayOrder, new { @class = "form-control", type = "number", min = "0", max = "1000000", required = "required" })
@@ -70,9 +72,19 @@
             <div id="crop-stage" style="position:relative;overflow:hidden;background:#f2f2ef;max-width:100%">
                 <img id="photo-preview" alt="Προεπισκόπηση εικόνας" src="@(String.IsNullOrWhiteSpace(Model.PhotoPath) ? null : Url.Content(Model.PhotoPath))"
                      style="width:100%;height:auto;display:block" />
-                <div id="crop-frame" hidden aria-hidden="true" style="position:absolute;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 200vmax rgba(0,0,0,.58);pointer-events:none"></div>
+                <div id="crop-frame" hidden tabindex="0" role="group"
+                     aria-label="Πλαίσιο περικοπής. Σύρετε ή χρησιμοποιήστε τα πλήκτρα με τα βέλη."
+                     style="position:absolute;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 200vmax rgba(0,0,0,.58);cursor:move;touch-action:none;user-select:none">
+                    <span aria-hidden="true" style="position:absolute;left:33.333%;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.85);pointer-events:none"></span>
+                    <span aria-hidden="true" style="position:absolute;left:66.667%;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.85);pointer-events:none"></span>
+                    <span aria-hidden="true" style="position:absolute;top:33.333%;left:0;right:0;border-top:1px solid rgba(255,255,255,.85);pointer-events:none"></span>
+                    <span aria-hidden="true" style="position:absolute;top:66.667%;left:0;right:0;border-top:1px solid rgba(255,255,255,.85);pointer-events:none"></span>
+                </div>
             </div>
-            <p class="small text-muted mb-1">Η φωτεινή περιοχή διατηρείται. Η σκιασμένη περιοχή θα αφαιρεθεί.</p>
+            <div class="d-flex align-items-center gap-2 mt-2">
+                <p class="small text-muted mb-0 flex-grow-1" id="crop-help">Σύρετε το πλέγμα για να επιλέξετε το τμήμα που θα διατηρηθεί. Η σκιασμένη περιοχή θα αφαιρεθεί.</p>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="crop-center" hidden>Κέντρο</button>
+            </div>
             <p class="small text-muted mt-2" id="photo-dimensions" aria-live="polite"></p>
         </div>
     </div>
@@ -86,14 +98,33 @@
     var preview = document.getElementById('photo-preview');
     var dimensions = document.getElementById('photo-dimensions');
     var crop = document.getElementById('crop-frame');
+    var center = document.getElementById('crop-center');
+    var cropX = document.getElementById('CropX');
+    var cropY = document.getElementById('CropY');
     var maxWidth = document.getElementById('MaxWidth');
     var objectUrl = null;
+    var activeFrame = null;
+    var drag = null;
+
+    function clamp(value) {
+        return Math.max(0, Math.min(1000, Math.round(value)));
+    }
+
+    function position(x, y) {
+        cropX.value = clamp(x);
+        cropY.value = clamp(y);
+        frame();
+    }
+
     function frame() {
         var sourceWidth = preview.naturalWidth, sourceHeight = preview.naturalHeight;
         if (!preview.complete || !sourceWidth || !sourceHeight) {
+            activeFrame = null;
             crop.hidden = true;
+            center.hidden = true;
             return;
         }
+
         var w = sourceWidth, h = sourceHeight;
         var parts = aspect.value.split(':');
         var ratio = parts.length === 2 ? Number(parts[0]) / Number(parts[1]) : 0;
@@ -101,22 +132,79 @@
             if (w / h > ratio) w = Math.max(1, Math.round(h * ratio));
             else h = Math.max(1, Math.round(w / ratio));
         }
-        var left = Math.floor((sourceWidth - w) / 2);
-        var top = Math.floor((sourceHeight - h) / 2);
+
+        var travelX = sourceWidth - w, travelY = sourceHeight - h;
+        var left = Math.round(travelX * clamp(Number(cropX.value)) / 1000);
+        var top = Math.round(travelY * clamp(Number(cropY.value)) / 1000);
         crop.style.left = (100 * left / sourceWidth) + '%';
         crop.style.top = (100 * top / sourceHeight) + '%';
         crop.style.width = (100 * w / sourceWidth) + '%';
         crop.style.height = (100 * h / sourceHeight) + '%';
         crop.hidden = ratio === 0;
+        center.hidden = ratio === 0 || (!travelX && !travelY);
+        crop.style.cursor = travelX || travelY ? 'move' : 'default';
+
+        activeFrame = { sourceWidth: sourceWidth, sourceHeight: sourceHeight,
+            travelX: travelX, travelY: travelY, left: left, top: top };
+
         var limit = Number(maxWidth.value);
         var scale = limit > 0 ? Math.min(1, limit / w) : 1;
         dimensions.textContent = 'Αρχική: ' + sourceWidth + ' × ' + sourceHeight +
             ' px · Τελική: ' + Math.max(1, Math.round(w * scale)) + ' × ' +
             Math.max(1, Math.round(h * scale)) + ' px';
     }
+
+    crop.addEventListener('pointerdown', function (event) {
+        if (!activeFrame || (!activeFrame.travelX && !activeFrame.travelY) ||
+            event.button !== 0 || drag) return;
+        var rect = preview.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        drag = {
+            id: event.pointerId, x: event.clientX, y: event.clientY,
+            startX: activeFrame.left, startY: activeFrame.top,
+            travelX: activeFrame.travelX, travelY: activeFrame.travelY,
+            scaleX: activeFrame.sourceWidth / rect.width,
+            scaleY: activeFrame.sourceHeight / rect.height
+        };
+        crop.setPointerCapture(event.pointerId);
+        event.preventDefault();
+    });
+
+    crop.addEventListener('pointermove', function (event) {
+        if (!drag || drag.id !== event.pointerId) return;
+        var x = drag.travelX ? 1000 * (drag.startX + (event.clientX - drag.x) * drag.scaleX) / drag.travelX : 500;
+        var y = drag.travelY ? 1000 * (drag.startY + (event.clientY - drag.y) * drag.scaleY) / drag.travelY : 500;
+        position(x, y);
+    });
+
+    function stopDrag(event) {
+        if (drag && drag.id === event.pointerId) drag = null;
+    }
+    crop.addEventListener('pointerup', stopDrag);
+    crop.addEventListener('pointercancel', stopDrag);
+    crop.addEventListener('lostpointercapture', stopDrag);
+
+    crop.addEventListener('keydown', function (event) {
+        if (!activeFrame || !/^Arrow(Left|Right|Up|Down)$/.test(event.key)) return;
+        var x = Number(cropX.value), y = Number(cropY.value);
+        var step = event.shiftKey ? 100 : 20;
+        if (activeFrame.travelX && event.key === 'ArrowLeft') x -= step;
+        if (activeFrame.travelX && event.key === 'ArrowRight') x += step;
+        if (activeFrame.travelY && event.key === 'ArrowUp') y -= step;
+        if (activeFrame.travelY && event.key === 'ArrowDown') y += step;
+        position(x, y);
+        event.preventDefault();
+    });
+    center.addEventListener('click', function () { position(500, 500); });
+
     function refresh() {
+        activeFrame = null;
+        drag = null;
         crop.hidden = true;
+        center.hidden = true;
         dimensions.textContent = '';
+        cropX.value = '500';
+        cropY.value = '500';
         if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
         if (upload.files.length) {
             objectUrl = URL.createObjectURL(upload.files[0]);
@@ -128,11 +216,17 @@
         }
         frame();
     }
+
     preview.addEventListener('load', frame);
-    preview.addEventListener('error', function () { crop.hidden = true; dimensions.textContent = 'Η προεπισκόπηση δεν είναι διαθέσιμη.'; });
+    preview.addEventListener('error', function () {
+        crop.hidden = true;
+        center.hidden = true;
+        activeFrame = null;
+        dimensions.textContent = 'Η προεπισκόπηση δεν είναι διαθέσιμη.';
+    });
     path.addEventListener('change', refresh);
     upload.addEventListener('change', refresh);
-    aspect.addEventListener('change', frame);
+    aspect.addEventListener('change', function () { position(500, 500); });
     maxWidth.addEventListener('input', frame);
     frame();
 })();

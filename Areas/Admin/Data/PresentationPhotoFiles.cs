@@ -1,7 +1,6 @@
 ﻿using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
+using System.Collections.Generic;
+using ImageMagick;
 using System.IO;
 using System.Linq;
 using System.Web;
@@ -15,7 +14,7 @@ namespace RentalsNet.Areas.Admin.Data
         {
             public string Path { get; set; }
             public string Name { get; set; }
-            public string PhysicalPath { get; set; }
+            public List<string> CreatedFiles { get; } = new List<string>();
             public bool Portrait { get; set; }
         }
 
@@ -55,7 +54,8 @@ namespace RentalsNet.Areas.Admin.Data
                 if (File.Exists(PhysicalPath(server, path))) paths.Add(path);
             }
 
-            var folders = new[] { "/img/" + (10 + houseId) + "/", "/img/presentation/" + houseId + "/" };
+            var folders = new[] { "/img/" + (10 + houseId) + "/", "/img/presentation/" + houseId + "/",
+                "/img/presentation/" + houseId + "/originals/" };
             foreach (var folder in folders)
             {
                 var physical = server.MapPath("~" + folder);
@@ -98,33 +98,9 @@ namespace RentalsNet.Areas.Admin.Data
             }
         }
 
-        private static void Orient(Image image)
+        private static int RoundPixel(double value)
         {
-            const int orientation = 0x112;
-            if (!image.PropertyIdList.Contains(orientation)) return;
-            var value = image.GetPropertyItem(orientation).Value;
-            if (value.Length < 2) return;
-            switch (BitConverter.ToUInt16(value, 0))
-            {
-                case 2: image.RotateFlip(RotateFlipType.RotateNoneFlipX); break;
-                case 3: image.RotateFlip(RotateFlipType.Rotate180FlipNone); break;
-                case 4: image.RotateFlip(RotateFlipType.Rotate180FlipX); break;
-                case 5: image.RotateFlip(RotateFlipType.Rotate90FlipX); break;
-                case 6: image.RotateFlip(RotateFlipType.Rotate90FlipNone); break;
-                case 7: image.RotateFlip(RotateFlipType.Rotate270FlipX); break;
-                case 8: image.RotateFlip(RotateFlipType.Rotate270FlipNone); break;
-            }
-        }
-
-        private static Rectangle CropRectangle(Image source, double ratio)
-        {
-            int w = source.Width, h = source.Height;
-            if (ratio > 0)
-            {
-                if ((double)w / h > ratio) w = Math.Max(1, (int)Math.Round(h * ratio));
-                else h = Math.Max(1, (int)Math.Round(w / ratio));
-            }
-            return new Rectangle((source.Width - w) / 2, (source.Height - h) / 2, w, h);
+            return (int)Math.Round(value, MidpointRounding.AwayFromZero);
         }
 
         private static bool IsWebP(byte[] data)
@@ -136,15 +112,65 @@ namespace RentalsNet.Areas.Admin.Data
                 (data[15] == 32 || data[15] == 76 || data[15] == 88);
         }
 
-        internal static Result Save(HttpServerUtilityBase server, int houseId,
-            string originalPath, HttpPostedFileBase upload, string aspect, int maxWidth, bool portrait)
+        private static MagickFormat SourceFormat(string extension, byte[] data)
         {
+            if ((extension == ".jpg" || extension == ".jpeg") &&
+                data.Length >= 3 && data[0] == 0xff && data[1] == 0xd8 && data[2] == 0xff)
+                return MagickFormat.Jpeg;
+            if (extension == ".png" && data.Length >= 8 &&
+                data[0] == 137 && data[1] == 80 && data[2] == 78 && data[3] == 71 &&
+                data[4] == 13 && data[5] == 10 && data[6] == 26 && data[7] == 10)
+                return MagickFormat.Png;
+            if (extension == ".webp" && IsWebP(data))
+                return MagickFormat.WebP;
+            throw new InvalidOperationException("Το περιεχόμενο της εικόνας δεν συμφωνεί με τον τύπο αρχείου JPEG, PNG ή WebP.");
+        }
+
+        private static bool HasWebP(string physicalPath)
+        {
+            var webp = System.IO.Path.ChangeExtension(physicalPath, ".webp");
+            return File.Exists(webp) && new FileInfo(webp).Length >= 20;
+        }
+
+        private static void WriteNew(HttpServerUtilityBase server, string relative,
+            byte[] data, Result result)
+        {
+            var file = PhysicalPath(server, relative);
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file));
+            using (var stream = new FileStream(file, FileMode.CreateNew, FileAccess.Write))
+            {
+                result.CreatedFiles.Add(file);
+                stream.Write(data, 0, data.Length);
+            }
+        }
+
+        internal static void DeleteCreatedFiles(Result result)
+        {
+            if (result == null) return;
+            foreach (var file in result.CreatedFiles)
+            {
+                try { File.Delete(file); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+        }
+
+        internal static Result Save(HttpServerUtilityBase server, int houseId,
+            string originalPath, HttpPostedFileBase upload, string aspect, int maxWidth,
+            int cropX, int cropY, bool sourceChanged)
+        {
+            const int webpQuality = 88;
+            const int jpegQuality = 90;
+            const int maxBytes = 20 * 1024 * 1024;
+
             var ratio = Ratio(aspect);
             var modified = ratio > 0 || maxWidth > 0;
             var uploaded = upload != null && upload.ContentLength > 0;
-            if (!uploaded && !modified) return null;
-            if (uploaded && upload.ContentLength > 20 * 1024 * 1024)
-                throw new InvalidOperationException("Το αρχείο υπερβαίνει τα 20 MB.");
+            if (!uploaded && !modified && !sourceChanged) return null;
+            if (!uploaded && !modified && ExternalImage(originalPath)) return null;
+            if (cropX < 0 || cropX > 1000 || cropY < 0 || cropY > 1000 ||
+                maxWidth < 0 || maxWidth > 6000)
+                throw new InvalidOperationException("Μη έγκυρες διαστάσεις ή θέση περικοπής.");
 
             var sourceName = uploaded ? System.IO.Path.GetFileName(upload.FileName) :
                 System.IO.Path.GetFileName(originalPath ?? "");
@@ -152,109 +178,128 @@ namespace RentalsNet.Areas.Admin.Data
             if (!new[] { ".jpg", ".jpeg", ".png", ".webp" }.Contains(extension))
                 throw new InvalidOperationException("Επιτρέπονται αρχεία JPEG, PNG και WebP.");
 
-            byte[] data;
+            byte[] original;
             if (uploaded)
             {
+                if (upload.ContentLength > maxBytes)
+                    throw new InvalidOperationException("Το αρχείο υπερβαίνει τα 20 MB.");
                 using (var buffer = new MemoryStream())
                 {
                     if (upload.InputStream.CanSeek) upload.InputStream.Position = 0;
                     upload.InputStream.CopyTo(buffer);
-                    data = buffer.ToArray();
+                    original = buffer.ToArray();
                 }
             }
             else
             {
                 var physical = PhysicalPath(server, originalPath);
-                if (extension == ".webp" && modified)
-                {
-                    // GDI+ does not decode WebP on this framework. Reuse its
-                    // original JPEG only if that corresponding file exists.
-                    var jpeg = System.IO.Path.ChangeExtension(physical, ".jpg");
-                    if (!File.Exists(jpeg)) jpeg = System.IO.Path.ChangeExtension(physical, ".jpeg");
-                    if (!File.Exists(jpeg))
-                        throw new InvalidOperationException("Για προσαρμογή WebP χρειάζεται και το αντίστοιχο JPG ή ανέβασμα του JPG.");
-                    physical = jpeg;
-                    extension = ".jpg";
-                }
-                if (!File.Exists(physical)) throw new InvalidOperationException("Η αρχική εικόνα δεν βρέθηκε.");
-                if (new FileInfo(physical).Length > 20 * 1024 * 1024)
+                if (!File.Exists(physical))
+                    throw new InvalidOperationException("Η αρχική εικόνα δεν βρέθηκε.");
+                // Reuse a ready WebP or existing JPEG/PNG + WebP pair without encoding again.
+                if (!modified && HasWebP(physical)) return null;
+                if (new FileInfo(physical).Length > maxBytes)
                     throw new InvalidOperationException("Το αρχείο υπερβαίνει τα 20 MB.");
-                data = File.ReadAllBytes(physical);
+                original = File.ReadAllBytes(physical);
             }
 
-            if (data.Length > 20 * 1024 * 1024)
+            if (original.Length > maxBytes)
                 throw new InvalidOperationException("Το αρχείο υπερβαίνει τα 20 MB.");
 
-            if (extension == ".webp")
+            var inputFormat = SourceFormat(extension, original);
+            byte[] jpg;
+            byte[] webp;
+            bool portrait;
+            try
             {
-                if (!IsWebP(data)) throw new InvalidOperationException("Μη έγκυρο αρχείο WebP.");
-                if (modified) throw new InvalidOperationException("Για προσαρμογή διαστάσεων ανεβάστε το αντίστοιχο JPG ή PNG.");
-            }
-            else
-            {
-                try
+                // Force the supported decoder and inspect dimensions before decoding.
+                var settings = new MagickReadSettings { Format = inputFormat };
+                var info = new MagickImageInfo(original, settings);
+                if (info.Width == 0 || info.Height == 0 ||
+                    info.Width > 16000 || info.Height > 16000 ||
+                    (long)info.Width * info.Height > 50000000)
+                    throw new InvalidOperationException("Η εικόνα έχει υπερβολικά μεγάλες διαστάσεις.");
+
+                using (var image = new MagickImage(original, settings))
                 {
-                    using (var input = new MemoryStream(data))
-                    using (var image = Image.FromStream(input, true, true))
+                    image.AutoOrient();
+                    image.ResetPage();
+                    int sourceWidth = (int)image.Width, sourceHeight = (int)image.Height;
+                    int w = sourceWidth, h = sourceHeight;
+
+                    if (ratio > 0)
                     {
-                        if (image.RawFormat.Guid != (extension == ".png" ?
-                                ImageFormat.Png.Guid : ImageFormat.Jpeg.Guid))
-                            throw new InvalidOperationException("Ο τύπος εικόνας δεν συμφωνεί με την κατάληξη.");
-                        if (image.Width > 16000 || image.Height > 16000 ||
-                            (long)image.Width * image.Height > 50000000)
-                            throw new InvalidOperationException("Η εικόνα έχει υπερβολικά μεγάλες διαστάσεις.");
-                        Orient(image);
-                        portrait = image.Height > image.Width;
-                        if (modified)
+                        if ((double)w / h > ratio) w = Math.Max(1, RoundPixel(h * ratio));
+                        else h = Math.Max(1, RoundPixel(w / ratio));
+
+                        // CropX/CropY describe position on the available travel:
+                        // 0 = left/top, 500 = center, 1000 = right/bottom.
+                        var left = RoundPixel((sourceWidth - w) * cropX / 1000d);
+                        var top = RoundPixel((sourceHeight - h) * cropY / 1000d);
+                        if (w != sourceWidth || h != sourceHeight)
                         {
-                            var rect = CropRectangle(image, ratio);
-                            var scale = maxWidth > 0 ? Math.Min(1d, (double)maxWidth / rect.Width) : 1d;
-                            var w = Math.Max(1, (int)Math.Round(rect.Width * scale));
-                            var h = Math.Max(1, (int)Math.Round(rect.Height * scale));
-                            using (var output = new Bitmap(w, h, PixelFormat.Format24bppRgb))
-                            using (var graphics = Graphics.FromImage(output))
-                            using (var buffer = new MemoryStream())
-                            using (var parameters = new EncoderParameters(1))
-                            {
-                                graphics.Clear(Color.White);
-                                graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                                graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                                graphics.DrawImage(image, new Rectangle(0, 0, w, h), rect, GraphicsUnit.Pixel);
-                                var encoder = ImageCodecInfo.GetImageEncoders()
-                                    .First(x => x.FormatID == ImageFormat.Jpeg.Guid);
-                                parameters.Param[0] = new EncoderParameter(Encoder.Quality, 90L);
-                                output.Save(buffer, encoder, parameters);
-                                data = buffer.ToArray();
-                                extension = ".jpg";
-                                portrait = h > w;
-                            }
+                            image.Crop(new MagickGeometry(left, top, (uint)w, (uint)h));
+                            image.ResetPage();
                         }
                     }
+
+                    if (maxWidth > 0 && w > maxWidth)
+                    {
+                        h = Math.Max(1, RoundPixel(h * (double)maxWidth / w));
+                        w = maxWidth;
+                        var geometry = new MagickGeometry((uint)w, (uint)h) { IgnoreAspectRatio = true };
+                        image.Resize(geometry);
+                    }
+
+                    // Both encoders use the same oriented, cropped and resized pixels;
+                    // WebP is not recompressed from the new JPEG.
+                    image.BackgroundColor = MagickColors.White;
+                    image.Alpha(AlphaOption.Remove);
+                    portrait = image.Height > image.Width;
+
+                    image.Quality = jpegQuality;
+                    image.Format = MagickFormat.Jpeg;
+                    jpg = image.ToByteArray();
+
+                    image.Quality = webpQuality;
+                    image.Format = MagickFormat.WebP;
+                    webp = image.ToByteArray();
+                    if (!IsWebP(webp))
+                        throw new InvalidOperationException("Δεν δημιουργήθηκε έγκυρη εικόνα WebP.");
                 }
-                catch (ArgumentException)
-                {
-                    throw new InvalidOperationException("Δεν αναγνωρίστηκε έγκυρη εικόνα JPEG ή PNG.");
-                }
-                catch (OutOfMemoryException)
-                {
-                    throw new InvalidOperationException("Η εικόνα δεν αποκωδικοποιήθηκε ή είναι πολύ μεγάλη.");
-                }
+            }
+            catch (MagickException ex)
+            {
+                throw new InvalidOperationException("Η αποκωδικοποίηση, περικοπή ή μετατροπή της εικόνας απέτυχε.", ex);
+            }
+            catch (Exception ex) when (ex is DllNotFoundException || ex is BadImageFormatException ||
+                ex is TypeInitializationException || ex is EntryPointNotFoundException)
+            {
+                throw new InvalidOperationException("Το Magick.NET δεν φορτώθηκε. Ελέγξτε ότι τα native αρχεία του πακέτου έχουν δημοσιευτεί στον server.", ex);
             }
 
             var stem = System.IO.Path.GetFileNameWithoutExtension(sourceName);
             stem = new string(stem.Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_').Take(50).ToArray());
             if (string.IsNullOrWhiteSpace(stem)) stem = "photo";
             var label = stem + (modified ? "-" + aspect.Replace(':', 'x') +
-                (maxWidth > 0 ? "-" + maxWidth : "") : "") + extension;
-            var name = stem + "-" + Guid.NewGuid().ToString("N").Substring(0, 12) + extension;
+                (maxWidth > 0 ? "-" + maxWidth : "") : "") + ".jpg";
+            var name = stem + "-" + Guid.NewGuid().ToString("N").Substring(0, 12);
             var folder = "/img/presentation/" + houseId + "/";
-            var path = folder + name;
-            var file = PhysicalPath(server, path);
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file));
-            using (var stream = new FileStream(file, FileMode.CreateNew, FileAccess.Write))
-                stream.Write(data, 0, data.Length);
+            var result = new Result { Name = label, Path = folder + name + ".jpg", Portrait = portrait };
 
-            return new Result { Name = label, Path = path, Portrait = portrait, PhysicalPath = file };
+            try
+            {
+                // Uploaded originals survive even when cropped; existing library files are never overwritten.
+                if (uploaded)
+                    WriteNew(server, folder + "originals/" + name + extension, original, result);
+                WriteNew(server, result.Path, jpg, result);
+                WriteNew(server, folder + name + ".webp", webp, result);
+                return result;
+            }
+            catch
+            {
+                DeleteCreatedFiles(result);
+                throw;
+            }
         }
     }
 }

@@ -643,7 +643,7 @@ namespace RentalsNet.Helpers
 
                 foreach (var photo in photoByLayout[row.Id])
                 {
-                    var path = AssetPath(photo.PhotoPath);
+                    var path = OrderedPhotoAssetPath(photo.PhotoPath);
                     if (string.IsNullOrWhiteSpace(path)) continue;
 
                     var title = PreferredText(captions[photo.Id]
@@ -815,6 +815,25 @@ namespace RentalsNet.Helpers
 
             return LayoutAssetPath(
                 Global.LocalPhotoPath(path, houseId));
+        }
+
+        private static string OrderedPhotoAssetPath(string source)
+        {
+            var path = AssetPath(source);
+            if (string.IsNullOrEmpty(path) || !path.StartsWith("~/img/", StringComparison.OrdinalIgnoreCase))
+                return path;
+
+            var ext = System.IO.Path.GetExtension(path);
+            if (new[] { ".jpg", ".jpeg", ".png" }.Contains(ext, StringComparer.OrdinalIgnoreCase))
+            {
+                var webp = System.IO.Path.ChangeExtension(path, ".webp");
+                var physical = System.Web.Hosting.HostingEnvironment.MapPath(webp);
+                if (!string.IsNullOrEmpty(physical) && System.IO.File.Exists(physical) &&
+                    new System.IO.FileInfo(physical).Length >= 20)
+                    return webp;
+            }
+
+            return path;
         }
 
         private static string LayoutAssetPath(string source)

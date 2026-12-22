@@ -61,6 +61,10 @@ namespace RentalsNet.Areas.Admin.Data
         public bool Active { get; set; }
         public bool Portrait { get; set; }
         public string Aspect { get; set; }
+        [Range(0, 1000)]
+        public int CropX { get; set; } = 500;
+        [Range(0, 1000)]
+        public int CropY { get; set; } = 500;
         [Range(0, 6000)]
         public int MaxWidth { get; set; }
     }

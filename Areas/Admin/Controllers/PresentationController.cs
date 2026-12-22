@@ -346,8 +346,10 @@ namespace RentalsNet.Areas.Admin.Controllers
             PresentationPhotoFiles.Result written = null;
             try
             {
+                var sourceChanged = row == null ||
+                    !string.Equals(row.PhotoPath, model.PhotoPath, StringComparison.OrdinalIgnoreCase);
                 written = PresentationPhotoFiles.Save(Server, HouseId, model.PhotoPath,
-                    upload, model.Aspect, model.MaxWidth, model.Portrait);
+                    upload, model.Aspect, model.MaxWidth, model.CropX, model.CropY, sourceChanged);
             }
             catch (Exception ex) when (ex is InvalidOperationException || ex is IOException ||
                 ex is UnauthorizedAccessException || ex is System.Runtime.InteropServices.ExternalException)
@@ -407,16 +409,12 @@ namespace RentalsNet.Areas.Admin.Controllers
             }
             catch
             {
-                if (written != null)
-                {
-                    try { System.IO.File.Delete(written.PhysicalPath); }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
-                }
+                PresentationPhotoFiles.DeleteCreatedFiles(written);
                 throw;
             }
 
-            TempData["PresentationMessage"] = "Η φωτογραφία αποθηκεύτηκε.";
+            TempData["PresentationMessage"] = written == null ? "Η φωτογραφία αποθηκεύτηκε." :
+                "Η φωτογραφία αποθηκεύτηκε σε JPG και WebP (ποιότητα 88).";
             return Back(model.SectionId, model.Usage);
         }
 
