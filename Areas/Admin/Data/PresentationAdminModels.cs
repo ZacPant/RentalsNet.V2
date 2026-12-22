@@ -49,6 +49,7 @@ namespace RentalsNet.Areas.Admin.Data
     public sealed class PresentationPhotoEdit
     {
         public int Id { get; set; }
+        public string PhotoSaveToken { get; set; }
         public int SectionId { get; set; }
         [Required, StringLength(10)]
         public string Usage { get; set; }

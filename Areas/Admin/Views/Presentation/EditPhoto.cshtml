@@ -6,10 +6,11 @@
     ViewBag.Title = Model.Id == 0 ? "Προσθήκη φωτογραφίας" : "Επεξεργασία φωτογραφίας";
 }
 <h4>@ViewBag.Title</h4>
-@using (Html.BeginForm("EditPhoto", "Presentation", new { id = "" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+@using (Html.BeginForm("EditPhoto", "Presentation", new { id = "" }, FormMethod.Post, new { enctype = "multipart/form-data", id = "presentation-photo-form" }))
 {
     @Html.AntiForgeryToken()
     @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.PhotoSaveToken)
     @Html.HiddenFor(m => m.CropX)
     @Html.HiddenFor(m => m.CropY)
     @Html.ValidationSummary(false, "", new { @class = "text-danger" })
@@ -63,7 +64,7 @@
                 <label>@Html.CheckBoxFor(m => m.Portrait, new { @class = "form-check-input" }) Portrait</label>
             </div>
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+                <button type="submit" id="presentation-photo-save" class="btn btn-primary">Αποθήκευση</button>
                 @Html.ActionLink("Επιστροφή", "Index", new { id = Model.SectionId, usage = Model.Usage }, new { @class = "btn btn-outline-secondary" })
             </div>
         </div>
@@ -92,6 +93,26 @@
 @section scripts {
 <script>
 (function () {
+    var form = document.getElementById('presentation-photo-form');
+    var saveButton = document.getElementById('presentation-photo-save');
+    var saving = false;
+    var saveLabel = saveButton.textContent;
+
+    form.addEventListener('submit', function (event) {
+        if (saving) {
+            event.preventDefault();
+            return;
+        }
+        saving = true;
+        saveButton.disabled = true;
+        saveButton.textContent = 'Αποθήκευση...';
+    });
+    window.addEventListener('pageshow', function () {
+        saving = false;
+        saveButton.disabled = false;
+        saveButton.textContent = saveLabel;
+    });
+
     var path = document.getElementById('PhotoPath');
     var upload = document.getElementById('upload');
     var aspect = document.getElementById('Aspect');

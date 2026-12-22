@@ -14,6 +14,7 @@ using RentalsNet.Models;
 namespace RentalsNet.Areas.Admin.Controllers
 {
     [Authorize(Roles = "Administrator")]
+    [SessionState(System.Web.SessionState.SessionStateBehavior.Required)]
     public sealed class PresentationController : AdminController
     {
         private int HouseId { get { return Global.House; } }
@@ -273,6 +274,64 @@ namespace RentalsNet.Areas.Admin.Controllers
             return Back(row.Id, "Main");
         }
 
+        // One ticket per displayed edit form. MVC's read/write session lock serializes
+        // repeated POSTs from the same browser, including slow uploads.
+        private const string PhotoTicketsKey = "Presentation.PhotoSaveTickets";
+
+        [Serializable]
+        private sealed class PhotoSaveTicket
+        {
+            public Guid Token { get; set; }
+            public int HouseId { get; set; }
+            public int RecordId { get; set; }
+            public int SectionId { get; set; }
+            public string Usage { get; set; }
+            public DateTime IssuedUtc { get; set; }
+            public bool Completed { get; set; }
+        }
+
+        private sealed class PhotoOrderConflictException : Exception { }
+
+        private List<PhotoSaveTicket> PhotoTickets()
+        {
+            var tickets = Session[PhotoTicketsKey] as List<PhotoSaveTicket>;
+            if (tickets == null)
+            {
+                tickets = new List<PhotoSaveTicket>();
+                Session[PhotoTicketsKey] = tickets;
+            }
+            return tickets;
+        }
+
+        private void IssuePhotoTicket(PresentationPhotoEdit model)
+        {
+            var tickets = PhotoTickets();
+            var now = DateTime.UtcNow;
+            tickets.RemoveAll(x => x.IssuedUtc < now.AddHours(-2));
+            while (tickets.Count >= 64) tickets.RemoveAt(0);
+            var ticket = new PhotoSaveTicket
+            {
+                Token = Guid.NewGuid(), HouseId = HouseId, RecordId = model.Id,
+                SectionId = model.SectionId, Usage = model.Usage, IssuedUtc = now
+            };
+            tickets.Add(ticket);
+            Session[PhotoTicketsKey] = tickets;
+            model.PhotoSaveToken = ticket.Token.ToString("N");
+        }
+
+        private bool PhotoOrderOccupied(PresentationPhotoEdit model)
+        {
+            return model.Active && Photos().Any(x => x.Id != model.Id && x.Active &&
+                x.LayoutId == model.SectionId && x.Usage == model.Usage &&
+                x.DisplayOrder == model.DisplayOrder);
+        }
+
+        private void PhotoOrderError()
+        {
+            ModelState.AddModelError("DisplayOrder",
+                "Υπάρχει ήδη ενεργή φωτογραφία με αυτή τη σειρά στην ίδια ενότητα και χρήση. Επιλέξτε διαφορετικό DisplayOrder.");
+        }
+
         private void PhotoChoices(PresentationPhotoEdit model)
         {
             CommonChoices(model.SectionId, model.Usage);
@@ -308,6 +367,8 @@ namespace RentalsNet.Areas.Admin.Controllers
                         .Select(x => (int?)x.DisplayOrder).Max() ?? 0) + 1
                 };
             }
+            IssuePhotoTicket(model);
+            Response.Cache.SetNoStore();
             PhotoChoices(model);
             return View(model);
         }
@@ -315,12 +376,31 @@ namespace RentalsNet.Areas.Admin.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult EditPhoto(PresentationPhotoEdit model, HttpPostedFileBase upload)
         {
+            Guid token;
+            var tickets = PhotoTickets();
+            var ticket = Guid.TryParse(model.PhotoSaveToken, out token)
+                ? tickets.FirstOrDefault(x => x.Token == token && x.HouseId == HouseId &&
+                    x.RecordId == model.Id && x.IssuedUtc >= DateTime.UtcNow.AddHours(-2))
+                : null;
+            if (ticket == null)
+                return new HttpStatusCodeResult(HttpStatusCode.Conflict,
+                    "Photo form expired. Reopen the photo editor before saving.");
+
+            if (ticket.Completed)
+            {
+                TempData["PresentationMessage"] = "Η φωτογραφία είχε ήδη αποθηκευτεί. Δεν έγινε δεύτερη καταχώρηση.";
+                return Back(ticket.SectionId, ticket.Usage);
+            }
+
             var row = model.Id == 0 ? null : Photos().SingleOrDefault(x => x.Id == model.Id);
             if (model.Id != 0 && row == null) return HttpNotFound();
             if (!Sections().Any(x => x.Id == model.SectionId) || !ValidUsage(model.Usage))
                 ModelState.AddModelError("", "Μη έγκυρη ενότητα ή χρήση.");
             if (!new[] { "Original", "16:9", "4:3", "3:2", "1:1" }.Contains(model.Aspect))
                 ModelState.AddModelError("Aspect", "Μη έγκυρη αναλογία.");
+
+            // Only active photos compete for the same display position.
+            if (ModelState.IsValid && PhotoOrderOccupied(model)) PhotoOrderError();
 
             var uploaded = upload != null && upload.ContentLength > 0;
             model.PhotoPath = (model.PhotoPath ?? "").Trim();
@@ -372,6 +452,10 @@ namespace RentalsNet.Areas.Admin.Controllers
             {
                 using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
                 {
+                    // Recheck inside the transaction: a second tab or another administrator
+                    // might have occupied this position while the image was being encoded.
+                    if (PhotoOrderOccupied(model)) throw new PhotoOrderConflictException();
+
                     if (row == null || !string.Equals(row.PhotoPath, finalPath, StringComparison.OrdinalIgnoreCase))
                     {
                         var existing = Photos().Where(x => x.PhotoPath == finalPath)
@@ -408,11 +492,24 @@ namespace RentalsNet.Areas.Admin.Controllers
                     tx.Commit();
                 }
             }
+            catch (PhotoOrderConflictException)
+            {
+                PresentationPhotoFiles.DeleteCreatedFiles(written);
+                PhotoOrderError();
+                PhotoChoices(model);
+                return View(model);
+            }
             catch
             {
                 PresentationPhotoFiles.DeleteCreatedFiles(written);
                 throw;
             }
+
+            // Mark the ticket complete only after the database transaction committed.
+            ticket.SectionId = model.SectionId;
+            ticket.Usage = model.Usage;
+            ticket.Completed = true;
+            Session[PhotoTicketsKey] = tickets;
 
             var sectionName = Sections().Where(x => x.Id == model.SectionId)
                 .Select(x => x.Name).FirstOrDefault();
