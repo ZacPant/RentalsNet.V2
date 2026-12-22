@@ -42,6 +42,41 @@ namespace RentalsNet.Areas.Admin.Data
             return physical;
         }
 
+        // The property folders follow the /img/11, /img/12 convention.
+        // Include existing shared asset assignments but never fetch remote URLs.
+        internal static System.Collections.Generic.List<string> LibraryPaths(
+            HttpServerUtilityBase server, int houseId, System.Collections.Generic.IEnumerable<string> assignedPaths)
+        {
+            var paths = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var raw in assignedPaths)
+            {
+                if (!IsLocalImage(raw)) continue;
+                var path = raw.Trim().TrimStart('~');
+                if (File.Exists(PhysicalPath(server, path))) paths.Add(path);
+            }
+
+            var folders = new[] { "/img/" + (10 + houseId) + "/", "/img/presentation/" + houseId + "/" };
+            foreach (var folder in folders)
+            {
+                var physical = server.MapPath("~" + folder);
+                if (!Directory.Exists(physical)) continue;
+                foreach (var file in Directory.EnumerateFiles(physical, "*", SearchOption.TopDirectoryOnly))
+                {
+                    var path = folder + System.IO.Path.GetFileName(file);
+                    if (IsLocalImage(path)) paths.Add(path);
+                }
+            }
+
+            // Prefer the original JPEG or PNG when a matching WebP exists.
+            return paths.Where(path =>
+                !path.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) ||
+                (!paths.Contains(System.IO.Path.ChangeExtension(path, ".jpg")) &&
+                 !paths.Contains(System.IO.Path.ChangeExtension(path, ".jpeg")) &&
+                 !paths.Contains(System.IO.Path.ChangeExtension(path, ".png"))))
+                .OrderBy(path => System.IO.Path.GetFileName(path), StringComparer.OrdinalIgnoreCase)
+                .ThenBy(path => path, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
         internal static bool ExternalImage(string path)
         {
             Uri uri;
