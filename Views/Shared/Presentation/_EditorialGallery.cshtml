@@ -18,25 +18,25 @@
 }
 
 <section id="@anchor"
-         class="rhv-discover rhv-width rhv-editorial-gallery"
+         class="layout-discover layout-width layout-editorial-gallery"
          data-inline-gallery>
 
     <h2>@node.Heading</h2>
 
-    <div class="rhv-editorial-spaces" data-inline-grid>
+    <div class="layout-editorial-spaces" data-inline-grid>
 
         @for (int i = 0; i < children.Count; i++)
         {
             var child = children[i];
             var panelId = "layout-detail-" + child.Row.LayoutId;
 
-            <a class="rhv-editorial-space @(i % 2 == 1 ? "is-even" : "")"
+            <a class="layout-editorial-space @(i % 2 == 1 ? "is-even" : "")"
                href="@fallbackUrl"
                data-inline-card
                aria-controls="@panelId"
                aria-expanded="false">
 
-                <div class="rhv-editorial-space-photo">
+                <div class="layout-editorial-space-photo">
 
                     @if (!String.IsNullOrWhiteSpace(child.CoverUrl))
                     {
@@ -55,7 +55,7 @@
 
     </div>
 
-    <div class="rhv-inline-host" data-inline-host hidden>
+    <div class="layout-inline-host" data-inline-host hidden>
 
         @foreach (var child in children)
         {
@@ -70,13 +70,13 @@
                 var headingId = panelId + "-title";
 
                 <article id="@panelId"
-                         class="rhv-inline-panel"
+                         class="layout-inline-panel"
                          role="region"
                          aria-labelledby="@headingId"
                          data-inline-panel
                          hidden>
 
-                    <div class="rhv-inline-panel-header">
+                    <div class="layout-inline-panel-header">
 
                         <h3 id="@headingId"
                             tabindex="-1"
@@ -85,7 +85,7 @@
                         </h3>
 
                         <button type="button"
-                                class="rhv-inline-close"
+                                class="layout-inline-close"
                                 data-inline-close>
                             @(greek ? "Κλείσιμο" : "Close")
                         </button>

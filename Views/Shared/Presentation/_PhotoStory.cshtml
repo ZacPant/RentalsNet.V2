@@ -34,16 +34,16 @@
         ?? photos.FirstOrDefault();
 }
 
-<div class="rhv-photo-story @(first == null ? "rhv-photo-story-text-only" : "")"
+<div class="layout-photo-story @(first == null ? "layout-photo-story-text-only" : "")"
      data-photo-story>
 
     @if (first != null)
     {
-        <div class="rhv-photo-story-media">
+        <div class="layout-photo-story-media">
 
-            <figure class="rhv-photo-story-frame">
+            <figure class="layout-photo-story-frame">
 
-                <div class="rhv-photo-story-image">
+                <div class="layout-photo-story-image">
 
                     <img src="@Url.Content(first.Url)"
                          alt="@(String.IsNullOrWhiteSpace(first.Alt) ? node.Heading : first.Alt)"
@@ -53,14 +53,14 @@
 
                 </div>
 
-                <figcaption class="rhv-photo-story-caption"
+                <figcaption class="layout-photo-story-caption"
                             data-story-caption>@first.Caption</figcaption>
 
             </figure>
 
             @if (photos.Count > 1)
             {
-                <div class="rhv-photo-story-thumbnails"
+                <div class="layout-photo-story-thumbnails"
                      aria-label="@(greek ? "Φωτογραφίες" : "Photographs")">
 
                     @for (int i = 0; i < photos.Count; i++)
@@ -74,7 +74,7 @@
                             ? "Φωτογραφία " : "Photograph ") + (i + 1);
 
                         <button type="button"
-                                class="rhv-photo-story-thumbnail"
+                                class="layout-photo-story-thumbnail"
                                 aria-label="@label"
                                 aria-pressed="@(photo.Id == first.Id ? "true" : "false")"
                                 data-story-thumb="@Url.Content(photo.Url)"
@@ -95,14 +95,14 @@
         </div>
     }
 
-    <div class="rhv-photo-story-copy">
+    <div class="layout-photo-story-copy">
 
         @if (serviceStory)
         {
             <h2>@node.Heading</h2>
         }
 
-        <div class="reading-text rhv-rich-copy">@Html.Raw(node.SafeHtmlField("Text"))</div>
+        <div class="reading-text layout-rich-copy">@Html.Raw(node.SafeHtmlField("Text"))</div>
 
         @if (!String.Equals(node.Row.HtmlStyle, "GroupedGallery", StringComparison.OrdinalIgnoreCase) && node.Details.Count > 0)
         {

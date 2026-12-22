@@ -1,0 +1,128 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+    var isBooking = String.Equals(node.Row.PageTemplate, "BookingPage", StringComparison.OrdinalIgnoreCase)
+        || String.Equals(node.Row.HtmlStyle, "BookingSearch", StringComparison.OrdinalIgnoreCase);
+    var cover = node.UsesOrderedContent
+        ? node.MainPhotos.FirstOrDefault()
+        : node.Photos.FirstOrDefault(x => x.PhotoRole == "Cover");
+
+    var hasCover = cover != null &&
+        !String.IsNullOrWhiteSpace(cover.PhotoPath);
+
+    var intro = Model.Page.Root.Children.FirstOrDefault(
+        x => x.Row.HtmlStyle == "HeroIntro");
+
+    var tagline = intro == null
+        ? Model.Page.Home.Name
+        : intro.Field("Tagline");
+
+    var guide = Model.Page.Root.Children.FirstOrDefault(
+        x => x.Row.HtmlStyle == "GuestGuide");
+
+    var image = node.CoverUrl;
+
+    var actionLabel = node.Field("ActionLabel");
+
+    if (String.IsNullOrWhiteSpace(actionLabel))
+    {
+        actionLabel = node.Field("Eyebrow");
+    }
+
+    if (String.IsNullOrWhiteSpace(actionLabel))
+    {
+        actionLabel = greek ? "Περισσότερα" : "Explore more";
+    }
+
+    var anchor = "section-" + node.Row.DivisionId;
+}
+
+@if (isBooking)
+{
+<section id="@anchor" class="layout-final">
+
+    <div class="booking-split layout-width @(hasCover ? "" : "booking-no-cover")">
+
+        @if (hasCover)
+        {
+            <figure class="booking-cover">
+                <img src="@Url.Content(cover.PhotoPath)"
+                     alt="@Model.Page.Home.Name"
+                     loading="lazy"
+                     decoding="async" />
+            </figure>
+        }
+
+        <div class="booking-copy">
+
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
+
+            <p>@tagline</p>
+
+            <a class="layout-button layout-button-white"
+               href="@Url.Action("Book", "Home")">
+
+                @(greek ? "Διαθεσιμότητα" : "Check availability")
+
+            </a>
+
+            @if (guide != null)
+            {
+                <div class="layout-booking-guide">
+                    <a href="@Url.Action("Main", "Home",
+                         new { pagename = guide.Row.SourceName })">
+                        @guide.Heading
+                    </a>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+}
+else
+{
+<section id="@anchor" class="destination-section">
+
+    <div class="destination-overview layout-width @(String.IsNullOrWhiteSpace(image) ? "destination-no-image" : "")">
+
+        <div class="destination-copy">
+
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
+
+            <div class="reading-text layout-rich-copy">
+                @Html.Raw(node.SafeHtmlField("Text"))
+            </div>
+
+        </div>
+
+        @if (!String.IsNullOrWhiteSpace(image))
+        {
+            <figure class="destination-cover">
+                <img src="@Url.Content(image)"
+                     alt="@node.Heading"
+                     loading="lazy"
+                     decoding="async" />
+            </figure>
+        }
+
+        @if (RentalsNet.Helpers.PresentationTemplates.PageView(
+            Model.Page.Profile, node) != null)
+        {
+            <a class="destination-link presentation-link"
+               href="@Url.RouteUrl("StoryPage",
+                    new { slug = node.Row.Name })">
+                @actionLabel
+            </a>
+        }
+
+    </div>
+
+</section>
+}

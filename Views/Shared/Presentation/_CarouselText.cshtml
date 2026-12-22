@@ -15,16 +15,16 @@
     var anchor = "section-" + node.Row.DivisionId;
 }
 
-<section id="@anchor" class="rhv-design">
+<section id="@anchor" class="layout-design">
 
-    <div class="architecture-layout rhv-width @(photos.Count == 0 ? "architecture-no-photos" : "")">
+    <div class="architecture-layout layout-width @(photos.Count == 0 ? "architecture-no-photos" : "")">
 
         @if (photos.Count > 0)
         {
-            <div class="rhv-carousel rhv-design-carousel">
+            <div class="layout-carousel layout-design-carousel">
 
-                <div class="rhv-track"
-                     data-rhv-track="true"
+                <div class="layout-track"
+                     data-layout-track="true"
                      tabindex="0"
                      aria-label="@node.Heading">
 
@@ -44,14 +44,14 @@
 
                 </div>
 
-                <div class="rhv-carousel-controls" hidden>
+                <div class="layout-carousel-controls" hidden>
 
-                    <button type="button" data-rhv-prev
+                    <button type="button" data-layout-prev
                             aria-label="Previous">‹</button>
 
-                    <span data-rhv-status></span>
+                    <span data-layout-status></span>
 
-                    <button type="button" data-rhv-next
+                    <button type="button" data-layout-next
                             aria-label="Next">›</button>
 
                 </div>
@@ -59,11 +59,11 @@
             </div>
         }
 
-        <div class="rhv-design-intro">
+        <div class="layout-design-intro">
 
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
-            <div class="reading-text rhv-rich-copy">
+            <div class="reading-text layout-rich-copy">
                 @Html.Raw(node.SafeHtmlField("Text"))
             </div>
 

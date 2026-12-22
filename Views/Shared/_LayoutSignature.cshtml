@@ -143,7 +143,7 @@
 </head>
 <body class="design-signature">
 
-    <header class="rhv-head">
+    <header class="layout-head">
 
         <a class="brand" href="@homeUrl">
             @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
@@ -156,17 +156,17 @@
             }
         </a>
 
-        <div class="rhv-head-actions">
+        <div class="layout-head-actions">
 
             @if (booking != null)
             {
-                <a class="rhv-button rhv-button-solid"
+                <a class="layout-button layout-button-solid"
                    href="@menuUrl(booking)">
                     @(greek ? "Κράτηση" : "Book now")
                 </a>
             }
 
-            <details class="rhv-menu">
+            <details class="layout-menu">
                 <summary aria-label="Menu">
                     <span></span><span></span><span></span>
                 </summary>
@@ -249,7 +249,7 @@
 
     <script>
         (function () {
-            var menu = document.querySelector('.rhv-menu');
+            var menu = document.querySelector('.layout-menu');
             if (!menu) return;
 
             menu.addEventListener('click', function (e) {
@@ -259,7 +259,7 @@
             });
         })();
     </script>
-    <script defer src="@Url.Content("~/Scripts/signature-gallery.js")"></script>
+    <script defer src="@Url.Content("~/Scripts/layout-gallery.js")"></script>
     @if (story != null)
     {
         <script defer

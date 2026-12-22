@@ -9,12 +9,12 @@
 
 @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
 {
-    <div class="reading-text rhv-rich-copy rhv-exp-service-intro">
+    <div class="reading-text layout-rich-copy layout-exp-service-intro">
         @Html.Raw(node.SafeHtmlField("Text"))
     </div>
 }
 
-<div class="rhv-exp-service-grid">
+<div class="layout-exp-service-grid">
 
     @foreach (var child in node.Children.OrderBy(x => x.Row.DisplayOrder))
     {
@@ -35,7 +35,7 @@
 
 </div>
 
-<div class="rhv-exp-service-request">
+<div class="layout-exp-service-request">
 
     <a class="presentation-link"
        href="@Url.Action("Main", "Home", new { pagename = node.Row.SourceName })">

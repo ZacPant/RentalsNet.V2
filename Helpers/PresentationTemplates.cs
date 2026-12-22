@@ -34,6 +34,22 @@ namespace RentalsNet.Helpers
                 (partial ? "_" : "") + name + ".cshtml");
         }
 
+        // The root chooses the visual theme; page and section templates are shared.
+        public static string LayoutView(SiteProfileRecord profile)
+        {
+            if (profile == null || !ValidName(profile.Template))
+                return null;
+
+            return Existing("~/Views/Shared/_Layout" + profile.Template + ".cshtml");
+        }
+
+        private static string SharedView(string name, bool partial)
+        {
+            return !ValidName(name) ? null :
+                Existing("~/Views/Shared/Presentation/" +
+                    (partial ? "_" : "") + name + ".cshtml");
+        }
+
         public static SiteProfileRecord ForRoot(
             SiteProfileRecord profile, PresentationLayoutNode root)
         {
@@ -51,7 +67,9 @@ namespace RentalsNet.Helpers
 
         public static string IndexView(SiteProfileRecord profile)
         {
-            return HomeView(profile, "Index", false);
+            return LayoutView(profile) != null
+                ? SharedView("Index", false)
+                : HomeView(profile, "Index", false);
         }
 
         public static string PageView(SiteProfileRecord profile, PresentationLayoutNode node)
@@ -60,7 +78,9 @@ namespace RentalsNet.Helpers
                 string.Equals(node.Row.PageTemplate, "Index", StringComparison.OrdinalIgnoreCase))
                 return null;
 
-            return HomeView(profile, node.Row.PageTemplate, false);
+            return (LayoutView(profile) != null
+                ? SharedView(node.Row.PageTemplate, false) : null)
+                ?? HomeView(profile, node.Row.PageTemplate, false);
         }
 
         public static string SectionView(SiteProfileRecord profile, PresentationLayoutNode node)
@@ -69,18 +89,21 @@ namespace RentalsNet.Helpers
                 return null;
 
             var style = node.Row.HtmlStyle;
-            // Reuse the installed presentation components during the
-            // transition to shared, generically named Razor files.
-            switch (style)
+            // Compatibility for layouts not yet migrated to the new table.
+            // New HtmlStyle values directly match the shared partial names.
+            if (!node.UsesOrderedContent)
             {
-                case "CarouselText": style = "ArchitectureStory"; break;
-                case "IconList": style = "ServiceIcons"; break;
-                case "ImageTextLink":
-                    style = node.Row.PageTemplate == "BookingPage"
-                        ? "BookingSearch" : "DestinationStory";
-                    break;
+                switch (style)
+                {
+                    case "ArchitectureStory": style = "CarouselText"; break;
+                    case "ServiceIcons": style = "IconList"; break;
+                    case "BookingSearch":
+                    case "DestinationStory": style = "ImageTextLink"; break;
+                }
             }
-            return HomeView(profile, style, true);
+
+            return (LayoutView(profile) != null ? SharedView(style, true) : null)
+                ?? HomeView(profile, node.Row.HtmlStyle, true);
         }
 
         public static string StoryBlock(string style, bool group)

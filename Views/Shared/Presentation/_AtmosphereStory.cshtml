@@ -7,10 +7,10 @@
         && Model.Node.Details.Count == 0;
 }
 
-<div class="rhv-atmosphere-story @(noCopy ? "rhv-atmosphere-no-copy" : "")">
+<div class="layout-atmosphere-story @(noCopy ? "layout-atmosphere-no-copy" : "")">
 
     @Html.Partial(
-        "~/Views/Home/Signature/_PhotoStory.cshtml",
+        "~/Views/Shared/Presentation/_PhotoStory.cshtml",
         Model
     )
 

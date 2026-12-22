@@ -3,8 +3,8 @@
 @model RentalsNet.Models.PresentationSection
 
 @{
-    var greek = ViewData["PreviewGreek"] is bool
-        && (bool)ViewData["PreviewGreek"];
+    var greek = ViewData["PresentationGreek"] is bool
+        && (bool)ViewData["PresentationGreek"];
 
     var requestUrl = Url.Action("Main", "Home",
         new { pagename = Model.Name });
@@ -30,14 +30,14 @@
 
         var rich = photos.Count > 1;
 
-        var cssClass = "rhv-service-story " +
-            (rich ? "rhv-service-feature" : "rhv-service-compact");
+        var cssClass = "layout-service-story " +
+            (rich ? "layout-service-feature" : "layout-service-compact");
 
         if (rich)
         {
             if (richIndex % 2 == 1)
             {
-                cssClass += " rhv-service-reverse";
+                cssClass += " layout-service-reverse";
             }
 
             richIndex++;
@@ -45,7 +45,7 @@
 
         if (photos.Count == 0)
         {
-            cssClass += " rhv-service-no-photo";
+            cssClass += " layout-service-no-photo";
         }
 
         return new
@@ -60,9 +60,9 @@
     }).ToList();
 }
 
-<section id="@Model.Anchor" class="rhv-services-editorial rhv-width">
+<section id="@Model.Anchor" class="layout-services-editorial layout-width">
 
-    <div class="rhv-services-intro">
+    <div class="layout-services-intro">
         <h2>@Model.ContentHeading</h2>
 
         @if (!String.IsNullOrWhiteSpace(Model.ContentText))
@@ -71,7 +71,7 @@
         }
     </div>
 
-    <div class="rhv-services-flow">
+    <div class="layout-services-flow">
 
         @foreach (var entry in entries)
         {
@@ -79,9 +79,9 @@
 
                 @if (entry.Primary != null)
                 {
-                    <div class="rhv-service-media" data-house-gallery="true">
+                    <div class="layout-service-media" data-house-gallery="true">
 
-                        <a class="rhv-service-cover"
+                        <a class="layout-service-cover"
                            href="@Url.Content(entry.Primary.Url)"
                            data-presentation-lightbox="@entry.GalleryKey"
                            data-alt="@entry.Primary.Alt"
@@ -97,7 +97,7 @@
 
                         @if (entry.Photos.Count > 1)
                         {
-                            <div class="rhv-service-thumbs">
+                            <div class="layout-service-thumbs">
 
                                 @foreach (var photo in entry.Photos.Skip(1))
                                 {
@@ -121,15 +121,15 @@
                     </div>
                 }
 
-                <h3 class="rhv-service-title">@entry.Item.ContentHeading</h3>
+                <h3 class="layout-service-title">@entry.Item.ContentHeading</h3>
 
-                <div class="rhv-service-copy">
+                <div class="layout-service-copy">
 
                     <p class="reading-text">@entry.Item.ContentText</p>
 
                     @foreach (var group in entry.Item.DetailGroups)
                     {
-                        <div class="rhv-service-details">
+                        <div class="layout-service-details">
 
                             @if (!String.IsNullOrWhiteSpace(group.Title))
                             {
@@ -175,8 +175,8 @@
 
     @if (!String.IsNullOrWhiteSpace(requestUrl))
     {
-        <div class="rhv-service-request">
-            <a class="rhv-service-request-link"
+        <div class="layout-service-request">
+            <a class="layout-service-request-link"
                href="@requestUrl"
                target="_blank" rel="noopener noreferrer">
                 @(greek ? "Αίτημα πληροφοριών για τις υπηρεσίες" : "Request service information")

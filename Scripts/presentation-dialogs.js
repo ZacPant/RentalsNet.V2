@@ -27,7 +27,7 @@
 
         if (current.thumbnails && links.length > 1) {
             var strip = document.createElement('div');
-            strip.className = 'rhv-lightbox-thumbs';
+            strip.className = 'layout-lightbox-thumbs';
 
             links.forEach(function (a, i) {
                 var button = document.createElement('button');

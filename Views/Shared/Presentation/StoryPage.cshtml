@@ -4,7 +4,7 @@
 @model SitePresentationModel
 
 @{
-    Layout = "~/Views/Shared/_LayoutSignature.cshtml";
+    Layout = RentalsNet.Helpers.PresentationTemplates.LayoutView(Model.Profile);
 
     var node = Model.CurrentPage;
     var home = Model.Home;

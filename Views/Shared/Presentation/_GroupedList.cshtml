@@ -6,8 +6,8 @@
     var node = Model.Node;
 
     var groupsOnly =
-        ViewData["SignatureGroupsOnly"] is bool
-        && (bool)ViewData["SignatureGroupsOnly"];
+        ViewData["PresentationGroupsOnly"] is bool
+        && (bool)ViewData["PresentationGroupsOnly"];
 
     var groups = node.ToSection("TABS4")
         .DetailGroups
@@ -15,20 +15,20 @@
         .ToList();
 }
 
-<div class="rhv-v2-detail-groups @(groupsOnly ? "rhv-v2-kitchen-groups" : "")">
+<div class="layout-detail-groups @(groupsOnly ? "layout-kitchen-groups" : "")">
 
     @if (!groupsOnly && !String.IsNullOrWhiteSpace(node.Field("Text")))
     {
-        <div class="reading-text rhv-rich-copy rhv-v2-list-intro">
+        <div class="reading-text layout-rich-copy layout-list-intro">
             @Html.Raw(node.SafeHtmlField("Text"))
         </div>
     }
 
-    <div class="rhv-v2-list-grid">
+    <div class="layout-list-grid">
 
         @foreach (var group in groups)
         {
-            <div class="rhv-v2-list-group">
+            <div class="layout-list-group">
 
                 @if (!String.IsNullOrWhiteSpace(group.Title))
                 {

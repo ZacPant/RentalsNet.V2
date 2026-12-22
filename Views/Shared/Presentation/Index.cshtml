@@ -4,11 +4,11 @@
 @model RentalsNet.Models.SitePresentationModel
 
 @{
-    Layout = "~/Views/Shared/_LayoutSignature.cshtml";
-    ViewData["PreviewGreek"] = Model.Language == "el";
+    Layout = RentalsNet.Helpers.PresentationTemplates.LayoutView(Model.Profile);
+    ViewData["PresentationGreek"] = Model.Language == "el";
 }
 
-<main id="top" class="rhv-v4">
+<main id="top" class="layout-home">
 
     @foreach (var section in Model.Root.Children
         .Where(x => x.Row.ShowOnIndex)
@@ -29,22 +29,22 @@
 
 </main>
 
-@Html.Partial("~/Views/Home/Signature/_ContentDialogs.cshtml", Model)
+@Html.Partial("~/Views/Shared/Presentation/_ContentDialogs.cshtml", Model)
 
 <script>
 (function () {
 
     var carousels = document.querySelectorAll(
-        '.rhv-v4 .rhv-carousel'
+        '.layout-home .layout-carousel'
     );
 
     Array.prototype.forEach.call(carousels, function (carousel) {
 
-        var track = carousel.querySelector('[data-rhv-track]');
-        var controls = carousel.querySelector('.rhv-carousel-controls');
-        var previous = carousel.querySelector('[data-rhv-prev]');
-        var next = carousel.querySelector('[data-rhv-next]');
-        var status = carousel.querySelector('[data-rhv-status]');
+        var track = carousel.querySelector('[data-layout-track]');
+        var controls = carousel.querySelector('.layout-carousel-controls');
+        var previous = carousel.querySelector('[data-layout-prev]');
+        var next = carousel.querySelector('[data-layout-next]');
+        var status = carousel.querySelector('[data-layout-status]');
 
         if (!track || !track.firstElementChild) return;
 
@@ -88,7 +88,7 @@
     });
 
     Array.prototype.forEach.call(
-        document.querySelectorAll('.rhv-space-card'),
+        document.querySelectorAll('.layout-space-card'),
         function (card) {
             card.addEventListener('click', function () {
                 var id = card.getAttribute('href').substring(1);

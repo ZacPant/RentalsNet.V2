@@ -4,16 +4,16 @@
     var node = Model.Node;
 
     var cssClass = node.GalleryPhotos.Count > 1
-        ? "rhv-exp-service-feature"
-        : "rhv-exp-service-compact";
+        ? "layout-exp-service-feature"
+        : "layout-exp-service-compact";
 }
 
-<article class="rhv-exp-service @cssClass">
+<article class="layout-exp-service @cssClass">
 
     <h4>@node.Heading</h4>
 
     @Html.Partial(
-        "~/Views/Home/Signature/_PhotoStory.cshtml",
+        "~/Views/Shared/Presentation/_PhotoStory.cshtml",
         Model
     )
 

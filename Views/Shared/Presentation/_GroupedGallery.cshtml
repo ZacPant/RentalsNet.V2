@@ -2,16 +2,16 @@
 
 @{
     var listData = new System.Web.Mvc.ViewDataDictionary(ViewData);
-    listData["SignatureGroupsOnly"] = true;
+    listData["PresentationGroupsOnly"] = true;
 }
 
 @Html.Partial(
-    "~/Views/Home/Signature/_PhotoStory.cshtml",
+    "~/Views/Shared/Presentation/_PhotoStory.cshtml",
     Model
 )
 
 @Html.Partial(
-    "~/Views/Home/Signature/_GroupedList.cshtml",
+    "~/Views/Shared/Presentation/_GroupedList.cshtml",
     Model,
     listData
 )

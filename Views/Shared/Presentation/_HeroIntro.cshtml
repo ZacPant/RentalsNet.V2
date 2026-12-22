@@ -27,26 +27,26 @@
         .ToList();
 }
 
-<section id="@("section-" + intro.Row.DivisionId)" class="rhv-hero">
+<section id="@("section-" + intro.Row.DivisionId)" class="layout-hero">
     @if (!String.IsNullOrWhiteSpace(heroUrl))
     {
-        <img class="rhv-hero-image"
+        <img class="layout-hero-image"
              src="@heroUrl"
              alt="@home.Name"
              fetchpriority="high" />
     }
 
-    <div class="rhv-hero-content">
-        <p class="rhv-eyebrow">@home.Name</p>
+    <div class="layout-hero-content">
+        <p class="layout-eyebrow">@home.Name</p>
         <h1>@intro.Field("Tagline")</h1>
         <p>@home.Address</p>
 
-        <a href="#rhv-facts" class="rhv-hero-scroll"
+        <a href="#layout-facts" class="layout-hero-scroll"
            aria-label="Discover the residence">&#8595;</a>
     </div>
 </section>
 
-<section id="rhv-facts" class="rhv-facts">
+<section id="layout-facts" class="layout-facts">
 
     @foreach (var fact in intro.Fields
         .Where(x => x.Key.StartsWith("Fact."))
@@ -68,7 +68,7 @@
                 home.Capacity.Value.ToString());
         }
 
-        <div class="rhv-fact">
+        <div class="layout-fact">
             <i class="material-icons" aria-hidden="true">@icon</i>
             <span>@label</span>
         </div>
@@ -76,11 +76,11 @@
 
 </section>
 
-<section id="rhv-story" class="rhv-story rhv-width">
+<section id="layout-story" class="layout-story layout-width">
 
-    <div class="rhv-story-grid @(storyPhotos.Count == 0 ? "rhv-no-story-photo" : "")">
+    <div class="layout-story-grid @(storyPhotos.Count == 0 ? "layout-no-story-photo" : "")">
 
-        <div class="rhv-story-copy">
+        <div class="layout-story-copy">
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", intro)
 
             <p class="reading-text">@intro.Field("Text")</p>
@@ -88,7 +88,7 @@
 
         @if (storyPhotos.Count > 0)
         {
-            <figure class="rhv-story-primary">
+            <figure class="layout-story-primary">
                 <img src="@storyPhotos[0]"
                      alt="@home.Name"
                      loading="lazy"
@@ -98,7 +98,7 @@
 
         @if (storyPhotos.Count > 1)
         {
-            <figure class="rhv-story-secondary">
+            <figure class="layout-story-secondary">
                 <img src="@storyPhotos[1]"
                      alt="@home.Name"
                      loading="lazy"

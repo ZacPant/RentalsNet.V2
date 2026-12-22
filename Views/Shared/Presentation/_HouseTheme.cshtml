@@ -3,8 +3,8 @@
 @model RentalsNet.Models.PresentationSection
 
 @{
-    var greek = ViewData["PreviewGreek"] is bool
-        && (bool)ViewData["PreviewGreek"];
+    var greek = ViewData["PresentationGreek"] is bool
+        && (bool)ViewData["PresentationGreek"];
 
     var style = (Model.HtmlStyle ?? "").Trim().ToUpperInvariant();
     var kind = style.ToLowerInvariant().Replace("_", "-");
@@ -32,23 +32,23 @@
 }
 
 <div id="presentation-content-@Model.Anchor"
-     class="rhv-theme rhv-theme-type-@kind rhv-theme-@(kind == "gallery" ? "editorial" : kind)"
+     class="layout-theme layout-theme-type-@kind layout-theme-@(kind == "gallery" ? "editorial" : kind)"
      data-title="@Model.ContentHeading">
 
     @if (!String.IsNullOrWhiteSpace(Model.ContentText))
     {
-        <div class="rhv-theme-copy">
+        <div class="layout-theme-copy">
             <p class="reading-text">@Model.ContentText</p>
         </div>
     }
 
     @if (groups.Count > 0 || Model.PublicDetails.Count > 0)
     {
-        <div class="rhv-theme-groups">
+        <div class="layout-theme-groups">
 
             @foreach (var group in groups)
             {
-                <section class="rhv-theme-group">
+                <section class="layout-theme-group">
 
                     @if (!String.IsNullOrWhiteSpace(group.Title))
                     {
@@ -67,7 +67,7 @@
                                 }
                                 else
                                 {
-                                    <span class="rhv-theme-check"
+                                    <span class="layout-theme-check"
                                           aria-hidden="true">✓</span>
                                 }
 
@@ -80,12 +80,12 @@
 
             @if (groups.Count == 0)
             {
-                <section class="rhv-theme-group">
+                <section class="layout-theme-group">
                     <ul>
                         @foreach (var detail in Model.PublicDetails)
                         {
                             <li>
-                                <span class="rhv-theme-check"
+                                <span class="layout-theme-check"
                                       aria-hidden="true">✓</span>
                                 <span>@detail</span>
                             </li>
@@ -99,7 +99,7 @@
 
     @if (style != "TABS4" && photos.Count > 0)
     {
-        <div class="rhv-theme-gallery" data-house-gallery>
+        <div class="layout-theme-gallery" data-house-gallery>
 
             @for (int i = 0; i < photos.Count; i++)
             {
@@ -108,7 +108,7 @@
                 var alt = String.IsNullOrWhiteSpace(photo.Alt)
                     ? Model.ContentHeading : photo.Alt;
 
-                <a class="rhv-theme-photo @(i >= visible ? "rhv-theme-hidden" : "")"
+                <a class="layout-theme-photo @(i >= visible ? "layout-theme-hidden" : "")"
                    href="@Url.Content(photo.Url)"
                    data-presentation-lightbox="@galleryKey"
                    data-alt="@alt"
@@ -128,7 +128,7 @@
 
             @if (photos.Count > 1)
             {
-                <a class="rhv-theme-all"
+                <a class="layout-theme-all"
                    href="@Url.Content(photos[0].Url)"
                    data-presentation-lightbox="@galleryKey"
                    data-gallery-all

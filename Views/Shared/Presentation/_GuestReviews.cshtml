@@ -17,14 +17,14 @@
 @if (selected.Count > 0)
 {
     <section id="@anchor"
-             class="rhv-review rhv-signature-reviews"
+             class="layout-review layout-signature-reviews"
              data-review-rotator
              data-review-pause-label="@(greek ? "Παύση" : "Pause")"
              data-review-play-label="@(greek ? "Συνέχεια" : "Resume")">
 
         @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
-        <div class="rhv-review-slides">
+        <div class="layout-review-slides">
 
             @for (int i = 0; i < selected.Count; i++)
             {
@@ -38,7 +38,7 @@
                     excerpt = excerpt.Substring(0, cut) + "…";
                 }
 
-                <figure class="rhv-review-slide @(i == 0 ? "is-current" : "")"
+                <figure class="layout-review-slide @(i == 0 ? "is-current" : "")"
                         data-review-slide
                         aria-hidden="@(i == 0 ? "false" : "true")">
 
@@ -55,7 +55,7 @@
 
         @if (selected.Count > 1)
         {
-            <div class="rhv-review-nav">
+            <div class="layout-review-nav">
 
                 <button type="button" data-review-prev>
                     @(greek ? "Προηγούμενη" : "Previous")
@@ -76,14 +76,14 @@
             </div>
         }
 
-        <details class="rhv-all-reviews" data-all-reviews>
+        <details class="layout-all-reviews" data-all-reviews>
 
             <summary>
                 @(greek ? "Όλες οι αξιολογήσεις" : "All guest reviews")
                 (@reviews.Count)
             </summary>
 
-            <div class="rhv-review-list">
+            <div class="layout-review-list">
 
                 @foreach (var review in reviews)
                 {
