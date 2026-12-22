@@ -230,9 +230,18 @@ body.design-signature {
     color: var(--operation-ink);
     border-radius: 0;
     box-shadow: none;
-    font: inherit;
+    font-family: inherit;
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
     font-weight: 500;
-    padding: 16px 20px;
+    line-height: 1.35;
+    padding: 14px 20px;
+}
+.design-signature .operation-page .accordion-header,
+.design-signature .booking-engine .accordion-header {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.35;
+    letter-spacing: normal;
 }
 .design-signature .operation-page .accordion-body,
 .design-signature .booking-engine #Reserve > .accordion-body { padding-block: 26px; }
@@ -242,6 +251,59 @@ body.design-signature {
 .design-signature .booking-engine .form-group { margin-bottom: 14px; min-width: 0; flex: 1 1 0; }
 .design-signature .operation-page .form-label,
 .design-signature .booking-engine .form-label { margin-bottom: 6px; font-size: .95rem; }
+/* A shared grid keeps corresponding fields on one row, also when a
+   validation message increases the height of one of the fields. */
+.design-signature .reservation-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    margin-inline: 0;
+}
+.design-signature .reservation-fields > .reservation-fields-heading {
+    width: 100%;
+    padding: 0;
+    margin: 0 !important;
+    grid-column: 1 / -1;
+}
+.design-signature .reservation-fields > .reservation-fields-primary,
+.design-signature .reservation-fields > .reservation-fields-secondary {
+    display: contents;
+}
+.design-signature .reservation-fields-primary > .input-group {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+.design-signature .reservation-fields-primary > .input-group > .material-icons {
+    font-size: 22px;
+    line-height: 1.5rem;
+    justify-self: center;
+    align-self: start;
+}
+.design-signature .reservation-fields .form-group {
+    margin: 0;
+    min-width: 0;
+}
+.design-signature .reservation-fields .form-label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: .95rem;
+    line-height: 1.5;
+}
+.design-signature .reservation-fields .form-control {
+    min-height: 46px;
+}
+@media (min-width: 992px) {
+    .design-signature .reservation-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: row dense;
+        column-gap: clamp(20px, 4vw, 50px);
+    }
+    .design-signature .reservation-fields-primary > * { grid-column: 1; }
+    .design-signature .reservation-fields-secondary > * { grid-column: 2; }
+}
 .design-signature .operation-page .tab-pane,
 .design-signature .booking-engine .tab-pane { padding-block: 16px; }
 .design-signature .operation-page .info-text,

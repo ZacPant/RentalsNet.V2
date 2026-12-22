@@ -26,13 +26,14 @@
         }
     </header>
 
-    <div class="content-groups">
+    <div class="content-groups" data-exclusive-details>
         @foreach (var child in children)
         {
             var partial = PresentationTemplates.SectionView(Model.Profile, child);
             if (partial != null)
             {
-                <details class="content-group" id="section-@child.Row.LayoutId">
+                <details class="content-group" id="section-@child.Row.LayoutId"
+                         name="@("content-group-" + node.Row.LayoutId)">
                     <summary>
                         <span>@child.Heading</span>
                     </summary>

@@ -807,7 +807,7 @@
 .story-sticky-action-inner {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     width: min(86%, 1180px);
     margin-inline: auto;
     padding-block: 12px;

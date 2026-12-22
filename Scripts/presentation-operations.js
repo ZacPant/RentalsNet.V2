@@ -3,6 +3,21 @@
     var greek = document.documentElement.lang === "el";
     function t(el, en) { return greek ? el : en; }
 
+    // Native details/name handles this in current browsers. Keep the same
+    // exclusive behavior on clients which do not support named details.
+    document.querySelectorAll("[data-exclusive-details]").forEach(function (group) {
+        group.addEventListener("toggle", function (event) {
+            var opened = event.target;
+            if (opened.tagName !== "DETAILS" || !opened.open ||
+                opened.parentElement !== group) return;
+
+            Array.prototype.forEach.call(group.children, function (item) {
+                if (item !== opened && item.tagName === "DETAILS" && item.open)
+                    item.open = false;
+            });
+        }, true);
+    });
+
     var openers = new WeakMap();
     var dialogs = document.querySelectorAll(".operation-dialog");
     dialogs.forEach(function (dialog) {

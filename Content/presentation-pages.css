@@ -33,8 +33,18 @@
     font-weight: 500;
 }
 .content-group > summary::-webkit-details-marker { display:none; }
-.content-group > summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; }
-.content-group[open] > summary::after { content: "−"; }
+.content-group > summary::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    flex: none;
+    background:
+        linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+        linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+}
+.content-group[open] > summary::after {
+    background-size: 100% 1px, 0 0;
+}
 .content-group-body { padding: 28px 0 15px; }
 .info-copy { max-width: 780px; margin-bottom: 18px; }
 .info-items {
