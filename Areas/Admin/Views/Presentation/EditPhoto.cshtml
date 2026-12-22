@@ -26,7 +26,7 @@
                 @Html.TextBoxFor(m => m.Name, new { @class = "form-control", maxlength = "100" })
             </div>
             <div class="mb-3">
-                @Html.LabelFor(m => m.PhotoPath, "Εικόνα από τη βιβλιοθήκη / διαδρομή", new { @class = "form-label" })
+                @Html.LabelFor(m => m.PhotoPath, "Τοπική βιβλιοθήκη εικόνων / διαδρομή", new { @class = "form-label" })
                 @Html.TextBoxFor(m => m.PhotoPath, new { @class = "form-control", list = "presentation-paths", maxlength = "300" })
                 <datalist id="presentation-paths">
                     @foreach (var path in (IEnumerable<string>)ViewBag.Paths)
@@ -34,7 +34,7 @@
                         <option value="@path"></option>
                     }
                 </datalist>
-                <small class="text-muted">Η ίδια φωτογραφία μπορεί να αντιστοιχιστεί σε πολλές ενότητες.</small>
+                <small class="text-muted">Αρχεία του τρέχοντος σπιτιού από τον φάκελο img της εφαρμογής. Αναζητήστε με το όνομα του αρχείου.</small>
             </div>
             <div class="mb-3">
                 <label for="upload" class="form-label">Νέο αρχείο (JPG, PNG, WebP)</label>
@@ -67,10 +67,12 @@
         </div>
         <div class="col-lg-6">
             <h5>Προεπισκόπηση</h5>
-            <div style="background:#f2f2ef;max-width:100%">
+            <div id="crop-stage" style="position:relative;overflow:hidden;background:#f2f2ef;max-width:100%">
                 <img id="photo-preview" alt="Προεπισκόπηση εικόνας" src="@(String.IsNullOrWhiteSpace(Model.PhotoPath) ? null : Url.Content(Model.PhotoPath))"
-                     style="width:100%;height:auto;object-fit:contain;display:block" />
+                     style="width:100%;height:auto;display:block" />
+                <div id="crop-frame" hidden aria-hidden="true" style="position:absolute;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 200vmax rgba(0,0,0,.58);pointer-events:none"></div>
             </div>
+            <p class="small text-muted mb-1">Η φωτεινή περιοχή διατηρείται. Η σκιασμένη περιοχή θα αφαιρεθεί.</p>
             <p class="small text-muted mt-2" id="photo-dimensions" aria-live="polite"></p>
         </div>
     </div>
@@ -83,14 +85,38 @@
     var aspect = document.getElementById('Aspect');
     var preview = document.getElementById('photo-preview');
     var dimensions = document.getElementById('photo-dimensions');
+    var crop = document.getElementById('crop-frame');
+    var maxWidth = document.getElementById('MaxWidth');
     var objectUrl = null;
     function frame() {
-        var ratio = aspect.value;
-        preview.style.aspectRatio = ratio === 'Original' ? 'auto' : ratio.replace(':', ' / ');
-        preview.style.objectFit = ratio === 'Original' ? 'contain' : 'cover';
-        if (preview.naturalWidth) dimensions.textContent = preview.naturalWidth + ' × ' + preview.naturalHeight + ' px';
+        var sourceWidth = preview.naturalWidth, sourceHeight = preview.naturalHeight;
+        if (!preview.complete || !sourceWidth || !sourceHeight) {
+            crop.hidden = true;
+            return;
+        }
+        var w = sourceWidth, h = sourceHeight;
+        var parts = aspect.value.split(':');
+        var ratio = parts.length === 2 ? Number(parts[0]) / Number(parts[1]) : 0;
+        if (ratio > 0) {
+            if (w / h > ratio) w = Math.max(1, Math.round(h * ratio));
+            else h = Math.max(1, Math.round(w / ratio));
+        }
+        var left = Math.floor((sourceWidth - w) / 2);
+        var top = Math.floor((sourceHeight - h) / 2);
+        crop.style.left = (100 * left / sourceWidth) + '%';
+        crop.style.top = (100 * top / sourceHeight) + '%';
+        crop.style.width = (100 * w / sourceWidth) + '%';
+        crop.style.height = (100 * h / sourceHeight) + '%';
+        crop.hidden = ratio === 0;
+        var limit = Number(maxWidth.value);
+        var scale = limit > 0 ? Math.min(1, limit / w) : 1;
+        dimensions.textContent = 'Αρχική: ' + sourceWidth + ' × ' + sourceHeight +
+            ' px · Τελική: ' + Math.max(1, Math.round(w * scale)) + ' × ' +
+            Math.max(1, Math.round(h * scale)) + ' px';
     }
     function refresh() {
+        crop.hidden = true;
+        dimensions.textContent = '';
         if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
         if (upload.files.length) {
             objectUrl = URL.createObjectURL(upload.files[0]);
@@ -103,10 +129,11 @@
         frame();
     }
     preview.addEventListener('load', frame);
-    preview.addEventListener('error', function () { dimensions.textContent = 'Η προεπισκόπηση δεν είναι διαθέσιμη.'; });
+    preview.addEventListener('error', function () { crop.hidden = true; dimensions.textContent = 'Η προεπισκόπηση δεν είναι διαθέσιμη.'; });
     path.addEventListener('change', refresh);
     upload.addEventListener('change', refresh);
     aspect.addEventListener('change', frame);
+    maxWidth.addEventListener('input', frame);
     frame();
 })();
 </script>

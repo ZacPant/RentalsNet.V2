@@ -275,8 +275,9 @@ namespace RentalsNet.Areas.Admin.Controllers
         private void PhotoChoices(PresentationPhotoEdit model)
         {
             CommonChoices(model.SectionId, model.Usage);
-            ViewBag.Paths = Photos().AsNoTracking().Where(x => x.PhotoPath != null && x.PhotoPath != "")
-                .Select(x => x.PhotoPath).Distinct().OrderBy(x => x).ToList();
+            var assignedPaths = Photos().AsNoTracking().Where(x => x.PhotoPath != null && x.PhotoPath != "")
+                .Select(x => x.PhotoPath).Distinct().ToList();
+            ViewBag.Paths = PresentationPhotoFiles.LibraryPaths(Server, HouseId, assignedPaths);
             ViewBag.Aspect = new SelectList(new[] { "Original", "16:9", "4:3", "3:2", "1:1" }, model.Aspect);
         }
 
