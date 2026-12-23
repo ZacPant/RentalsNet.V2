@@ -171,7 +171,7 @@
 
 .story-spread .story-composition{
     --budget:var(--story-max-height);
-    --photo-space:max(14rem, calc(var(--budget) - 2 * var(--spread-padding) - var(--stacked-copy,0px) - 1px));
+    --photo-space:max(14rem, calc(var(--budget) - 2 * var(--spread-padding) - var(--stacked-copy,0px)));
 }
 
 @supports (height:1svh){
@@ -187,7 +187,16 @@
     }
 }
 
-.story-spread + .story-spread,
+.story-spread .story-copy::before{
+    content:"";
+    display:block;
+    width:3rem;
+    height:1px;
+    margin-bottom:1.25rem;
+    background:var(--story-accent);
+    opacity:.55;
+}
+
 .story-siblings{
     border-top:1px solid #d5d6cd;
 }
