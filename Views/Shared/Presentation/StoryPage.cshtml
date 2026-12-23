@@ -8,6 +8,9 @@
 
     var node = Model.CurrentPage;
     var home = Model.Home;
+    var parent = Model.Root.Children.FirstOrDefault(
+        x => x.Children.Any(
+            y => y.Row.LayoutId == node.Row.LayoutId));
     var greek = Model.Language == "el";
 
     // The service supplies active Detail photos and localized Section text blocks.
@@ -58,6 +61,10 @@
 
 }
 
+@section framework {
+    <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap-grid.css")" />
+}
+
 <main class="story-page">
 
     <section class="story-hero @(String.IsNullOrWhiteSpace(heroUrl) ?
@@ -79,10 +86,6 @@
         <div class="story-hero-copy">
             @{
     var homeUrl = Url.Action("Index", "Home");
-
-    var parent = Model.Root.Children.FirstOrDefault(
-        x => x.Children.Any(
-            y => y.Row.LayoutId == node.Row.LayoutId));
 }
 
 @if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
@@ -221,11 +224,46 @@
             })
     }
 
-    <nav class="story-end">
-        <a class="layout-button" href="@Url.Action("Index", "Home")">
-            @(greek ? "Επιστροφή στην αρχική" : "Back to home")
-        </a>
-    </nav>
+    @{
+        var siblings = (parent != null && (!parent.UsesOrderedContent || parent.Row.HasCategories)
+                ? parent.Children.AsEnumerable()
+                : Enumerable.Empty<PresentationLayoutNode>())
+            .Where(x => x.Row.LayoutId != node.Row.LayoutId &&
+                !String.IsNullOrWhiteSpace(x.Heading) &&
+                RentalsNet.Helpers.PresentationTemplates.PageView(Model.Profile, x) != null)
+            .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
+            .Select(x => new {
+                Label = x.Heading,
+                Link = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, x)
+            })
+            .Where(x => !String.IsNullOrWhiteSpace(x.Link))
+            .GroupBy(x => x.Link, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.First()).ToList();
+    }
+
+    @if (siblings.Count > 0)
+    {
+        <nav class="story-end container story-siblings" aria-label="@parent.Heading">
+            <div class="row g-3 justify-content-center">
+                @foreach (var sibling in siblings)
+                {
+                    <div class="col-12 col-md-auto d-flex">
+                        <a class="layout-button flex-fill" href="@sibling.Link">
+                            @sibling.Label <span class="ms-2" aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                }
+            </div>
+        </nav>
+    }
+    else
+    {
+        <nav class="story-end">
+            <a class="layout-button" href="@Url.Action("Index", "Home")">
+                @(greek ? "Επιστροφή στην αρχική" : "Back to home")
+            </a>
+        </nav>
+    }
 
 </main>
 

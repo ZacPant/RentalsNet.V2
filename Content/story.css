@@ -159,73 +159,30 @@
     text-align:center;
 }
 
-.story-overlap,.story-image-text{
-    display:grid;
-    grid-template-columns:minmax(0,39fr) minmax(0,61fr);
-    gap:6%;
-    align-items:center;
+.story-spread{
     padding-block:clamp(54px,7vw,118px);
 }
 
-.story-image-text{
-    grid-template-columns:minmax(0,59fr) minmax(0,41fr);
-}
-
-:is(.story-overlap,.story-image-text) + :is(.story-overlap,.story-image-text){
+.story-spread + .story-spread,
+.story-siblings{
     border-top:1px solid #d5d6cd;
 }
 
-:is(.story-overlap,.story-image-text) > :only-child{
-    grid-column:1/-1;
-    width:100%;
-    max-width:850px;
-    margin-inline:auto;
+/* Bootstrap Grid supplies the columns, without Bootstrap Reboot. */
+.story-spread figure{
+    margin-inline:0;
 }
 
-.story-composition figure{
-    margin:0;
-    min-width:0;
-}
-
-.story-composition img{
+.story-spread img{
     display:block;
     width:100%;
     height:auto;
-    aspect-ratio:auto;
-    object-fit:contain;
 }
 
-.story-overlap .story-composition figure:first-child:not(:only-child){
-    width:85%;
-    margin-left:auto;
-}
-
-.story-overlap .story-composition figure:nth-child(2){
-    position:relative;
-    width:68%;
+.story-overlap .story-front{
     margin-top:-9%;
     transform:rotate(4deg);
     outline:5px solid var(--story-paper);
-}
-
-.story-overlap .story-composition figure:nth-child(n+3){
-    margin-top:8%;
-}
-
-.story-image-text .story-composition{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:clamp(8px,1vw,17px);
-}
-
-.story-image-text figure:first-child,
-.story-image-text figure:nth-child(even):last-child{
-    grid-column:1/-1;
-}
-
-.story-image-text figure:nth-child(even):last-child{
-    width:70%;
-    justify-self:end;
 }
 
 /* Keep the existing fixed-background reveal; only shorten the frame. */
@@ -245,10 +202,16 @@
     left:0;
     object-fit:cover;
     object-position:center;
-    transform:none!important;
 }
 
-@media (min-width:761px) and (prefers-reduced-motion:no-preference){
+/* Touch browsers do not reliably support fixed background attachment. */
+.story-parallax.motion-ready img{
+    top:-14%;
+    height:128%;
+    transform:translateY(var(--story-shift,0%));
+}
+
+@media (min-width:761px) and (hover:hover) and (prefers-reduced-motion:no-preference){
     .story-parallax{
         height:clamp(360px,55vh,620px);
         background-image:var(--story-landscape);
@@ -317,6 +280,11 @@
     text-align:center;
 }
 
+.story-siblings .layout-button{
+    min-width:0;
+    overflow-wrap:anywhere;
+}
+
 .story-end a:not(.layout-button){
     display:inline-block;
     padding:10px 18px;
@@ -355,16 +323,6 @@
 
     .story-container{
         width:88%;
-    }
-
-    .story-overlap,.story-image-text{
-        grid-template-columns:minmax(0,1fr);
-        gap:34px;
-        padding-block:54px;
-    }
-
-    .story-image-text .story-copy{
-        grid-row:1;
     }
 
     .story-parallax{

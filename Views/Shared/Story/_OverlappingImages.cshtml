@@ -25,46 +25,51 @@
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
         node.HasStoryBody;
 
-    var cssClass = hasCopy ? "" : "story-no-copy";
+    var copyColumns = photos.Count > 0 ? "col-12 col-lg-4" : "col-12 col-lg-8";
 }
 
-@if (photos.Count > 0 || hasCopy)
+@if (hasCopy || photos.Count > 0)
 {
-    <section class="story-overlap story-container @cssClass">
+    <section class="container story-spread story-overlap">
+        <div class="row gy-4 gx-lg-5 align-items-center justify-content-center">
+            @if (hasCopy)
+            {
+                <div class="story-copy @copyColumns">
+                    @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
-        @if (hasCopy)
-        {
-            <div class="story-copy">
-                @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
+                    @if (hasParentCopy)
+                    {
+                        @Html.Raw(parent.SafeStoryBodyHtml())
+                    }
 
-                @if (hasParentCopy)
-                {
-                    @Html.Raw(parent.SafeStoryBodyHtml())
-                }
+                    @Html.Raw(node.SafeStoryBodyHtml())
+                </div>
+            }
 
-                @Html.Raw(node.SafeStoryBodyHtml())
-            </div>
-        }
-
-        @if (photos.Count > 0)
-        {
-            <div class="story-composition">
-                @foreach (var photo in photos)
-                {
-                    <figure>
-                        <a href="@Url.Content(photo.PhotoPath)"
-                           data-presentation-lightbox="story-images"
-                           data-caption="@photo.ImageTitle"
-                           target="_blank" rel="noopener">
-                            <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
-                                 alt="@photo.Alt"
-                                 loading="lazy"
-                                 decoding="async" />
-                        </a>
-                    </figure>
-                }
-            </div>
-        }
-
+            @if (photos.Count > 0)
+            {
+                <div class="story-composition col-12 col-lg-8">
+                    <div class="row g-0">
+                        @for (int i = 0; i < photos.Count; i++)
+                        {
+                            var photo = photos[i];
+                            var columns = photos.Count == 1 ? "col-12"
+                                : i == 0 ? "col-11 col-md-10 ms-auto"
+                                : i == 1 ? "col-9 col-md-8 story-front"
+                                : "col-12 mt-4";
+                            <figure class="@columns mb-0">
+                                <a href="@Url.Content(photo.PhotoPath)"
+                                   data-presentation-lightbox="story-images"
+                                   data-caption="@photo.ImageTitle"
+                                   target="_blank" rel="noopener">
+                                    <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
+                                         alt="@photo.Alt" loading="lazy" decoding="async" />
+                                </a>
+                            </figure>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
     </section>
 }
