@@ -465,6 +465,12 @@ h2{
     border:.3125rem solid var(--layout-white);
 }
 
+@media (min-width: 75rem){
+    .layout-story-pair > .layout-story-copy{grid-column:2/6}
+    .layout-story-pair > .layout-story-primary{grid-column:7/12}
+    .layout-story-pair > .layout-story-secondary{grid-column:4/8}
+}
+
 .layout-no-story-photo .layout-story-copy{
     grid-column:1/13;
 }

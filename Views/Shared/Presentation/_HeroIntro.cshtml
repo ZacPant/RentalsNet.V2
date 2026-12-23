@@ -130,7 +130,7 @@
 {
 <section id="layout-story" class="layout-story layout-width @(editorial ? "editorial-introduction" : "")">
 
-    <div class="layout-story-grid @(storyPhotos.Count == 0 ? "layout-no-story-photo" : "")">
+    <div class="layout-story-grid @(storyPhotos.Count == 0 ? "layout-no-story-photo" : (!editorial && storyPhotos.Count > 1 ? "layout-story-pair" : ""))">
 
         <div class="layout-story-copy">
             @if (intro.UsesOrderedContent)
@@ -190,20 +190,26 @@
             if (storyPhotos.Count > 0)
             {
                 <figure class="layout-story-primary">
-                    <img src="@Url.Content(storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
-                         alt="@storyPhotos[0].Alt"
-                         loading="lazy"
-                         decoding="async" />
+                    <a href="@Url.Content(storyPhotos[0].PhotoPath)" data-presentation-lightbox="home-intro"
+                       data-caption="@storyPhotos[0].ImageTitle">
+                        <img src="@Url.Content(storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
+                             alt="@storyPhotos[0].Alt"
+                             loading="lazy"
+                             decoding="async" />
+                    </a>
                 </figure>
             }
 
             if (storyPhotos.Count > 1)
             {
                 <figure class="layout-story-secondary">
-                    <img src="@Url.Content(storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
-                         alt="@storyPhotos[1].Alt"
-                         loading="lazy"
-                         decoding="async" />
+                    <a href="@Url.Content(storyPhotos[1].PhotoPath)" data-presentation-lightbox="home-intro"
+                       data-caption="@storyPhotos[1].ImageTitle">
+                        <img src="@Url.Content(storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
+                             alt="@storyPhotos[1].Alt"
+                             loading="lazy"
+                             decoding="async" />
+                    </a>
                 </figure>
             }
         }
