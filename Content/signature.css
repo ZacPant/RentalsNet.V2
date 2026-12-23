@@ -3500,7 +3500,6 @@ body.design-signature {
     --signature-heading-size: clamp(2rem,3vw,3.2rem);
     --copy-size: 1.125rem;
     --copy-weight: 300;
-    --english-paragraph-weight: 400;
     --navigation-size: 1rem;
     --card-label-size: .95rem;
     --eyebrow-size: 1.05rem;
@@ -3599,8 +3598,8 @@ body.design-signature p:where(:not(.signature-eyebrow,.layout-eyebrow)) {
     line-height: var(--copy-line);
 }
 
-body.design-signature p:lang(en):not(.signature-eyebrow,.layout-eyebrow) {
-    font-weight: var(--english-paragraph-weight);
+body.design-signature .layout-review-slide > blockquote {
+    font-size: larger;
 }
 
 /* EYEBROW */
