@@ -44,12 +44,16 @@ namespace RentalsNet.Areas.Admin.Data
         public bool FooterMenu { get; set; }
         public bool Active { get; set; }
         public bool IsRoot { get; set; }
+        public string ReturnUsage { get; set; }
+        public int ReturnLanguageId { get; set; }
     }
 
     public sealed class PresentationPhotoEdit
     {
         public int Id { get; set; }
         public string PhotoSaveToken { get; set; }
+        public bool ConfirmAssignmentChange { get; set; }
+        public int LanguageId { get; set; }
         public int SectionId { get; set; }
         [Required, StringLength(10)]
         public string Usage { get; set; }
@@ -74,6 +78,8 @@ namespace RentalsNet.Areas.Admin.Data
     {
         public int Id { get; set; }
         public bool CaptionMode { get; set; }
+        public string TextSaveToken { get; set; }
+        public bool ConfirmAssignmentChange { get; set; }
         public int SectionId { get; set; }
         [Required, StringLength(10)]
         public string Usage { get; set; }

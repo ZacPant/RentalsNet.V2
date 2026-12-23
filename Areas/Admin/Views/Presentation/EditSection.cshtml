@@ -4,10 +4,12 @@
     ViewBag.Title = Model.Id == 0 ? "Νέα θυγατρική ενότητα" : "Επεξεργασία ενότητας";
 }
 <h4>@ViewBag.Title</h4>
-@using (Html.BeginForm())
+@using (Html.BeginForm("EditSection", "Presentation", new { id = "" }, FormMethod.Post, null))
 {
     @Html.AntiForgeryToken()
     @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.ReturnUsage)
+    @Html.HiddenFor(m => m.ReturnLanguageId)
     @Html.ValidationSummary(false, "", new { @class = "text-danger" })
     <div class="row g-3">
         <div class="col-md-6">
@@ -22,12 +24,12 @@
             }
             else
             {
-                @Html.DropDownListFor(m => m.ParentId, (SelectList)ViewBag.ParentId, "Επιλέξτε", new { @class = "form-select" })
+                @Html.DropDownListFor(m => m.ParentId, (SelectList)ViewBag.ParentOptions, "Επιλέξτε", new { @class = "form-select" })
             }
         </div>
         <div class="col-md-6">
             @Html.LabelFor(m => m.HtmlStyle, "HtmlStyle", new { @class = "form-label" })
-            @Html.DropDownListFor(m => m.HtmlStyle, (SelectList)ViewBag.HtmlStyle, "—", new { @class = "form-select" })
+            @Html.DropDownListFor(m => m.HtmlStyle, (SelectList)ViewBag.HtmlStyleOptions, "—", new { @class = "form-select" })
         </div>
         <div class="col-md-6">
             @Html.LabelFor(m => m.PageTemplate, "PageTemplate", new { @class = "form-label" })
@@ -37,7 +39,7 @@
             }
             else
             {
-                @Html.DropDownListFor(m => m.PageTemplate, (SelectList)ViewBag.PageTemplate, "—", new { @class = "form-select" })
+                @Html.DropDownListFor(m => m.PageTemplate, (SelectList)ViewBag.PageTemplateOptions, "—", new { @class = "form-select" })
             }
         </div>
         <div class="col-md-3">
@@ -57,6 +59,6 @@
     </div>
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary">Αποθήκευση</button>
-        @Html.ActionLink("Επιστροφή", "Index", new { id = Model.Id == 0 ? Model.ParentId : Model.Id }, new { @class = "btn btn-outline-secondary" })
+        @Html.ActionLink("Επιστροφή", "Index", new { id = Model.Id == 0 ? Model.ParentId : Model.Id, usage = Model.ReturnUsage, languageId = Model.ReturnLanguageId }, new { @class = "btn btn-outline-secondary" })
     </div>
 }

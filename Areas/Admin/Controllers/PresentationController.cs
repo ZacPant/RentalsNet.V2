@@ -79,14 +79,14 @@ namespace RentalsNet.Areas.Admin.Controllers
 
         private void CommonChoices(int sectionId, string usage, int? languageId = null)
         {
-            ViewBag.SectionId = new SelectList(SectionChoices().Select(x => new
+            ViewBag.SectionOptions = new SelectList(SectionChoices().Select(x => new
             {
                 x.Id,
                 Label = new string('·', Math.Min(x.Depth, 10)) + " " + x.Name
                     + (x.Active ? "" : " (ανενεργή)")
             }), "Id", "Label", sectionId);
-            ViewBag.Usage = new SelectList(new[] { "Main", "Detail" }, usage);
-            ViewBag.LanguageId = new SelectList(Languages(), "Id", "Name", languageId);
+            ViewBag.UsageOptions = new SelectList(new[] { "Main", "Detail" }, usage);
+            ViewBag.LanguageOptions = new SelectList(Languages(), "Id", "Name", languageId);
         }
 
         private ActionResult Back(int sectionId, string usage, int? languageId = null)
@@ -143,7 +143,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 foreach (var x in rows.Where(x => x.ParentId.HasValue && blocked.Contains(x.ParentId.Value)))
                     if (blocked.Add(x.Id)) more = true;
             } while (more);
-            ViewBag.ParentId = new SelectList(SectionChoices().Where(x => !blocked.Contains(x.Id)).Select(x => new
+            ViewBag.ParentOptions = new SelectList(SectionChoices().Where(x => !blocked.Contains(x.Id)).Select(x => new
             {
                 x.Id, Label = new string('·', Math.Min(x.Depth, 10)) + " " + x.Name
             }), "Id", "Label", model.ParentId);
@@ -157,12 +157,12 @@ namespace RentalsNet.Areas.Admin.Controllers
             var templates = rows.Select(x => x.PageTemplate).Concat(new[] {
                 "Index", "StoryPage", "BookingPage", "GuestGuide", "LegalText"
             }).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
-            ViewBag.HtmlStyle = new SelectList(styles, model.HtmlStyle);
-            ViewBag.PageTemplate = new SelectList(templates, model.PageTemplate);
+            ViewBag.HtmlStyleOptions = new SelectList(styles, model.HtmlStyle);
+            ViewBag.PageTemplateOptions = new SelectList(templates, model.PageTemplate);
         }
 
         [HttpGet]
-        public ActionResult EditSection(int? id, int? parentId)
+        public ActionResult EditSection(int? id, int? parentId, string usage = null, int languageId = 2)
         {
             PresentationSectionEdit model;
             // An explicit parent is the new-child context, not an existing record id.
@@ -191,6 +191,8 @@ namespace RentalsNet.Areas.Admin.Controllers
                     DisplayOrder = (short)Math.Min(short.MaxValue, max + 10)
                 };
             }
+            model.ReturnUsage = ValidUsage(usage) ? usage : (model.ShowOnIndex || model.IsRoot ? "Main" : "Detail");
+            model.ReturnLanguageId = languageId;
             SectionOptions(model);
             return View(model);
         }
@@ -270,52 +272,97 @@ namespace RentalsNet.Areas.Admin.Controllers
             row.Active = model.Active;
             db.SaveChanges();
             TempData["PresentationMessage"] = "Η ενότητα αποθηκεύτηκε.";
-            return Back(row.Id, "Main");
+            return Back(row.Id, ValidUsage(model.ReturnUsage) ? model.ReturnUsage :
+                (row.ShowOnIndex || !row.ParentId.HasValue ? "Main" : "Detail"), model.ReturnLanguageId);
         }
 
-        // One ticket per displayed edit form. MVC's read/write session lock serializes
-        // repeated POSTs from the same browser, including slow uploads.
+        // Server-side form context: a separate ticket for every browser tab/editor.
+        // The required read/write session lock also prevents repeated POSTs from
+        // creating another assignment in the same session.
         private const string PhotoTicketsKey = "Presentation.PhotoSaveTickets";
+        private const string TextTicketsKey = "Presentation.TextSaveTickets";
 
         [Serializable]
-        private sealed class PhotoSaveTicket
+        private sealed class ContentSaveTicket
         {
             public Guid Token { get; set; }
             public int HouseId { get; set; }
             public int RecordId { get; set; }
             public int SectionId { get; set; }
             public string Usage { get; set; }
+            public int LanguageId { get; set; }
+            public bool CaptionMode { get; set; }
+            public int? PhotoRecordId { get; set; }
             public DateTime IssuedUtc { get; set; }
             public bool Completed { get; set; }
         }
 
         private sealed class PhotoOrderConflictException : Exception { }
 
-        private List<PhotoSaveTicket> PhotoTickets()
+        private List<ContentSaveTicket> ContentTickets(string key)
         {
-            var tickets = Session[PhotoTicketsKey] as List<PhotoSaveTicket>;
+            var tickets = Session[key] as List<ContentSaveTicket>;
             if (tickets == null)
             {
-                tickets = new List<PhotoSaveTicket>();
-                Session[PhotoTicketsKey] = tickets;
+                tickets = new List<ContentSaveTicket>();
+                Session[key] = tickets;
             }
             return tickets;
         }
 
-        private void IssuePhotoTicket(PresentationPhotoEdit model)
+        private ContentSaveTicket IssueContentTicket(string key, int id, int sectionId,
+            string usage, int languageId, bool captionMode = false, int? photoRecordId = null)
         {
-            var tickets = PhotoTickets();
+            var tickets = ContentTickets(key);
             var now = DateTime.UtcNow;
             tickets.RemoveAll(x => x.IssuedUtc < now.AddHours(-2));
             while (tickets.Count >= 64) tickets.RemoveAt(0);
-            var ticket = new PhotoSaveTicket
+            var ticket = new ContentSaveTicket
             {
-                Token = Guid.NewGuid(), HouseId = HouseId, RecordId = model.Id,
-                SectionId = model.SectionId, Usage = model.Usage, IssuedUtc = now
+                Token = Guid.NewGuid(), HouseId = HouseId, RecordId = id,
+                SectionId = sectionId, Usage = usage, LanguageId = languageId,
+                CaptionMode = captionMode, PhotoRecordId = photoRecordId, IssuedUtc = now
             };
             tickets.Add(ticket);
-            Session[PhotoTicketsKey] = tickets;
-            model.PhotoSaveToken = ticket.Token.ToString("N");
+            Session[key] = tickets;
+            return ticket;
+        }
+
+        private ContentSaveTicket FindContentTicket(string key, string value, int id)
+        {
+            Guid token;
+            return Guid.TryParse(value, out token)
+                ? ContentTickets(key).FirstOrDefault(x => x.Token == token && x.HouseId == HouseId &&
+                    x.RecordId == id && x.IssuedUtc >= DateTime.UtcNow.AddHours(-2))
+                : null;
+        }
+
+        private void CompleteContentTicket(string key, ContentSaveTicket ticket,
+            int sectionId, string usage, int languageId)
+        {
+            ticket.SectionId = sectionId;
+            ticket.Usage = usage;
+            ticket.LanguageId = languageId;
+            ticket.Completed = true;
+            Session[key] = ContentTickets(key);
+        }
+
+        private void AssignmentOrigin(ContentSaveTicket ticket)
+        {
+            ViewBag.OriginSectionId = ticket.SectionId;
+            ViewBag.OriginUsage = ticket.Usage;
+            ViewBag.OriginLanguageId = ticket.LanguageId;
+            ViewBag.OriginSectionName = Sections().Where(x => x.Id == ticket.SectionId)
+                .Select(x => x.Name).FirstOrDefault();
+        }
+
+        private void ValidateAssignmentChange(ContentSaveTicket ticket, int sectionId,
+            string usage, int languageId, bool confirmed)
+        {
+            if (!confirmed && (ticket.SectionId != sectionId || ticket.Usage != usage ||
+                ticket.LanguageId != languageId))
+                ModelState.AddModelError("", "Η ενότητα, χρήση ή γλώσσα διαφέρει από την αρχική επιλογή. " +
+                    "Ελέγξτε τις τιμές και επιβεβαιώστε την αλλαγή συσχέτισης αν είναι σκόπιμη.");
         }
 
         private bool PhotoOrderOccupied(PresentationPhotoEdit model)
@@ -331,15 +378,16 @@ namespace RentalsNet.Areas.Admin.Controllers
                 "Υπάρχει ήδη ενεργή φωτογραφία με αυτή τη σειρά στην ίδια ενότητα και χρήση. Επιλέξτε διαφορετικό DisplayOrder.");
         }
 
-        private void PhotoChoices(PresentationPhotoEdit model)
+        private void PhotoChoices(PresentationPhotoEdit model, ContentSaveTicket ticket)
         {
             CommonChoices(model.SectionId, model.Usage);
+            AssignmentOrigin(ticket);
             ViewBag.Paths = PresentationPhotoFiles.LibraryPaths(Server);
-            ViewBag.Aspect = new SelectList(new[] { "Original", "16:9", "4:3", "3:2", "1:1" }, model.Aspect);
+            ViewBag.AspectOptions = new SelectList(new[] { "Original", "16:9", "4:3", "3:2", "1:1" }, model.Aspect);
         }
 
         [HttpGet]
-        public ActionResult EditPhoto(int? id, int? sectionId, string usage = "Detail")
+        public ActionResult EditPhoto(int? id, int? sectionId, string usage = "Detail", int languageId = 2)
         {
             PresentationPhotoEdit model;
             // The section list supplies sectionId for a NEW assignment. Never mistake
@@ -366,21 +414,18 @@ namespace RentalsNet.Areas.Admin.Controllers
                         .Select(x => (int?)x.DisplayOrder).Max() ?? 0) + 1
                 };
             }
-            IssuePhotoTicket(model);
+            model.LanguageId = languageId;
+            var ticket = IssueContentTicket(PhotoTicketsKey, model.Id, model.SectionId, model.Usage, languageId);
+            model.PhotoSaveToken = ticket.Token.ToString("N");
             Response.Cache.SetNoStore();
-            PhotoChoices(model);
+            PhotoChoices(model, ticket);
             return View(model);
         }
 
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult EditPhoto(PresentationPhotoEdit model, HttpPostedFileBase upload)
         {
-            Guid token;
-            var tickets = PhotoTickets();
-            var ticket = Guid.TryParse(model.PhotoSaveToken, out token)
-                ? tickets.FirstOrDefault(x => x.Token == token && x.HouseId == HouseId &&
-                    x.RecordId == model.Id && x.IssuedUtc >= DateTime.UtcNow.AddHours(-2))
-                : null;
+            var ticket = FindContentTicket(PhotoTicketsKey, model.PhotoSaveToken, model.Id);
             if (ticket == null)
                 return new HttpStatusCodeResult(HttpStatusCode.Conflict,
                     "Photo form expired. Reopen the photo editor before saving.");
@@ -388,11 +433,15 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (ticket.Completed)
             {
                 TempData["PresentationMessage"] = "Η φωτογραφία είχε ήδη αποθηκευτεί. Δεν έγινε δεύτερη καταχώρηση.";
-                return Back(ticket.SectionId, ticket.Usage);
+                return Back(ticket.SectionId, ticket.Usage, ticket.LanguageId);
             }
 
             var row = model.Id == 0 ? null : Photos().SingleOrDefault(x => x.Id == model.Id);
             if (model.Id != 0 && row == null) return HttpNotFound();
+            if (row != null && (row.LayoutId != ticket.SectionId || row.Usage != ticket.Usage))
+                return new HttpStatusCodeResult(HttpStatusCode.Conflict, "The assignment has changed. Reopen the editor.");
+            model.LanguageId = ticket.LanguageId; // Preserve the list filter, not a photo attribute.
+            ValidateAssignmentChange(ticket, model.SectionId, model.Usage, ticket.LanguageId, model.ConfirmAssignmentChange);
             if (!Sections().Any(x => x.Id == model.SectionId) || !ValidUsage(model.Usage))
                 ModelState.AddModelError("", "Μη έγκυρη ενότητα ή χρήση.");
             if (!new[] { "Original", "16:9", "4:3", "3:2", "1:1" }.Contains(model.Aspect))
@@ -419,7 +468,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
             if (!ModelState.IsValid)
             {
-                PhotoChoices(model);
+                PhotoChoices(model, ticket);
                 return View(model);
             }
 
@@ -436,7 +485,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             {
                 ModelState.AddModelError("", ex is InvalidOperationException ? ex.Message :
                     "Η επεξεργασία ή αποθήκευση της εικόνας απέτυχε.");
-                PhotoChoices(model);
+                PhotoChoices(model, ticket);
                 return View(model);
             }
 
@@ -495,7 +544,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             {
                 PresentationPhotoFiles.DeleteCreatedFiles(written);
                 PhotoOrderError();
-                PhotoChoices(model);
+                PhotoChoices(model, ticket);
                 return View(model);
             }
             catch
@@ -505,17 +554,14 @@ namespace RentalsNet.Areas.Admin.Controllers
             }
 
             // Mark the ticket complete only after the database transaction committed.
-            ticket.SectionId = model.SectionId;
-            ticket.Usage = model.Usage;
-            ticket.Completed = true;
-            Session[PhotoTicketsKey] = tickets;
+            CompleteContentTicket(PhotoTicketsKey, ticket, model.SectionId, model.Usage, ticket.LanguageId);
 
             var sectionName = Sections().Where(x => x.Id == model.SectionId)
                 .Select(x => x.Name).FirstOrDefault();
             TempData["PresentationMessage"] = (written == null ? "Η φωτογραφία αποθηκεύτηκε." :
                 "Η φωτογραφία αποθηκεύτηκε σε JPG και WebP (ποιότητα 88).") +
                 " Ενότητα: " + sectionName + " / " + model.Usage;
-            return Back(model.SectionId, model.Usage);
+            return Back(model.SectionId, model.Usage, ticket.LanguageId);
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -555,14 +601,15 @@ namespace RentalsNet.Areas.Admin.Controllers
                 x.Usage == usage && x.LanguageId == languageId && x.PhotoRecordId == photoRecordId);
         }
 
-        private void TextChoices(PresentationTextEdit model)
+        private void TextChoices(PresentationTextEdit model, ContentSaveTicket ticket)
         {
             CommonChoices(model.SectionId, model.Usage, model.LanguageId);
-            ViewBag.TextKind = new SelectList(new[] { "Section", "Item", "Photo" }, model.TextKind);
+            AssignmentOrigin(ticket);
+            ViewBag.TextKindOptions = new SelectList(new[] { "Section", "Item", "Photo" }, model.TextKind);
             var fields = Texts().AsNoTracking().Select(x => x.FieldType).Distinct().ToList();
             ViewBag.Fields = fields.Concat(new[] { "Title", "Eyebrow", "Headline", "Description",
                 "Text", "Tagline", "Icon" }).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
-            ViewBag.PhotoRecordId = new SelectList(Photos().AsNoTracking()
+            ViewBag.PhotoOptions = new SelectList(Photos().AsNoTracking()
                 .Where(x => x.LayoutId.HasValue)
                 .OrderBy(x => x.LayoutId).ThenBy(x => x.Usage).ThenBy(x => x.DisplayOrder).ToList()
                 .Select(x => new { x.Id, Label = x.LayoutId + " / " + x.Usage + " / " + x.Name }),
@@ -623,15 +670,36 @@ namespace RentalsNet.Areas.Admin.Controllers
                     FieldType = "Text", DisplayOrder = 1, PhotoRecordId = photoRecordId
                 };
             }
-            TextChoices(model);
+            var ticket = IssueContentTicket(TextTicketsKey, model.Id, model.SectionId, model.Usage,
+                model.LanguageId, model.CaptionMode, model.PhotoRecordId);
+            model.TextSaveToken = ticket.Token.ToString("N");
+            Response.Cache.SetNoStore();
+            TextChoices(model, ticket);
             return View(model);
         }
 
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult EditText(PresentationTextEdit model)
         {
+            var ticket = FindContentTicket(TextTicketsKey, model.TextSaveToken, model.Id);
+            if (ticket == null)
+                return new HttpStatusCodeResult(HttpStatusCode.Conflict,
+                    "Text form expired. Reopen the text editor before saving.");
+            if (ticket.Completed)
+            {
+                TempData["PresentationMessage"] = "Το κείμενο είχε ήδη αποθηκευτεί. Δεν έγινε δεύτερη καταχώρηση.";
+                return Back(ticket.SectionId, ticket.Usage, ticket.LanguageId);
+            }
             var row = model.Id == 0 ? null : Texts().SingleOrDefault(x => x.Id == model.Id);
             if (model.Id != 0 && row == null) return HttpNotFound();
+            if (row != null && (row.LayoutId != ticket.SectionId || row.Usage != ticket.Usage ||
+                row.LanguageId != ticket.LanguageId || row.PhotoRecordId != ticket.PhotoRecordId))
+                return new HttpStatusCodeResult(HttpStatusCode.Conflict, "The assignment has changed. Reopen the editor.");
+            if (model.CaptionMode != ticket.CaptionMode || (ticket.CaptionMode &&
+                (model.PhotoRecordId != ticket.PhotoRecordId || model.SectionId != ticket.SectionId ||
+                 model.Usage != ticket.Usage)))
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+            ValidateAssignmentChange(ticket, model.SectionId, model.Usage, model.LanguageId, model.ConfirmAssignmentChange);
 
             if (model.CaptionMode)
             {
@@ -671,7 +739,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
             if (!ModelState.IsValid)
             {
-                TextChoices(model);
+                TextChoices(model, ticket);
                 return View(model);
             }
 
@@ -711,6 +779,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 tx.Commit();
             }
 
+            CompleteContentTicket(TextTicketsKey, ticket, model.SectionId, model.Usage, model.LanguageId);
             TempData["PresentationMessage"] = "Το κείμενο αποθηκεύτηκε.";
             return Back(model.SectionId, model.Usage, model.LanguageId);
         }
