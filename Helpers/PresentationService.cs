@@ -634,11 +634,11 @@ namespace RentalsNet.Helpers
                 var preferred = detail ? "Detail" : "Main";
                 var other = detail ? "Main" : "Detail";
 
-                // A child displayed inside a Main section may only have
-                // Detail content. Fall back only if no preferred copy exists.
+                // Main can embed a child with Detail-only copy. A Detail page
+                // must never replace missing or disabled section copy with Main.
                 var sectionFields = fields.Where(x => x.TextKind == "Section" &&
                     x.Usage == preferred).ToList();
-                if (sectionFields.Count == 0)
+                if (!detail && sectionFields.Count == 0)
                     sectionFields = fields.Where(x => x.TextKind == "Section" &&
                         x.Usage == other).ToList();
 
