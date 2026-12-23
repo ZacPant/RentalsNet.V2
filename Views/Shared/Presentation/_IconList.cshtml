@@ -34,12 +34,13 @@
 
             @foreach (var service in services)
             {
+                var icon = service.UsesOrderedContent ? service.IconName : service.Field("Icon");
                 <div class="service-icon-item">
 
-                    @if (!String.IsNullOrWhiteSpace(service.Field("Icon")))
+                    @if (!String.IsNullOrWhiteSpace(icon))
                     {
                         <span class="material-icons"
-                              aria-hidden="true">@service.Field("Icon")</span>
+                              aria-hidden="true">@icon</span>
                     }
 
                     <h3>@service.Heading</h3>

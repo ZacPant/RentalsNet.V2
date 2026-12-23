@@ -591,6 +591,14 @@ namespace RentalsNet.Helpers
                 .ToList()
                 .Where(x => !string.IsNullOrWhiteSpace(x.Value)).ToList();
 
+            // Material icon names are identifiers, independent of the copy slots.
+            // An explicit blank or disabled local record suppresses the shared key.
+            var icons = db.RentalPresentationTexts.AsNoTracking()
+                .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
+                    x.TextKind == "Section" && x.FieldType == "Icon" && x.Usage == usage &&
+                    (x.LanguageId == languageId || x.LanguageId == 1))
+                .ToList().ToLookup(x => x.LayoutId.Value);
+
             var textByLayout = texts.ToLookup(x => x.LayoutId.Value);
             var photoByLayout = photos.ToLookup(x => x.LayoutId.Value);
             var captions = texts.Where(x => x.TextKind == "Photo" &&
@@ -635,7 +643,11 @@ namespace RentalsNet.Helpers
                 // Menu labels are shared navigation. Content belongs to one usage only.
                 var fields = textByLayout[row.Id].Where(x => x.Usage == usage &&
                     x.FieldType != "MenuTitle" && !PresentationCopy.Archived(x.FieldType));
-                var sectionFields = fields.Where(x => x.TextKind == "Section");
+                var icon = icons[row.Id].OrderByDescending(x => x.LanguageId == languageId)
+                    .ThenBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
+                if (icon != null && icon.Active && !string.IsNullOrWhiteSpace(icon.Value))
+                    node.IconName = PlainText(icon.Value).Trim();
+                var sectionFields = fields.Where(x => x.TextKind == "Section" && x.FieldType != "Icon");
 
                 foreach (var group in sectionFields.GroupBy(x => x.DisplayOrder)
                     .OrderBy(x => x.Key))

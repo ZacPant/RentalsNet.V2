@@ -103,19 +103,19 @@
         @(greek ? "Αρχική" : "Home")
     </a>
 
-    @if (parent != null && !String.IsNullOrWhiteSpace(parent.Heading))
+    @if (parent != null && !String.IsNullOrWhiteSpace(parent.BreadcrumbLabel))
     {
         <span aria-hidden="true">/</span>
 
         <a href="@(RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, parent) ?? (homeUrl + "#section-" + parent.Row.DivisionId))">
-            @parent.Heading
+            @parent.BreadcrumbLabel
         </a>
     }
 
-    @if (!String.IsNullOrWhiteSpace(node.Heading))
+    @if (!String.IsNullOrWhiteSpace(node.BreadcrumbLabel))
     {
         <span aria-hidden="true">/</span>
-        <span aria-current="page">@node.Heading</span>
+        <span aria-current="page">@node.BreadcrumbLabel</span>
     }
 
 </nav>

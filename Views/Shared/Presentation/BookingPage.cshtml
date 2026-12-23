@@ -40,10 +40,10 @@
             }
             <nav aria-label="Breadcrumb">
                 <a href="@Url.Action("Index", "Home")">@(greek ? "Αρχική" : "Home")</a>
-                @if (!String.IsNullOrWhiteSpace(node.Heading))
+                @if (!String.IsNullOrWhiteSpace(node.BreadcrumbLabel))
                 {
                     <span aria-hidden="true"> / </span>
-                    <span aria-current="page">@node.Heading</span>
+                    <span aria-current="page">@node.BreadcrumbLabel</span>
                 }
             </nav>
         </div>
