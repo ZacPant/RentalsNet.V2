@@ -1,5 +1,6 @@
 ﻿@using System
 @using System.Linq
+@using System.Text.RegularExpressions
 @model RentalsNet.Models.LayoutSectionModel
 
 @{
@@ -72,7 +73,9 @@
         }
         @if (!String.IsNullOrWhiteSpace(heroCopy.Heading))
         {
-            <h1>@heroCopy.Heading</h1>
+            var latinHeading = greek && Regex.IsMatch(heroCopy.Heading, "[A-Za-z]") &&
+                !Regex.IsMatch(heroCopy.Heading, @"[\u0370-\u03FF\u1F00-\u1FFF]");
+            <h1 class="@(latinHeading ? "signature-latin" : null)">@heroCopy.Heading</h1>
         }
         @if (intro.UsesOrderedContent && heroCopy.HasStoryBody)
         {
