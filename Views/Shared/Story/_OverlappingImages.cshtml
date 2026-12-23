@@ -16,17 +16,12 @@
             .OrderBy(x => x.Row.DisplayOrder)
             .FirstOrDefault();
 
-    var parentField = parent != null &&
-        !String.IsNullOrWhiteSpace(parent.Field("Text"))
-        ? "Text" : "Description";
-
     var hasParentCopy = parent != null &&
         Object.ReferenceEquals(node, firstOverlap) &&
-        !String.IsNullOrWhiteSpace(parent.Field(parentField)) &&
-        parent.Field(parentField) != node.Field("Text");
+        parent.HasStoryBody;
 
     var hasCopy = hasParentCopy ||
-        !String.IsNullOrWhiteSpace(node.Field("Headline")) ||
+        !String.IsNullOrWhiteSpace(node.Field("Eyebrow")) ||
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
         node.HasStoryBody;
 
@@ -44,7 +39,7 @@
 
                 @if (hasParentCopy)
                 {
-                    @Html.Raw(parent.SafeHtmlField(parentField))
+                    @Html.Raw(parent.SafeStoryBodyHtml())
                 }
 
                 @Html.Raw(node.SafeStoryBodyHtml())
@@ -59,9 +54,10 @@
                     <figure>
                         <a href="@Url.Content(photo.PhotoPath)"
                            data-presentation-lightbox="story-images"
+                           data-caption="@photo.ImageTitle"
                            target="_blank" rel="noopener">
                             <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
-                                 alt="@(String.IsNullOrWhiteSpace(photo.Alt) ? node.Heading : photo.Alt)"
+                                 alt="@photo.Alt"
                                  loading="lazy"
                                  decoding="async" />
                         </a>

@@ -1,4 +1,4 @@
-/* Shared secondary pages; existing home and story styles remain unchanged. */
+﻿/* Shared secondary pages; existing home and story styles remain unchanged. */
 .content-page {
     max-width: 1200px;
     width: calc(100% - 64px);
@@ -10,11 +10,7 @@
     margin: 0 auto clamp(35px, 5vw, 70px);
     text-align: center;
 }
-.content-page-heading h1 {
-    font-size: clamp(2.1rem, 3.8vw, 3.35rem);
-    font-weight: 400;
-    line-height: 1.15;
-}
+
 .content-page-heading .reading-text { margin-top: 24px; }
 .content-groups { max-width: 940px; margin-inline: auto; }
 .content-group {
@@ -30,7 +26,7 @@
     list-style: none;
     cursor: pointer;
     font-size: clamp(1.35rem, 2.4vw, 1.9rem);
-    font-weight: 500;
+    font-weight: var(--copy-weight);
 }
 .content-group > summary::-webkit-details-marker { display:none; }
 .content-group > summary::after {
@@ -68,7 +64,7 @@
 }
 .info-grid .info-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; }
 .info-subgroup { margin-top: 24px; }
-.info-subgroup h3 { font-size: 1.3rem; margin-bottom: 14px; }
+.info-subgroup h3 {  margin-bottom: 14px; }
 
 .booking-engine { max-width: 100%; }
 .booking-engine .accordion-button {
@@ -138,10 +134,6 @@
 .booking-hero-empty { min-height: 200px; }
 .booking-hero-copy { padding: 38px 24px; }
 .booking-hero-copy h1 {
-    font-size: clamp(1.8rem, 3.8vw, 3.1rem);
-    font-weight: 400;
-    line-height: 1.18;
-    letter-spacing: .07em;
     text-transform: uppercase;
     margin: 0 0 22px;
 }
@@ -151,9 +143,6 @@
 .booking-content { padding-block: clamp(48px, 6vw, 90px); }
 .booking-search { text-align: center; max-width: 950px; margin-inline: auto; }
 .booking-search h2, .booking-contact h2 {
-    font-size: clamp(1.85rem, 3.1vw, 2.8rem);
-    font-weight: 400;
-    line-height: 1.15;
     margin: 0 0 24px;
 }
 .booking-search .reading-text { max-width: 640px; margin: 0 auto 24px; }
@@ -167,7 +156,7 @@
 }
 .booking-page label {
     font-size: .97rem;
-    font-weight: 400;
+    font-weight: var(--copy-weight);
     text-align: start;
 }
 #booking-date-search label { flex: 0 1 205px; }
@@ -200,7 +189,7 @@
 }
 .booking-page button:disabled { opacity: .6; cursor: wait; }
 .booking-result { margin-top: 18px; }
-.booking-result p { margin: 0; font-size: 1.1rem; }
+.booking-result p { margin: 0;  }
 .booking-result button { margin-top: 13px; }
 .booking-calendar-link {
     display: inline-flex;

@@ -1,4 +1,4 @@
-/* Shared operational dialogs and forms. Scoped to the presentation theme, not Classic. */
+﻿/* Shared operational dialogs and forms. Scoped to the presentation theme, not Classic. */
 body.design-signature {
     --operation-ink: var(--presentation-ink, #414b3d);
     --operation-accent: var(--presentation-accent, #34463a);
@@ -52,11 +52,6 @@ body.design-signature {
 .design-signature .operation-dialog-header h2,
 .design-signature .modal-title {
     margin: 0;
-    font-family: inherit;
-    font-size: clamp(1.45rem, 3vw, 2rem);
-    font-weight: 400;
-    line-height: 1.18;
-    letter-spacing: .01em;
     color: inherit;
 }
 .design-signature .modal-header .modalTitle {
@@ -154,7 +149,7 @@ body.design-signature {
 }
 .design-signature .operation-service-choices legend {
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: var(--copy-weight);
     margin-bottom: 8px;
 }
 .design-signature .operation-checkbox {
@@ -232,7 +227,7 @@ body.design-signature {
     box-shadow: none;
     font-family: inherit;
     font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-    font-weight: 500;
+    font-weight: var(--copy-weight);
     line-height: 1.35;
     padding: 14px 20px;
 }
@@ -307,7 +302,7 @@ body.design-signature {
 .design-signature .operation-page .tab-pane,
 .design-signature .booking-engine .tab-pane { padding-block: 16px; }
 .design-signature .operation-page .info-text,
-.design-signature .booking-engine .info-text { font-size: 1.2rem; font-weight: 500; margin: 0 0 12px; }
+.design-signature .booking-engine .info-text { font-size: 1.2rem; font-weight: var(--copy-weight); margin: 0 0 12px; }
 .design-signature .operation-page .custom-control,
 .design-signature .booking-engine .custom-control { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
 .design-signature .operation-page .custom-control input,
@@ -316,7 +311,7 @@ body.design-signature {
 .design-signature .booking-engine .text-danger { color: var(--operation-danger) !important; }
 .design-signature .operation-page .table,
 .design-signature .modal .table { --bs-table-color: var(--operation-ink); color: var(--operation-ink); }
-.design-signature .modal .table th { font-weight: 500; }
+.design-signature .modal .table th { font-weight: var(--copy-weight); }
 .design-signature .modal .modal-dialog { margin: 1.75rem auto; }
 .design-signature .modal .modal-content { max-height: calc(100dvh - 3.5rem); overflow: auto; }
 .design-signature .modal .modal-body { overflow: auto; }

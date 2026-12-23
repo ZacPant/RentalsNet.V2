@@ -5,30 +5,25 @@
 @model LayoutSectionModel
 @{
     var node = Model.Node;
-    var field = String.IsNullOrWhiteSpace(node.Field("Text")) ? "Description" : "Text";
     var children = node.Children
         .Where(x => !node.UsesOrderedContent || node.Row.HasCategories)
         .OrderBy(x => x.Row.DisplayOrder)
         .ThenBy(x => x.Row.LayoutId);
 }
 
-@if (!String.IsNullOrWhiteSpace(node.Field(field)) &&
-    !String.Equals(node.Field(field), node.Heading, StringComparison.OrdinalIgnoreCase))
+@if (node.HasStoryBody)
 {
-    <div class="reading-text info-copy">@Html.Raw(node.SafeHtmlField(field))</div>
+    <div class="reading-text info-copy">@Html.Raw(node.SafeStoryBodyHtml())</div>
 }
 
 @foreach (var copy in node.OrderedTextBlocks.Skip(1))
 {
     var block = node.ForStoryBlock(copy, Enumerable.Empty<PresentationLayoutPhotoRow>());
     <div class="info-copy">
-        @if (!String.IsNullOrWhiteSpace(block.Field("Title")))
+        @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", block)
+        @if (block.HasStoryBody)
         {
-            <h4>@block.Field("Title")</h4>
-        }
-        @if (!String.IsNullOrWhiteSpace(block.Field("Text")))
-        {
-            <div class="reading-text">@Html.Raw(block.SafeHtmlField("Text"))</div>
+            <div class="reading-text">@Html.Raw(block.SafeStoryBodyHtml())</div>
         }
     </div>
 }

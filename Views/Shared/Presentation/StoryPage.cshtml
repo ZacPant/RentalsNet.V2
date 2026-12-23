@@ -23,9 +23,7 @@
         ? (node.UsesOrderedContent ? null : node.CoverUrl)
         : hero.PhotoPath;
 
-    var heroAlt = hero == null ||
-        String.IsNullOrWhiteSpace(hero.Alt)
-        ? node.Heading : hero.Alt;
+    var heroAlt = hero == null ? node.PhotoAltFor(heroUrl) : hero.Alt;
 
     var groups = new System.Collections.Generic.List<StorySectionGroupModel>();
 
@@ -70,6 +68,7 @@
             <a class="story-hero-photo"
                href="@Url.Content(heroUrl)"
                data-presentation-lightbox="story-images"
+               data-caption="@photo.ImageTitle"
                target="_blank" rel="noopener">
                 <img src="@Url.Content(heroUrl)" title="@(hero == null ? null : hero.ImageTitle)"
                      alt="@heroAlt"
@@ -86,7 +85,14 @@
             y => y.Row.LayoutId == node.Row.LayoutId));
 }
 
-<h1>@node.Heading</h1>
+@if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
+{
+    <p class="signature-eyebrow">@node.Field("Eyebrow")</p>
+}
+@if (!String.IsNullOrWhiteSpace(node.Heading))
+{
+    <h1>@node.Heading</h1>
+}
 
 <nav class="story-breadcrumb" aria-label="Breadcrumb">
 
@@ -94,7 +100,7 @@
         @(greek ? "Αρχική" : "Home")
     </a>
 
-    @if (parent != null)
+    @if (parent != null && !String.IsNullOrWhiteSpace(parent.Heading))
     {
         <span aria-hidden="true">/</span>
 
@@ -103,9 +109,11 @@
         </a>
     }
 
-    <span aria-hidden="true">/</span>
-
-    <span aria-current="page">@node.Heading</span>
+    @if (!String.IsNullOrWhiteSpace(node.Heading))
+    {
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">@node.Heading</span>
+    }
 
 </nav>
         </div>

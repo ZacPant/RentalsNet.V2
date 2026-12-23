@@ -10,7 +10,7 @@
         .OrderBy(x => x.DisplayOrder).ToList();
 
     var hasCopy =
-        !String.IsNullOrWhiteSpace(node.Field("Headline")) ||
+        !String.IsNullOrWhiteSpace(node.Field("Eyebrow")) ||
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
         node.HasStoryBody;
 
@@ -29,9 +29,10 @@
                     <figure>
                         <a href="@Url.Content(photo.PhotoPath)"
                            data-presentation-lightbox="story-images"
+                           data-caption="@photo.ImageTitle"
                            target="_blank" rel="noopener">
                             <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
-                                 alt="@(String.IsNullOrWhiteSpace(photo.Alt) ? node.Heading : photo.Alt)"
+                                 alt="@photo.Alt"
                                  loading="lazy"
                                  decoding="async" />
                         </a>

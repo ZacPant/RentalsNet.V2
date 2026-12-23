@@ -170,11 +170,15 @@
 
             state.photos = links.map(function (a) {
                 var image = a.querySelector('img');
+                var title = (image ? image.title || '' : '').trim() ||
+                    (a.dataset.imageTitle || '').trim();
+
+                if (title) a.dataset.caption = title;
                 return {
                     href: a.href,
                     alt: a.dataset.alt || (image ? image.alt : ''),
                     caption: a.dataset.caption || '',
-                    imageTitle: a.dataset.imageTitle || (image ? image.title : '')
+                    imageTitle: title
                 };
             });
         }

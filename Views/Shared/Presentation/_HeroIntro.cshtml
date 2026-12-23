@@ -28,15 +28,25 @@
         .OrderBy(p => p.DisplayOrder)
         .ToList();
 
-    var tagline = intro.Field("Tagline");
-    if (String.IsNullOrWhiteSpace(tagline))
-    {
-        tagline = intro.Heading;
-    }
+
     var facts = intro.Fields.Where(x => x.Key.StartsWith("Fact."))
         .OrderBy(x => x.Key).ToList();
-    var hasStory = !editorial || storyPhotos.Count > 0 ||
-        !String.IsNullOrWhiteSpace(intro.Field("Text"));
+    var heroCopy = intro.UsesOrderedContent
+        ? intro.ForStoryBlock(
+            intro.OrderedTextBlocks.FirstOrDefault(x => x.DisplayOrder == 1),
+            intro.Photos)
+        : intro;
+
+    var lowerCopy = intro.UsesOrderedContent
+        ? intro.ForStoryBlock(
+            intro.OrderedTextBlocks.FirstOrDefault(x => x.DisplayOrder == 2),
+            intro.Photos)
+        : intro;
+
+    var hasStory = storyPhotos.Count > 0 ||
+        lowerCopy.HasStoryBody ||
+        !String.IsNullOrWhiteSpace(lowerCopy.Heading) ||
+        !String.IsNullOrWhiteSpace(lowerCopy.Field("Eyebrow"));
     var nextSection = Model.Page.Root.Children
         .Where(x => x.Row.ShowOnIndex && x.Row.DisplayOrder > intro.Row.DisplayOrder)
         .OrderBy(x => x.Row.DisplayOrder).FirstOrDefault();
@@ -51,13 +61,23 @@
         <img class="layout-hero-image"
              src="@heroUrl"
              title="@(selectedHero == null ? (home.Hero == null ? null : home.Hero.ImageTitle) : selectedHero.ImageTitle)"
-             alt="@home.Name"
+             alt="@(selectedHero == null ? (home.Hero == null ? "" : home.Hero.Alt) : selectedHero.Alt)"
              fetchpriority="high" />
     }
 
     <div class="layout-hero-content">
-        <p class="layout-eyebrow">@home.Name</p>
-        <h1>@(editorial ? tagline : intro.Field("Tagline"))</h1>
+        @if (!String.IsNullOrWhiteSpace(heroCopy.Field("Eyebrow")))
+        {
+            <p class="layout-eyebrow">@heroCopy.Field("Eyebrow")</p>
+        }
+        @if (!String.IsNullOrWhiteSpace(heroCopy.Heading))
+        {
+            <h1>@heroCopy.Heading</h1>
+        }
+        @if (intro.UsesOrderedContent && heroCopy.HasStoryBody)
+        {
+            <div class="reading-text">@Html.Raw(heroCopy.SafeStoryBodyHtml())</div>
+        }
         <p>@home.Address</p>
 
         @if (editorial)
@@ -113,15 +133,34 @@
     <div class="layout-story-grid @(storyPhotos.Count == 0 ? "layout-no-story-photo" : "")">
 
         <div class="layout-story-copy">
-            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", intro)
-
-            @if (editorial)
+            @if (intro.UsesOrderedContent)
             {
-                <div class="reading-text">@Html.Raw(intro.SafeHtmlField("Text"))</div>
+                @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", lowerCopy)
             }
-            else
+            @if (lowerCopy.HasStoryBody)
             {
-                <p class="reading-text">@intro.Field("Text")</p>
+                var body = new RentalsNet.Models.PresentationLayoutNode();
+                var html = lowerCopy.HtmlField("Text");
+
+                if (String.IsNullOrWhiteSpace(html))
+                {
+                    html = lowerCopy.Field("Text");
+                }
+
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    if (!System.Text.RegularExpressions.Regex.IsMatch(html,
+                        @"(?i)&(?:amp;)?lt;/?(?:p|br|strong|em|b|i|ul|ol|li)\b"))
+                    {
+                        break;
+                    }
+
+                    html = System.Net.WebUtility.HtmlDecode(html);
+                }
+
+                body.HtmlFields["Text"] = html;
+
+                <div class="reading-text">@Html.Raw(body.SafeStoryBodyHtml())</div>
             }
         </div>
 
@@ -130,7 +169,7 @@
             <div class="editorial-introduction-media @(storyPhotos.Count > 1 ? "has-pair" : "")">
                 <figure class="layout-story-primary">
                     <img src="@Url.Content(storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
-                         alt="@home.Name"
+                         alt="@storyPhotos[0].Alt"
                          loading="lazy"
                          decoding="async" />
                 </figure>
@@ -139,7 +178,7 @@
                 {
                     <figure class="layout-story-secondary">
                         <img src="@Url.Content(storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
-                             alt="@home.Name"
+                             alt="@storyPhotos[1].Alt"
                              loading="lazy"
                              decoding="async" />
                     </figure>
@@ -152,7 +191,7 @@
             {
                 <figure class="layout-story-primary">
                     <img src="@Url.Content(storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
-                         alt="@home.Name"
+                         alt="@storyPhotos[0].Alt"
                          loading="lazy"
                          decoding="async" />
                 </figure>
@@ -162,7 +201,7 @@
             {
                 <figure class="layout-story-secondary">
                     <img src="@Url.Content(storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
-                         alt="@home.Name"
+                         alt="@storyPhotos[1].Alt"
                          loading="lazy"
                          decoding="async" />
                 </figure>
@@ -172,4 +211,5 @@
     </div>
 </section>
 }
+
 

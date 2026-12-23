@@ -25,7 +25,8 @@
             Id = -1,
             Url = node.CoverUrl,
             ImageTitle = node.PhotoTitleFor(node.CoverUrl),
-            Alt = node.Heading
+            Caption = node.PhotoTitleFor(node.CoverUrl),
+            Alt = node.PhotoAltFor(node.CoverUrl)
         });
     }
 
@@ -58,7 +59,7 @@
                        data-caption="@first.Caption"
                        target="_blank" rel="noopener">
                         <img src="@Url.Content(first.Url)" title="@first.ImageTitle"
-                             alt="@(String.IsNullOrWhiteSpace(first.Alt) ? node.Heading : first.Alt)"
+                             alt="@first.Alt"
                              loading="lazy"
                              decoding="async"
                              data-story-image />
@@ -69,7 +70,7 @@
                     <div class="layout-photo-story-image">
 
                         <img src="@Url.Content(first.Url)" title="@first.ImageTitle"
-                             alt="@(String.IsNullOrWhiteSpace(first.Alt) ? node.Heading : first.Alt)"
+                             alt="@first.Alt"
                              loading="lazy"
                              decoding="async"
                              data-story-image />
@@ -91,8 +92,7 @@
                     {
                         var photo = thumbnails[i];
 
-                        var alt = String.IsNullOrWhiteSpace(photo.Alt)
-                            ? node.Heading : photo.Alt;
+                        var alt = photo.Alt;
 
                         var label = (greek
                             ? "Φωτογραφία " : "Photograph ") + (i + (serviceStory ? 2 : 1));
@@ -107,7 +107,7 @@
                                aria-label="@label"
                                target="_blank" rel="noopener">
                                 <img src="@Url.Content(photo.Url)" title="@photo.ImageTitle"
-                                     alt=""
+                                     alt="@alt"
                                      loading="lazy"
                                      decoding="async" />
                             </a>
@@ -124,7 +124,7 @@
                                     data-caption="@photo.Caption">
 
                                 <img src="@Url.Content(photo.Url)" title="@photo.ImageTitle"
-                                     alt=""
+                                     alt="@alt"
                                      loading="lazy"
                                      decoding="async" />
 
@@ -140,12 +140,9 @@
 
     <div class="layout-photo-story-copy">
 
-        @if (serviceStory)
-        {
-            <h2>@node.Heading</h2>
-        }
+        @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
-        <div class="reading-text layout-rich-copy">@Html.Raw(serviceStory ? node.SafeStoryBodyHtml() : node.SafeHtmlField("Text"))</div>
+        <div class="reading-text layout-rich-copy">@Html.Raw(node.SafeHtmlField("Text"))</div>
 
         @if (!String.Equals(node.Row.HtmlStyle, "GroupedGallery", StringComparison.OrdinalIgnoreCase) && node.Details.Count > 0)
         {

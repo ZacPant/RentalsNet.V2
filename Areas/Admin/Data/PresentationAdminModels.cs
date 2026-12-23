@@ -74,6 +74,22 @@ namespace RentalsNet.Areas.Admin.Data
         public int MaxWidth { get; set; }
     }
 
+    public sealed class PresentationBlockEdit
+    {
+        public int HouseId { get; set; }
+        public int SectionId { get; set; }
+        public int LanguageId { get; set; }
+        [Required] public string Usage { get; set; }
+        [Required] public string Stamp { get; set; }
+        [Range(-1, 1000000)] public int OriginalOrder { get; set; }
+        [Range(0, 1000000)] public int DisplayOrder { get; set; }
+        [AllowHtml] public string Eyebrow { get; set; }
+        [AllowHtml] public string Title { get; set; }
+        [AllowHtml] public string Body { get; set; }
+        public string MapUrl { get; set; }
+        public string[] Enabled { get; set; }
+    }
+
     public sealed class PresentationTextEdit
     {
         public int Id { get; set; }

@@ -25,9 +25,10 @@
                 <figure>
                     <a href="@Url.Content(photo.PhotoPath)"
                        data-presentation-lightbox="story-images"
+                       data-caption="@photo.ImageTitle"
                        target="_blank" rel="noopener">
                         <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
-                             alt="@(String.IsNullOrWhiteSpace(photo.Alt) ? Model.Node.Heading : photo.Alt)"
+                             alt="@photo.Alt"
                              loading="lazy"
                              decoding="async" />
                     </a>

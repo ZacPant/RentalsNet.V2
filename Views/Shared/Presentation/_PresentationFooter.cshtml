@@ -7,7 +7,7 @@
     var home = Model.Home;
     var greek = Model.Language == "el";
     var links = PresentationTemplates.NavigationItems(Model.Root)
-        .Where(x => x.Row.MainMenu || x.Row.FooterMenu)
+        .Where(x => (x.Row.MainMenu || x.Row.FooterMenu) && !String.IsNullOrWhiteSpace(x.Heading))
         .Select(x => new { Node = x, Url = PresentationTemplates.NodeUrl(Url, Model, x) })
         .Where(x => !String.IsNullOrWhiteSpace(x.Url))
         .ToList();

@@ -1,28 +1,21 @@
 ﻿@model RentalsNet.Models.PresentationLayoutNode
 
 @{
-    var headline = Model.Field("Headline");
     var eyebrow = Model.Field("Eyebrow");
     var title = Model.Field("Title");
-
-    if (!String.IsNullOrWhiteSpace(headline))
-    {
-        if (String.IsNullOrWhiteSpace(eyebrow))
-        {
-            eyebrow = title;
-        }
-
-        title = headline;
-    }
 }
 
-@if (!String.IsNullOrWhiteSpace(title))
+@if (!String.IsNullOrWhiteSpace(eyebrow) ||
+     !String.IsNullOrWhiteSpace(title))
 {
     <div class="signature-section-heading">
         @if (!String.IsNullOrWhiteSpace(eyebrow))
         {
             <p class="signature-eyebrow">@eyebrow</p>
         }
-        <h2>@title</h2>
+        @if (!String.IsNullOrWhiteSpace(title))
+        {
+            <h2>@title</h2>
+        }
     </div>
 }

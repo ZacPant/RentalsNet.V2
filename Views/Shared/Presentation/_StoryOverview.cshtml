@@ -86,7 +86,7 @@
                         @if (!String.IsNullOrWhiteSpace(story.CoverUrl))
                         {
                             <img src="@Url.Content(story.CoverUrl)" title="@story.PhotoTitleFor(story.CoverUrl)"
-                                 alt=""
+                                 alt="@story.PhotoAltFor(story.CoverUrl)"
                                  loading="lazy"
                                  decoding="async" />
                         }

@@ -643,13 +643,22 @@ namespace RentalsNet.Helpers
                     .OrderBy(x => x.Key))
                 {
                     var block = new PresentationContentBlock { DisplayOrder = group.Key };
-                    foreach (var field in group.GroupBy(x => x.FieldType,
-                        StringComparer.OrdinalIgnoreCase))
+                    var source = group.ToList();
+                    var selectedLanguage = source.Any(x => x.LanguageId == languageId &&
+                        (PresentationCopy.Managed(x) || x.FieldType == "MapUrl")) ? languageId : 1;
+                    var values = PresentationCopy.Import(source.Where(x => x.LanguageId == selectedLanguage),
+                        row.HtmlStyle == "MapGallery");
+                    foreach (var field in source.Where(x => !PresentationCopy.Managed(x) &&
+                        !PresentationCopy.Archived(x.FieldType) && x.FieldType != "MapUrl")
+                        .GroupBy(x => x.FieldType, StringComparer.OrdinalIgnoreCase))
                     {
                         var selected = PreferredText(field, languageId);
-                        if (selected == null) continue;
-                        block.Fields[field.Key] = PlainText(selected.Value);
-                        block.HtmlFields[field.Key] = selected.Value;
+                        if (selected != null) values[field.Key] = selected.Value;
+                    }
+                    foreach (var entry in values)
+                    {
+                        block.Fields[entry.Key] = PlainText(entry.Value);
+                        block.HtmlFields[entry.Key] = entry.Value;
                     }
                     node.OrderedTextBlocks.Add(block);
                 }
@@ -666,21 +675,11 @@ namespace RentalsNet.Helpers
                     var path = OrderedPhotoAssetPath(photo.PhotoPath);
                     if (string.IsNullOrWhiteSpace(path)) continue;
 
-                    var title = PreferredText(captions[photo.Id]
-                        .Where(x => x.FieldType == "Title"), languageId);
-                    var caption = PreferredText(captions[photo.Id]
-                        .Where(x => x.FieldType == "Text"), languageId);
-
-                    // Use the active localized description of this exact assignment.
-                    // Prefer the visitor's language before the English fallback.
-                    var imageTitle = captions[photo.Id]
-                        .Where(x => x.LayoutId == photo.LayoutId && x.Usage == photo.Usage &&
-                            (x.FieldType == "Text" || x.FieldType == "Description" || x.FieldType == "Title"))
-                        .OrderByDescending(x => x.LanguageId == languageId)
-                        .ThenBy(x => x.FieldType == "Text" ? 0 : x.FieldType == "Description" ? 1 : 2)
-                        .ThenBy(x => x.DisplayOrder).ThenBy(x => x.Id)
-                        .Select(x => PlainText(x.Value))
-                        .FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+                    var assigned = captions[photo.Id].Where(x =>
+                        x.LayoutId == photo.LayoutId && x.Usage == photo.Usage);
+                    var title = PreferredText(assigned.Where(x => x.FieldType == "Title"), languageId);
+                    var caption = PreferredText(assigned.Where(x => x.FieldType == "Text"), languageId);
+                    var imageTitle = caption == null ? "" : PlainText(caption.Value);
 
                     var content = new PresentationLayoutPhotoRow
                     {
@@ -688,8 +687,8 @@ namespace RentalsNet.Helpers
                         PhotoId = photo.PhotoId,
                         SourceDivisionId = row.Id,
                         PhotoPath = path,
-                        Alt = title == null ? photo.Name : PlainText(title.Value),
-                        Caption = caption == null ? null : PlainText(caption.Value),
+                        Alt = title == null ? "" : PlainText(title.Value),
+                        Caption = imageTitle,
                         ImageTitle = imageTitle,
                         Portrait = photo.Portrait,
                         DisplayOrder = photo.DisplayOrder,
@@ -792,7 +791,7 @@ namespace RentalsNet.Helpers
                 {
                     var item = x.ToSection(x.Row.HtmlStyle);
                     item.ExternalUrl = x.Row.HtmlStyle == "MapGallery"
-                        ? SafeExternalUrl(x.Field("Text")) : null;
+                        ? SafeExternalUrl(x.Field("MapUrl")) : null;
                     return item;
                 }).ToList();
                 home.Sections.Add(section);

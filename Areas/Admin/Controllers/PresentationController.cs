@@ -124,7 +124,8 @@ namespace RentalsNet.Areas.Admin.Controllers
                 var sectionId = section.Id;
                 model.Photos = Photos().AsNoTracking().Where(x => x.LayoutId == sectionId && x.Usage == usage)
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
-                model.Texts = Texts().AsNoTracking().Where(x => x.LayoutId == sectionId && x.Usage == usage &&
+                model.Texts = Texts().AsNoTracking().Where(x => x.TextKind != "Photo" &&
+                    x.LayoutId == sectionId && x.Usage == usage &&
                     x.LanguageId == language).OrderBy(x => x.DisplayOrder).ThenBy(x => x.TextKind)
                     .ThenBy(x => x.FieldType).ThenBy(x => x.Id).ToList();
             }
@@ -605,10 +606,9 @@ namespace RentalsNet.Areas.Admin.Controllers
         {
             CommonChoices(model.SectionId, model.Usage, model.LanguageId);
             AssignmentOrigin(ticket);
-            ViewBag.TextKindOptions = new SelectList(new[] { "Section", "Item", "Photo" }, model.TextKind);
-            var fields = Texts().AsNoTracking().Select(x => x.FieldType).Distinct().ToList();
-            ViewBag.Fields = fields.Concat(new[] { "Title", "Eyebrow", "Headline", "Description",
-                "Text", "Tagline", "Icon" }).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
+            ViewBag.TextKindOptions = new SelectList(new[] { "Section", "Item" }, model.TextKind);
+            ViewBag.Fields = model.CaptionMode ? new[] { "Title", "Text" }.ToList() :
+                new[] { "Text", "Icon", "ActionLabel" }.ToList();
             ViewBag.PhotoOptions = new SelectList(Photos().AsNoTracking()
                 .Where(x => x.LayoutId.HasValue)
                 .OrderBy(x => x.LayoutId).ThenBy(x => x.Usage).ThenBy(x => x.DisplayOrder).ToList()
@@ -666,7 +666,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 {
                     SectionId = sectionId.Value, Usage = usage, LanguageId = languageId,
                     CaptionMode = photoRecordId.HasValue,
-                    Active = true, TextKind = photoRecordId.HasValue ? "Photo" : "Section",
+                    Active = true, TextKind = photoRecordId.HasValue ? "Photo" : "Item",
                     FieldType = "Text", DisplayOrder = 1, PhotoRecordId = photoRecordId
                 };
             }
@@ -719,7 +719,17 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (!new[] { "Section", "Item", "Photo" }.Contains(model.TextKind))
                 ModelState.AddModelError("TextKind", "Μη έγκυρος τύπος κειμένου.");
             model.FieldType = (model.FieldType ?? "").Trim();
+            if ((row != null && (PresentationCopy.Managed(row) || PresentationCopy.Archived(row.FieldType) ||
+                row.FieldType == "MapUrl")) || PresentationCopy.Archived(model.FieldType) ||
+                (model.TextKind == "Section" && (PresentationCopy.IsCopy(model.FieldType) ||
+                    string.Equals(model.FieldType, "MapUrl", StringComparison.OrdinalIgnoreCase))))
+                ModelState.AddModelError("", "Χρησιμοποιήστε την ομάδα κειμένων της ενότητας.");
             if (string.IsNullOrEmpty(model.FieldType)) ModelState.AddModelError("FieldType", "Απαιτείται πεδίο.");
+            if (model.TextKind == "Item" && model.FieldType != "Text" && row == null)
+                ModelState.AddModelError("FieldType", "Τα στοιχεία λίστας χρησιμοποιούν το πεδίο Text.");
+            if (model.TextKind == "Photo" && (!model.CaptionMode ||
+                (model.FieldType != "Title" && model.FieldType != "Text")))
+                ModelState.AddModelError("FieldType", "Επιλέξτε Title ή Text από τις λεζάντες της φωτογραφίας.");
             if (model.TextKind == "Photo" && (!model.PhotoRecordId.HasValue ||
                 !Photos().Any(x => x.Id == model.PhotoRecordId.Value &&
                     x.LayoutId == model.SectionId && x.Usage == model.Usage)))
@@ -785,6 +795,68 @@ namespace RentalsNet.Areas.Admin.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult SaveBlock(PresentationBlockEdit model)
+        {
+            if (!ModelState.IsValid || !ValidUsage(model.Usage) || model.HouseId != HouseId ||
+                !db.RentalLanguage.Any(x => x.Id == model.LanguageId))
+                return new HttpStatusCodeResult(400);
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                var section = Sections().SingleOrDefault(x => x.Id == model.SectionId);
+                if (section == null) return HttpNotFound();
+                var scope = Texts().Where(x => x.LayoutId == model.SectionId &&
+                    x.TextKind == "Section" && x.LanguageId == model.LanguageId && x.Usage == model.Usage &&
+                    (x.DisplayOrder == model.DisplayOrder || x.DisplayOrder == model.OriginalOrder))
+                    .ToList().Where(x => PresentationCopy.Managed(x) || x.FieldType == "MapUrl").ToList();
+                var rows = scope.Where(x => x.DisplayOrder == model.OriginalOrder).ToList();
+                if (model.Stamp != PresentationCopy.Stamp(rows) ||
+                    (model.OriginalOrder != model.DisplayOrder && scope.Any(x => x.DisplayOrder == model.DisplayOrder)))
+                {
+                    TempData["BlockError"] = "Η σειρά χρησιμοποιείται ήδη ή τα δεδομένα άλλαξαν. Ελέγξτε τη λίστα και δοκιμάστε ξανά.";
+                    return Back(model.SectionId, model.Usage, model.LanguageId);
+                }
+                var values = new Dictionary<string, string> {
+                    { "Eyebrow", model.Eyebrow }, { "Title", model.Title }, { "Text", model.Body }
+                };
+                if (section.HtmlStyle == "MapGallery" || rows.Any(x => x.FieldType == "MapUrl"))
+                    values["MapUrl"] = model.MapUrl;
+                var import = rows.Any(x => !values.ContainsKey(x.FieldType)) ||
+                    rows.GroupBy(x => x.FieldType).Any(g => g.Count() > 1) ||
+                    (section.HtmlStyle == "MapGallery" && rows.Any(x => x.FieldType == "Text") &&
+                     !rows.Any(x => x.FieldType == "MapUrl") && !string.IsNullOrWhiteSpace(model.MapUrl));
+                if (import)
+                {
+                    foreach (var old in rows)
+                    {
+                        old.FieldType = "Archive." + (old.Active ? "On." : "Off.") + old.FieldType;
+                        old.Active = false;
+                    }
+                    db.SaveChanges();
+                    rows.Clear();
+                }
+                foreach (var pair in values)
+                {
+                    var row = rows.SingleOrDefault(x => x.FieldType == pair.Key);
+                    if (row == null)
+                    {
+                        if (string.IsNullOrWhiteSpace(pair.Value)) continue;
+                        row = new RentalPresentationTexts { HouseId = HouseId, LayoutId = model.SectionId,
+                            LanguageId = model.LanguageId, Usage = model.Usage, TextKind = "Section", FieldType = pair.Key };
+                        db.RentalPresentationTexts.Add(row);
+                    }
+                    row.DisplayOrder = model.DisplayOrder;
+                    row.Value = pair.Value ?? "";
+                    row.Active = !string.IsNullOrWhiteSpace(pair.Value) && model.Enabled != null &&
+                        model.Enabled.Contains(pair.Key);
+                }
+                db.SaveChanges();
+                tx.Commit();
+            }
+            TempData["PresentationMessage"] = "Η ομάδα κειμένων αποθηκεύτηκε.";
+            return Back(model.SectionId, model.Usage, model.LanguageId);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
         public ActionResult SavePhotoOrder(int sectionId, string usage, int languageId,
             List<PresentationOrderEdit> rows)
         {
@@ -815,9 +887,11 @@ namespace RentalsNet.Areas.Admin.Controllers
                 rows.Select(x => x.Id).Distinct().Count() != rows.Count)
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             var ids = rows.Select(x => x.Id).ToList();
-            var existing = Texts().Where(x => x.LayoutId == sectionId && x.Usage == usage &&
+            var existing = Texts().Where(x => x.TextKind != "Photo" &&
+                x.LayoutId == sectionId && x.Usage == usage &&
                 x.LanguageId == languageId && ids.Contains(x.Id)).ToList();
-            if (existing.Count != rows.Count) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+            if (existing.Count != rows.Count || existing.Any(x => x.TextKind == "Photo" || PresentationCopy.Managed(x) ||
+                PresentationCopy.Archived(x.FieldType) || x.FieldType == "MapUrl")) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             foreach (var input in rows)
             {
                 var row = existing.Single(x => x.Id == input.Id);

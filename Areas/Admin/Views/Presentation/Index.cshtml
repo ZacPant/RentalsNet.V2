@@ -1,6 +1,7 @@
 ﻿@using System
 @using System.Linq
 @using RentalsNet.Areas.Admin.Data
+@using RentalsNet.Models
 @model PresentationAdminIndex
 @{
     ViewBag.Title = "Διαχείριση παρουσίασης";
@@ -138,17 +139,93 @@
                 }
             }
 
+            var blocks = Model.Texts.Where(x => PresentationCopy.Managed(x) ||
+                (x.TextKind == "Section" && x.FieldType == "MapUrl")).GroupBy(x => x.DisplayOrder)
+                .OrderBy(x => x.Key).ToList();
+            var nextOrder = Enumerable.Range(1, blocks.Count + 1).First(n => !blocks.Any(g => g.Key == n));
+            var extra = Model.Texts.Where(x => x.TextKind != "Photo" && !PresentationCopy.Managed(x) &&
+                x.FieldType != "MapUrl" && !PresentationCopy.Archived(x.FieldType)).ToList();
             <hr class="my-4" />
-            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
-                <h5 class="mb-0">Κείμενα (@Model.Texts.Count)</h5>
-                @Html.ActionLink("Προσθήκη κειμένου", "EditText", new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-primary btn-sm" })
-            </div>
-
-            if (Model.Texts.Count == 0)
+            <h5>Κείμενα (@blocks.Count)</h5>
+            if (TempData["BlockError"] != null)
             {
-                <p class="text-muted">Δεν υπάρχουν κείμενα για αυτή τη γλώσσα και χρήση.</p>
+                <div class="alert alert-warning">@TempData["BlockError"]</div>
             }
-            else
+            <p class="text-muted">Κάθε σειρά έχει δικό της υπέρτιτλο, τίτλο και κείμενο. Χρησιμοποιήστε την ίδια σειρά στις μεταφράσεις.</p>
+            foreach (var slot in blocks.Select(g => g.Key).Concat(new[] { -1 }))
+            {
+                var fresh = slot == -1;
+                var records = blocks.Where(g => g.Key == slot).SelectMany(g => g).ToList();
+                var map = current.HtmlStyle == "MapGallery" || records.Any(x => x.FieldType == "MapUrl");
+                var live = PresentationCopy.Import(records.Where(x => x.Active), map);
+                var drafts = PresentationCopy.Import(records.Where(x => !x.Active), map);
+                var keys = map ? new[] { "Eyebrow", "Title", "Text", "MapUrl" } : PresentationCopy.Keys;
+                var previewTitle = live.ContainsKey("Title") ? " · " + live["Title"] : "";
+                <details class="border rounded p-3 mb-2">
+                    <summary class="fw-semibold" style="overflow-wrap:anywhere">
+                        @(fresh ? "+ Νέα ομάδα κειμένων" : "Σειρά " + slot + previewTitle)
+                        @if (!fresh && live.Count == 0) { <small>(ανενεργή)</small> }
+                    </summary>
+                    @using (Html.BeginForm("SaveBlock", "Presentation", new { id = "" }, FormMethod.Post, new { @class = "mt-3" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="HouseId" value="@Model.HouseId" />
+                        <input type="hidden" name="SectionId" value="@current.Id" />
+                        <input type="hidden" name="Usage" value="@Model.Usage" />
+                        <input type="hidden" name="LanguageId" value="@Model.LanguageId" />
+                        <input type="hidden" name="OriginalOrder" value="@slot" />
+                        <input type="hidden" name="Stamp" value="@PresentationCopy.Stamp(records)" />
+                        <label class="mb-2">Σειρά
+                            <input class="form-control" type="number" min="0" max="1000000" required name="DisplayOrder" value="@(fresh ? nextOrder : slot)" />
+                        </label>
+                        if (records.Any(x => !keys.Contains(x.FieldType)) || records.GroupBy(x => x.FieldType).Any(g => g.Count() > 1))
+                        {
+                            <details class="alert alert-info">
+                                <summary>Ελέγξτε τη μεταφορά πριν αποθηκεύσετε. Δείτε τις αρχικές τιμές.</summary>
+                                @foreach (var original in records)
+                                {
+                                    <div><b>@original.FieldType @(original.Active ? "" : "(ανενεργό)")</b> @original.Value</div>
+                                }
+                            </details>
+                        }
+                        foreach (var key in keys)
+                        {
+                            var fieldId = "copy-" + slot + "-" + key;
+                            var value = live.ContainsKey(key) ? live[key] : drafts.ContainsKey(key) ? drafts[key] : "";
+                            var enabled = live.ContainsKey(key) || !drafts.ContainsKey(key);
+                            var label = key == "Eyebrow" ? "Υπέρτιτλος" : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
+                            <div class="mb-3">
+                                <label for="@fieldId" class="form-label">@label</label>
+                                <label class="float-end"><input type="checkbox" name="Enabled" value="@key" checked="@enabled" /> Ενεργό</label>
+                                @if (key == "Text")
+                                {
+                                    <textarea name="Body" id="@fieldId" class="form-control" style="max-width:100%" rows="6" data-copy-editor="true">@value</textarea>
+                                }
+                                else
+                                {
+                                    <input type="text" name="@key" id="@fieldId" class="form-control" style="max-width:100%" value="@value" />
+                                }
+                            </div>
+                        }
+                        <button class="btn btn-primary" type="submit">Αποθήκευση ομάδας</button>
+                    }
+                </details>
+            }
+            if (Model.Texts.Any(x => PresentationCopy.Archived(x.FieldType)))
+            {
+                <details class="my-3"><summary>Αρχείο μεταφοράς</summary>
+                    @foreach (var old in Model.Texts.Where(x => PresentationCopy.Archived(x.FieldType)))
+                    {
+                        <div style="overflow-wrap:anywhere">@old.DisplayOrder · @old.FieldType · @old.Value</div>
+                    }
+                </details>
+            }
+            <details class="mt-4"><summary>Πρόσθετα στοιχεία (@extra.Count)</summary>
+            <div class="d-flex justify-content-between my-3">
+                <h6>Στοιχεία λίστας και ειδικές ρυθμίσεις</h6>
+                @Html.ActionLink("Προσθήκη στοιχείου", "EditText", new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-secondary btn-sm" })
+            </div>
+            @if (extra.Count > 0)
             {
                 using (Html.BeginForm("SaveTextOrder", "Presentation", new { id = "" }, FormMethod.Post, null))
                 {
@@ -160,9 +237,9 @@
                         <table class="table table-hover align-middle">
                             <thead><tr><th>Τύπος / πεδίο</th><th>Κείμενο</th><th>Σειρά</th><th>Ενεργό</th><th></th></tr></thead>
                             <tbody>
-                                @for (int i = 0; i < Model.Texts.Count; i++)
+                                @for (int i = 0; i < extra.Count; i++)
                                 {
-                                    var text = Model.Texts[i];
+                                    var text = extra[i];
                                     var preview = System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(text.Value ?? "", "<[^>]*>", " "));
                                     if (preview.Length > 180) { preview = preview.Substring(0, 180) + "…"; }
                                     <tr>
@@ -193,9 +270,23 @@
                             </tbody>
                         </table>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-sm">Αποθήκευση σειράς κειμένων</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Αποθήκευση σειράς στοιχείων</button>
                 }
             }
+            </details>
         }
     </div>
 </div>
+
+@section scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ckeditor/4.19.1/ckeditor.js"></script>
+    <script>
+    document.querySelectorAll('textarea[data-copy-editor]').forEach(function (area) {
+        var panel = area.closest('details');
+        panel.addEventListener('toggle', function () {
+            if (panel.open && window.CKEDITOR && !CKEDITOR.instances[area.id])
+                CKEDITOR.replace(area.id, { height: 190 });
+        });
+    });
+    </script>
+}

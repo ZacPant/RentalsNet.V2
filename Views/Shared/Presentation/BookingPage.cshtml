@@ -9,11 +9,6 @@
     var greek = Model.Language == "el";
     var today = DateTime.Now.Date.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
     var heroUrl = node.CoverUrl;
-    var heading = node.Field("Headline");
-    if (String.IsNullOrWhiteSpace(heading))
-    {
-        heading = greek ? "Σχεδιάστε τη διαμονή σας" : "Plan your stay";
-    }
 }
 
 @section framework {
@@ -32,21 +27,30 @@
     <header class="booking-hero @(String.IsNullOrWhiteSpace(heroUrl) ? "booking-hero-empty" : "")">
         @if (!String.IsNullOrWhiteSpace(heroUrl))
         {
-            <img src="@Url.Content(heroUrl)" title="@node.PhotoTitleFor(heroUrl)" alt="@node.Heading" fetchpriority="high" />
+            <img src="@Url.Content(heroUrl)" title="@node.PhotoTitleFor(heroUrl)" alt="@node.PhotoAltFor(heroUrl)" fetchpriority="high" />
         }
         <div class="booking-hero-copy">
-            <h1>@node.Heading</h1>
+            @if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
+            {
+                <p class="signature-eyebrow">@node.Field("Eyebrow")</p>
+            }
+            @if (!String.IsNullOrWhiteSpace(node.Heading))
+            {
+                <h1>@node.Heading</h1>
+            }
             <nav aria-label="Breadcrumb">
                 <a href="@Url.Action("Index", "Home")">@(greek ? "Αρχική" : "Home")</a>
-                <span aria-hidden="true"> / </span>
-                <span aria-current="page">@node.Heading</span>
+                @if (!String.IsNullOrWhiteSpace(node.Heading))
+                {
+                    <span aria-hidden="true"> / </span>
+                    <span aria-current="page">@node.Heading</span>
+                }
             </nav>
         </div>
     </header>
 
     <div class="content-page booking-content">
-        <section class="booking-search" aria-labelledby="booking-search-heading">
-            <h2 id="booking-search-heading">@heading</h2>
+        <section class="booking-search" aria-label="@(greek ? "Αναζήτηση" : "Search")">
             @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
             {
                 <div class="reading-text">@Html.Raw(node.SafeHtmlField("Text"))</div>

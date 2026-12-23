@@ -41,7 +41,7 @@
     background:var(--story-green);
     color:white;
     padding:10px 24px;
-    font-weight:600;
+    font-weight:var(--copy-weight);
     text-transform:uppercase;
     font-size:.9rem;
 }
@@ -131,9 +131,6 @@
 }
 
 .story-hero h1{
-    font-size:clamp(2.8rem,5.8vw,6.2rem);
-    line-height:1.04;
-    font-weight:300;
     margin:0;
 }
 
@@ -148,15 +145,10 @@
 }
 
 .story-copy{
-    font-size:1.13rem;
-    line-height:1.85;
     overflow-wrap:anywhere;
 }
 
 .story-copy h2{
-    font-size:clamp(2rem,3vw,3.2rem);
-    line-height:1.15;
-    font-weight:300;
     margin-bottom:22px;
 }
 
@@ -188,7 +180,6 @@
 }
 
 .story-overlap .story-copy,.story-image-text .story-copy{
-    max-width:45ch;
     min-width:0;
 }
 
@@ -416,9 +407,7 @@
         padding:25px 0;
     }
 
-    .story-hero h1{
-        font-size:clamp(2.3rem,8vw,3.6rem);
-    }
+
 
     .story-container{
         width:88%;
@@ -441,9 +430,7 @@
         width:100%;
     }
 
-    .story-copy{
-        font-size:1.05rem;
-    }
+
 
     .story-composition figure:nth-child(n){
         width:100%;
@@ -512,10 +499,6 @@
 }
 
 .story-page .story-hero h1 {
-    font-size: clamp(1.8rem, 2.5vw, 3.1rem);
-    font-weight: 400;
-    line-height: 1.2;
-    letter-spacing: .075em;
     text-transform: uppercase;
     color: #fff;
     text-shadow: 0 1px 14px rgba(0,0,0,.2);
@@ -530,7 +513,7 @@
     gap: 9px;
     margin-top: 30px;
     font-size: .85rem;
-    font-weight: 400;
+    font-weight: var(--copy-weight);
     color: white;
 }
 
@@ -545,9 +528,7 @@
 }
 
 @media(max-width:760px) {
-    .story-page .story-hero h1 {
-        font-size: clamp(1.5rem,5vw,2rem);
-    }
+
 
     .story-breadcrumb {
         font-size: .78rem;
@@ -598,14 +579,10 @@
 }
 
 .destination-topic-list .map-story-copy h2 {
-    font-size: clamp(1.8rem,2.5vw,2.7rem);
-    font-weight: 300;
     margin: 0 0 20px;
 }
 
 .destination-topic-list .map-story-copy .reading-text {
-    font-size: 1rem;
-    line-height: 1.5;
     max-width: 46ch;
 }
 
@@ -709,15 +686,10 @@
 }
 
 .service-story .layout-photo-story-copy h2 {
-    font-size: clamp(1.8rem,2.4vw,2.7rem);
-    font-weight: 300;
     margin: 0 0 18px;
 }
 
-.service-story .layout-photo-story-copy .reading-text {
-    font-size: 1rem;
-    line-height: 1.5;
-}
+
 
 .service-story .layout-photo-story-text-only {
     display: block;
@@ -792,7 +764,6 @@
 .story-page .service-story-list .layout-photo-story-copy {
     grid-area: copy;
     min-width: 0;
-    max-width: 54ch;
     margin: 0;
     padding: 0;
 }
@@ -818,16 +789,10 @@
 
 .story-page .service-story-list .layout-photo-story-copy h2,
 .story-page .service-story-list .layout-photo-story-copy h3 {
-    font-size: clamp(1.7rem, 2.5vw, 2.6rem);
-    font-weight: 300;
-    line-height: 1.2;
     margin: 0 0 24px;
 }
 
-.story-page .service-story-list .layout-photo-story-copy .reading-text {
-    font-size: 1.08rem;
-    line-height: 1.7;
-}
+
 
 .story-page .service-story-list > .service-story .layout-photo-story.layout-photo-story-text-only {
     grid-template-columns: minmax(0, 1fr);

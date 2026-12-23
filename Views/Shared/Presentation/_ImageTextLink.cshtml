@@ -13,16 +13,6 @@
     var hasCover = cover != null &&
         !String.IsNullOrWhiteSpace(cover.PhotoPath);
 
-    var intro = Model.Page.Root.Children.FirstOrDefault(
-        x => x.Row.HtmlStyle == "HeroIntro" ||
-             x.Row.HtmlStyle == "EditorialIntro");
-
-    var tagline = intro == null ? null : intro.Field("Tagline");
-    if (String.IsNullOrWhiteSpace(tagline))
-    {
-        tagline = Model.Page.Home.Name;
-    }
-
     var guide = Model.Page.Root.Children.FirstOrDefault(
         x => x.Row.HtmlStyle == "GuestGuide");
 
@@ -30,10 +20,6 @@
 
     var actionLabel = node.Field("ActionLabel");
 
-    if (String.IsNullOrWhiteSpace(actionLabel))
-    {
-        actionLabel = node.Field("Eyebrow");
-    }
 
     if (String.IsNullOrWhiteSpace(actionLabel))
     {
@@ -55,7 +41,7 @@
         {
             <figure class="booking-cover">
                 <img src="@Url.Content(cover.PhotoPath)" title="@cover.ImageTitle"
-                     alt="@Model.Page.Home.Name"
+                     alt="@cover.Alt"
                      loading="lazy"
                      decoding="async" />
             </figure>
@@ -65,7 +51,10 @@
 
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
-            <p>@tagline</p>
+            @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
+            {
+                <div class="reading-text">@Html.Raw(node.SafeHtmlField("Text"))</div>
+            }
 
             <a class="layout-button layout-button-white"
                href="@link">
@@ -74,7 +63,7 @@
 
             </a>
 
-            @if (guide != null && !String.IsNullOrWhiteSpace(guideLink))
+            @if (guide != null && !String.IsNullOrWhiteSpace(guide.Heading) && !String.IsNullOrWhiteSpace(guideLink))
             {
                 <div class="layout-booking-guide">
                     <a href="@guideLink">
@@ -109,7 +98,7 @@ else
         {
             <figure class="destination-cover">
                 <img src="@Url.Content(image)" title="@node.PhotoTitleFor(image)"
-                     alt="@node.Heading"
+                     alt="@node.PhotoAltFor(image)"
                      loading="lazy"
                      decoding="async" />
             </figure>

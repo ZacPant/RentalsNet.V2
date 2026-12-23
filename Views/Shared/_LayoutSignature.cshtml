@@ -9,24 +9,13 @@
     var pageTitle = operation != null
         ? (Convert.ToString(ViewBag.Title) ?? Resources.BookNow)
         : (story == null ? home.MetaTitle : story.Heading);
-    if (String.IsNullOrWhiteSpace(pageTitle)) { pageTitle = Resources.BookNow; }
 
     var description = operation != null ? "" : home.MetaDescription;
     var canonical = operation != null ? null : home.Website;
 
     if (story != null)
     {
-        var storyDescription = story.Field("Description");
-
-        if (String.IsNullOrWhiteSpace(storyDescription))
-        {
-            storyDescription = story.Field("Text");
-        }
-
-        if (!String.IsNullOrWhiteSpace(storyDescription))
-        {
-            description = storyDescription;
-        }
+        description = story.Field("Text");
 
         if (description != null && description.Length > 160)
         {
@@ -62,7 +51,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1" />
 
-    <title>@pageTitle | @home.Name</title>
+    <title>@(String.IsNullOrWhiteSpace(pageTitle) ? "" : pageTitle + " | ")@home.Name</title>
     <meta name="description"
           content="@description" />
 
@@ -122,6 +111,107 @@
 
         <div class="layout-head-actions">
 
+            @{
+                var v2Lang = RentalsNet.Helpers.Global.langModel();
+            }
+
+            @if (v2Lang != null &&
+                 v2Lang.languages != null &&
+                 v2Lang.languages.Any())
+            {
+                <div class="v2-language-selector">
+
+                    <select aria-label="Language"
+                            onchange="v2ChangeLanguage(this)">
+
+                        <option value="" selected="selected">
+                            @page.Language.ToUpperInvariant()
+                        </option>
+
+                        @foreach (var lng in v2Lang.languages)
+                        {
+                            <option value="@lng.UniqueSeoCode">
+                                @lng.Name
+                            </option>
+                        }
+
+                    </select>
+                </div>
+
+                <style>
+                    .v2-language-selector {
+                        display: inline-flex;
+                        align-items: center;
+                        flex-shrink: 0;
+                    }
+
+                    .v2-language-selector select {
+                        background: transparent;
+                        color: inherit;
+                        border: 0;
+                        
+                        
+                        
+                        
+                        cursor: pointer;
+                        width: 58px;
+                        padding: 6px 2px;
+                    }
+
+                    .v2-language-selector option {
+                        background: white;
+                        color: #222;
+                    }
+
+                    @@media (max-width: 768px) {
+                        .v2-language-selector select {
+                            width: 48px;
+                            
+                        }
+                    }
+                </style>
+
+                <script>
+                    async function v2ChangeLanguage(el) {
+                        if (!el.value) return;
+
+                        el.disabled = true;
+
+                        try {
+                            const url = new URL(
+                                '@Url.Action("SetCulture", "Base", new { area = "" })',
+                                window.location.origin
+                            );
+
+                            url.searchParams.set('culture', el.value);
+                            url.searchParams.set('_t', Date.now());
+
+                            const response = await fetch(url, {
+                                method: 'GET',
+                                credentials: 'same-origin',
+                                cache: 'no-store'
+                            });
+
+                            if (!response.ok)
+                                throw new Error('Language change failed');
+
+                            const result = await response.json();
+
+                            if (!result.success)
+                                throw new Error('Language change failed');
+
+                            window.location.reload();
+                        }
+                        catch (error) {
+                            el.selectedIndex = 0;
+                            el.disabled = false;
+                            console.error(error);
+                            alert('Unable to change language.');
+                        }
+                    }
+                </script>
+            }
+
             @if (booking != null)
             {
                 <a class="layout-button layout-button-solid"
@@ -136,7 +226,7 @@
                 </summary>
 
                 <nav>
-                    @foreach (var item in menuItems.Where(x => x.Row.MainMenu))
+                    @foreach (var item in menuItems.Where(x => x.Row.MainMenu && !String.IsNullOrWhiteSpace(x.Heading)))
                     {
                         var link = menuUrl(item);
 

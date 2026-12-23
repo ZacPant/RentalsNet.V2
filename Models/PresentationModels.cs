@@ -44,21 +44,20 @@ namespace RentalsNet.Models
         public string Description { get; set; }
         public string Text { get; set; }
         public string ImageUrl { get; set; }
+        public string ImageAlt { get; set; }
         public string ImageTitle { get; set; }
         public string HtmlStyle { get; set; }
         public string RouteAction { get; set; }
         public string ExternalUrl { get; set; }
         public bool IsBooking => string.Equals(RouteAction, "Book", System.StringComparison.OrdinalIgnoreCase);
         public bool IsMap => string.Equals(HtmlStyle, "GOOGLE", System.StringComparison.OrdinalIgnoreCase);
-        public string ContentHeading => IsMap && !string.IsNullOrWhiteSpace(Title) ? Title : Heading;
-        public string ContentText => IsMap ? Description : Text;
+        public string ContentHeading => Title;
+        public string ContentText => Text;
         public List<PresentationDetailGroup> DetailGroups { get; set; } = new List<PresentationDetailGroup>();
 
         public string Anchor => "section-" + Id;
 
-        public string Heading =>
-            !string.IsNullOrWhiteSpace(Description) ? Description :
-            !string.IsNullOrWhiteSpace(Title) ? Title : Name;
+        public string Heading => Title;
 
         public List<PresentationPhoto> Photos { get; set; } = new List<PresentationPhoto>();
         public List<PresentationSection> Children { get; set; } = new List<PresentationSection>();
@@ -142,6 +141,76 @@ namespace RentalsNet.Models
         public bool Portrait { get; set; }
     }
 
+    // One section, usage, language and DisplayOrder per block. No writes on read.
+    public static class PresentationCopy
+    {
+        public static readonly string[] Keys = { "Eyebrow", "Title", "Text" };
+        private static readonly string[] Legacy = { "Headline", "Description", "Tagline" };
+        public static bool IsCopy(string name)
+        {
+            return Keys.Concat(Legacy).Contains(name, System.StringComparer.OrdinalIgnoreCase);
+        }
+        public static bool Managed(RentalPresentationTexts row)
+        {
+            return row.TextKind == "Section" && IsCopy(row.FieldType);
+        }
+        public static bool Archived(string name)
+        {
+            return name != null && name.StartsWith("Archive.", System.StringComparison.OrdinalIgnoreCase);
+        }
+        public static string Stamp(IEnumerable<RentalPresentationTexts> rows)
+        {
+            using (var stream = new System.IO.MemoryStream())
+            using (var writer = new System.IO.BinaryWriter(stream))
+            using (var hash = System.Security.Cryptography.SHA256.Create())
+            {
+                foreach (var r in rows.OrderBy(x => x.Id))
+                {
+                    writer.Write(r.Id);
+                    writer.Write(r.DisplayOrder);
+                    writer.Write(r.FieldType);
+                    writer.Write(r.Active);
+                    writer.Write(r.Value ?? "");
+                }
+                writer.Flush();
+                return System.Convert.ToBase64String(hash.ComputeHash(stream.ToArray()));
+            }
+        }
+
+        // Import old fields only until the editor saves this block.
+        public static Dictionary<string, string> Import(IEnumerable<RentalPresentationTexts> rows, bool map)
+        {
+            var result = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+            var body = new List<string>();
+            foreach (var key in new[] { "MapUrl", "Eyebrow", "Title", "Headline", "Tagline", "Description", "Text" })
+            {
+                foreach (var row in rows.Where(x => string.Equals(x.FieldType, key,
+                    System.StringComparison.OrdinalIgnoreCase)).OrderBy(x => x.Id))
+                {
+                    var value = row.Value;
+                    if (string.IsNullOrWhiteSpace(value)) continue;
+                    System.Uri uri;
+                    if (key == "MapUrl" || (map && key == "Text" && !result.ContainsKey("MapUrl") &&
+                        System.Uri.TryCreate(value.Trim(), System.UriKind.Absolute, out uri) &&
+                        (uri.Scheme == "https" || uri.Scheme == "http")))
+                    {
+                        result["MapUrl"] = value;
+                        continue;
+                    }
+                    var target = key == "Headline" || key == "Tagline" ? "Title" :
+                        key == "Description" ? "Text" : key;
+                    if (target != "Text" && !result.ContainsKey(target))
+                        result[target] = value;
+                    else if (!(target != "Text" && result[target].Trim() == value.Trim()) &&
+                        !body.Contains(value))
+                        body.Add(value);
+                }
+            }
+            if (body.Count > 0) result["Text"] = string.Join("\n<br />\n", body);
+            return result;
+        }
+    }
+
     public sealed class PresentationContentBlock
     {
         public int DisplayOrder { get; set; }
@@ -206,6 +275,17 @@ namespace RentalsNet.Models
         public List<PresentationPhoto> GalleryPhotos { get; set; }
             = new List<PresentationPhoto>();
 
+        public string PhotoAltFor(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return "";
+            var photo = Photos.Concat(MainPhotos).Concat(DetailPhotos)
+                .FirstOrDefault(x => string.Equals(x.PhotoPath, url, System.StringComparison.OrdinalIgnoreCase));
+            if (photo != null) return photo.Alt;
+            var gallery = GalleryPhotos.FirstOrDefault(x =>
+                string.Equals(x.Url, url, System.StringComparison.OrdinalIgnoreCase));
+            return gallery == null ? "" : gallery.Alt ?? "";
+        }
+
         public string PhotoTitleFor(string url)
         {
             if (string.IsNullOrWhiteSpace(url)) return null;
@@ -220,12 +300,7 @@ namespace RentalsNet.Models
         public List<PresentationDetail> Details { get; set; }
             = new List<PresentationDetail>();
 
-        public string Heading =>
-            !string.IsNullOrWhiteSpace(Field("Title"))
-                ? Field("Title")
-                : !string.IsNullOrWhiteSpace(Field("Description"))
-                    ? Field("Description")
-                    : Row.Name;
+        public string Heading => Field("Title");
 
         public PresentationSection ToSection(string visualStyle)
         {
@@ -234,10 +309,11 @@ namespace RentalsNet.Models
                 Id = Row.DivisionId,
                 Name = Row.Name,
                 Title = Heading,
-                Description = Heading,
+                Description = null,
                 Text = Field("Text"),
                 ImageUrl = CoverUrl,
                 ImageTitle = PhotoTitleFor(CoverUrl),
+                ImageAlt = PhotoAltFor(CoverUrl),
                 HtmlStyle = visualStyle,
                 Photos = GalleryPhotos
             };
@@ -273,32 +349,8 @@ namespace RentalsNet.Models
                 ? value : string.Empty;
         }
 
-        // Story copy is independent of the image slots and the heading fields.
-        public bool HasStoryDescription
-        {
-            get
-            {
-                var description = (Field("Description") ?? "").Trim();
-                return description.Length > 0 &&
-                    !new[] { "Title", "Headline", "Eyebrow", "Text" }.Any(name =>
-                        string.Equals(description, (Field(name) ?? "").Trim(),
-                            System.StringComparison.OrdinalIgnoreCase));
-            }
-        }
-
-        public bool HasStoryBody =>
-            HasStoryDescription || !string.IsNullOrWhiteSpace(Field("Text"));
-
-        public string SafeStoryBodyHtml()
-        {
-            var description = HasStoryDescription ? SafeHtmlField("Description") : "";
-            var text = SafeHtmlField("Text");
-
-            if (string.IsNullOrWhiteSpace(description)) return text;
-            if (string.IsNullOrWhiteSpace(text)) return description;
-
-            return "<div>" + description + "</div>" + text;
-        }
+        public bool HasStoryBody => !string.IsNullOrWhiteSpace(Field("Text"));
+        public string SafeStoryBodyHtml() => SafeHtmlField("Text");
 
         public string SafeHtmlField(string name)
         {

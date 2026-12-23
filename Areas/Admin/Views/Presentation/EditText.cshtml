@@ -81,6 +81,19 @@
         </div>
         <div class="col-md-4">
             @Html.LabelFor(m => m.FieldType, "Πεδίο", new { @class = "form-label" })
+            @if (Model.CaptionMode)
+            {
+                <select class="form-select" name="FieldType" id="FieldType" required>
+                    <option value="Title" selected="@(Model.FieldType == "Title")">Title · Εναλλακτικό κείμενο (alt)</option>
+                    <option value="Text" selected="@(Model.FieldType == "Text")">Text · Τίτλος εικόνας και λεζάντα</option>
+                    @if (Model.FieldType != "Title" && Model.FieldType != "Text")
+                    {
+                        <option value="" selected="selected" disabled="disabled">Μεταφορά από @Model.FieldType</option>
+                    }
+                </select>
+            }
+            else
+            {
             @Html.TextBoxFor(m => m.FieldType, new { @class = "form-control", list = "presentation-fields", maxlength = "100", required = "required" })
             <datalist id="presentation-fields">
                 @foreach (var field in (IEnumerable<string>)ViewBag.Fields)
@@ -88,6 +101,7 @@
                     <option value="@field"></option>
                 }
             </datalist>
+            }
         </div>
         <div class="col-md-4">
             @Html.LabelFor(m => m.DisplayOrder, "DisplayOrder", new { @class = "form-label" })
@@ -132,7 +146,7 @@
     <div class="mb-3">
         @Html.LabelFor(m => m.Value, "Κείμενο / HTML", new { @class = "form-label" })
         @Html.TextAreaFor(m => m.Value, new { @class = "form-control", rows = "12", style = "max-width:100%;font-size:1rem" })
-        <small class="text-muted">Για τα Section κείμενα: 1 για το πρώτο block, 2 για το δεύτερο, 3 για το τρίτο. Όλα τα πεδία και οι μεταφράσεις του ίδιου block έχουν την ίδια σειρά.</small>
+
     </div>
     <label class="mb-3">@Html.CheckBoxFor(m => m.Active, new { @class = "form-check-input" }) Active</label>
     <div class="d-flex gap-2">
@@ -156,7 +170,7 @@
         function textEditor() {
             if (!window.CKEDITOR) return; // Plain textarea remains usable if the CDN is unavailable.
             var type = field.value.trim().toLowerCase();
-            var rich = type === 'text' || type === 'description';
+            var rich = kind.value !== 'Photo' && type === 'text';
             var instance = CKEDITOR.instances[value.id];
             if (rich && !instance) {
                 CKEDITOR.replace(value.id, { height: 270, allowedContent: true });

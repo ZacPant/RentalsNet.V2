@@ -32,10 +32,11 @@
                     {
                         <a href="@Url.Content(photo.PhotoPath)"
                            data-presentation-lightbox="design"
+                           data-caption="@photo.ImageTitle"
                            target="_blank" rel="noopener">
 
                             <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
-                                 alt="@(photo.Alt ?? node.Heading)"
+                                 alt="@photo.Alt"
                                  loading="lazy"
                                  decoding="async" />
 

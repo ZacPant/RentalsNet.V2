@@ -23,7 +23,7 @@
     Uri mapUri;
 
     var hasMap = Uri.TryCreate(
-        node.Field("Text").Trim(),
+        node.Field("MapUrl").Trim(),
         UriKind.Absolute,
         out mapUri
     )
@@ -41,9 +41,10 @@
             {
                 <a href="@Url.Content(image)"
                    data-presentation-lightbox="story-images"
+                   data-caption="@node.PhotoTitleFor(image)"
                    target="_blank" rel="noopener">
                     <img src="@Url.Content(image)" title="@node.PhotoTitleFor(image)"
-                         alt="@node.Heading"
+                         alt="@node.PhotoAltFor(image)"
                          loading="lazy"
                          decoding="async" />
                 </a>
@@ -51,7 +52,7 @@
             else
             {
                 <img src="@Url.Content(image)" title="@node.PhotoTitleFor(image)"
-                     alt="@node.Heading"
+                     alt="@node.PhotoAltFor(image)"
                      loading="lazy"
                      decoding="async" />
             }
@@ -60,10 +61,10 @@
 
     <div class="map-story-copy">
 
-        <h2>@node.Heading</h2>
+        @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
         <div class="reading-text layout-rich-copy">
-            @Html.Raw(node.SafeHtmlField("Description"))
+            @Html.Raw(node.SafeHtmlField("Text"))
         </div>
 
         @if (hasMap)
