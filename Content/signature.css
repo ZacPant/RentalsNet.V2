@@ -429,7 +429,7 @@ h2{
 }
 
 .layout-story{
-    padding-block:clamp(70px,8vw,130px) 25px;
+    padding-block:clamp(70px,8vw,130px) 4rem;
 }
 
 .layout-story-grid{
@@ -468,7 +468,7 @@ h2{
 @media (min-width: 75rem){
     .layout-story-pair > .layout-story-copy{grid-column:2/6}
     .layout-story-pair > .layout-story-primary{grid-column:7/12}
-    .layout-story-pair > .layout-story-secondary{grid-column:4/8}
+    .layout-story-pair > .layout-story-secondary{grid-column:4/8;margin-top:-1.5rem}
 }
 
 .layout-no-story-photo .layout-story-copy{
@@ -870,7 +870,7 @@ h2{
     }
 
     .layout-story{
-        padding-block:55px 20px;
+        padding-block:55px 4rem;
     }
 
     .layout-story-grid{
@@ -2230,10 +2230,6 @@ h2{
 
 
 .layout-review-nav {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
     gap: 20px;
     margin: 22px 0 38px;
 }
@@ -2393,14 +2389,12 @@ h2{
 }
 
 .destination-overview {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
         "copy cover"
         "action cover";
     column-gap: clamp(35px, 6vw, 100px);
     row-gap: 22px;
-    align-items: center;
 }
 
 .destination-no-image {
@@ -2517,7 +2511,6 @@ h2{
 }
 
 .story-overview-grid{
-    display:grid;
     grid-template-columns:repeat(
         auto-fit,minmax(min(100%,240px),1fr));
 }
@@ -2525,8 +2518,6 @@ h2{
 .story-overview-card{
     position:relative;
     isolation:isolate;
-    display:flex;
-    align-items:flex-end;
     overflow:hidden;
     background:var(--presentation-hero-fallback, #526257);
     color:white;
@@ -2573,7 +2564,6 @@ h2{
 }
 
 .service-icons-grid{
-    display:grid;
     grid-template-columns:repeat(
         auto-fit,minmax(130px,1fr));
     gap:25px;
@@ -2981,22 +2971,16 @@ h2{
 /* ARCHITECTURE SPLIT */
 
 .architecture-layout {
-    display: grid;
-    grid-template-columns: minmax(0,1.45fr) minmax(0,1fr);
-    grid-template-areas: "gallery copy";
-    align-items: center;
     gap: clamp(35px,5vw,85px);
 }
 
 .architecture-layout .layout-design-carousel {
-    grid-area: gallery;
+    flex-grow: 1.45;
     min-width: 0;
-    width: 100%;
 }
 
 .architecture-layout .layout-design-intro {
-    grid-area: copy;
-    width: auto;
+    min-width: 0;
     max-width: none;
     text-align: left;
     margin: 0;
@@ -3030,23 +3014,9 @@ h2{
     object-fit: contain;
 }
 
-.architecture-no-photos {
-    grid-template-columns: 1fr;
-    grid-template-areas: "copy";
-}
-
-@media(max-width:760px) {
-
+@media(max-width:767.98px) {
     .architecture-layout {
-        grid-template-columns: minmax(0,1fr);
-        grid-template-areas:
-            "copy"
-            "gallery";
         gap: 30px;
-    }
-
-    .architecture-no-photos {
-        grid-template-areas: "copy";
     }
 
     .architecture-layout .layout-design-intro {
@@ -3066,13 +3036,12 @@ h2{
 }
 
 .booking-split {
-    display: grid;
-    grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
     gap: clamp(40px,6vw,90px);
-    align-items: center;
 }
 
 .booking-cover {
+    flex-grow: 1.3;
+    min-width: 0;
     margin: 0;
 }
 
@@ -3083,21 +3052,17 @@ h2{
 }
 
 .booking-copy {
+    min-width: 0;
     text-align: left;
-}
-
-.booking-no-cover {
-    display: block;
 }
 
 .booking-no-cover .booking-copy {
     text-align: center;
 }
 
-@media(max-width:760px) {
+@media(max-width:767.98px) {
 
     .booking-split {
-        grid-template-columns: 1fr;
         gap: 30px;
     }
 
@@ -3378,10 +3343,8 @@ body.design-signature .editorial-hero h1 {
 /* StoryComposition — ordered Main photos, varied proportions and clean captions.
    A separate HtmlStyle so other overview sections remain unchanged. */
 .story-composition-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: clamp(24px, 3.2vw, 54px);
+    --bs-gutter-x: clamp(24px, 3.2vw, 54px);
+    row-gap: var(--bs-gutter-x);
 }
 .story-composition-card {
     display: block;
@@ -3471,10 +3434,7 @@ body.design-signature .layout-home .story-composition-caption h3 {
     outline: 1px solid var(--presentation-accent);
     outline-offset: 6px;
 }
-@media (max-width: 980px) {
-    .story-composition-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+@media (max-width: 991.98px) {
     .story-composition-card:nth-child(n) {
         margin-top: 0;
     }
@@ -3485,8 +3445,8 @@ body.design-signature .layout-home .story-composition-caption h3 {
     }
 
     .story-composition-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 36px;
+        --bs-gutter-x: 0;
+        row-gap: 36px;
     }
     .story-composition-card:nth-child(n) {
         --primary-ratio: 5 / 4;

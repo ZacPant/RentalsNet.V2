@@ -8,6 +8,10 @@
     ViewData["PresentationGreek"] = Model.Language == "el";
 }
 
+@section framework {
+    <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap-grid.css")" />
+}
+
 <main id="top" class="layout-home">
 
     @foreach (var section in Model.Root.Children

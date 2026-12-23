@@ -37,7 +37,7 @@
 
         @if (composed)
         {
-            <div class="story-composition-grid">
+            <div class="story-composition-grid row row-cols-1 row-cols-md-2 row-cols-lg-3 align-items-start">
                 @foreach (var story in stories)
                 {
                     var primary = story.MainPhotos.FirstOrDefault(p => p.Active &&
@@ -76,11 +76,11 @@
         }
         else
         {
-            <div class="story-overview-grid">
+            <div class="story-overview-grid d-grid">
 
                 @foreach (var story in stories)
                 {
-                    <a class="story-overview-card"
+                    <a class="story-overview-card d-flex align-items-end"
                        href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, story)">
 
                         @if (!String.IsNullOrWhiteSpace(story.CoverUrl))
