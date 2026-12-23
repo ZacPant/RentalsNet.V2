@@ -273,6 +273,33 @@ namespace RentalsNet.Models
                 ? value : string.Empty;
         }
 
+        // Story copy is independent of the image slots and the heading fields.
+        public bool HasStoryDescription
+        {
+            get
+            {
+                var description = (Field("Description") ?? "").Trim();
+                return description.Length > 0 &&
+                    !new[] { "Title", "Headline", "Eyebrow", "Text" }.Any(name =>
+                        string.Equals(description, (Field(name) ?? "").Trim(),
+                            System.StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
+        public bool HasStoryBody =>
+            HasStoryDescription || !string.IsNullOrWhiteSpace(Field("Text"));
+
+        public string SafeStoryBodyHtml()
+        {
+            var description = HasStoryDescription ? SafeHtmlField("Description") : "";
+            var text = SafeHtmlField("Text");
+
+            if (string.IsNullOrWhiteSpace(description)) return text;
+            if (string.IsNullOrWhiteSpace(text)) return description;
+
+            return "<div>" + description + "</div>" + text;
+        }
+
         public string SafeHtmlField(string name)
         {
             var value = HtmlField(name);

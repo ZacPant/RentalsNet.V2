@@ -28,7 +28,7 @@
     var hasCopy = hasParentCopy ||
         !String.IsNullOrWhiteSpace(node.Field("Headline")) ||
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
-        !String.IsNullOrWhiteSpace(node.Field("Text"));
+        node.HasStoryBody;
 
     var cssClass = hasCopy ? "" : "story-no-copy";
 }
@@ -47,7 +47,7 @@
                     @Html.Raw(parent.SafeHtmlField(parentField))
                 }
 
-                @Html.Raw(node.SafeHtmlField("Text"))
+                @Html.Raw(node.SafeStoryBodyHtml())
             </div>
         }
 

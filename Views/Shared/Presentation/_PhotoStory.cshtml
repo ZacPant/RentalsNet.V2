@@ -145,7 +145,7 @@
             <h2>@node.Heading</h2>
         }
 
-        <div class="reading-text layout-rich-copy">@Html.Raw(node.SafeHtmlField("Text"))</div>
+        <div class="reading-text layout-rich-copy">@Html.Raw(serviceStory ? node.SafeStoryBodyHtml() : node.SafeHtmlField("Text"))</div>
 
         @if (!String.Equals(node.Row.HtmlStyle, "GroupedGallery", StringComparison.OrdinalIgnoreCase) && node.Details.Count > 0)
         {

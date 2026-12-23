@@ -58,8 +58,6 @@
     var showServiceRequest = groups.SelectMany(g => g.Nodes).Any(x =>
         serviceChoices.Any(service => service.Row.LayoutId == x.Row.LayoutId));
 
-    var introField = String.IsNullOrWhiteSpace(
-        node.Field("Text")) ? "Description" : "Text";
 }
 
 <main class="story-page">
@@ -127,10 +125,10 @@
 
     @if ((node.UsesOrderedContent || !node.Children.Any(x =>
             x.Row.HtmlStyle == "OverlappingImages")) &&
-         !String.IsNullOrWhiteSpace(node.Field(introField)))
+         node.HasStoryBody)
     {
         <section class="story-opening story-copy">
-            @Html.Raw(node.SafeHtmlField(introField))
+            @Html.Raw(node.SafeStoryBodyHtml())
         </section>
     }
 

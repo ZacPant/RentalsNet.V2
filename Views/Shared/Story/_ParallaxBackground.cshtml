@@ -25,11 +25,11 @@
 
 @if (!String.IsNullOrWhiteSpace(node.Field("Headline")) ||
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
-     !String.IsNullOrWhiteSpace(node.Field("Text")))
+     node.HasStoryBody)
 {
     <section class="story-opening story-copy">
         @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
-        @Html.Raw(node.SafeHtmlField("Text"))
+        @Html.Raw(node.SafeStoryBodyHtml())
     </section>
 }
