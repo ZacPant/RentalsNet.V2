@@ -9,6 +9,7 @@
     var captions = ViewBag.CaptionRecords as List<RentalsNet.Models.RentalPresentationTexts>;
 }
 <h4>@ViewBag.Title</h4>
+<p class="text-muted mb-3">Αρχική συσχέτιση: <strong>@ViewBag.OriginSectionName / @ViewBag.OriginUsage</strong></p>
 @if (Model.CaptionMode && captions != null)
 {
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
@@ -30,11 +31,12 @@
         }
     </div>
 }
-@using (Html.BeginForm())
+@using (Html.BeginForm("EditText", "Presentation", new { id = "" }, FormMethod.Post, null))
 {
     @Html.AntiForgeryToken()
     @Html.HiddenFor(m => m.Id)
     @Html.HiddenFor(m => m.CaptionMode)
+    @Html.HiddenFor(m => m.TextSaveToken)
     @Html.ValidationSummary(false, "", new { @class = "text-danger" })
     <div class="row g-3 mb-3">
         <div class="col-md-4">
@@ -46,7 +48,7 @@
             }
             else
             {
-                @Html.DropDownListFor(m => m.SectionId, (SelectList)ViewBag.SectionId, new { @class = "form-select" })
+                @Html.DropDownListFor(m => m.SectionId, (SelectList)ViewBag.SectionOptions, new { @class = "form-select" })
             }
         </div>
         <div class="col-md-4">
@@ -58,12 +60,12 @@
             }
             else
             {
-                @Html.DropDownListFor(m => m.Usage, (SelectList)ViewBag.Usage, new { @class = "form-select" })
+                @Html.DropDownListFor(m => m.Usage, (SelectList)ViewBag.UsageOptions, new { @class = "form-select" })
             }
         </div>
         <div class="col-md-4">
             @Html.LabelFor(m => m.LanguageId, "Γλώσσα", new { @class = "form-label" })
-            @Html.DropDownListFor(m => m.LanguageId, (SelectList)ViewBag.LanguageId, new { @class = "form-select" })
+            @Html.DropDownListFor(m => m.LanguageId, (SelectList)ViewBag.LanguageOptions, new { @class = "form-select" })
         </div>
         <div class="col-md-4">
             @Html.LabelFor(m => m.TextKind, "Τύπος κειμένου", new { @class = "form-label" })
@@ -74,7 +76,7 @@
             }
             else
             {
-                @Html.DropDownListFor(m => m.TextKind, (SelectList)ViewBag.TextKind, new { @class = "form-select" })
+                @Html.DropDownListFor(m => m.TextKind, (SelectList)ViewBag.TextKindOptions, new { @class = "form-select" })
             }
         </div>
         <div class="col-md-4">
@@ -92,6 +94,10 @@
             @Html.TextBoxFor(m => m.DisplayOrder, new { @class = "form-control", type = "number", min = "0", max = "1000000", required = "required" })
         </div>
     </div>
+    <div class="mb-3 form-check">
+        @Html.CheckBoxFor(m => m.ConfirmAssignmentChange, new { @class = "form-check-input" })
+        @Html.LabelFor(m => m.ConfirmAssignmentChange, "Επιβεβαιώνω αλλαγή ενότητας, χρήσης ή γλώσσας", new { @class = "form-check-label" })
+    </div>
     <div class="mb-3" id="photo-fields">
         @Html.LabelFor(m => m.PhotoRecordId, "Φωτογραφία για τίτλο / λεζάντα", new { @class = "form-label" })
         @if (Model.CaptionMode)
@@ -101,7 +107,7 @@
         }
         else
         {
-            @Html.DropDownListFor(m => m.PhotoRecordId, (SelectList)ViewBag.PhotoRecordId, "Επιλέξτε", new { @class = "form-select" })
+            @Html.DropDownListFor(m => m.PhotoRecordId, (SelectList)ViewBag.PhotoOptions, "Επιλέξτε", new { @class = "form-select" })
         }
     </div>
     <div class="row g-3 mb-3" id="item-fields">
@@ -126,12 +132,12 @@
     <div class="mb-3">
         @Html.LabelFor(m => m.Value, "Κείμενο / HTML", new { @class = "form-label" })
         @Html.TextAreaFor(m => m.Value, new { @class = "form-control", rows = "12", style = "max-width:100%;font-size:1rem" })
-        <small class="text-muted">Για τα Section κείμενα, τα πεδία που ανήκουν στο ίδιο block έχουν το ίδιο DisplayOrder.</small>
+        <small class="text-muted">Για τα Section κείμενα: 1 για το πρώτο block, 2 για το δεύτερο, 3 για το τρίτο. Όλα τα πεδία και οι μεταφράσεις του ίδιου block έχουν την ίδια σειρά.</small>
     </div>
     <label class="mb-3">@Html.CheckBoxFor(m => m.Active, new { @class = "form-check-input" }) Active</label>
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary">Αποθήκευση</button>
-        @Html.ActionLink("Επιστροφή", "Index", new { id = Model.SectionId, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-secondary" })
+        @Html.ActionLink("Επιστροφή", "Index", new { id = ViewBag.OriginSectionId, usage = ViewBag.OriginUsage, languageId = ViewBag.OriginLanguageId }, new { @class = "btn btn-outline-secondary" })
     </div>
 }
 @section scripts {

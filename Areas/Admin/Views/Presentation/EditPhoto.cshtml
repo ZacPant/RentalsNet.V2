@@ -6,11 +6,13 @@
     ViewBag.Title = Model.Id == 0 ? "Προσθήκη φωτογραφίας" : "Επεξεργασία φωτογραφίας";
 }
 <h4>@ViewBag.Title</h4>
+<p class="text-muted mb-3">Αρχική συσχέτιση: <strong>@ViewBag.OriginSectionName / @ViewBag.OriginUsage</strong></p>
 @using (Html.BeginForm("EditPhoto", "Presentation", new { id = "" }, FormMethod.Post, new { enctype = "multipart/form-data", id = "presentation-photo-form" }))
 {
     @Html.AntiForgeryToken()
     @Html.HiddenFor(m => m.Id)
     @Html.HiddenFor(m => m.PhotoSaveToken)
+    @Html.HiddenFor(m => m.LanguageId)
     @Html.HiddenFor(m => m.CropX)
     @Html.HiddenFor(m => m.CropY)
     @Html.ValidationSummary(false, "", new { @class = "text-danger" })
@@ -18,11 +20,15 @@
         <div class="col-lg-6">
             <div class="mb-3">
                 @Html.LabelFor(m => m.SectionId, "Ενότητα", new { @class = "form-label" })
-                @Html.DropDownListFor(m => m.SectionId, (SelectList)ViewBag.SectionId, new { @class = "form-select" })
+                @Html.DropDownListFor(m => m.SectionId, (SelectList)ViewBag.SectionOptions, new { @class = "form-select" })
             </div>
             <div class="mb-3">
                 @Html.LabelFor(m => m.Usage, "Χρήση", new { @class = "form-label" })
-                @Html.DropDownListFor(m => m.Usage, (SelectList)ViewBag.Usage, new { @class = "form-select" })
+                @Html.DropDownListFor(m => m.Usage, (SelectList)ViewBag.UsageOptions, new { @class = "form-select" })
+            </div>
+            <div class="mb-3 form-check">
+                @Html.CheckBoxFor(m => m.ConfirmAssignmentChange, new { @class = "form-check-input" })
+                @Html.LabelFor(m => m.ConfirmAssignmentChange, "Επιβεβαιώνω αλλαγή ενότητας ή χρήσης", new { @class = "form-check-label" })
             </div>
             <div class="mb-3">
                 @Html.LabelFor(m => m.Name, "Όνομα", new { @class = "form-label" })
@@ -46,7 +52,7 @@
             <div class="row g-2 mb-3">
                 <div class="col-6">
                     @Html.LabelFor(m => m.Aspect, "Αναλογία", new { @class = "form-label" })
-                    @Html.DropDownListFor(m => m.Aspect, (SelectList)ViewBag.Aspect, new { @class = "form-select" })
+                    @Html.DropDownListFor(m => m.Aspect, (SelectList)ViewBag.AspectOptions, new { @class = "form-select" })
                 </div>
                 <div class="col-6">
                     @Html.LabelFor(m => m.MaxWidth, "Μέγιστο πλάτος (px)", new { @class = "form-label" })
@@ -65,7 +71,7 @@
             </div>
             <div class="d-flex gap-2">
                 <button type="submit" id="presentation-photo-save" class="btn btn-primary">Αποθήκευση</button>
-                @Html.ActionLink("Επιστροφή", "Index", new { id = Model.SectionId, usage = Model.Usage }, new { @class = "btn btn-outline-secondary" })
+                @Html.ActionLink("Επιστροφή", "Index", new { id = ViewBag.OriginSectionId, usage = ViewBag.OriginUsage, languageId = ViewBag.OriginLanguageId }, new { @class = "btn btn-outline-secondary" })
             </div>
         </div>
         <div class="col-lg-6">

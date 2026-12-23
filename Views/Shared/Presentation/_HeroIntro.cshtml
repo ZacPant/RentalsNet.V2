@@ -125,24 +125,48 @@
             }
         </div>
 
-        @if (storyPhotos.Count > 0)
+        @if (editorial && storyPhotos.Count > 0)
         {
-            <figure class="layout-story-primary">
-                <img src="@storyPhotos[0]"
-                     alt="@home.Name"
-                     loading="lazy"
-                     decoding="async" />
-            </figure>
-        }
+            <div class="editorial-introduction-media @(storyPhotos.Count > 1 ? "has-pair" : "")">
+                <figure class="layout-story-primary">
+                    <img src="@storyPhotos[0]"
+                         alt="@home.Name"
+                         loading="lazy"
+                         decoding="async" />
+                </figure>
 
-        @if (storyPhotos.Count > 1)
+                @if (storyPhotos.Count > 1)
+                {
+                    <figure class="layout-story-secondary">
+                        <img src="@storyPhotos[1]"
+                             alt="@home.Name"
+                             loading="lazy"
+                             decoding="async" />
+                    </figure>
+                }
+            </div>
+        }
+        else
         {
-            <figure class="layout-story-secondary">
-                <img src="@storyPhotos[1]"
-                     alt="@home.Name"
-                     loading="lazy"
-                     decoding="async" />
-            </figure>
+            if (storyPhotos.Count > 0)
+            {
+                <figure class="layout-story-primary">
+                    <img src="@storyPhotos[0]"
+                         alt="@home.Name"
+                         loading="lazy"
+                         decoding="async" />
+                </figure>
+            }
+
+            if (storyPhotos.Count > 1)
+            {
+                <figure class="layout-story-secondary">
+                    <img src="@storyPhotos[1]"
+                         alt="@home.Name"
+                         loading="lazy"
+                         decoding="async" />
+                </figure>
+            }
         }
 
     </div>

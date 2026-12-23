@@ -22,7 +22,7 @@
             {
                 var selected = current != null && current.Id == entry.Id;
                 <a class="list-group-item list-group-item-action @(selected ? "active" : "")"
-                   href="@Url.Action("Index", new { id = entry.Id, languageId = Model.LanguageId })"
+                   href="@Url.Action("Index", new { id = entry.Id, usage = Model.Usage, languageId = Model.LanguageId })"
                    style="padding-left:@(12 + Math.Min(entry.Depth, 6) * 13)px">
                     <span class="@(entry.Depth <= 1 ? "fw-bold" : "")">@entry.Name</span>
                     <small class="ms-1">(@entry.DisplayOrder)</small>
@@ -47,12 +47,12 @@
                     <div class="text-muted">@current.HtmlStyle / @current.PageTemplate</div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    @Html.ActionLink("Επεξεργασία ενότητας", "EditSection", new { id = current.Id }, new { @class = "btn btn-outline-primary btn-sm" })
-                    @Html.ActionLink("Νέα θυγατρική", "EditSection", new { id = "", parentId = current.Id }, new { @class = "btn btn-outline-secondary btn-sm" })
+                    @Html.ActionLink("Επεξεργασία ενότητας", "EditSection", new { id = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-primary btn-sm" })
+                    @Html.ActionLink("Νέα θυγατρική", "EditSection", new { id = "", parentId = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-secondary btn-sm" })
                 </div>
             </div>
 
-            <form method="get" action="@Url.Action("Index")" class="row g-2 align-items-end mb-4">
+            <form method="get" action="@Url.Action("Index", "Presentation", new { id = "" })" class="row g-2 align-items-end mb-4">
                 <input type="hidden" name="id" value="@current.Id" />
                 <div class="col-auto">
                     <label class="form-label" for="usage">Περιεχόμενο</label>
@@ -67,7 +67,7 @@
 
             <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
                 <h5 class="mb-0">Φωτογραφίες (@Model.Photos.Count)</h5>
-                @Html.ActionLink("Προσθήκη φωτογραφίας", "EditPhoto", new { id = "", sectionId = current.Id, usage = Model.Usage }, new { @class = "btn btn-outline-primary btn-sm" })
+                @Html.ActionLink("Προσθήκη φωτογραφίας", "EditPhoto", new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-primary btn-sm" })
             </div>
 
             if (Model.Photos.Where(x => x.Active).GroupBy(x => x.DisplayOrder).Any(g => g.Count() > 1))
@@ -87,7 +87,7 @@
                     <input type="hidden" name="usage" value="@Model.Usage" />
                     <input type="hidden" name="languageId" value="@Model.LanguageId" />
                 </form>
-                using (Html.BeginForm("SavePhotoOrder", "Presentation", FormMethod.Post))
+                using (Html.BeginForm("SavePhotoOrder", "Presentation", new { id = "" }, FormMethod.Post, null))
                 {
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="sectionId" value="@current.Id" />
@@ -121,7 +121,7 @@
                                             @Html.CheckBox("rows[" + i + "].Active", photo.Active, new { @class = "form-check-input", aria_label = "Ενεργή " + photo.Name })
                                         </td>
                                         <td>
-                                            @Html.ActionLink("Επεξ.", "EditPhoto", new { id = photo.Id }, new { @class = "btn btn-sm btn-outline-secondary" })
+                                            @Html.ActionLink("Επεξ.", "EditPhoto", new { id = photo.Id, languageId = Model.LanguageId }, new { @class = "btn btn-sm btn-outline-secondary" })
                                             @Html.ActionLink("Λεζάντα +", "EditText", new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId, photoRecordId = photo.Id }, new { @class = "btn btn-sm btn-link" })
                                             <button type="submit" form="presentation-delete-photo" name="photoRecordId"
                                                     value="@photo.Id" class="btn btn-sm btn-outline-danger"
@@ -150,7 +150,7 @@
             }
             else
             {
-                using (Html.BeginForm("SaveTextOrder", "Presentation", FormMethod.Post))
+                using (Html.BeginForm("SaveTextOrder", "Presentation", new { id = "" }, FormMethod.Post, null))
                 {
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="sectionId" value="@current.Id" />

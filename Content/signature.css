@@ -3475,11 +3475,129 @@ body.design-signature .editorial-hero h1 {
     color: var(--presentation-accent);
     background: #fff;
 }
+/* Editorial introduction: the copy and the uncropped photo pair
+   remain independent, so even long translations cannot break the overlap. */
 .editorial-introduction.layout-story {
     padding-block: clamp(55px, 7vw, 100px);
 }
-.editorial-introduction .layout-story-primary img {
-    aspect-ratio: 5 / 4;
+.editorial-introduction .layout-story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+    grid-template-rows: auto;
+    align-items: start;
+    gap: clamp(24px, 4vw, 70px);
+}
+.editorial-introduction .layout-story-copy {
+    grid-column: 1;
+    grid-row: 1;
+    padding-bottom: 0;
+}
+.editorial-introduction .layout-story-grid.layout-no-story-photo {
+    grid-template-columns: minmax(0, 1fr);
+}
+.editorial-introduction-media {
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    justify-items: end;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+.editorial-introduction-media.has-pair {
+    padding-bottom: 32px;
+}
+.editorial-introduction-media .layout-story-primary {
+    grid-area: 1 / 1;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+.editorial-introduction-media.has-pair .layout-story-primary {
+    max-width: 78%;
+}
+.editorial-introduction-media .layout-story-primary img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 600px;
+    aspect-ratio: auto;
+    object-fit: contain;
+}
+.editorial-introduction-media .layout-story-secondary {
+    grid-area: 1 / 1;
+    position: relative;
+    align-self: end;
+    justify-self: end;
+    width: fit-content;
+    max-width: min(70%, 440px);
+    min-width: 0;
+    margin: 0 min(27%, 190px) -32px 0;
+    border: 6px solid var(--presentation-paper);
+    background: var(--presentation-paper);
+    box-sizing: border-box;
+}
+.editorial-introduction-media .layout-story-secondary img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 320px;
+    aspect-ratio: auto;
+    object-fit: contain;
+}
+@media (max-width: 760px) {
+    .editorial-introduction .layout-story-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+    }
+    .editorial-introduction-media {
+        grid-column: 1;
+        grid-row: 2;
+    }
+    .editorial-introduction-media.has-pair {
+        padding-bottom: 20px;
+    }
+    .editorial-introduction-media .layout-story-primary img {
+        max-height: min(600px, 75vh);
+    }
+    .editorial-introduction-media .layout-story-secondary {
+        max-width: min(70%, 330px);
+        margin: 0 min(27%, 120px) -20px 0;
+        border-width: 4px;
+    }
+    .editorial-introduction-media .layout-story-secondary img {
+        max-height: 240px;
+    }
+}
+
+/* Reveal the natural colors only when the introduction becomes visible. */
+[data-presentation-theme="aegean"] .editorial-introduction-media.is-color-reveal-ready img {
+    filter: saturate(.15);
+}
+[data-presentation-theme="aegean"] .editorial-introduction-media.is-color-revealed img {
+    animation: aegeanColorReveal 6s ease-in-out both;
+}
+
+/* Aegean hero: let the island's colours emerge on entry. */
+[data-presentation-theme="aegean"] .layout-hero.editorial-hero .layout-hero-image {
+    animation: aegeanColorReveal 6s ease-in-out both;
+}
+@keyframes aegeanColorReveal {
+    0%, 15% { filter: saturate(.15); }
+    100% { filter: saturate(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-presentation-theme="aegean"] .layout-hero.editorial-hero .layout-hero-image,
+    [data-presentation-theme="aegean"] .editorial-introduction-media.is-color-reveal-ready img,
+    [data-presentation-theme="aegean"] .editorial-introduction-media.is-color-revealed img {
+        animation: none;
+        filter: none;
+    }
 }
 [data-presentation-theme="aegean"] .layout-home .layout-final {
     background: var(--presentation-soft-paper);
