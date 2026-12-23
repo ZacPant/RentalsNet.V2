@@ -163,7 +163,8 @@
     padding-block:clamp(54px,7vw,118px);
 }
 
-.story-spread + .story-spread{
+.story-spread + .story-spread,
+.story-siblings{
     border-top:1px solid #d5d6cd;
 }
 
@@ -271,6 +272,11 @@
 .story-end{
     padding:35px 20px 70px;
     text-align:center;
+}
+
+.story-siblings .layout-button{
+    min-width:0;
+    overflow-wrap:anywhere;
 }
 
 .story-end a:not(.layout-button){
