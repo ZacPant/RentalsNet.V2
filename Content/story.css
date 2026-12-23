@@ -187,15 +187,7 @@
     }
 }
 
-.story-spread .story-copy::before{
-    content:"";
-    display:block;
-    width:3rem;
-    height:1px;
-    margin-bottom:1.25rem;
-    background:var(--story-accent);
-    opacity:.55;
-}
+
 
 .story-siblings{
     border-top:1px solid #d5d6cd;

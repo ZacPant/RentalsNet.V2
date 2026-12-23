@@ -2918,6 +2918,36 @@ h2{
 
 /* SECTION HEADING V2 */
 
+.story-spread .story-copy::before,
+.layout-home .signature-section-heading::before{
+    content:"";
+    display:block;
+    width:3rem;
+    height:1px;
+    margin-bottom:1.25rem;
+    background:var(--story-accent, var(--presentation-accent-muted, #586b57));
+    opacity:.55;
+}
+
+.layout-home .signature-section-heading {
+    position: relative;
+}
+
+.layout-home .signature-section-heading::before {
+    position: absolute;
+    bottom: 100%;
+    inset-inline-start: 0;
+}
+
+.layout-home :is(.story-overview-heading, .service-icons-heading, .layout-review, .booking-no-cover) .signature-section-heading::before {
+    inset-inline-end: 0;
+    margin-inline: auto;
+}
+
+.layout-home .layout-final .signature-section-heading::before {
+    background: currentColor;
+}
+
 .signature-section-heading .signature-eyebrow {
     text-transform: uppercase;
     margin: 0 0 12px;
