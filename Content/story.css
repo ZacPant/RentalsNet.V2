@@ -3,12 +3,6 @@
     --story-green:var(--presentation-accent, #34463a);
     --story-accent:var(--presentation-accent-muted, #586b57);
     --story-paper:var(--presentation-paper, #fdfdfb);
-    /* Shared photo limits. Copy and photo count never enlarge the frames. */
-    --story-composition-max-width:640px;
-    --story-composition-gap:clamp(45px,6vw,95px);
-    --story-composition-share:.59;
-    --story-primary-max-height:600px;
-    --story-secondary-max-height:380px;
     --story-gallery-max-height:250px;
     color:var(--story-ink);
     background:var(--story-paper);
@@ -165,123 +159,73 @@
     text-align:center;
 }
 
-/* The two editorial blocks share one composition, mirrored in ImageText. */
 .story-overlap,.story-image-text{
-    width:min(86%,1180px);
     display:grid;
-    grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
-    gap:var(--story-composition-gap);
-    align-items:start;
-    padding-block:clamp(85px,9vw,150px);
+    grid-template-columns:minmax(0,39fr) minmax(0,61fr);
+    gap:6%;
+    align-items:center;
+    padding-block:clamp(54px,7vw,118px);
 }
 
 .story-image-text{
-    grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);
+    grid-template-columns:minmax(0,59fr) minmax(0,41fr);
 }
 
-.story-overlap .story-copy,.story-image-text .story-copy{
-    min-width:0;
+:is(.story-overlap,.story-image-text) + :is(.story-overlap,.story-image-text){
+    border-top:1px solid #d5d6cd;
 }
 
-.story-overlap.story-no-copy,.story-image-text.story-no-copy{
-    display:block;
-}
-
-.story-overlap.story-no-copy .story-composition,
-.story-image-text.story-no-copy .story-composition{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-start;
+:is(.story-overlap,.story-image-text) > :only-child{
+    grid-column:1/-1;
     width:100%;
-    max-width:var(--story-composition-max-width);
-    min-width:0;
+    max-width:850px;
+    margin-inline:auto;
 }
 
 .story-composition figure{
-    position:relative;
     margin:0;
-    width:100%;
     min-width:0;
-    overflow:visible;
-}
-
-/* A figure is a layout slot, not the visible frame. The link aligns the
-   actual image inside that slot; the border follows the image's own size. */
-.story-page .story-composition figure > a[data-presentation-lightbox]{
-    display:block;
-    width:100%;
-    min-width:0;
-    line-height:0;
-    text-align:left;
 }
 
 .story-composition img{
-    display:inline-block;
-    vertical-align:top;
-    width:auto;
+    display:block;
+    width:100%;
     height:auto;
-    min-width:0;
-    max-width:100%;
-    max-height:var(--story-primary-max-height);
+    aspect-ratio:auto;
     object-fit:contain;
-    border:3px solid var(--story-paper);
 }
 
-.story-composition figure:nth-child(n+2) img{
-    max-height:var(--story-secondary-max-height);
+.story-overlap .story-composition figure:first-child:not(:only-child){
+    width:85%;
+    margin-left:auto;
 }
 
-.story-composition figure:nth-child(2){
+.story-overlap .story-composition figure:nth-child(2){
+    position:relative;
     width:68%;
-    margin-top:clamp(-65px,-4vw,-28px);
-    z-index:2;
+    margin-top:-9%;
+    transform:rotate(4deg);
+    outline:5px solid var(--story-paper);
 }
 
-/* The offset is relative to the visible photo, not to an empty slot.
-   The images share an edge, so a portrait also overlaps a landscape. */
-.story-composition figure:nth-child(2) img{
-    transform:translateX(-10%);
+.story-overlap .story-composition figure:nth-child(n+3){
+    margin-top:8%;
 }
 
 .story-image-text .story-composition{
-    align-items:flex-end;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(8px,1vw,17px);
 }
 
-.story-page .story-image-text .story-composition figure > a[data-presentation-lightbox]{
-    text-align:right;
+.story-image-text figure:first-child,
+.story-image-text figure:nth-child(even):last-child{
+    grid-column:1/-1;
 }
 
-.story-image-text .story-composition figure:nth-child(2) img{
-    transform:translateX(10%);
-}
-
-.story-composition figure:nth-child(n+3){
-    align-self:flex-end;
-    width:76%;
-    margin-top:25px;
-}
-
-/* Without copy, keep the same composition width, but center the
-   actual photos. The smaller image still overlaps on the appropriate side. */
-.story-page .story-no-copy .story-composition{
-    align-items:center;
-}
-
-.story-page .story-no-copy .story-composition figure > a[data-presentation-lightbox]{
-    text-align:center;
-}
-
-.story-overlap.story-no-copy .story-composition figure:nth-child(2) img{
-    transform:translateX(-25%);
-}
-
-.story-image-text.story-no-copy .story-composition figure:nth-child(2) img{
-    transform:translateX(25%);
-}
-
-.story-composition figure:only-child{
-    width:100%;
-    margin:0;
+.story-image-text figure:nth-child(even):last-child{
+    width:70%;
+    justify-self:end;
 }
 
 /* Keep the existing fixed-background reveal; only shorten the frame. */
@@ -414,63 +358,13 @@
     }
 
     .story-overlap,.story-image-text{
-        display:flex;
-        flex-direction:column;
-        align-items:stretch;
-        gap:30px;
-        padding-block:65px;
+        grid-template-columns:minmax(0,1fr);
+        gap:34px;
+        padding-block:54px;
     }
 
-    .story-overlap .story-copy,.story-image-text .story-copy{
-        max-width:none;
-    }
-
-    .story-overlap.story-no-copy .story-composition,
-    .story-image-text.story-no-copy .story-composition{
-        width:100%;
-    }
-
-
-
-    .story-composition figure:nth-child(n){
-        width:100%;
-        margin:0;
-        align-self:flex-start;
-    }
-
-    .story-composition figure:nth-child(2){
-        width:74%;
-        margin-top:-20px;
-        align-self:flex-start;
-    }
-
-    .story-image-text .story-composition figure:nth-child(2){
-        align-self:flex-end;
-    }
-
-    .story-composition figure:nth-child(n+3){
-        width:86%;
-        margin-top:18px;
-        align-self:flex-end;
-    }
-
-    .story-no-copy .story-composition figure:nth-child(n){
-        align-self:center;
-    }
-
-    .story-no-copy .story-composition figure:nth-child(2){
-        width:74%;
-    }
-
-    .story-no-copy .story-composition figure:nth-child(n+3){
-        width:86%;
-    }
-
-    .story-composition figure:nth-child(2) img,
-    .story-image-text .story-composition figure:nth-child(2) img,
-    .story-overlap.story-no-copy .story-composition figure:nth-child(2) img,
-    .story-image-text.story-no-copy .story-composition figure:nth-child(2) img{
-        transform:none;
+    .story-image-text .story-copy{
+        grid-row:1;
     }
 
     .story-parallax{

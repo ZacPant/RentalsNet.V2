@@ -68,7 +68,7 @@
             <a class="story-hero-photo"
                href="@Url.Content(heroUrl)"
                data-presentation-lightbox="story-images"
-               data-caption="@photo.ImageTitle"
+               data-caption="@(hero == null ? null : hero.ImageTitle)"
                target="_blank" rel="noopener">
                 <img src="@Url.Content(heroUrl)" title="@(hero == null ? null : hero.ImageTitle)"
                      alt="@heroAlt"
@@ -148,9 +148,9 @@
         {
             new { From = 2, To = 3, View = "_OverlappingImages", TextOrder = 2 },
             new { From = 4, To = 4, View = "_ParallaxBackground", TextOrder = 0 },
-            new { From = 5, To = 6, View = "_ImageText", TextOrder = 3 },
-            new { From = 7, To = 8, View = "_OverlappingImages", TextOrder = 4 },
-            new { From = 9, To = 10, View = "_ImageText", TextOrder = 5 }
+            new { From = 5, To = 7, View = "_ImageText", TextOrder = 3 },
+            new { From = 8, To = 9, View = "_OverlappingImages", TextOrder = 4 },
+            new { From = 10, To = 10, View = "_ImageText", TextOrder = 5 }
         };
 
         foreach (var block in storyBlocks)

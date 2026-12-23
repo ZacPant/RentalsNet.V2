@@ -76,6 +76,14 @@ namespace RentalsNet
             TryFileLogSafe(reqUrl, ex);
             try { Logger.LogException(ex, "Global.asax - Error"); } catch { }
 
+#if DEBUG
+            if (Request.IsLocal && reqUrl != null && reqUrl.IsLoopback)
+            {
+                Response.TrySkipIisCustomErrors = true;
+                return;
+            }
+#endif
+
             bool isAjax = false;
             try { isAjax = Request != null && AjaxRequestExtensions.IsAjaxRequest(new HttpRequestWrapper(Request)); } catch { }
             if (isAjax)
