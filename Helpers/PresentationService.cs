@@ -587,7 +587,8 @@ namespace RentalsNet.Helpers
             var texts = db.RentalPresentationTexts.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
                     x.Active && x.LanguageId == languageId &&
-                    (x.Usage == usage || (x.Usage == "Main" && x.TextKind == "Section" && x.FieldType == "MenuTitle")))
+                    (x.Usage == usage || (x.Usage == "Main" && x.TextKind == "Section" &&
+                        (x.FieldType == "MenuTitle" || x.FieldType == "Eyebrow"))))
                 .ToList()
                 .Where(x => !string.IsNullOrWhiteSpace(x.Value)).ToList();
 
@@ -640,7 +641,11 @@ namespace RentalsNet.Helpers
                 node.MenuTitle = textByLayout[row.Id].Where(x => x.LanguageId == languageId &&
                     x.TextKind == "Section" && x.Usage == "Main" && x.FieldType == "MenuTitle")
                     .OrderBy(x => x.Id).Select(x => x.Value).FirstOrDefault();
-                // Menu labels are shared navigation. Content belongs to one usage only.
+                // Keep navigation separate from Detail copy, including for parent nodes.
+                var eyebrow = textByLayout[row.Id].Where(x => x.Usage == "Main" &&
+                    x.TextKind == "Section" && x.FieldType == "Eyebrow")
+                    .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
+                node.MainEyebrow = eyebrow == null ? null : PlainText(eyebrow.Value);
                 var fields = textByLayout[row.Id].Where(x => x.Usage == usage &&
                     x.FieldType != "MenuTitle" && !PresentationCopy.Archived(x.FieldType));
                 var icon = icons[row.Id].OrderByDescending(x => x.LanguageId == languageId)
