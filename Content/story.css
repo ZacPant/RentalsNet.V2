@@ -2,6 +2,7 @@
     /* Story sizing: total section budget and lower row / top photo. */
     --story-max-height:50rem;
     --story-lower-ratio:0.55;
+    --story-photo-gap:1rem;
 
     --story-ink:var(--presentation-ink, #414b3d);
     --story-green:var(--presentation-accent, #34463a);
@@ -206,17 +207,28 @@
 }
 
 .story-photo-stack > figure:not(:only-child) img{
-    max-height:calc((var(--photo-space) - 1rem) / (1 + var(--story-lower-ratio)));
+    max-height:calc((var(--photo-space) - var(--story-photo-gap)) / (1 + var(--story-lower-ratio)));
 }
 
 .story-secondary{
-    margin-top:1rem;
+    width:var(--top-width,100%);
+    margin-top:var(--story-photo-gap);
     --lower-limit:calc(var(--top-height,var(--photo-space)) * var(--story-lower-ratio));
     max-height:var(--lower-limit);
 }
 
 .story-secondary img{
     max-height:var(--lower-limit);
+}
+
+/* The height cap can leave extra space between narrow photos. */
+.story-pair > figure{
+    flex:0 0 auto;
+    width:auto;
+}
+
+.story-pair img{
+    height:min(var(--lower-limit), calc((var(--top-width) - var(--story-photo-gap)) / var(--pair-ratio)));
 }
 
 .story-overlap figure:first-child:not(:only-child) img{
