@@ -10,6 +10,20 @@
     @Html.HiddenFor(m => m.Id)
     @Html.HiddenFor(m => m.ReturnUsage)
     @Html.HiddenFor(m => m.ReturnLanguageId)
+    @Html.HiddenFor(m => m.MenuHouseId)
+    <fieldset class="mb-3">
+        <legend>MenuTitle</legend>
+        <div class="row g-2">
+        @for (int n = 0; n < 4; n++)
+        {
+            <label class="col-md-6">
+                @(new[] { "English", "Ελληνικά", "Italiano", "Français" }[n])
+                @Html.TextBoxFor(m => m.MenuTitles[n], new { @class = "form-control" })
+            </label>
+        }
+        </div>
+        <small>Κενό όνομα κρύβει τον σύνδεσμο στη συγκεκριμένη γλώσσα.</small>
+    </fieldset>
     @Html.ValidationSummary(false, "", new { @class = "text-danger" })
     <div class="row g-3">
         <div class="col-md-6">

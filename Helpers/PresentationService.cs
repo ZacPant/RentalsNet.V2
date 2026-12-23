@@ -627,7 +627,10 @@ namespace RentalsNet.Helpers
             foreach (var row in rows)
             {
                 var node = nodes[row.Id];
-                var fields = textByLayout[row.Id];
+                node.MenuTitle = textByLayout[row.Id].Where(x => x.LanguageId == languageId &&
+                    x.TextKind == "Section" && x.Usage == "Main" && x.FieldType == "MenuTitle")
+                    .OrderBy(x => x.Id).Select(x => x.Value).FirstOrDefault();
+                var fields = textByLayout[row.Id].Where(x => x.FieldType != "MenuTitle");
                 var preferred = detail ? "Detail" : "Main";
                 var other = detail ? "Main" : "Detail";
 

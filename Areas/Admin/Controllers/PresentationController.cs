@@ -124,7 +124,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 var sectionId = section.Id;
                 model.Photos = Photos().AsNoTracking().Where(x => x.LayoutId == sectionId && x.Usage == usage)
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
-                model.Texts = Texts().AsNoTracking().Where(x => x.TextKind != "Photo" &&
+                model.Texts = Texts().AsNoTracking().Where(x => x.FieldType != "MenuTitle" && x.TextKind != "Photo" &&
                     x.LayoutId == sectionId && x.Usage == usage &&
                     x.LanguageId == language).OrderBy(x => x.DisplayOrder).ThenBy(x => x.TextKind)
                     .ThenBy(x => x.FieldType).ThenBy(x => x.Id).ToList();
@@ -194,8 +194,73 @@ namespace RentalsNet.Areas.Admin.Controllers
             }
             model.ReturnUsage = ValidUsage(usage) ? usage : (model.ShowOnIndex || model.IsRoot ? "Main" : "Detail");
             model.ReturnLanguageId = languageId;
+            model.MenuHouseId = HouseId;
+            if (model.Id > 0)
+                foreach (var t in MenuRows().Where(x => x.LayoutId == model.Id && x.Active))
+                    model.MenuTitles[t.LanguageId - 1] = t.Value;
             SectionOptions(model);
             return View(model);
+        }
+
+        private IQueryable<RentalPresentationTexts> MenuRows()
+        {
+            return Texts().Where(x => x.TextKind == "Section" && x.FieldType == "MenuTitle"
+                && x.Usage == "Main" && x.LayoutId.HasValue && x.LanguageId >= 1 && x.LanguageId <= 4);
+        }
+
+        private void AddMenu(int section, int lang, string label)
+        {
+            db.RentalPresentationTexts.Add(new RentalPresentationTexts {
+                HouseId = HouseId, LayoutId = section, LanguageId = lang,
+                TextKind = "Section", Usage = "Main", FieldType = "MenuTitle",
+                DisplayOrder = 1, Active = true, Value = label
+            });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult ImportMenuTitles(int menuHouseId)
+        {
+            if (menuHouseId != HouseId) return new HttpStatusCodeResult(409);
+            int added = 0;
+            var missing = new List<string>();
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                var old = (from d in db.RentalDivisions
+                           join g in db.RentalGlobalization on d.Id equals g.EntityId
+                           where d.HouseId == HouseId && g.HouseId == d.HouseId
+                             && (d.MainMenu || d.FooterMenu)
+                             && g.FileId == d.FileTypeId && g.FieldType == "Title"
+                             && g.LanguageId >= 1 && g.LanguageId <= 4
+                           select new { d.Id, g.LanguageId, g.Value })
+                          .ToList().ToLookup(x => x.Id);
+                var existing = MenuRows().ToList().ToLookup(x => x.LayoutId.Value);
+                var langs = new[] { "EN", "EL", "IT", "FR" };
+                foreach (var s in Sections().ToList())
+                for (int lang = 1; lang <= 4; lang++)
+                {
+                    var saved = existing[s.Id].Where(x => x.LanguageId == lang).ToList();
+                    if (saved.Count == 1 && saved[0].Active && !string.IsNullOrWhiteSpace(saved[0].Value))
+                        continue;
+                    if (saved.Count == 0 && s.SourceDivisionId.HasValue)
+                    {
+                        var values = old[s.SourceDivisionId.Value]
+                            .Where(x => x.LanguageId == lang && !string.IsNullOrWhiteSpace(x.Value))
+                            .Select(x => x.Value.Trim()).Distinct().ToList();
+                        if (values.Count == 1)
+                        {
+                            AddMenu(s.Id, lang, values[0]);
+                            added++;
+                            continue;
+                        }
+                    }
+                    if (s.MainMenu || s.FooterMenu) missing.Add(s.Name + "/" + langs[lang - 1]);
+                }
+                db.SaveChanges();
+                tx.Commit();
+            }
+            TempData["PresentationMessage"] = "MenuTitle V1 → V2: " + added +
+                (missing.Count == 0 ? "" : " | Έλεγχος: " + string.Join(", ", missing));
+            return RedirectToAction("Index", new { id = "" });
         }
 
         private static bool SafeTemplateName(string value)
@@ -209,6 +274,8 @@ namespace RentalsNet.Areas.Admin.Controllers
         {
             var row = model.Id == 0 ? null : Sections().SingleOrDefault(x => x.Id == model.Id);
             if (model.Id != 0 && row == null) return HttpNotFound();
+            if (model.MenuHouseId != HouseId || model.MenuTitles == null || model.MenuTitles.Length != 4)
+                return new HttpStatusCodeResult(409);
             model.IsRoot = row != null && !row.ParentId.HasValue;
             model.Name = (model.Name ?? "").Trim();
             if (!PresentationTemplates.ValidSlug(model.Name))
@@ -271,7 +338,30 @@ namespace RentalsNet.Areas.Admin.Controllers
             row.MainMenu = model.MainMenu;
             row.FooterMenu = model.FooterMenu;
             row.Active = model.Active;
-            db.SaveChanges();
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                db.SaveChanges();
+                var labels = MenuRows().Where(x => x.LayoutId == row.Id).ToList();
+                if (labels.GroupBy(x => x.LanguageId).Any(g => g.Count() > 1))
+                    return new HttpStatusCodeResult(409, "Duplicate MenuTitle");
+                for (int n = 0; n < 4; n++)
+                {
+                    var value = (model.MenuTitles[n] ?? "").Trim();
+                    var t = labels.SingleOrDefault(x => x.LanguageId == n + 1);
+                    if (t == null)
+                    {
+                        if (value.Length > 0) AddMenu(row.Id, n + 1, value);
+                    }
+                    else if (value.Length > 0)
+                    {
+                        t.Value = value;
+                        t.Active = true;
+                    }
+                    else t.Active = false;
+                }
+                db.SaveChanges();
+                tx.Commit();
+            }
             TempData["PresentationMessage"] = "Η ενότητα αποθηκεύτηκε.";
             return Back(row.Id, ValidUsage(model.ReturnUsage) ? model.ReturnUsage :
                 (row.ShowOnIndex || !row.ParentId.HasValue ? "Main" : "Detail"), model.ReturnLanguageId);
@@ -635,7 +725,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             // New section text or caption context takes precedence over an ambient route id.
             if (id.HasValue && !sectionId.HasValue && !photoRecordId.HasValue)
             {
-                var row = Texts().SingleOrDefault(x => x.Id == id.Value);
+                var row = Texts().SingleOrDefault(x => x.Id == id.Value && x.FieldType != "MenuTitle");
                 if (row == null || !row.LayoutId.HasValue) return HttpNotFound();
                 model = new PresentationTextEdit
                 {
@@ -719,6 +809,8 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (!new[] { "Section", "Item", "Photo" }.Contains(model.TextKind))
                 ModelState.AddModelError("TextKind", "Μη έγκυρος τύπος κειμένου.");
             model.FieldType = (model.FieldType ?? "").Trim();
+            if (string.Equals(model.FieldType, "MenuTitle", StringComparison.OrdinalIgnoreCase) ||
+                (row != null && row.FieldType == "MenuTitle")) return HttpNotFound();
             if ((row != null && (PresentationCopy.Managed(row) || PresentationCopy.Archived(row.FieldType) ||
                 row.FieldType == "MapUrl")) || PresentationCopy.Archived(model.FieldType) ||
                 (model.TextKind == "Section" && (PresentationCopy.IsCopy(model.FieldType) ||
@@ -887,7 +979,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 rows.Select(x => x.Id).Distinct().Count() != rows.Count)
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             var ids = rows.Select(x => x.Id).ToList();
-            var existing = Texts().Where(x => x.TextKind != "Photo" &&
+            var existing = Texts().Where(x => x.FieldType != "MenuTitle" && x.TextKind != "Photo" &&
                 x.LayoutId == sectionId && x.Usage == usage &&
                 x.LanguageId == languageId && ids.Contains(x.Id)).ToList();
             if (existing.Count != rows.Count || existing.Any(x => x.TextKind == "Photo" || PresentationCopy.Managed(x) ||

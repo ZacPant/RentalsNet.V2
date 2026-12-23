@@ -300,6 +300,7 @@ namespace RentalsNet.Models
         public List<PresentationDetail> Details { get; set; }
             = new List<PresentationDetail>();
 
+        public string MenuTitle { get; set; }
         public string Heading => Field("Title");
 
         public PresentationSection ToSection(string visualStyle)

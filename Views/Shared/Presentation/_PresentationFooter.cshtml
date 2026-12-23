@@ -7,7 +7,7 @@
     var home = Model.Home;
     var greek = Model.Language == "el";
     var links = PresentationTemplates.NavigationItems(Model.Root)
-        .Where(x => (x.Row.MainMenu || x.Row.FooterMenu) && !String.IsNullOrWhiteSpace(x.Heading))
+        .Where(x => (x.Row.MainMenu || x.Row.FooterMenu) && !String.IsNullOrWhiteSpace((x.UsesOrderedContent ? x.MenuTitle : x.Heading)))
         .Select(x => new { Node = x, Url = PresentationTemplates.NodeUrl(Url, Model, x) })
         .Where(x => !String.IsNullOrWhiteSpace(x.Url))
         .ToList();
@@ -88,7 +88,7 @@
                 <ul class="presentation-footer-links presentation-footer-main-nav">
                     @foreach (var link in main)
                     {
-                        <li><a href="@link.Url">@link.Node.Heading</a></li>
+                        <li><a href="@link.Url">@(link.Node.UsesOrderedContent ? link.Node.MenuTitle : link.Node.Heading)</a></li>
                     }
                 </ul>
             </nav>
@@ -102,7 +102,7 @@
                 <ul class="presentation-footer-links presentation-footer-utility">
                     @foreach (var link in useful)
                     {
-                        <li><a href="@link.Url">@link.Node.Heading</a></li>
+                        <li><a href="@link.Url">@(link.Node.UsesOrderedContent ? link.Node.MenuTitle : link.Node.Heading)</a></li>
                     }
                 </ul>
             </nav>

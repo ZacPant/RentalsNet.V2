@@ -226,13 +226,13 @@
                 </summary>
 
                 <nav>
-                    @foreach (var item in menuItems.Where(x => x.Row.MainMenu && !String.IsNullOrWhiteSpace(x.Heading)))
+                    @foreach (var item in menuItems.Where(x => x.Row.MainMenu && !String.IsNullOrWhiteSpace((x.UsesOrderedContent ? x.MenuTitle : x.Heading))))
                     {
                         var link = menuUrl(item);
 
                         if (!String.IsNullOrWhiteSpace(link))
                         {
-                            <a href="@link">@item.Heading</a>
+                            <a href="@link">@(item.UsesOrderedContent ? item.MenuTitle : item.Heading)</a>
                         }
                     }
                 </nav>
