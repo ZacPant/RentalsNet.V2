@@ -153,7 +153,7 @@
             new { From = 4, To = 4, View = "_ParallaxBackground", TextOrder = 0 },
             new { From = 5, To = 7, View = "_ImageText", TextOrder = 3 },
             new { From = 8, To = 9, View = "_OverlappingImages", TextOrder = 4 },
-            new { From = 10, To = 10, View = "_ImageText", TextOrder = 5 }
+            new { From = 10, To = 12, View = "_ImageText", TextOrder = 5 }
         };
 
         foreach (var block in storyBlocks)
@@ -176,7 +176,8 @@
             }
         }
 
-        var galleryPhotos = orderedPhotos.Where(x => x.DisplayOrder > 10).ToList();
+        // Slots 13-20 are reserved for future story blocks.
+        var galleryPhotos = orderedPhotos.Where(x => x.DisplayOrder > 20).ToList();
         if (galleryPhotos.Count > 0)
         {
             @Html.Partial("~/Views/Shared/Story/_PhotoGallery.cshtml",
