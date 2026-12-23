@@ -198,7 +198,7 @@
                         {
                             var fieldId = "copy-" + slot + "-" + key;
                             var value = live.ContainsKey(key) ? live[key] : drafts.ContainsKey(key) ? drafts[key] : "";
-                            var enabled = live.ContainsKey(key) || !drafts.ContainsKey(key);
+                            var enabled = fresh || live.ContainsKey(key);
                             var label = key == "Eyebrow" ? "Υπέρτιτλος" : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
                             <div class="mb-3">
                                 <label for="@fieldId" class="form-label">@label</label>
