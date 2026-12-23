@@ -579,13 +579,15 @@ namespace RentalsNet.Helpers
                 .Select(x => new { x.Id, x.Name, x.FilePath, x.FileTypeId })
                 .ToList().ToDictionary(x => x.Id);
 
+            var usage = detail ? "Detail" : "Main";
             var photos = db.RentalPresentationPhotos.AsNoTracking()
-                .Where(x => x.HouseId == houseId && x.LayoutId.HasValue && x.Active)
+                .Where(x => x.HouseId == houseId && x.LayoutId.HasValue && x.Active && x.Usage == usage)
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
 
             var texts = db.RentalPresentationTexts.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
-                    x.Active && (x.LanguageId == languageId || x.LanguageId == 1))
+                    x.Active && x.LanguageId == languageId &&
+                    (x.Usage == usage || (x.Usage == "Main" && x.TextKind == "Section" && x.FieldType == "MenuTitle")))
                 .ToList()
                 .Where(x => !string.IsNullOrWhiteSpace(x.Value)).ToList();
 
@@ -630,32 +632,22 @@ namespace RentalsNet.Helpers
                 node.MenuTitle = textByLayout[row.Id].Where(x => x.LanguageId == languageId &&
                     x.TextKind == "Section" && x.Usage == "Main" && x.FieldType == "MenuTitle")
                     .OrderBy(x => x.Id).Select(x => x.Value).FirstOrDefault();
-                var fields = textByLayout[row.Id].Where(x => x.FieldType != "MenuTitle");
-                var preferred = detail ? "Detail" : "Main";
-                var other = detail ? "Main" : "Detail";
-
-                // Main can embed a child with Detail-only copy. A Detail page
-                // must never replace missing or disabled section copy with Main.
-                var sectionFields = fields.Where(x => x.TextKind == "Section" &&
-                    x.Usage == preferred).ToList();
-                if (!detail && sectionFields.Count == 0)
-                    sectionFields = fields.Where(x => x.TextKind == "Section" &&
-                        x.Usage == other).ToList();
+                // Menu labels are shared navigation. Content belongs to one usage only.
+                var fields = textByLayout[row.Id].Where(x => x.Usage == usage &&
+                    x.FieldType != "MenuTitle" && !PresentationCopy.Archived(x.FieldType));
+                var sectionFields = fields.Where(x => x.TextKind == "Section");
 
                 foreach (var group in sectionFields.GroupBy(x => x.DisplayOrder)
                     .OrderBy(x => x.Key))
                 {
                     var block = new PresentationContentBlock { DisplayOrder = group.Key };
                     var source = group.ToList();
-                    var selectedLanguage = source.Any(x => x.LanguageId == languageId &&
-                        (PresentationCopy.Managed(x) || x.FieldType == "MapUrl")) ? languageId : 1;
-                    var values = PresentationCopy.Import(source.Where(x => x.LanguageId == selectedLanguage),
-                        row.HtmlStyle == "MapGallery");
+                    var values = PresentationCopy.Import(source, row.HtmlStyle == "MapGallery");
                     foreach (var field in source.Where(x => !PresentationCopy.Managed(x) &&
                         !PresentationCopy.Archived(x.FieldType) && x.FieldType != "MapUrl")
                         .GroupBy(x => x.FieldType, StringComparer.OrdinalIgnoreCase))
                     {
-                        var selected = PreferredText(field, languageId);
+                        var selected = FirstText(field);
                         if (selected != null) values[field.Key] = selected.Value;
                     }
                     foreach (var entry in values)
@@ -666,7 +658,10 @@ namespace RentalsNet.Helpers
                     node.OrderedTextBlocks.Add(block);
                 }
 
-                var first = node.OrderedTextBlocks.FirstOrDefault();
+                // Story slots 2+ belong to the spreads, even if the opening is empty.
+                var first = detail && row.PageTemplate == "StoryPage"
+                    ? node.OrderedTextBlocks.FirstOrDefault(x => x.DisplayOrder <= 1)
+                    : node.OrderedTextBlocks.FirstOrDefault();
                 if (first != null)
                 {
                     node.Fields = first.Fields;
@@ -680,8 +675,8 @@ namespace RentalsNet.Helpers
 
                     var assigned = captions[photo.Id].Where(x =>
                         x.LayoutId == photo.LayoutId && x.Usage == photo.Usage);
-                    var title = PreferredText(assigned.Where(x => x.FieldType == "Title"), languageId);
-                    var caption = PreferredText(assigned.Where(x => x.FieldType == "Text"), languageId);
+                    var title = FirstText(assigned.Where(x => x.FieldType == "Title"));
+                    var caption = FirstText(assigned.Where(x => x.FieldType == "Text"));
                     var imageTitle = caption == null ? "" : PlainText(caption.Value);
 
                     var content = new PresentationLayoutPhotoRow
@@ -704,20 +699,11 @@ namespace RentalsNet.Helpers
                         node.DetailPhotos.Add(content);
                 }
 
-                node.Photos = detail
-                    ? node.DetailPhotos
-                    : (row.ShowOnIndex || node.MainPhotos.Count > 0
-                        ? node.MainPhotos : node.DetailPhotos);
-
-                var mainCover = node.MainPhotos.FirstOrDefault();
-                var detailCover = node.DetailPhotos.FirstOrDefault();
-                var cover = detail ? (detailCover ?? mainCover)
-                    : (mainCover ?? (row.ShowOnIndex ? null : detailCover));
+                node.Photos = detail ? node.DetailPhotos : node.MainPhotos;
+                var cover = node.Photos.FirstOrDefault();
                 node.CoverUrl = cover == null ? null : cover.PhotoPath;
 
-                var gallery = node.DetailPhotos.Count > 0
-                    ? node.DetailPhotos : node.MainPhotos;
-                node.GalleryPhotos = gallery.Select(x => new PresentationPhoto
+                node.GalleryPhotos = node.Photos.Select(x => new PresentationPhoto
                 {
                     Id = x.PhotoId, DivisionId = row.Id,
                     Url = x.PhotoPath, Alt = x.Alt, Caption = x.Caption, ImageTitle = x.ImageTitle,
@@ -725,14 +711,9 @@ namespace RentalsNet.Helpers
                     Gallery = true
                 }).ToList();
 
-                var items = fields.Where(x => x.TextKind == "Item" &&
-                    x.FieldType == "Text" && x.Usage == preferred).ToList();
-                if (items.Count == 0)
-                    items = fields.Where(x => x.TextKind == "Item" &&
-                        x.FieldType == "Text" && x.Usage == other).ToList();
-
+                var items = fields.Where(x => x.TextKind == "Item" && x.FieldType == "Text");
                 node.Details = items.GroupBy(x => x.ItemId ?? x.Id)
-                    .Select(x => PreferredText(x, languageId))
+                    .Select(x => FirstText(x))
                     .Where(x => x != null)
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id)
                     .Select(x => new PresentationDetail
@@ -752,11 +733,10 @@ namespace RentalsNet.Helpers
             return nodes.Values.SingleOrDefault(x => !x.Row.ParentLayoutId.HasValue);
         }
 
-        private static RentalPresentationTexts PreferredText(
-            IEnumerable<RentalPresentationTexts> rows, int languageId)
+        private static RentalPresentationTexts FirstText(
+            IEnumerable<RentalPresentationTexts> rows)
         {
-            return rows.OrderByDescending(x => x.LanguageId == languageId)
-                .ThenBy(x => x.Id).FirstOrDefault();
+            return rows.OrderBy(x => x.Id).FirstOrDefault();
         }
 
         public PresentationHome LoadOrderedHome(
