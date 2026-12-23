@@ -19,7 +19,7 @@ namespace RentalsNet.Helpers
     {
         private static PLweb2Entities CreateDb() => new PLweb2Entities();
 
-        public static int SiteId => 11;
+        public static int SiteId => 12;
 
         private static readonly Lazy<SiteProfileRecord> currentSite =
             new Lazy<SiteProfileRecord>(LoadSiteProfile);
