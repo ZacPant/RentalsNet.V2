@@ -202,10 +202,16 @@
     left:0;
     object-fit:cover;
     object-position:center;
-    transform:none!important;
 }
 
-@media (min-width:761px) and (prefers-reduced-motion:no-preference){
+/* Touch browsers do not reliably support fixed background attachment. */
+.story-parallax.motion-ready img{
+    top:-14%;
+    height:128%;
+    transform:translateY(var(--story-shift,0%));
+}
+
+@media (min-width:761px) and (hover:hover) and (prefers-reduced-motion:no-preference){
     .story-parallax{
         height:clamp(360px,55vh,620px);
         background-image:var(--story-landscape);

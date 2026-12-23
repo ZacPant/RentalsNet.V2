@@ -20,52 +20,52 @@
         }
     }
 
-    var images = document.querySelectorAll(
-        "[data-story-parallax] img");
+    var frames = document.querySelectorAll(".story-parallax");
+    if (!frames.length) return;
 
-    if (!images.length) return;
-
-    var mobile = window.matchMedia("(max-width:760px)");
-    var reduced = window.matchMedia(
-        "(prefers-reduced-motion:reduce)");
-
+    var motion = window.matchMedia(
+        "(max-width:760px) and (prefers-reduced-motion:no-preference), " +
+        "(hover:none) and (prefers-reduced-motion:no-preference)");
     var pending = false;
 
-    function update(){
+    function update() {
         pending = false;
+        if (!motion.matches) return;
+        var vh = window.innerHeight;
+        frames.forEach(function (frame) {
+            var rect = frame.getBoundingClientRect();
+            if (rect.bottom < 0 || rect.top > vh) return;
 
-        Array.prototype.forEach.call(images,function(img){
-
-            if(mobile.matches || reduced.matches){
-                img.style.transform = "";
-                return;
-            }
-
-            var r = img.parentNode.getBoundingClientRect();
-            var vh = window.innerHeight;
-
-            if(r.bottom < 0 || r.top > vh) return;
-
-            var distance = (vh/2 - r.top - r.height/2)
-                         / (vh/2 + r.height/2);
-
-            distance = Math.max(-1,Math.min(1,distance));
-
-            img.style.transform =
-                "translateY(" + (distance * 6) + "%)";
+            // Limit travel to 12.8% of the frame inside a 14% bleed.
+            var progress = (vh - rect.top - rect.bottom) / (vh + rect.height);
+            frame.style.setProperty("--story-shift", (progress * 10) + "%");
         });
     }
 
-    function requestUpdate(){
-        if(pending) return;
+    function requestUpdate() {
+        if (pending) return;
         pending = true;
         window.requestAnimationFrame(update);
     }
 
-    window.addEventListener("scroll",requestUpdate,
-        {passive:true});
+    function syncMotion() {
+        frames.forEach(function (frame) {
+            frame.classList.toggle("motion-ready", motion.matches);
+            if (!motion.matches) frame.style.removeProperty("--story-shift");
+        });
+        if (motion.matches) {
+            window.addEventListener("scroll", requestUpdate, { passive: true });
+            window.addEventListener("resize", requestUpdate);
+            window.addEventListener("load", requestUpdate);
+            requestUpdate();
+        } else {
+            window.removeEventListener("scroll", requestUpdate);
+            window.removeEventListener("resize", requestUpdate);
+            window.removeEventListener("load", requestUpdate);
+        }
+    }
 
-    window.addEventListener("resize",requestUpdate);
-    requestUpdate();
-
+    if (motion.addEventListener) motion.addEventListener("change", syncMotion);
+    else motion.addListener(syncMotion);
+    syncMotion();
 })();
