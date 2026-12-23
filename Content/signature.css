@@ -241,7 +241,7 @@ h2{
     justify-content:center;
     padding:12px 24px;
     border:1px solid currentColor;
-    font-size:1rem;
+    font-size:var(--navigation-size);
     font-weight:var(--copy-weight);
     text-transform:uppercase;
     letter-spacing:.035em;
@@ -311,7 +311,7 @@ h2{
 
 .layout-menu nav a{
     display:block;
-    font-size:1rem;
+    font-size:var(--navigation-size);
     text-transform:uppercase;
     letter-spacing:.055em;
     font-weight:var(--copy-weight);
@@ -3500,6 +3500,9 @@ body.design-signature {
     --signature-heading-size: clamp(2rem,3vw,3.2rem);
     --copy-size: 1.125rem;
     --copy-weight: 300;
+    --english-paragraph-weight: 400;
+    --navigation-size: 1rem;
+    --card-label-size: .95rem;
     --eyebrow-size: 1.05rem;
     --copy-line: 1.5;
     --heading-line: 1.15;
@@ -3582,16 +3585,22 @@ body.design-signature .signature-section-heading {
 /* CARD LABELS */
 
 body.design-signature :is(.story-overview-card,.service-icon-item) h3 {
-    font-size: .95rem;
-    font-weight: var(--copy-weight);
+    font-size: var(--card-label-size);
     letter-spacing: .06em;
 }
 
-/* BODY TEXT */
+/* BODY TEXT AND REVIEWS */
+body.design-signature :is(.reading-text,.story-copy,.layout-rich-copy),
+body.design-signature blockquote,
+body.design-signature p:where(:not(.signature-eyebrow,.layout-eyebrow)) {
+    font-family: var(--signature-font);
+    font-size: var(--copy-size);
+    font-weight: var(--copy-weight);
+    line-height: var(--copy-line);
+}
 
-body.design-signature :is(.reading-text,.story-copy,.layout-rich-copy) {
-    font: var(--copy-weight) var(--copy-size)/var(--copy-line)
-        var(--signature-font);
+body.design-signature p:lang(en):not(.signature-eyebrow,.layout-eyebrow) {
+    font-weight: var(--english-paragraph-weight);
 }
 
 /* EYEBROW */
@@ -3604,13 +3613,6 @@ body.design-signature :is(.signature-eyebrow,.layout-eyebrow) {
 
 body.design-signature .story-breadcrumb {
     font-size: .85rem;
-}
-
-/* REVIEWS */
-
-body.design-signature blockquote {
-    font: var(--copy-weight) clamp(1.2rem,2vw,2rem)/1.5
-        var(--signature-font);
 }
 
 /* DIALOGS */
@@ -3638,12 +3640,6 @@ body.design-signature .material-icons {
     font-weight: normal;
 }
 
-
-body.design-signature p:where(:not(.signature-eyebrow,.layout-eyebrow)) {
-    font-size: var(--copy-size);
-    font-weight: var(--copy-weight);
-    line-height: var(--copy-line);
-}
 
 body.design-signature :is(b,strong,th,button,input,textarea,select,label,summary,a,li) {
     font-weight: var(--copy-weight);
