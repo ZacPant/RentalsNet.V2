@@ -367,6 +367,7 @@ namespace RentalsNet.Helpers
                                P.Main AS SourceMain,
                                P.Orient AS Portrait,
                                CASE WHEN @p1 >= 2 THEN COALESCE(NULLIF(P.PhotoPathV2, N''), P.PhotoPath) ELSE P.PhotoPath END AS PhotoPath,
+                               CAST(NULL AS nvarchar(max)) AS ImageTitle,
                                CAST(M.DisplayOrder AS int) AS DisplayOrder
                         FROM dbo.RentalLayoutPhotos M
                         JOIN dbo.RentalPhotos P
@@ -670,6 +671,17 @@ namespace RentalsNet.Helpers
                     var caption = PreferredText(captions[photo.Id]
                         .Where(x => x.FieldType == "Text"), languageId);
 
+                    // Use the active localized description of this exact assignment.
+                    // Prefer the visitor's language before the English fallback.
+                    var imageTitle = captions[photo.Id]
+                        .Where(x => x.LayoutId == photo.LayoutId && x.Usage == photo.Usage &&
+                            (x.FieldType == "Text" || x.FieldType == "Description" || x.FieldType == "Title"))
+                        .OrderByDescending(x => x.LanguageId == languageId)
+                        .ThenBy(x => x.FieldType == "Text" ? 0 : x.FieldType == "Description" ? 1 : 2)
+                        .ThenBy(x => x.DisplayOrder).ThenBy(x => x.Id)
+                        .Select(x => PlainText(x.Value))
+                        .FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+
                     var content = new PresentationLayoutPhotoRow
                     {
                         LayoutId = row.Id,
@@ -678,6 +690,7 @@ namespace RentalsNet.Helpers
                         PhotoPath = path,
                         Alt = title == null ? photo.Name : PlainText(title.Value),
                         Caption = caption == null ? null : PlainText(caption.Value),
+                        ImageTitle = imageTitle,
                         Portrait = photo.Portrait,
                         DisplayOrder = photo.DisplayOrder,
                         Active = true
@@ -705,7 +718,7 @@ namespace RentalsNet.Helpers
                 node.GalleryPhotos = gallery.Select(x => new PresentationPhoto
                 {
                     Id = x.PhotoId, DivisionId = row.Id,
-                    Url = x.PhotoPath, Alt = x.Alt, Caption = x.Caption,
+                    Url = x.PhotoPath, Alt = x.Alt, Caption = x.Caption, ImageTitle = x.ImageTitle,
                     Portrait = x.Portrait, DisplayOrder = x.DisplayOrder,
                     Gallery = true
                 }).ToList();

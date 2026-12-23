@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 
 namespace RentalsNet.Models
 {
@@ -43,6 +44,7 @@ namespace RentalsNet.Models
         public string Description { get; set; }
         public string Text { get; set; }
         public string ImageUrl { get; set; }
+        public string ImageTitle { get; set; }
         public string HtmlStyle { get; set; }
         public string RouteAction { get; set; }
         public string ExternalUrl { get; set; }
@@ -70,6 +72,7 @@ namespace RentalsNet.Models
         public string Url { get; set; }
         public string Alt { get; set; }
         public string Caption { get; set; }
+        public string ImageTitle { get; set; }
         public bool Portrait { get; set; }
         public bool Main { get; set; }
         public bool Gallery { get; set; }
@@ -130,6 +133,7 @@ namespace RentalsNet.Models
         public string PhotoPath { get; set; }
         public string Alt { get; set; }
         public string Caption { get; set; }
+        public string ImageTitle { get; set; }
         public int DisplayOrder { get; set; }
         public bool Active { get; set; }
         public int SourceDivisionId { get; set; }
@@ -202,6 +206,17 @@ namespace RentalsNet.Models
         public List<PresentationPhoto> GalleryPhotos { get; set; }
             = new List<PresentationPhoto>();
 
+        public string PhotoTitleFor(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return null;
+            var photo = Photos.Concat(MainPhotos).Concat(DetailPhotos)
+                .FirstOrDefault(x => string.Equals(x.PhotoPath, url, System.StringComparison.OrdinalIgnoreCase));
+            if (photo != null) return photo.ImageTitle;
+            var gallery = GalleryPhotos.FirstOrDefault(x =>
+                string.Equals(x.Url, url, System.StringComparison.OrdinalIgnoreCase));
+            return gallery == null ? null : gallery.ImageTitle;
+        }
+
         public List<PresentationDetail> Details { get; set; }
             = new List<PresentationDetail>();
 
@@ -222,6 +237,7 @@ namespace RentalsNet.Models
                 Description = Heading,
                 Text = Field("Text"),
                 ImageUrl = CoverUrl,
+                ImageTitle = PhotoTitleFor(CoverUrl),
                 HtmlStyle = visualStyle,
                 Photos = GalleryPhotos
             };

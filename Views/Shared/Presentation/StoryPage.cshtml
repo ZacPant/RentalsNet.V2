@@ -73,7 +73,7 @@
                href="@Url.Content(heroUrl)"
                data-presentation-lightbox="story-images"
                target="_blank" rel="noopener">
-                <img src="@Url.Content(heroUrl)"
+                <img src="@Url.Content(heroUrl)" title="@(hero == null ? null : hero.ImageTitle)"
                      alt="@heroAlt"
                      fetchpriority="high" />
             </a>

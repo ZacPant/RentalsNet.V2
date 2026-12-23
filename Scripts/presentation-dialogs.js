@@ -39,6 +39,7 @@
 
                 thumb.src = a.href;
                 thumb.alt = '';
+                if (a.dataset.imageTitle) thumb.title = a.dataset.imageTitle;
                 thumb.loading = 'lazy';
 
                 button.appendChild(thumb);
@@ -58,6 +59,8 @@
         function show() {
             var a = links[index];
             image.alt = a.dataset.alt || '';
+            if (a.dataset.imageTitle) image.title = a.dataset.imageTitle;
+            else image.removeAttribute('title');
             image.src = a.href;
             caption.textContent = a.dataset.caption || '';
             caption.hidden = !caption.textContent;
@@ -122,6 +125,7 @@
                 a.href = photo.href;
                 a.dataset.alt = photo.alt;
                 a.dataset.caption = photo.caption || '';
+                a.dataset.imageTitle = photo.imageTitle || '';
                 sources.appendChild(a);
             });
         }
@@ -169,7 +173,8 @@
                 return {
                     href: a.href,
                     alt: a.dataset.alt || (image ? image.alt : ''),
-                    caption: a.dataset.caption || ''
+                    caption: a.dataset.caption || '',
+                    imageTitle: a.dataset.imageTitle || (image ? image.title : '')
                 };
             });
         }

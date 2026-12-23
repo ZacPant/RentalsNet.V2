@@ -16,7 +16,7 @@
         imageUrl.Replace("'", "%27") + "')";
 
     <figure class="story-parallax" style="@backgroundStyle">
-        <img src="@Url.Content(photo.PhotoPath)"
+        <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
              alt="@(photo.Alt ?? "")"
              loading="lazy"
              decoding="async" />

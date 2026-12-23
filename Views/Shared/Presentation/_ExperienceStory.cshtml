@@ -57,7 +57,7 @@
             var alt = original == null ? "" : original.Alt;
 
             <figure class="layout-exp-slot layout-exp-slot-@(i + 1)">
-                <img src="@Url.Content(photo.PhotoPath)"
+                <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
                      alt="@alt"
                      loading="lazy"
                      decoding="async" />

@@ -34,7 +34,7 @@
                            data-presentation-lightbox="design"
                            target="_blank" rel="noopener">
 
-                            <img src="@Url.Content(photo.PhotoPath)"
+                            <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
                                  alt="@(photo.Alt ?? node.Heading)"
                                  loading="lazy"
                                  decoding="async" />

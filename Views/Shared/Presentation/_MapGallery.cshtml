@@ -42,7 +42,7 @@
                 <a href="@Url.Content(image)"
                    data-presentation-lightbox="story-images"
                    target="_blank" rel="noopener">
-                    <img src="@Url.Content(image)"
+                    <img src="@Url.Content(image)" title="@node.PhotoTitleFor(image)"
                          alt="@node.Heading"
                          loading="lazy"
                          decoding="async" />
@@ -50,7 +50,7 @@
             }
             else
             {
-                <img src="@Url.Content(image)"
+                <img src="@Url.Content(image)" title="@node.PhotoTitleFor(image)"
                      alt="@node.Heading"
                      loading="lazy"
                      decoding="async" />

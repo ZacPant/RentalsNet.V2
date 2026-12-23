@@ -26,7 +26,6 @@
         : intro.Photos.Where(p => p.PhotoRole == "Story"))
         .Where(p => !String.IsNullOrWhiteSpace(p.PhotoPath))
         .OrderBy(p => p.DisplayOrder)
-        .Select(p => Url.Content(p.PhotoPath))
         .ToList();
 
     var tagline = intro.Field("Tagline");
@@ -51,6 +50,7 @@
     {
         <img class="layout-hero-image"
              src="@heroUrl"
+             title="@(selectedHero == null ? (home.Hero == null ? null : home.Hero.ImageTitle) : selectedHero.ImageTitle)"
              alt="@home.Name"
              fetchpriority="high" />
     }
@@ -129,7 +129,7 @@
         {
             <div class="editorial-introduction-media @(storyPhotos.Count > 1 ? "has-pair" : "")">
                 <figure class="layout-story-primary">
-                    <img src="@storyPhotos[0]"
+                    <img src="@Url.Content(storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
                          alt="@home.Name"
                          loading="lazy"
                          decoding="async" />
@@ -138,7 +138,7 @@
                 @if (storyPhotos.Count > 1)
                 {
                     <figure class="layout-story-secondary">
-                        <img src="@storyPhotos[1]"
+                        <img src="@Url.Content(storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
                              alt="@home.Name"
                              loading="lazy"
                              decoding="async" />
@@ -151,7 +151,7 @@
             if (storyPhotos.Count > 0)
             {
                 <figure class="layout-story-primary">
-                    <img src="@storyPhotos[0]"
+                    <img src="@Url.Content(storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
                          alt="@home.Name"
                          loading="lazy"
                          decoding="async" />
@@ -161,7 +161,7 @@
             if (storyPhotos.Count > 1)
             {
                 <figure class="layout-story-secondary">
-                    <img src="@storyPhotos[1]"
+                    <img src="@Url.Content(storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
                          alt="@home.Name"
                          loading="lazy"
                          decoding="async" />

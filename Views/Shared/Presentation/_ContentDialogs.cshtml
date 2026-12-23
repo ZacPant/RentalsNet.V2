@@ -56,7 +56,7 @@
                         {
                             <a href="@Url.Content(photo.Url)"
                                data-alt="@(String.IsNullOrWhiteSpace(photo.Alt) ? item.ContentHeading : photo.Alt)"
-                               data-caption="@photo.Caption"></a>
+                               data-caption="@photo.Caption" data-image-title="@photo.ImageTitle"></a>
                         }
                     }
                 </div>
@@ -64,7 +64,7 @@
             else if (!String.IsNullOrWhiteSpace(item.ImageUrl))
             {
                 <div data-presentation-sources hidden>
-                    <a href="@Url.Content(item.ImageUrl)" data-alt="@item.ContentHeading"></a>
+                    <a href="@Url.Content(item.ImageUrl)" data-alt="@item.ContentHeading" data-image-title="@item.ImageTitle"></a>
                 </div>
             }
 
@@ -109,7 +109,7 @@
                         <button type="button" class="presentation-child" data-presentation-open="@child.Anchor">
                             @if (!String.IsNullOrWhiteSpace(child.ImageUrl))
                             {
-                                <img src="@Url.Content(child.ImageUrl)" alt="" loading="lazy" decoding="async" />
+                                <img src="@Url.Content(child.ImageUrl)" title="@child.ImageTitle" alt="" loading="lazy" decoding="async" />
                             }
                             <span>@child.ContentHeading →</span>
                         </button>

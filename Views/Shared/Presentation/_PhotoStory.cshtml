@@ -24,6 +24,7 @@
         {
             Id = -1,
             Url = node.CoverUrl,
+            ImageTitle = node.PhotoTitleFor(node.CoverUrl),
             Alt = node.Heading
         });
     }
@@ -56,7 +57,7 @@
                        data-presentation-lightbox="@galleryKey"
                        data-caption="@first.Caption"
                        target="_blank" rel="noopener">
-                        <img src="@Url.Content(first.Url)"
+                        <img src="@Url.Content(first.Url)" title="@first.ImageTitle"
                              alt="@(String.IsNullOrWhiteSpace(first.Alt) ? node.Heading : first.Alt)"
                              loading="lazy"
                              decoding="async"
@@ -67,7 +68,7 @@
                 {
                     <div class="layout-photo-story-image">
 
-                        <img src="@Url.Content(first.Url)"
+                        <img src="@Url.Content(first.Url)" title="@first.ImageTitle"
                              alt="@(String.IsNullOrWhiteSpace(first.Alt) ? node.Heading : first.Alt)"
                              loading="lazy"
                              decoding="async"
@@ -105,7 +106,7 @@
                                data-caption="@photo.Caption"
                                aria-label="@label"
                                target="_blank" rel="noopener">
-                                <img src="@Url.Content(photo.Url)"
+                                <img src="@Url.Content(photo.Url)" title="@photo.ImageTitle"
                                      alt=""
                                      loading="lazy"
                                      decoding="async" />
@@ -118,10 +119,11 @@
                                     aria-label="@label"
                                     aria-pressed="@(photo.Id == first.Id ? "true" : "false")"
                                     data-story-thumb="@Url.Content(photo.Url)"
+                                    data-image-title="@photo.ImageTitle"
                                     data-alt="@alt"
                                     data-caption="@photo.Caption">
 
-                                <img src="@Url.Content(photo.Url)"
+                                <img src="@Url.Content(photo.Url)" title="@photo.ImageTitle"
                                      alt=""
                                      loading="lazy"
                                      decoding="async" />

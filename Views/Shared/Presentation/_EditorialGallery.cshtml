@@ -40,7 +40,7 @@
 
                     @if (!String.IsNullOrWhiteSpace(child.CoverUrl))
                     {
-                        <img src="@Url.Content(child.CoverUrl)"
+                        <img src="@Url.Content(child.CoverUrl)" title="@child.PhotoTitleFor(child.CoverUrl)"
                              alt="@child.Heading"
                              loading="lazy"
                              decoding="async" />

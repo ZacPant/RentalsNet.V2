@@ -53,14 +53,14 @@
                                 @if (primary != null)
                                 {
                                     <figure class="story-composition-primary">
-                                        <img src="@Url.Content(primary.PhotoPath)" alt="@primary.Alt"
+                                        <img src="@Url.Content(primary.PhotoPath)" title="@primary.ImageTitle" alt="@primary.Alt"
                                              loading="lazy" decoding="async" />
                                     </figure>
                                 }
                                 @if (secondary != null)
                                 {
                                     <figure class="story-composition-secondary">
-                                        <img src="@Url.Content(secondary.PhotoPath)" alt="@secondary.Alt"
+                                        <img src="@Url.Content(secondary.PhotoPath)" title="@secondary.ImageTitle" alt="@secondary.Alt"
                                              loading="lazy" decoding="async" />
                                     </figure>
                                 }
@@ -85,7 +85,7 @@
 
                         @if (!String.IsNullOrWhiteSpace(story.CoverUrl))
                         {
-                            <img src="@Url.Content(story.CoverUrl)"
+                            <img src="@Url.Content(story.CoverUrl)" title="@story.PhotoTitleFor(story.CoverUrl)"
                                  alt=""
                                  loading="lazy"
                                  decoding="async" />

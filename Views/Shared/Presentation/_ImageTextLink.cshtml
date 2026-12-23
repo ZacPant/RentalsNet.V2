@@ -54,7 +54,7 @@
         @if (hasCover)
         {
             <figure class="booking-cover">
-                <img src="@Url.Content(cover.PhotoPath)"
+                <img src="@Url.Content(cover.PhotoPath)" title="@cover.ImageTitle"
                      alt="@Model.Page.Home.Name"
                      loading="lazy"
                      decoding="async" />
@@ -108,7 +108,7 @@ else
         @if (!String.IsNullOrWhiteSpace(image))
         {
             <figure class="destination-cover">
-                <img src="@Url.Content(image)"
+                <img src="@Url.Content(image)" title="@node.PhotoTitleFor(image)"
                      alt="@node.Heading"
                      loading="lazy"
                      decoding="async" />

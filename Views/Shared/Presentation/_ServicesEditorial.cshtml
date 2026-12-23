@@ -24,6 +24,7 @@
             photos.Add(new RentalsNet.Models.PresentationPhoto
             {
                 Url = item.ImageUrl,
+                ImageTitle = item.ImageTitle,
                 Alt = item.ContentHeading
             });
         }
@@ -88,7 +89,7 @@
                            data-caption="@entry.Primary.Caption"
                            target="_blank" rel="noopener">
 
-                            <img src="@Url.Content(entry.Primary.Url)"
+                            <img src="@Url.Content(entry.Primary.Url)" title="@entry.Primary.ImageTitle"
                                  alt="@entry.Item.ContentHeading"
                                  loading="lazy"
                                  decoding="async" />
@@ -107,7 +108,7 @@
                                        data-caption="@photo.Caption"
                                        target="_blank" rel="noopener">
 
-                                        <img src="@Url.Content(photo.Url)"
+                                        <img src="@Url.Content(photo.Url)" title="@photo.ImageTitle"
                                              alt="@photo.Alt"
                                              loading="lazy"
                                              decoding="async" />

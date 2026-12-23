@@ -32,7 +32,7 @@
     <header class="booking-hero @(String.IsNullOrWhiteSpace(heroUrl) ? "booking-hero-empty" : "")">
         @if (!String.IsNullOrWhiteSpace(heroUrl))
         {
-            <img src="@Url.Content(heroUrl)" alt="@node.Heading" fetchpriority="high" />
+            <img src="@Url.Content(heroUrl)" title="@node.PhotoTitleFor(heroUrl)" alt="@node.Heading" fetchpriority="high" />
         }
         <div class="booking-hero-copy">
             <h1>@node.Heading</h1>

@@ -202,6 +202,8 @@
 
                 image.src = thumb.dataset.storyThumb;
                 image.alt = thumb.dataset.alt || "";
+                if (thumb.dataset.imageTitle) image.title = thumb.dataset.imageTitle;
+                else image.removeAttribute("title");
 
                 if (caption)
                     caption.textContent = thumb.dataset.caption || "";
