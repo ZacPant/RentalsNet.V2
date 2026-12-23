@@ -16,7 +16,7 @@
             .OrderBy(x => x.Row.DisplayOrder)
             .FirstOrDefault();
 
-    var hasParentCopy = parent != null &&
+    var hasParentCopy = !node.UsesOrderedContent && parent != null &&
         Object.ReferenceEquals(node, firstOverlap) &&
         parent.HasStoryBody;
 

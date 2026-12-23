@@ -15,7 +15,7 @@
         : intro.Photos.FirstOrDefault(p => p.PhotoRole == "Hero");
 
     var heroPath = selectedHero == null
-        ? (editorial || home.Hero == null ? null : home.Hero.Url)
+        ? (intro.UsesOrderedContent || editorial || home.Hero == null ? null : home.Hero.Url)
         : selectedHero.PhotoPath;
 
     var heroUrl = String.IsNullOrWhiteSpace(heroPath)
