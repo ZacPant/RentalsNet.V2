@@ -15,7 +15,7 @@
     var backgroundStyle = "--story-landscape:url('" +
         imageUrl.Replace("'", "%27") + "')";
 
-    <figure class="story-parallax" style="@backgroundStyle">
+    <figure class="story-parallax mx-5" style="@backgroundStyle">
         <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
              alt="@(photo.Alt ?? "")"
              loading="lazy"

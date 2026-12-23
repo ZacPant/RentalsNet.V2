@@ -37,7 +37,7 @@
                         <figure>@StoryPhoto(photos[0])</figure>
                         @if (photos.Count > 1)
                         {
-                            <div class="row gx-3 story-secondary">
+                            <div class="row g-0 flex-nowrap mx-auto justify-content-between story-secondary">
                                 @foreach (var photo in photos.Skip(1))
                                 {
                                     <figure class="col">@StoryPhoto(photo)</figure>

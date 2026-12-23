@@ -25,14 +25,35 @@
         var sizing = new ResizeObserver(function (entries) {
             entries.forEach(function (entry) {
                 var element = entry.target;
-                var property = element.matches("img") ? "--top-height" : "--copy-height";
-                element.closest(".story-spread").style.setProperty(
-                    property, entry.contentRect.height + "px");
+                var style = element.closest(".story-spread").style;
+                if (element.matches("img")) {
+                    style.setProperty("--top-width", entry.contentRect.width + "px");
+                    style.setProperty("--top-height", entry.contentRect.height + "px");
+                } else {
+                    style.setProperty("--copy-height", entry.contentRect.height + "px");
+                }
             });
         });
         document.querySelectorAll(".story-spread .story-copy, .story-photo-stack > figure img")
             .forEach(function (element) { sizing.observe(element); });
     }
+
+    // At a shared height, the combined width is height times the sum of the ratios.
+    document.querySelectorAll(".story-secondary").forEach(function (row) {
+        var photos = row.querySelectorAll("img");
+        if (photos.length !== 2) return;
+
+        function measurePair() {
+            if (!photos[0].naturalHeight || !photos[1].naturalHeight) return;
+            var ratio = photos[0].naturalWidth / photos[0].naturalHeight +
+                        photos[1].naturalWidth / photos[1].naturalHeight;
+            row.style.setProperty("--pair-ratio", ratio);
+            row.classList.add("story-pair");
+        }
+
+        photos.forEach(function (photo) { photo.addEventListener("load", measurePair); });
+        measurePair();
+    });
 
     var frames = document.querySelectorAll(".story-parallax");
     if (!frames.length) return;
