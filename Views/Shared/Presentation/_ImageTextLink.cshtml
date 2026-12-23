@@ -35,11 +35,11 @@
 {
 <section id="@anchor" class="layout-final">
 
-    <div class="booking-split layout-width @(hasCover ? "" : "booking-no-cover")">
+    <div class="booking-split layout-width d-flex flex-wrap flex-md-nowrap align-items-center @(hasCover ? "" : "booking-no-cover")">
 
         @if (hasCover)
         {
-            <figure class="booking-cover">
+            <figure class="booking-cover col-12 col-md">
                 <img src="@Url.Content(cover.PhotoPath)" title="@cover.ImageTitle"
                      alt="@cover.Alt"
                      loading="lazy"
@@ -47,7 +47,7 @@
             </figure>
         }
 
-        <div class="booking-copy">
+        <div class="booking-copy col-12 col-md">
 
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
@@ -82,7 +82,7 @@ else
 {
 <section id="@anchor" class="destination-section">
 
-    <div class="destination-overview layout-width @(String.IsNullOrWhiteSpace(image) ? "destination-no-image" : "")">
+    <div class="destination-overview layout-width d-grid align-items-center @(String.IsNullOrWhiteSpace(image) ? "destination-no-image" : "")">
 
         <div class="destination-copy">
 

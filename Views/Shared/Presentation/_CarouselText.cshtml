@@ -17,11 +17,11 @@
 
 <section id="@anchor" class="layout-design">
 
-    <div class="architecture-layout layout-width @(photos.Count == 0 ? "architecture-no-photos" : "")">
+    <div class="architecture-layout layout-width d-flex flex-wrap flex-md-nowrap align-items-center">
 
         @if (photos.Count > 0)
         {
-            <div class="layout-carousel layout-design-carousel">
+            <div class="layout-carousel layout-design-carousel col-12 col-md order-1 order-md-0">
 
                 <div class="layout-track"
                      data-layout-track="true"
@@ -60,7 +60,7 @@
             </div>
         }
 
-        <div class="layout-design-intro">
+        <div class="layout-design-intro col-12 col-md">
 
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
