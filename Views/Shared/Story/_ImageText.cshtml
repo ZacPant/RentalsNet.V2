@@ -33,25 +33,31 @@
             @if (photos.Count > 0)
             {
                 <div class="story-composition col-12 col-lg-8 order-lg-first">
-                    <div class="row g-3">
-                        @for (int i = 0; i < photos.Count; i++)
+                    <div class="story-photo-stack">
+                        <figure>@StoryPhoto(photos[0])</figure>
+                        @if (photos.Count > 1)
                         {
-                            var photo = photos[i];
-                            var columns = i == 0 || photos.Count == 2
-                                ? "col-12" : "col-12 col-sm-6";
-                            <figure class="@columns mb-0">
-                                <a href="@Url.Content(photo.PhotoPath)"
-                                   data-presentation-lightbox="story-images"
-                                   data-caption="@photo.ImageTitle"
-                                   target="_blank" rel="noopener">
-                                    <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
-                                         alt="@photo.Alt" loading="lazy" decoding="async" />
-                                </a>
-                            </figure>
+                            <div class="row gx-3 story-secondary">
+                                @foreach (var photo in photos.Skip(1))
+                                {
+                                    <figure class="col">@StoryPhoto(photo)</figure>
+                                }
+                            </div>
                         }
                     </div>
                 </div>
             }
         </div>
     </section>
+}
+
+@helper StoryPhoto(RentalsNet.Models.PresentationLayoutPhotoRow photo)
+{
+    <a href="@Url.Content(photo.PhotoPath)"
+       data-presentation-lightbox="story-images"
+       data-caption="@photo.ImageTitle"
+       target="_blank" rel="noopener">
+        <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
+             alt="@photo.Alt" loading="lazy" decoding="async" />
+    </a>
 }

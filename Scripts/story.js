@@ -20,6 +20,20 @@
         }
     }
 
+    // CSS percentages cannot refer to a sibling's rendered height.
+    if (typeof ResizeObserver !== "undefined") {
+        var sizing = new ResizeObserver(function (entries) {
+            entries.forEach(function (entry) {
+                var element = entry.target;
+                var property = element.matches("img") ? "--top-height" : "--copy-height";
+                element.closest(".story-spread").style.setProperty(
+                    property, entry.contentRect.height + "px");
+            });
+        });
+        document.querySelectorAll(".story-spread .story-copy, .story-photo-stack > figure img")
+            .forEach(function (element) { sizing.observe(element); });
+    }
+
     var frames = document.querySelectorAll(".story-parallax");
     if (!frames.length) return;
 

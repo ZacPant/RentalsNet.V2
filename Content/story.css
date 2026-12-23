@@ -1,4 +1,8 @@
 ﻿.story-header,.story-page{
+    /* Story sizing: total section budget and lower row / top photo. */
+    --story-max-height:50rem;
+    --story-lower-ratio:0.55;
+
     --story-ink:var(--presentation-ink, #414b3d);
     --story-green:var(--presentation-accent, #34463a);
     --story-accent:var(--presentation-accent-muted, #586b57);
@@ -160,7 +164,26 @@
 }
 
 .story-spread{
-    padding-block:clamp(54px,7vw,118px);
+    --spread-padding:clamp(2rem,4vw,3.75rem);
+    padding-block:var(--spread-padding);
+}
+
+.story-spread .story-composition{
+    --budget:var(--story-max-height);
+    --photo-space:max(14rem, calc(var(--budget) - 2 * var(--spread-padding) - var(--stacked-copy,0px) - 1px));
+}
+
+@supports (height:1svh){
+    .story-spread .story-composition{
+        --budget:min(var(--story-max-height), max(30rem,90svh));
+    }
+}
+
+/* Below Bootstrap lg the copy occupies a separate row. */
+@media(max-width:991.98px){
+    .story-spread .story-copy + .story-composition{
+        --stacked-copy:calc(var(--copy-height,0px) + var(--bs-gutter-y));
+    }
 }
 
 .story-spread + .story-spread,
@@ -175,13 +198,39 @@
 
 .story-spread img{
     display:block;
-    width:100%;
+    width:auto;
+    max-width:100%;
     height:auto;
+    max-height:var(--photo-space);
+    margin-inline:auto;
+}
+
+.story-photo-stack > figure:not(:only-child) img{
+    max-height:calc((var(--photo-space) - 1rem) / (1 + var(--story-lower-ratio)));
+}
+
+.story-secondary{
+    margin-top:1rem;
+    --lower-limit:calc(var(--top-height,var(--photo-space)) * var(--story-lower-ratio));
+    max-height:var(--lower-limit);
+}
+
+.story-secondary img{
+    max-height:var(--lower-limit);
+}
+
+.story-overlap figure:first-child:not(:only-child) img{
+    max-height:calc(var(--photo-space) * .55);
 }
 
 .story-overlap .story-front{
     margin-top:-9%;
     transform:rotate(4deg);
+    overflow:visible;
+}
+
+.story-front img{
+    max-height:calc(var(--photo-space) * .45);
     outline:5px solid var(--story-paper);
 }
 
