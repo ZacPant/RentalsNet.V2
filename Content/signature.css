@@ -3464,8 +3464,7 @@ body.design-signature .layout-home .story-composition-caption h3 {
 /* V2 TYPE */
 
 body.design-signature {
-    --signature-font: Rajdhani,"Roboto Condensed",
-        system-ui,"Segoe UI",Arial,sans-serif;
+    --signature-font: "Rajdhani", "Segoe UI Light", "Segoe UI", sans-serif;
 
     --signature-heading-size: clamp(2rem,3vw,3.2rem);
     --copy-size: 1.125rem;
@@ -3476,6 +3475,10 @@ body.design-signature {
 
     font: var(--copy-weight) var(--copy-size)/var(--copy-line)
         var(--signature-font);
+}
+
+body.design-signature:lang(el) {
+    --signature-font: "Segoe UI Light", "Segoe UI", sans-serif;
 }
 
 /* HEADINGS */
@@ -3603,7 +3606,7 @@ body.design-signature .material-icons {
 
 body.design-signature p:where(:not(.signature-eyebrow,.layout-eyebrow)) {
     font-size: var(--copy-size);
-    font-weight: 400;
+    font-weight: var(--copy-weight);
     line-height: var(--copy-line);
 }
 
