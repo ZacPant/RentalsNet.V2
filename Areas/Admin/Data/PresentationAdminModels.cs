@@ -54,6 +54,10 @@ namespace RentalsNet.Areas.Admin.Data
     {
         public int Id { get; set; }
         public string PhotoSaveToken { get; set; }
+        [AllowHtml] public string Title { get; set; }
+        [AllowHtml] public string Text { get; set; }
+        public bool TitleActive { get; set; }
+        public bool TextActive { get; set; }
         public bool ConfirmAssignmentChange { get; set; }
         public int LanguageId { get; set; }
         public int SectionId { get; set; }
@@ -95,7 +99,6 @@ namespace RentalsNet.Areas.Admin.Data
     public sealed class PresentationTextEdit
     {
         public int Id { get; set; }
-        public bool CaptionMode { get; set; }
         public string TextSaveToken { get; set; }
         public bool ConfirmAssignmentChange { get; set; }
         public int SectionId { get; set; }
@@ -118,7 +121,6 @@ namespace RentalsNet.Areas.Admin.Data
         public string ItemClass { get; set; }
         [StringLength(500)]
         public string IconPath { get; set; }
-        public int? PhotoRecordId { get; set; }
     }
 
     public sealed class PresentationOrderEdit

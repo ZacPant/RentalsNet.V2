@@ -14,6 +14,10 @@
 {
     <div class="alert alert-success" role="status">@TempData["PresentationMessage"]</div>
 }
+@if (TempData["PhotoError"] != null)
+{
+    <div class="alert alert-warning" role="alert">@TempData["PhotoError"]</div>
+}
 
 <div class="row g-4">
     <aside id="sections" class="col-lg-3">
@@ -122,8 +126,7 @@
                                             @Html.CheckBox("rows[" + i + "].Active", photo.Active, new { @class = "form-check-input", aria_label = "Ενεργή " + photo.Name })
                                         </td>
                                         <td>
-                                            @Html.ActionLink("Επεξ.", "EditPhoto", new { id = photo.Id, languageId = Model.LanguageId }, new { @class = "btn btn-sm btn-outline-secondary" })
-                                            @Html.ActionLink("Λεζάντα +", "EditText", new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId, photoRecordId = photo.Id }, new { @class = "btn btn-sm btn-link" })
+                                            @Html.ActionLink("Επεξεργασία", "EditPhoto", new { id = photo.Id, languageId = Model.LanguageId }, new { @class = "btn btn-sm btn-outline-secondary", title = "Φωτογραφία και λεζάντα" })
                                             <button type="submit" form="presentation-delete-photo" name="photoRecordId"
                                                     value="@photo.Id" class="btn btn-sm btn-outline-danger"
                                                     onclick="return confirm('Να διαγραφεί οριστικά η εγγραφή και οι λεζάντες της από τη βάση; Τα αρχεία JPG/WebP και οι άλλες ενότητες δεν θα επηρεαστούν.');">
@@ -256,11 +259,6 @@
                                         <td>
                                             <input type="hidden" name="rows[@i].Id" value="@text.Id" />
                                             @text.TextKind / <strong>@text.FieldType</strong>
-                                            @if (text.PhotoRecordId.HasValue)
-                                            {
-                                                var photo = Model.Photos.FirstOrDefault(x => x.Id == text.PhotoRecordId.Value);
-                                                <small class="d-block text-muted">@(photo == null ? text.PhotoRecordId.ToString() : photo.Name)</small>
-                                            }
                                             @if (text.ItemId.HasValue)
                                             {
                                                 <small class="d-block text-muted">@text.ItemName (#@text.ItemId)</small>

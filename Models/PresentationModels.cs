@@ -160,7 +160,7 @@ namespace RentalsNet.Models
                 foreach (var r in rows.OrderBy(x => x.Id))
                 {
                     writer.Write(r.Id);
-                    writer.Write(r.DisplayOrder);
+                    if (r.TextKind != "Photo") writer.Write(r.DisplayOrder);
                     writer.Write(r.FieldType);
                     writer.Write(r.Active);
                     writer.Write(r.Value ?? "");
