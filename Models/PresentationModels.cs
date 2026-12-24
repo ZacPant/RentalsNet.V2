@@ -302,6 +302,7 @@ namespace RentalsNet.Models
 
         public string MenuTitle { get; set; }
         public string IconName { get; set; }
+        public string MainTitle { get; set; }
         public string MainEyebrow { get; set; }
         public string BreadcrumbLabel => UsesOrderedContent ? MainEyebrow : Field("Eyebrow");
         public string Heading => Field("Title");

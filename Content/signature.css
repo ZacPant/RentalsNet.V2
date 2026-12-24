@@ -391,14 +391,17 @@ h2{
     border-bottom:1px solid var(--layout-line);
 }
 
-.layout-fact{
+:is(.layout-fact, .service-icon-item){
     display:flex;
     flex-direction:column;
     align-items:center;
     justify-content:center;
     gap:10px;
-    border-right:1px solid var(--layout-line);
     text-align:center;
+}
+
+.layout-fact{
+    border-right:1px solid var(--layout-line);
     padding:8px 12px;
 }
 
@@ -421,7 +424,7 @@ h2{
     overflow:hidden;
 }
 
-.layout-fact span{
+:is(.layout-fact, .service-icon-item) span{
     text-transform:uppercase;
     font-size:.95rem;
     font-weight:var(--copy-weight);
@@ -851,14 +854,15 @@ h2{
 
     .layout-fact{
         padding:5px;
-        gap:7px;
     }
+
+    :is(.layout-fact, .service-icon-item){gap:7px;}
 
     .layout-fact:nth-child(3n){
         border-right:0;
     }
 
-    .layout-fact span{
+    :is(.layout-fact, .service-icon-item) span{
         font-size:.83rem;
         letter-spacing:0;
     }
@@ -2571,12 +2575,7 @@ h2{
 }
 
 .service-icon-item .material-icons{
-    margin:0 auto 18px;
     color:#526459;
-}
-
-.service-icon-item h3{
-    margin:0;
 }
 
 .service-icons-link{
@@ -2976,10 +2975,6 @@ h2{
 .layout-home .story-overview-card h3 {
     text-transform: uppercase;
     padding: 18px;
-}
-
-.layout-home .service-icon-item h3 {
-    text-transform: uppercase;
 }
 
 .layout-home .service-icons-link,
@@ -3581,7 +3576,7 @@ body.design-signature .signature-section-heading {
 
 /* CARD LABELS */
 
-body.design-signature :is(.story-overview-card,.service-icon-item) h3 {
+body.design-signature .story-overview-card h3 {
     font-size: var(--card-label-size);
     letter-spacing: .06em;
 }
