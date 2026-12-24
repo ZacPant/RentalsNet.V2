@@ -364,40 +364,26 @@ namespace RentalsNet.Helpers
             foreach (var row in rows)
             {
                 var node = nodes[row.Id];
-                // Keep navigation separate from Detail copy, including for parent nodes.
-                var eyebrow = textByLayout[row.Id].Where(x => x.Usage == "Main" &&
-                    x.TextKind == "Section" && x.FieldType == "Eyebrow")
-                    .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
+                var sectionTexts = textByLayout[row.Id];
+                var eyebrow = PresentationCopy.NavigationEyebrow(sectionTexts);
                 node.MainEyebrow = eyebrow == null ? null : PlainText(eyebrow.Value);
-                var fields = textByLayout[row.Id].Where(x => x.Usage == usage &&
-                    x.FieldType != "MenuTitle" && !PresentationCopy.Archived(x.FieldType));
-                var sectionFields = fields.Where(x => x.TextKind == "Section" && x.FieldType != "Icon" &&
-                    !PresentationCopy.IsLegacy(x));
 
-                foreach (var group in sectionFields.GroupBy(x => x.DisplayOrder)
-                    .OrderBy(x => x.Key))
+                var fields = sectionTexts.Where(x => x.Usage == usage);
+                var sectionFields = fields.Where(x => x.TextKind == "Section" && !PresentationCopy.IsHistorical(x));
+                foreach (var group in sectionFields.GroupBy(x => x.DisplayOrder).OrderBy(x => x.Key))
                 {
                     var block = new PresentationContentBlock { DisplayOrder = group.Key };
-                    var source = group.ToList();
-                    var values = PresentationCopy.ReadFields(source);
-                    foreach (var field in source.Where(x => !PresentationCopy.Managed(x) &&
-                        !PresentationCopy.Archived(x.FieldType) && x.FieldType != "MapUrl")
-                        .GroupBy(x => x.FieldType, StringComparer.OrdinalIgnoreCase))
+                    foreach (var field in group)
                     {
-                        var selected = FirstText(field);
-                        if (selected != null) values[field.Key] = selected.Value ?? string.Empty;
-                    }
-                    foreach (var entry in values)
-                    {
-                        block.Fields[entry.Key] = PlainText(entry.Value);
-                        block.HtmlFields[entry.Key] = entry.Value;
+                        block.Fields.Add(field.FieldType, PlainText(field.Value));
+                        block.HtmlFields.Add(field.FieldType, field.Value);
                     }
                     node.OrderedTextBlocks.Add(block);
                 }
 
                 // Story slots 2+ belong to the spreads, even if the opening is empty.
                 var first = detail && row.Action == "Story"
-                    ? node.OrderedTextBlocks.FirstOrDefault(x => x.DisplayOrder == 1)
+                    ? node.OrderedTextBlocks.SingleOrDefault(x => x.DisplayOrder == 1)
                     : node.OrderedTextBlocks.FirstOrDefault();
                 if (first != null)
                 {
@@ -461,12 +447,6 @@ namespace RentalsNet.Helpers
             }
 
             return nodes.Values.SingleOrDefault(x => !x.Row.ParentLayoutId.HasValue);
-        }
-
-        private static RentalPresentationTexts FirstText(
-            IEnumerable<RentalPresentationTexts> rows)
-        {
-            return rows.OrderBy(x => x.Id).FirstOrDefault();
         }
 
         public PresentationHome LoadOrderedHome(
