@@ -62,7 +62,7 @@
             </div>
             <p class="small text-muted">Η νέα ή επεξεργασμένη εικόνα αποθηκεύεται σε JPG και WebP (88), χωρίς να πειράζει το αρχικό. Η επιλογή Original δεν περικόπτει.</p>
             <div class="mb-3">
-                @Html.LabelFor(m => m.DisplayOrder, "DisplayOrder", new { @class = "form-label" })
+                @Html.LabelFor(m => m.DisplayOrder, "Σειρά φωτογραφίας (όλες οι γλώσσες)", new { @class = "form-label" })
                 @Html.TextBoxFor(m => m.DisplayOrder, new { @class = "form-control", type = "number", min = "0", max = "1000000", required = "required" })
             </div>
             <div class="d-flex gap-3 mb-3">
@@ -75,6 +75,19 @@
             </div>
         </div>
         <div class="col-lg-6">
+            <fieldset class="mb-4">
+                <legend class="h5">Λεζάντα · @ViewBag.CaptionLanguage</legend>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    @Html.LabelFor(m => m.Title, "Title · Εναλλακτικό κείμενο (alt)", new { @class = "form-label mb-0" })
+                    <label class="text-nowrap">@Html.CheckBoxFor(m => m.TitleActive, new { @class = "form-check-input", aria_label = "Ενεργό Title" }) Ενεργό</label>
+                </div>
+                @Html.TextAreaFor(m => m.Title, new { @class = "form-control mb-3 mw-100", rows = 2 })
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    @Html.LabelFor(m => m.Text, "Text · Τίτλος εικόνας και λεζάντα lightbox", new { @class = "form-label mb-0" })
+                    <label class="text-nowrap">@Html.CheckBoxFor(m => m.TextActive, new { @class = "form-check-input", aria_label = "Ενεργό Text" }) Ενεργό</label>
+                </div>
+                @Html.TextAreaFor(m => m.Text, new { @class = "form-control mw-100", rows = 3 })
+            </fieldset>
             <h5>Προεπισκόπηση</h5>
             <div id="crop-stage" style="position:relative;overflow:hidden;background:#f2f2ef;max-width:100%">
                 <img id="photo-preview" alt="Προεπισκόπηση εικόνας" src="@(String.IsNullOrWhiteSpace(Model.PhotoPath) ? null : Url.Content(Model.PhotoPath))"

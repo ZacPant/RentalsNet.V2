@@ -332,10 +332,10 @@ namespace RentalsNet.Helpers
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
                     x.Active && x.LanguageId == languageId &&
                     (x.Usage == usage || (x.Usage == "Main" && x.TextKind == "Section" &&
-                        x.FieldType == "Eyebrow")))
-                .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
+                        x.FieldType == "Eyebrow"))).ToList();
 
-            var textByLayout = texts.ToLookup(x => x.LayoutId.Value);
+            var textByLayout = texts.Where(x => x.TextKind != "Photo")
+                .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToLookup(x => x.LayoutId.Value);
             var photosBySection = photos.ToLookup(x => x.SectionId.Value);
             var captions = texts.Where(x => x.TextKind == "Photo" &&
                 x.PhotoRecordId.HasValue).ToLookup(x => x.PhotoRecordId.Value);
@@ -411,8 +411,8 @@ namespace RentalsNet.Helpers
 
                     var assigned = captions[photo.Id].Where(x =>
                         x.LayoutId == photo.SectionId && x.Usage == photo.Usage);
-                    var title = FirstText(assigned.Where(x => x.FieldType == "Title"));
-                    var caption = FirstText(assigned.Where(x => x.FieldType == "Text"));
+                    var title = assigned.SingleOrDefault(x => x.FieldType == "Title");
+                    var caption = assigned.SingleOrDefault(x => x.FieldType == "Text");
                     var imageTitle = caption == null ? "" : PlainText(caption.Value);
 
                     var content = new PresentationLayoutPhotoRow
