@@ -6,13 +6,11 @@
     var node = Model.Node;
 
     var stories = node.Children
-        .Where(x => !node.UsesOrderedContent || node.Row.HasCategories)
-        .Where(x => RentalsNet.Helpers.PresentationTemplates.PageView(
-            Model.Page.Profile, x) != null)
+        .Where(x => RentalsNet.Helpers.PresentationTemplates.HasPage(x))
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 
-    var composed = String.Equals(node.Row.HtmlStyle, "StoryComposition",
+    var composed = String.Equals(node.Row.SectionView, "StoryComposition",
         StringComparison.OrdinalIgnoreCase);
     var anchor = "section-" + node.Row.DivisionId;
 }

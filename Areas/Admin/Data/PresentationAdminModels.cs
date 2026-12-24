@@ -33,12 +33,13 @@ namespace RentalsNet.Areas.Admin.Data
         [Required, StringLength(100)]
         public string Name { get; set; }
         [StringLength(100)]
-        public string HtmlStyle { get; set; }
+        public string SectionView { get; set; }
         [StringLength(100)]
-        public string PageTemplate { get; set; }
+        public string Action { get; set; }
         [Range(0, 32767)]
         public short DisplayOrder { get; set; }
-        public bool HasCategories { get; set; }
+        [StringLength(100)]
+        public string Icon { get; set; }
         public bool ShowOnIndex { get; set; }
         public bool MainMenu { get; set; }
         public bool FooterMenu { get; set; }

@@ -7,14 +7,12 @@
     var greek = Model.Page.Language == "el";
 
     var children = node.Children
-        .Where(x => !node.UsesOrderedContent || node.Row.HasCategories)
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 
     var anchor = "section-" + node.Row.DivisionId;
 
-    var fallbackUrl = Url.Action("Main", "Home",
-        new { pagename = node.Row.SourceName });
+
 }
 
 <section id="@anchor"
@@ -31,7 +29,7 @@
             var panelId = "layout-detail-" + child.Row.LayoutId;
 
             <a class="layout-editorial-space @(i % 2 == 1 ? "is-even" : "")"
-               href="@fallbackUrl"
+               href="#@panelId"
                data-inline-card
                aria-controls="@panelId"
                aria-expanded="false">

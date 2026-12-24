@@ -18,6 +18,9 @@ namespace RentalsNet.Models
         public int HouseId { get; set; }
         public Nullable<int> ParentId { get; set; }
         public string Name { get; set; }
+        public string SectionView { get; set; }
+        public string Action { get; set; }
+        public string Icon { get; set; }
         public string HtmlStyle { get; set; }
         public string PageTemplate { get; set; }
         public short DisplayOrder { get; set; }

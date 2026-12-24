@@ -144,7 +144,7 @@
 
         <div class="reading-text layout-rich-copy">@Html.Raw(node.SafeHtmlField("Text"))</div>
 
-        @if (!String.Equals(node.Row.HtmlStyle, "GroupedGallery", StringComparison.OrdinalIgnoreCase) && node.Details.Count > 0)
+        @if (!String.Equals(node.Row.SectionView, "GroupedGallery", StringComparison.OrdinalIgnoreCase) && node.Details.Count > 0)
         {
             <ul>
                 @foreach (var detail in node.Details)

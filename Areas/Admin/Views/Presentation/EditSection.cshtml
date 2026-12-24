@@ -30,19 +30,30 @@
             }
         </div>
         <div class="col-md-6">
-            @Html.LabelFor(m => m.HtmlStyle, "HtmlStyle", new { @class = "form-label" })
-            @Html.DropDownListFor(m => m.HtmlStyle, (SelectList)ViewBag.HtmlStyleOptions, "—", new { @class = "form-select" })
+            @Html.LabelFor(m => m.SectionView, "SectionView", new { @class = "form-label" })
+            @if (!Model.IsRoot)
+            {
+                @Html.DropDownListFor(m => m.SectionView, (SelectList)ViewBag.SectionViewOptions, "—", new { @class = "form-select" })
+            }
+            else
+            {
+                <p class="form-control-plaintext">—</p>
+            }
         </div>
         <div class="col-md-6">
-            @Html.LabelFor(m => m.PageTemplate, "PageTemplate", new { @class = "form-label" })
+            @Html.LabelFor(m => m.Action, "Action", new { @class = "form-label" })
             @if (Model.IsRoot)
             {
                 <p class="form-control-plaintext">Index</p>
             }
             else
             {
-                @Html.DropDownListFor(m => m.PageTemplate, (SelectList)ViewBag.PageTemplateOptions, "—", new { @class = "form-select" })
+                @Html.DropDownListFor(m => m.Action, (SelectList)ViewBag.ActionOptions, "—", new { @class = "form-select" })
             }
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.Icon, "Icon", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.Icon, new { @class = "form-control", maxlength = "100", placeholder = "spa ή /img/example.jpg" })
         </div>
         <div class="col-md-3">
             @Html.LabelFor(m => m.DisplayOrder, "DisplayOrder", new { @class = "form-label" })
@@ -50,7 +61,6 @@
         </div>
     </div>
     <div class="my-3 d-flex flex-wrap gap-3">
-        <label>@Html.CheckBoxFor(m => m.HasCategories, new { @class = "form-check-input" }) HasCategories</label>
         @if (!Model.IsRoot)
         {
             <label>@Html.CheckBoxFor(m => m.ShowOnIndex, new { @class = "form-check-input" }) ShowOnIndex</label>

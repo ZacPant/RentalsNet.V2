@@ -149,17 +149,15 @@ namespace RentalsNet.Areas.Admin.Controllers
                 x.Id, Label = new string('·', Math.Min(x.Depth, 10)) + " " + x.Name
             }), "Id", "Label", model.ParentId);
 
-            var styles = rows.Select(x => x.HtmlStyle).Concat(new[] {
-                "Signature", "Atelier", "HeroIntro", "EditorialIntro", "CarouselText", "StoryOverview", "StoryComposition", "IconList",
+            var styles = rows.Select(x => x.SectionView).Concat(new[] {
+                "HeroIntro", "EditorialIntro", "CarouselText", "StoryOverview", "StoryComposition", "IconList",
                 "GuestReviews", "ImageTextLink", "EditorialGallery", "GuestGuide", "LegalText",
                 "PhotoStory", "PhotoGallery", "GroupedGallery", "GroupedList", "InfoList",
                 "TabbedInfo", "ImageText", "MapGallery", "DetailList", "ServiceDetail"
             }).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
-            var templates = rows.Select(x => x.PageTemplate).Concat(new[] {
-                "Index", "StoryPage", "BookingPage", "GuestGuide", "LegalText"
-            }).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
-            ViewBag.HtmlStyleOptions = new SelectList(styles, model.HtmlStyle);
-            ViewBag.PageTemplateOptions = new SelectList(templates, model.PageTemplate);
+            var actions = PresentationTemplates.SectionActions;
+            ViewBag.SectionViewOptions = new SelectList(styles, model.SectionView);
+            ViewBag.ActionOptions = new SelectList(actions, model.Action);
         }
 
         [HttpGet]
@@ -174,8 +172,8 @@ namespace RentalsNet.Areas.Admin.Controllers
                 model = new PresentationSectionEdit
                 {
                     Id = row.Id, ParentId = row.ParentId, Name = row.Name,
-                    HtmlStyle = row.HtmlStyle, PageTemplate = row.PageTemplate,
-                    DisplayOrder = row.DisplayOrder, HasCategories = row.HasCategories,
+                    SectionView = row.SectionView, Action = row.Action,
+                    DisplayOrder = row.DisplayOrder, Icon = row.Icon,
                     ShowOnIndex = row.ShowOnIndex, MainMenu = row.MainMenu,
                     FooterMenu = row.FooterMenu, Active = row.Active, IsRoot = !row.ParentId.HasValue
                 };
@@ -218,19 +216,17 @@ namespace RentalsNet.Areas.Admin.Controllers
                 ModelState.AddModelError("Name", "Χρησιμοποιήστε λατινικούς χαρακτήρες, αριθμούς και παύλες.");
             if (Sections().Any(x => x.Id != model.Id && x.Name == model.Name))
                 ModelState.AddModelError("Name", "Υπάρχει ήδη ενότητα με αυτό το όνομα.");
-            if (!SafeTemplateName(model.HtmlStyle) || !SafeTemplateName(model.PageTemplate))
-                ModelState.AddModelError("", "Μη έγκυρο όνομα template.");
+            model.Icon = string.IsNullOrWhiteSpace(model.Icon) ? null : model.Icon.Trim();
+            if (model.Icon != null && !PresentationTemplates.ValidIcon(model.Icon))
+                ModelState.AddModelError("Icon", "Δώστε όνομα Material Icon ή τοπική διαδρομή εικόνας.");
 
             if (model.IsRoot)
             {
                 model.ParentId = null;
                 model.Active = true;
-                model.PageTemplate = "Index";
+                model.Action = "Index";
                 model.ShowOnIndex = false;
-                if (string.IsNullOrWhiteSpace(model.HtmlStyle) ||
-                    !SafeTemplateName(model.HtmlStyle) ||
-                    PresentationTemplates.RootLayoutView(model.HtmlStyle) == null)
-                    ModelState.AddModelError("HtmlStyle", "Επιλέξτε διαθέσιμο template για την αρχική.");
+                model.SectionView = null;
             }
             else
             {
@@ -249,8 +245,10 @@ namespace RentalsNet.Areas.Admin.Controllers
                     }
                     parent = p.ParentId;
                 }
-                if (string.Equals(model.PageTemplate, "Index", StringComparison.OrdinalIgnoreCase))
-                    ModelState.AddModelError("PageTemplate", "Το Index χρησιμοποιείται μόνο στην αρχική.");
+                if (!SafeTemplateName(model.SectionView))
+                    ModelState.AddModelError("SectionView", "Μη έγκυρο όνομα προβολής.");
+                if (!string.IsNullOrWhiteSpace(model.Action) && !PresentationTemplates.SectionActions.Contains(model.Action))
+                    ModelState.AddModelError("Action", "Μη έγκυρη ενέργεια.");
             }
 
             if (!ModelState.IsValid)
@@ -266,10 +264,10 @@ namespace RentalsNet.Areas.Admin.Controllers
             }
             row.Name = model.Name;
             row.ParentId = model.ParentId;
-            row.HtmlStyle = string.IsNullOrWhiteSpace(model.HtmlStyle) ? null : model.HtmlStyle.Trim();
-            row.PageTemplate = string.IsNullOrWhiteSpace(model.PageTemplate) ? null : model.PageTemplate.Trim();
+            row.SectionView = string.IsNullOrWhiteSpace(model.SectionView) ? null : model.SectionView.Trim();
+            row.Action = string.IsNullOrWhiteSpace(model.Action) ? null : model.Action.Trim();
             row.DisplayOrder = model.DisplayOrder;
-            row.HasCategories = model.HasCategories;
+            row.Icon = model.Icon;
             row.ShowOnIndex = model.ShowOnIndex;
             row.MainMenu = model.MainMenu;
             row.FooterMenu = model.FooterMenu;
@@ -726,6 +724,9 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (!new[] { "Section", "Item", "Photo" }.Contains(model.TextKind))
                 ModelState.AddModelError("TextKind", "Μη έγκυρος τύπος κειμένου.");
             model.FieldType = (model.FieldType ?? "").Trim();
+            if ((row != null && row.TextKind == "Section" && row.FieldType == "Icon") ||
+                (model.TextKind == "Section" && string.Equals(model.FieldType, "Icon", StringComparison.OrdinalIgnoreCase)))
+                return new HttpStatusCodeResult(400, "Edit Icon on the section.");
             if (string.Equals(model.FieldType, "MenuTitle", StringComparison.OrdinalIgnoreCase) ||
                 (row != null && row.FieldType == "MenuTitle")) return HttpNotFound();
             if ((row != null && (PresentationCopy.Managed(row) || PresentationCopy.Archived(row.FieldType) ||
@@ -827,11 +828,11 @@ namespace RentalsNet.Areas.Admin.Controllers
                 var values = new Dictionary<string, string> {
                     { "Eyebrow", model.Eyebrow }, { "Title", model.Title }, { "Text", model.Body }
                 };
-                if (section.HtmlStyle == "MapGallery" || rows.Any(x => x.FieldType == "MapUrl"))
+                if (section.SectionView == "MapGallery" || rows.Any(x => x.FieldType == "MapUrl"))
                     values["MapUrl"] = model.MapUrl;
                 var import = rows.Any(x => !values.ContainsKey(x.FieldType)) ||
                     rows.GroupBy(x => x.FieldType).Any(g => g.Count() > 1) ||
-                    (section.HtmlStyle == "MapGallery" && rows.Any(x => x.FieldType == "Text") &&
+                    (section.SectionView == "MapGallery" && rows.Any(x => x.FieldType == "Text") &&
                      !rows.Any(x => x.FieldType == "MapUrl") && !string.IsNullOrWhiteSpace(model.MapUrl));
                 if (import)
                 {

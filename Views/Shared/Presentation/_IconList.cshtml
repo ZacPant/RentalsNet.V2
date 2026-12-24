@@ -6,7 +6,6 @@
     var node = Model.Node;
 
     var services = node.Children
-        .Where(x => !node.UsesOrderedContent || node.Row.HasCategories)
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 
@@ -33,10 +32,14 @@
 
             @foreach (var service in services)
             {
-                var icon = service.UsesOrderedContent ? service.IconName : service.Field("Icon");
+                var icon = service.Row.Icon;
                 <div class="service-icon-item">
 
-                    @if (!String.IsNullOrWhiteSpace(icon))
+                    @if (RentalsNet.Helpers.PresentationTemplates.IsIconPath(icon))
+                    {
+                        <img src="@Url.Content(icon)" class="rounded-circle object-fit-cover" width="52" height="52" alt="" />
+                    }
+                    else if (!String.IsNullOrWhiteSpace(icon))
                     {
                         <i class="material-icons"
                               aria-hidden="true">@icon</i>
@@ -49,8 +52,7 @@
 
         </div>
 
-        @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && RentalsNet.Helpers.PresentationTemplates.PageView(
-            Model.Page.Profile, node) != null)
+        @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && RentalsNet.Helpers.PresentationTemplates.HasPage(node))
         {
             <a class="service-icons-link"
                href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node)">

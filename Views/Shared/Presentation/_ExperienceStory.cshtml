@@ -73,14 +73,8 @@
             var child = entry.Node;
             var panelId = "layout-detail-" + child.Row.LayoutId;
 
-            var sourceName = child.Row.SourceName;
-
-            var fallback = child.Row.HtmlStyle == "AtmosphereStory"
-                ? Url.Action("Main", "Home", new { pagename = "house" })
-                : Url.Action("Main", "Home", new { pagename = sourceName });
-
             <a class="layout-exp-link"
-               href="@fallback"
+               href="#@panelId"
                data-inline-card
                aria-controls="@panelId"
                aria-expanded="false">

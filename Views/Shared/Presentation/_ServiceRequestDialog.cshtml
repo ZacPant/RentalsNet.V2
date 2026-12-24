@@ -6,8 +6,7 @@
 @{
     var node = Model.Node;
     var booking = PresentationTemplates.NavigationItems(Model.Page.Root)
-        .FirstOrDefault(x => PresentationTemplates.IsBookingPage(x) ||
-            String.Equals(x.Row.SourceAction, "Book", StringComparison.OrdinalIgnoreCase));
+        .FirstOrDefault(x => PresentationTemplates.IsBookingPage(x));
     var services = PresentationTemplates.ServiceChoices(node);
     var greek = Model.Page.Language == "el";
     var dialogId = "service-request-" + node.Row.LayoutId;

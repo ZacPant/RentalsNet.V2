@@ -112,7 +112,6 @@ namespace RentalsNet.Controllers
                 var root = service.LoadLayout(
                     profile.HouseId, Global.Langu, profile.LayoutVersion);
 
-                profile = PresentationTemplates.ForRoot(profile, root);
                 var viewPath = PresentationTemplates.IndexView(profile);
 
                 if (viewPath == null)
@@ -125,9 +124,7 @@ namespace RentalsNet.Controllers
                 {
                     Profile = profile,
 
-                    Home = root != null && root.UsesOrderedContent
-                        ? service.LoadOrderedHome(profile.HouseId, profile.LayoutVersion, root)
-                        : service.LoadHome(profile.HouseId, Global.Langu, profile.LayoutVersion),
+                    Home = root == null ? null : service.LoadOrderedHome(profile.HouseId, profile.LayoutVersion, root),
 
                     Root = root,
 
@@ -155,6 +152,18 @@ namespace RentalsNet.Controllers
         [Route("story/{slug}", Name = "StoryPage", Order = -1)]
         public ActionResult Story(string slug)
         {
+            return SectionPage(slug, "Story", "~/Views/Shared/Presentation/StoryPage.cshtml");
+        }
+
+        [HttpGet]
+        [Route("guest-guide/{slug}")]
+        public ActionResult GuestGuide(string slug)
+        {
+            return SectionPage(slug, "GuestGuide", "~/Views/Shared/Presentation/GuestGuide.cshtml");
+        }
+
+        private ActionResult SectionPage(string slug, string action, string viewPath)
+        {
             var profile = Global.SiteProfile;
 
             if (profile.LayoutVersion < 2 ||
@@ -170,41 +179,18 @@ namespace RentalsNet.Controllers
 
             if (root == null) return HttpNotFound();
 
-            profile = PresentationTemplates.ForRoot(profile, root);
-            var stories = new List<PresentationLayoutNode>();
-            var queue = new Queue<PresentationLayoutNode>();
-            queue.Enqueue(root);
-
-            while (queue.Count > 0)
-            {
-                var item = queue.Dequeue();
-
-                if (PresentationTemplates.PageView(profile, item) != null)
-                    stories.Add(item);
-
-                foreach (var child in item.Children)
-                    queue.Enqueue(child);
-            }
-
-            var matches = stories.Where(x =>
-                string.Equals(x.Row.Name, slug,
-                    StringComparison.OrdinalIgnoreCase)).ToList();
+            var stories = PresentationTemplates.NavigationItems(root)
+                .Where(x => PresentationTemplates.UsesSlug(x.Row.Action)).ToList();
+            var matches = stories.Where(x => x.Row.Action == action &&
+                string.Equals(x.Row.Name, slug, StringComparison.OrdinalIgnoreCase)).ToList();
 
             if (matches.Count != 1)
                 return HttpNotFound();
-
-            if (PresentationTemplates.IsBookingPage(matches[0]))
-                return RedirectToAction("Book");
 
             var home = service.LoadSiteIdentity(
                 profile.HouseId, profile.LayoutVersion);
 
             if (home == null) return HttpNotFound();
-
-            var viewPath = PresentationTemplates.PageView(profile, matches[0]);
-
-            if (viewPath == null)
-                return HttpNotFound();
 
             return View(viewPath, new SitePresentationModel
             {
@@ -239,19 +225,18 @@ namespace RentalsNet.Controllers
 
                 if (root != null)
                 {
-                    profile = PresentationTemplates.ForRoot(profile, root);
-                    var candidates = root.Children
+                    var candidates = PresentationTemplates.NavigationItems(root)
                         .Where(PresentationTemplates.IsBookingPage)
                         .ToList();
 
                     if (candidates.Count == 1)
                     {
                         var node = candidates[0];
-                        var path = PresentationTemplates.PageView(profile, node);
+                        const string path = "~/Views/Shared/Presentation/BookingPage.cshtml";
                         var home = service.LoadSiteIdentity(
                             profile.HouseId, profile.LayoutVersion);
 
-                        if (path != null && home != null)
+                        if (home != null)
                         {
                             return View(path, new SitePresentationModel
                             {
@@ -266,10 +251,9 @@ namespace RentalsNet.Controllers
                         }
                     }
                 }
+                return HttpNotFound();
             }
 
-            // Preserve the original operational booking route for Classic
-            // and profiles whose new booking page is not configured.
             return View(viewModel);
         }
 
