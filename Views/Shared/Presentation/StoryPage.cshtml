@@ -10,9 +10,8 @@
     var home = Model.Home;
     var homeUrl = Url.Action("Index", "Home");
     var showHome = !String.IsNullOrWhiteSpace(Model.Root.MainEyebrow);
-    var parent = Model.Root.Children.FirstOrDefault(
-        x => x.Children.Any(
-            y => y.Row.LayoutId == node.Row.LayoutId));
+    var parent = RentalsNet.Helpers.PresentationTemplates.NavigationItems(Model.Root)
+        .FirstOrDefault(x => x.Row.LayoutId == node.Row.ParentLayoutId);
     var greek = Model.Language == "el";
 
     // The service supplies active Detail photos and localized Section text blocks.
@@ -32,8 +31,7 @@
 
     var groups = new System.Collections.Generic.List<StorySectionGroupModel>();
 
-    var children = node.UsesOrderedContent && !node.Row.HasCategories
-        ? Enumerable.Empty<PresentationLayoutNode>() : node.Children;
+    var children = node.Children;
 
     foreach (var section in children
         .OrderBy(x => x.Row.DisplayOrder)
@@ -42,8 +40,8 @@
         var group = groups.LastOrDefault();
 
         if (group == null || !String.Equals(
-            group.Nodes[0].Row.HtmlStyle,
-            section.Row.HtmlStyle,
+            group.Nodes[0].Row.SectionView,
+            section.Row.SectionView,
             StringComparison.OrdinalIgnoreCase))
         {
             group = new StorySectionGroupModel
@@ -134,7 +132,7 @@
     }
 
     @if ((node.UsesOrderedContent || !node.Children.Any(x =>
-            x.Row.HtmlStyle == "OverlappingImages")) &&
+            x.Row.SectionView == "OverlappingImages")) &&
          node.HasStoryBody)
     {
         <section class="story-opening story-copy">
@@ -190,7 +188,7 @@
 
     @foreach (var group in groups)
     {
-        var style = group.Nodes[0].Row.HtmlStyle;
+        var style = group.Nodes[0].Row.SectionView;
         var groupView = RentalsNet.Helpers.PresentationTemplates.StoryBlock(
             style, true);
         var blockView = RentalsNet.Helpers.PresentationTemplates.StoryBlock(
@@ -225,11 +223,11 @@
     }
 
     @{
-        var siblings = (parent != null && (!parent.UsesOrderedContent || parent.Row.HasCategories)
+        var siblings = (parent != null
                 ? parent.Children.AsEnumerable()
                 : Enumerable.Empty<PresentationLayoutNode>())
             .Where(x => x.Row.LayoutId != node.Row.LayoutId &&
-                RentalsNet.Helpers.PresentationTemplates.PageView(Model.Profile, x) != null)
+                RentalsNet.Helpers.PresentationTemplates.HasPage(x))
             .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
             .Select(x => new {
                 Label = x.MainEyebrow,

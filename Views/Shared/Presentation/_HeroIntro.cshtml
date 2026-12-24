@@ -6,7 +6,7 @@
 @{
     var intro = Model.Node;
     var home = Model.Page.Home;
-    var editorial = String.Equals(intro.Row.HtmlStyle, "EditorialIntro",
+    var editorial = String.Equals(intro.Row.SectionView, "EditorialIntro",
         StringComparison.OrdinalIgnoreCase);
     var greek = Model.Page.Language == "el";
 

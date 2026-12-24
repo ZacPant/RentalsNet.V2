@@ -206,6 +206,9 @@
           <Property Name="ParentId" Type="int" />
           <Property Name="Name" Type="nvarchar" MaxLength="100" Nullable="false" />
           <Property Name="HtmlStyle" Type="nvarchar" MaxLength="100" />
+          <Property Name="SectionView" Type="nvarchar" MaxLength="100" />
+          <Property Name="Action" Type="nvarchar" MaxLength="100" />
+          <Property Name="Icon" Type="nvarchar" MaxLength="100" />
           <Property Name="PageTemplate" Type="nvarchar" MaxLength="100" />
           <Property Name="DisplayOrder" Type="smallint" Nullable="false" />
           <Property Name="HasCategories" Type="bit" Nullable="false" />
@@ -3584,6 +3587,9 @@ warning 6035: The relationship 'FK_RentalPresentationTexts_Layout' has columns t
           <Property Name="ParentId" Type="Int32" />
           <Property Name="Name" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="HtmlStyle" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="SectionView" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Action" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Icon" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="PageTemplate" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="DisplayOrder" Type="Int16" Nullable="false" />
           <Property Name="HasCategories" Type="Boolean" Nullable="false" />
@@ -4302,6 +4308,9 @@ warning 6035: The relationship 'FK_RentalPresentationTexts_Layout' has columns t
                 <ScalarProperty Name="DisplayOrder" ColumnName="DisplayOrder" />
                 <ScalarProperty Name="PageTemplate" ColumnName="PageTemplate" />
                 <ScalarProperty Name="HtmlStyle" ColumnName="HtmlStyle" />
+                <ScalarProperty Name="SectionView" ColumnName="SectionView" />
+                <ScalarProperty Name="Action" ColumnName="Action" />
+                <ScalarProperty Name="Icon" ColumnName="Icon" />
                 <ScalarProperty Name="Name" ColumnName="Name" />
                 <ScalarProperty Name="ParentId" ColumnName="ParentId" />
                 <ScalarProperty Name="HouseId" ColumnName="HouseId" />

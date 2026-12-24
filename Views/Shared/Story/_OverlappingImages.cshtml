@@ -12,7 +12,7 @@
 
     var firstOverlap = parent == null ? null :
         parent.Children
-            .Where(x => x.Row.HtmlStyle == "OverlappingImages")
+            .Where(x => x.Row.SectionView == "OverlappingImages")
             .OrderBy(x => x.Row.DisplayOrder)
             .FirstOrDefault();
 

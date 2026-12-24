@@ -24,11 +24,9 @@
 
         if (!String.IsNullOrWhiteSpace(canonical))
         {
-            canonical = new System.Uri(
-                new System.Uri(canonical),
-                RentalsNet.Helpers.PresentationTemplates.IsBookingPage(story)
-                    ? "booking" : "story/" + System.Uri.EscapeDataString(
-                        story.Row.Name)).AbsoluteUri;
+            var pageUrl = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, page, story);
+            canonical = String.IsNullOrWhiteSpace(pageUrl) ? null :
+                new System.Uri(new System.Uri(canonical), pageUrl).AbsoluteUri;
         }
     }
     var greek = page.Language == "el";
@@ -40,9 +38,7 @@
         item => RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, page, item);
 
     var booking = menuItems.FirstOrDefault(x =>
-        RentalsNet.Helpers.PresentationTemplates.IsBookingPage(x) ||
-        String.Equals(x.Row.SourceAction, "Book",
-            StringComparison.OrdinalIgnoreCase));
+        RentalsNet.Helpers.PresentationTemplates.IsBookingPage(x));
 }
 <!doctype html>
 <html lang="@page.Language">

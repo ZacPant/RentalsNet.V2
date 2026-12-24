@@ -14,7 +14,7 @@
         !String.IsNullOrWhiteSpace(cover.PhotoPath);
 
     var guide = Model.Page.Root.Children.FirstOrDefault(
-        x => x.Row.HtmlStyle == "GuestGuide");
+        x => x.Row.Action == "GuestGuide");
 
     var image = node.CoverUrl;
 
@@ -94,8 +94,7 @@ else
             </figure>
         }
 
-        @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && RentalsNet.Helpers.PresentationTemplates.PageView(
-            Model.Page.Profile, node) != null)
+        @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && RentalsNet.Helpers.PresentationTemplates.HasPage(node))
         {
             <a class="destination-link presentation-link"
                href="@link">

@@ -45,7 +45,7 @@
             <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
                 <div>
                     <h4 class="mb-1">@current.Name</h4>
-                    <div class="text-muted">@current.HtmlStyle / @current.PageTemplate</div>
+                    <div class="text-muted">@current.SectionView / @current.Action</div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     @Html.ActionLink("Επεξεργασία ενότητας", "EditSection", new { id = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-primary btn-sm" })
@@ -144,7 +144,7 @@
                 .OrderBy(x => x.Key).ToList();
             var nextOrder = Enumerable.Range(1, blocks.Count + 1).First(n => !blocks.Any(g => g.Key == n));
             var extra = Model.Texts.Where(x => x.TextKind != "Photo" && !PresentationCopy.Managed(x) &&
-                x.FieldType != "MapUrl" && !PresentationCopy.Archived(x.FieldType)).ToList();
+                !(x.TextKind == "Section" && x.FieldType == "Icon") && x.FieldType != "MapUrl" && !PresentationCopy.Archived(x.FieldType)).ToList();
             <hr class="my-4" />
             <h5 id="texts">Κείμενα (@blocks.Count)</h5>
             if (TempData["BlockError"] != null)
@@ -156,7 +156,7 @@
             {
                 var fresh = slot == -1;
                 var records = blocks.Where(g => g.Key == slot).SelectMany(g => g).ToList();
-                var map = current.HtmlStyle == "MapGallery" || records.Any(x => x.FieldType == "MapUrl");
+                var map = current.SectionView == "MapGallery" || records.Any(x => x.FieldType == "MapUrl");
                 var live = PresentationCopy.ReadFields(records.Where(x => x.Active));
                 var drafts = PresentationCopy.ReadFields(records.Where(x => !x.Active));
                 var keys = map ? new[] { "Eyebrow", "Title", "Text", "MapUrl" } : PresentationCopy.Keys;
@@ -211,7 +211,7 @@
                     }
                 </details>
             }
-            var legacyFields = Model.Texts.Where(PresentationCopy.IsLegacy).ToList();
+            var legacyFields = Model.Texts.Where(x => PresentationCopy.IsLegacy(x) || (x.TextKind == "Section" && x.FieldType == "Icon")).ToList();
             if (legacyFields.Count > 0)
             {
                 <details class="my-3"><summary>Παλιά πεδία εκτός προβολής (@legacyFields.Count)</summary>

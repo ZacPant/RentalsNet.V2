@@ -28,16 +28,6 @@ namespace RentalsNet.Helpers
                 ? path : null;
         }
 
-        private static string HomeView(SiteProfileRecord profile, string name, bool partial)
-        {
-            if (profile == null || !ValidName(profile.Template) || !ValidName(name))
-                return null;
-
-            return Existing("~/Views/Home/" + profile.Template + "/" +
-                (partial ? "_" : "") + name + ".cshtml");
-        }
-
-        // The root chooses the visual theme; page and section templates are shared.
         public static string LayoutView(SiteProfileRecord profile)
         {
             return profile == null ? null : RootLayoutView(profile.Template);
@@ -66,52 +56,28 @@ namespace RentalsNet.Helpers
                     (partial ? "_" : "") + name + ".cshtml");
         }
 
-        public static SiteProfileRecord ForRoot(
-            SiteProfileRecord profile, PresentationLayoutNode root)
-        {
-            if (root == null || !root.UsesOrderedContent) return profile;
-
-            return new SiteProfileRecord
-            {
-                SiteId = profile.SiteId,
-                HouseId = profile.HouseId,
-                LayoutVersion = profile.LayoutVersion,
-                Active = profile.Active,
-                Template = root.Row.HtmlStyle
-            };
-        }
-
         public static string IndexView(SiteProfileRecord profile)
         {
-            return LayoutView(profile) != null
-                ? SharedView("Index", false)
-                : HomeView(profile, "Index", false);
+            return LayoutView(profile) == null ? null : SharedView("Index", false);
         }
+
+        // Only these public destinations can be selected in the section editor.
+        public static readonly string[] SectionActions =
+            { "Story", "GuestGuide", "Book", "Terms", "Privacy", "Covid" };
 
         public static bool IsBookingPage(PresentationLayoutNode node)
         {
-            if (node == null || node.Row == null) return false;
-
-            return string.Equals(node.Row.PageTemplate, "BookingPage",
-                StringComparison.OrdinalIgnoreCase) ||
-                (!node.UsesOrderedContent &&
-                    string.IsNullOrWhiteSpace(node.Row.PageTemplate) &&
-                    string.Equals(node.Row.HtmlStyle, "BookingSearch",
-                        StringComparison.OrdinalIgnoreCase));
+            return node != null && node.Row.Action == "Book";
         }
 
-        public static string PageView(SiteProfileRecord profile, PresentationLayoutNode node)
+        public static bool HasPage(PresentationLayoutNode node)
         {
-            if (node == null || node.Row == null || !ValidSlug(node.Row.Name) ||
-                string.Equals(node.Row.PageTemplate, "Index", StringComparison.OrdinalIgnoreCase))
-                return null;
+            return node != null && SectionActions.Contains(node.Row.Action);
+        }
 
-            var template = IsBookingPage(node)
-                ? "BookingPage" : node.Row.PageTemplate;
-
-            return (LayoutView(profile) != null
-                ? SharedView(template, false) : null)
-                ?? HomeView(profile, template, false);
+        public static bool UsesSlug(string action)
+        {
+            return action == "Story" || action == "GuestGuide";
         }
 
         // Both themes use the same hierarchy for their navigation.
@@ -132,67 +98,44 @@ namespace RentalsNet.Helpers
             return items;
         }
 
-        // URL selection is also shared. A page's configured template takes
-        // precedence over the original division's legacy action.
+        public static bool IsIconPath(string icon)
+        {
+            return !string.IsNullOrWhiteSpace(icon) &&
+                Regex.IsMatch(icon, @"\A~?/(?!/)[^\\:?#\r\n]+\z") &&
+                !icon.Contains("..");
+        }
+
+        public static bool ValidIcon(string icon)
+        {
+            return IsIconPath(icon) || (!string.IsNullOrEmpty(icon) &&
+                Regex.IsMatch(icon, @"\A[a-z0-9_]+\z"));
+        }
+
         public static string NodeUrl(UrlHelper url, SitePresentationModel page,
             PresentationLayoutNode node)
         {
-            if (node == null || node.Row == null) return null;
-
-            if (IsBookingPage(node))
-                return url.Action("Book", "Home");
-
-            if (PageView(page.Profile, node) != null)
-                return url.RouteUrl("StoryPage", new { slug = node.Row.Name });
-
-            var action = (node.Row.SourceAction ?? "").Trim();
-            foreach (var legacyAction in new[] { "Book", "Terms", "Privacy", "Covid" })
+            if (node == null) return null;
+            var row = node.Row;
+            if (row.Action == "Index") return url.Action("Index", "Home");
+            if (HasPage(node))
             {
-                if (string.Equals(action, legacyAction, StringComparison.OrdinalIgnoreCase))
-                    return url.Action(legacyAction, "Home");
+                if (UsesSlug(row.Action))
+                    return ValidSlug(row.Name) ? url.Action(row.Action, "Home", new { slug = row.Name }) : null;
+                return url.Action(row.Action, "Home");
             }
-
-            var home = url.Action("Index", "Home");
-            if (node.Row.ShowOnIndex &&
-                node.Row.ParentLayoutId == page.Root.Row.LayoutId)
-                return home + "#section-" + node.Row.DivisionId;
-
-            if (string.Equals(action, "Main", StringComparison.OrdinalIgnoreCase))
-                return url.Action("Main", "Home", new { pagename = node.Row.SourceName });
-
-            if (string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase))
-                return home;
-
+            if (string.IsNullOrEmpty(row.Action) && row.ShowOnIndex &&
+                row.ParentLayoutId == page.Root.Row.LayoutId)
+                return url.Action("Index", "Home") + "#section-" + row.LayoutId;
             return null;
         }
 
         public static string SectionView(SiteProfileRecord profile, PresentationLayoutNode node)
         {
-            if (node == null || node.Row == null)
-                return null;
-
-            var style = node.Row.HtmlStyle;
-            // Compatibility for layouts not yet migrated to the new table.
-            // New HtmlStyle values directly match the shared partial names.
-            if (!node.UsesOrderedContent)
-            {
-                switch (style)
-                {
-                    case "ArchitectureStory": style = "CarouselText"; break;
-                    case "ServiceIcons": style = "IconList"; break;
-                    case "BookingSearch":
-                    case "DestinationStory": style = "ImageTextLink"; break;
-                }
-            }
-
-            // Both introduction styles use the same content and image assignments.
-            if (string.Equals(style, "EditorialIntro", StringComparison.OrdinalIgnoreCase))
-                style = "HeroIntro";
-            if (string.Equals(style, "StoryComposition", StringComparison.OrdinalIgnoreCase))
-                style = "StoryOverview";
-
-            return (LayoutView(profile) != null ? SharedView(style, true) : null)
-                ?? HomeView(profile, node.Row.HtmlStyle, true);
+            if (node == null || node.Row == null) return null;
+            var style = node.Row.SectionView;
+            if (style == "EditorialIntro") style = "HeroIntro";
+            if (style == "StoryComposition") style = "StoryOverview";
+            return SharedView(style, true);
         }
 
         public static List<PresentationLayoutNode> ServiceChoices(
@@ -200,7 +143,7 @@ namespace RentalsNet.Helpers
         {
             return parent == null
                 ? new List<PresentationLayoutNode>()
-                : parent.Children.Where(x => String.Equals(x.Row.HtmlStyle,
+                : parent.Children.Where(x => String.Equals(x.Row.SectionView,
                         "ServiceDetail", StringComparison.OrdinalIgnoreCase))
                     .OrderBy(x => x.Row.DisplayOrder)
                     .ThenBy(x => x.Row.LayoutId).ToList();
@@ -217,7 +160,6 @@ namespace RentalsNet.Helpers
             var root = service.LoadLayout(profile.HouseId, Global.Langu, profile.LayoutVersion);
             if (root == null) return null;
 
-            profile = ForRoot(profile, root);
             if (LayoutView(profile) == null) return null;
             var home = service.LoadSiteIdentity(profile.HouseId, profile.LayoutVersion);
             if (home == null) return null;

@@ -111,15 +111,11 @@ namespace RentalsNet.Models
         public int LayoutId { get; set; }
         public int DivisionId { get; set; }
         public int? ParentLayoutId { get; set; }
-        public int FileTypeId { get; set; }
-        public string SourceName { get; set; }
-        public string SourceIcon { get; set; }
-        public string SourceAction { get; set; }
         public string Name { get; set; }
-        public string HtmlStyle { get; set; }
-        public string PageTemplate { get; set; }
+        public string SectionView { get; set; }
+        public string Action { get; set; }
+        public string Icon { get; set; }
         public short DisplayOrder { get; set; }
-        public bool HasCategories { get; set; }
         public bool ShowOnIndex { get; set; }
         public bool MainMenu { get; set; }
         public bool FooterMenu { get; set; }
@@ -285,7 +281,6 @@ namespace RentalsNet.Models
         public List<PresentationDetail> Details { get; set; }
             = new List<PresentationDetail>();
 
-        public string IconName { get; set; }
         public string MainEyebrow { get; set; }
         public string Heading => Field("Title");
 
