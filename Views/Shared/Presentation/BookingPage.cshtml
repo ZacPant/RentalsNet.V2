@@ -6,8 +6,8 @@
 @{
     Layout = PresentationTemplates.LayoutView(Model.Profile);
     var node = Model.CurrentPage;
-    var showHome = !String.IsNullOrWhiteSpace(Model.Root.MainEyebrow);
-    var showCurrent = !String.IsNullOrWhiteSpace(node.MainEyebrow);
+    var showHome = !String.IsNullOrWhiteSpace(Model.Root.Eyebrow);
+    var showCurrent = !String.IsNullOrWhiteSpace(node.Eyebrow);
     var greek = Model.Language == "el";
     var today = DateTime.Now.Date.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
     var heroUrl = node.CoverUrl;
@@ -32,9 +32,9 @@
             <img src="@Url.Content(heroUrl)" title="@node.PhotoTitleFor(heroUrl)" alt="@node.PhotoAltFor(heroUrl)" fetchpriority="high" />
         }
         <div class="booking-hero-copy">
-            @if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
+            @if (!String.IsNullOrWhiteSpace(node.Eyebrow))
             {
-                <p class="signature-eyebrow">@node.Field("Eyebrow")</p>
+                <p class="signature-eyebrow">@node.Eyebrow</p>
             }
             @if (!String.IsNullOrWhiteSpace(node.Heading))
             {
@@ -45,12 +45,12 @@
                 <nav aria-label="Breadcrumb">
                     @if (showHome)
                     {
-                        <a href="@Url.Action("Index", "Home")">@Model.Root.MainEyebrow</a>
+                        <a href="@Url.Action("Index", "Home")">@Model.Root.Eyebrow</a>
                     }
                     @if (showCurrent)
                     {
                         if (showHome) { <span aria-hidden="true"> / </span> }
-                        <span aria-current="page">@node.MainEyebrow</span>
+                        <span aria-current="page">@node.Eyebrow</span>
                     }
                 </nav>
             }

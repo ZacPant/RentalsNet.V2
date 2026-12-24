@@ -51,7 +51,7 @@ namespace RentalsNet.Models
         public string ExternalUrl { get; set; }
         public bool IsBooking => string.Equals(RouteAction, "Book", System.StringComparison.OrdinalIgnoreCase);
         public bool IsMap => string.Equals(HtmlStyle, "GOOGLE", System.StringComparison.OrdinalIgnoreCase);
-        public string MainEyebrow { get; set; }
+        public string Eyebrow { get; set; }
         public string ContentHeading => Title;
         public string ContentText => Text;
         public List<PresentationDetailGroup> DetailGroups { get; set; } = new List<PresentationDetailGroup>();
@@ -143,10 +143,17 @@ namespace RentalsNet.Models
     }
 
     // One section, usage, language and DisplayOrder per block. No writes on read.
+    public sealed class SectionEyebrow
+    {
+        public int SectionId { get; set; }
+        public bool Active { get; set; }
+        public string Eyebrow { get; set; }
+    }
+
     public static class PresentationCopy
     {
-        public static readonly string[] Keys = { "Eyebrow", "Title", "Text" };
-        private static readonly string[] Legacy = { "Headline", "Description", "Tagline" };
+        public static readonly string[] Keys = { "Title", "Text" };
+        private static readonly string[] Legacy = { "Eyebrow", "Headline", "Description", "Tagline" };
         public static bool IsCopy(string name)
         {
             return Keys.Concat(Legacy).Contains(name, System.StringComparer.OrdinalIgnoreCase);
@@ -230,6 +237,7 @@ namespace RentalsNet.Models
             return new PresentationLayoutNode
             {
                 Row = Row,
+                Eyebrow = this.Eyebrow,
                 UsesOrderedContent = true,
                 Fields = copy == null
                     ? new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
@@ -286,7 +294,7 @@ namespace RentalsNet.Models
             = new List<PresentationDetail>();
 
         public string IconName { get; set; }
-        public string MainEyebrow { get; set; }
+        public string Eyebrow { get; set; }
         public string Heading => Field("Title");
 
         public PresentationSection ToSection(string visualStyle)
@@ -296,7 +304,7 @@ namespace RentalsNet.Models
                 Id = Row.DivisionId,
                 Name = Row.Name,
                 Title = Heading,
-                MainEyebrow = this.MainEyebrow,
+                Eyebrow = this.Eyebrow,
                 Description = null,
                 Text = Field("Text"),
                 ImageUrl = CoverUrl,

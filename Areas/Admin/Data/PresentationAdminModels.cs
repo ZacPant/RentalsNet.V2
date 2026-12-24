@@ -17,6 +17,9 @@ namespace RentalsNet.Areas.Admin.Data
     public sealed class PresentationAdminIndex
     {
         public int HouseId { get; set; }
+        public string Eyebrow { get; set; }
+        public List<RentalPresentationTexts> PreviousValues { get; set; }
+        public bool EyebrowActive { get; set; }
         public RentalPresentationSections Section { get; set; }
         public string Usage { get; set; }
         public int LanguageId { get; set; }
@@ -84,9 +87,8 @@ namespace RentalsNet.Areas.Admin.Data
         [Required] public string Stamp { get; set; }
         [Range(-1, 1000000)] public int OriginalOrder { get; set; }
         [Range(0, 1000000)] public int DisplayOrder { get; set; }
-        [AllowHtml] public string Eyebrow { get; set; }
         [AllowHtml] public string Title { get; set; }
-        [AllowHtml] public string Body { get; set; }
+        [AllowHtml] public string Text { get; set; }
         public string MapUrl { get; set; }
         public string[] Enabled { get; set; }
     }

@@ -122,9 +122,19 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (section != null)
             {
                 var sectionId = section.Id;
+                model.PreviousValues = Texts().AsNoTracking()
+                    .Where(x => x.LayoutId == sectionId && x.LanguageId == language && x.TextKind == "Section")
+                    .OrderBy(x => x.Usage).ThenBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList()
+                    .Where(x => PresentationCopy.IsLegacy(x) || PresentationCopy.Archived(x.FieldType)
+                        || x.FieldType == "MenuTitle").ToList();
+                var label = db.Database.SqlQuery<SectionEyebrow>(
+                    "SELECT SectionId, Eyebrow, Active FROM dbo.RentalSectionEyebrows WHERE HouseId=@p0 AND SectionId=@p1 AND LanguageId=@p2",
+                    HouseId, sectionId, language).SingleOrDefault();
+                model.Eyebrow = label == null ? null : label.Eyebrow;
+                model.EyebrowActive = label == null || label.Active;
                 model.Photos = Photos().AsNoTracking().Where(x => x.LayoutId == sectionId && x.Usage == usage)
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
-                model.Texts = Texts().AsNoTracking().Where(x => x.FieldType != "MenuTitle" && x.TextKind != "Photo" &&
+                model.Texts = Texts().AsNoTracking().Where(x => x.FieldType != "Eyebrow" && x.FieldType != "MenuTitle" && x.TextKind != "Photo" &&
                     x.LayoutId == sectionId && x.Usage == usage &&
                     x.LanguageId == language).OrderBy(x => x.DisplayOrder).ThenBy(x => x.TextKind)
                     .ThenBy(x => x.FieldType).ThenBy(x => x.Id).ToList();
@@ -804,6 +814,26 @@ namespace RentalsNet.Areas.Admin.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult SaveEyebrow(int houseId, int sectionId, int languageId, string usage,
+            string eyebrow, bool eyebrowActive)
+        {
+            if (!ModelState.IsValid || houseId != HouseId || !ValidUsage(usage) ||
+                !Sections().Any(x => x.Id == sectionId) || !db.RentalLanguage.Any(x => x.Id == languageId))
+                return new HttpStatusCodeResult(400);
+
+            db.Database.ExecuteSqlCommand(@"
+                UPDATE dbo.RentalSectionEyebrows WITH (UPDLOCK, HOLDLOCK)
+                SET Eyebrow=@p3, Active=@p4
+                WHERE HouseId=@p0 AND SectionId=@p1 AND LanguageId=@p2;
+                IF @@ROWCOUNT = 0
+                    INSERT dbo.RentalSectionEyebrows (HouseId, SectionId, LanguageId, Eyebrow, Active)
+                    VALUES (@p0,@p1,@p2,@p3,@p4);",
+                HouseId, sectionId, languageId, (eyebrow ?? "").Trim(), eyebrowActive);
+            TempData["PresentationMessage"] = "Το Eyebrow αποθηκεύτηκε για όλη την ενότητα.";
+            return Back(sectionId, usage, languageId);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
         public ActionResult SaveBlock(PresentationBlockEdit model)
         {
             if (!ModelState.IsValid || !ValidUsage(model.Usage) || model.HouseId != HouseId ||
@@ -825,7 +855,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                     return Back(model.SectionId, model.Usage, model.LanguageId);
                 }
                 var values = new Dictionary<string, string> {
-                    { "Eyebrow", model.Eyebrow }, { "Title", model.Title }, { "Text", model.Body }
+                    { "Title", model.Title }, { "Text", model.Text }
                 };
                 if (section.HtmlStyle == "MapGallery" || rows.Any(x => x.FieldType == "MapUrl"))
                     values["MapUrl"] = model.MapUrl;

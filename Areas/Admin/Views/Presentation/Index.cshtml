@@ -66,6 +66,37 @@
                 <div class="col-auto"><button type="submit" class="btn btn-primary">Εμφάνιση</button></div>
             </form>
 
+            using (Html.BeginForm("SaveEyebrow", "Presentation", new { id = "" }, FormMethod.Post, new { @class = "border rounded p-3 mb-4" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="houseId" value="@Model.HouseId" />
+                <input type="hidden" name="sectionId" value="@current.Id" />
+                <input type="hidden" name="languageId" value="@Model.LanguageId" />
+                <input type="hidden" name="usage" value="@Model.Usage" />
+                <label for="Eyebrow" class="form-label">Eyebrow · Υπέρτιτλος και όνομα ενότητας (κοινό για Main και Detail)</label>
+                <input id="Eyebrow" name="Eyebrow" class="form-control mb-2" value="@Model.Eyebrow" />
+                <label class="me-3">@Html.CheckBoxFor(m => m.EyebrowActive) Ενεργό</label>
+                <button class="btn btn-primary btn-sm" type="submit">Αποθήκευση Eyebrow</button>
+            }
+
+            <details class="mb-4">
+                <summary>Παλιές τιμές · Main και Detail (@Model.PreviousValues.Count)</summary>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>Χρήση</th><th>Σειρά</th><th>Πεδίο</th><th>Ενεργό</th><th>Αρχική τιμή</th></tr></thead>
+                        <tbody>
+                        @foreach (var old in Model.PreviousValues)
+                        {
+                            <tr>
+                                <td>@old.Usage</td><td>@old.DisplayOrder</td><td>@old.FieldType</td>
+                                <td>@(old.Active ? "Ναι" : "Όχι")</td><td class="text-break">@old.Value</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+
             <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
                 <h5 id="photos" class="mb-0">Φωτογραφίες (@Model.Photos.Count)</h5>
                 @Html.ActionLink("Προσθήκη φωτογραφίας", "EditPhoto", new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-primary btn-sm" })
@@ -151,7 +182,7 @@
             {
                 <div class="alert alert-warning">@TempData["BlockError"]</div>
             }
-            <p class="text-muted">Κάθε σειρά έχει δικό της υπέρτιτλο, τίτλο και κείμενο. Χρησιμοποιήστε την ίδια σειρά στις μεταφράσεις.</p>
+            <p class="text-muted">Κάθε σειρά έχει δικό της Title και Text. Χρησιμοποιήστε την ίδια σειρά στις μεταφράσεις.</p>
             foreach (var slot in blocks.Select(g => g.Key).Concat(new[] { -1 }))
             {
                 var fresh = slot == -1;
@@ -159,7 +190,7 @@
                 var map = current.HtmlStyle == "MapGallery" || records.Any(x => x.FieldType == "MapUrl");
                 var live = PresentationCopy.ReadFields(records.Where(x => x.Active));
                 var drafts = PresentationCopy.ReadFields(records.Where(x => !x.Active));
-                var keys = map ? new[] { "Eyebrow", "Title", "Text", "MapUrl" } : PresentationCopy.Keys;
+                var keys = map ? new[] { "Title", "Text", "MapUrl" } : PresentationCopy.Keys;
                 var previewTitle = live.ContainsKey("Title") ? " · " + live["Title"] : "";
                 <details class="border rounded p-3 mb-2">
                     <summary class="fw-semibold" style="overflow-wrap:anywhere">
@@ -193,13 +224,13 @@
                             var fieldId = "copy-" + slot + "-" + key;
                             var value = live.ContainsKey(key) ? live[key] : drafts.ContainsKey(key) ? drafts[key] : "";
                             var enabled = fresh || live.ContainsKey(key);
-                            var label = key == "Eyebrow" ? (Model.Usage == "Main" ? "Υπέρτιτλος · Ονομασία ενότητας για την πλοήγηση" : "Υπέρτιτλος") : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
+                            var label = key == "Title" ? "Title · Τίτλος" : key == "Text" ? "Text · Κείμενο / HTML" : "Σύνδεσμος χάρτη";
                             <div class="mb-3">
                                 <label for="@fieldId" class="form-label">@label</label>
                                 <label class="float-end"><input type="checkbox" name="Enabled" value="@key" checked="@enabled" /> Ενεργό</label>
                                 @if (key == "Text")
                                 {
-                                    <textarea name="Body" id="@fieldId" class="form-control" style="max-width:100%" rows="6" data-copy-editor="true">@value</textarea>
+                                    <textarea name="Text" id="@fieldId" class="form-control" style="max-width:100%" rows="6" data-copy-editor="true">@value</textarea>
                                 }
                                 else
                                 {
@@ -208,25 +239,6 @@
                             </div>
                         }
                         <button class="btn btn-primary" type="submit">Αποθήκευση ομάδας</button>
-                    }
-                </details>
-            }
-            var legacyFields = Model.Texts.Where(PresentationCopy.IsLegacy).ToList();
-            if (legacyFields.Count > 0)
-            {
-                <details class="my-3"><summary>Παλιά πεδία εκτός προβολής (@legacyFields.Count)</summary>
-                    @foreach (var old in legacyFields)
-                    {
-                        <div class="text-break">@old.DisplayOrder · @old.FieldType · @old.Value</div>
-                    }
-                </details>
-            }
-            if (Model.Texts.Any(x => PresentationCopy.Archived(x.FieldType)))
-            {
-                <details class="my-3"><summary>Αρχείο μεταφοράς</summary>
-                    @foreach (var old in Model.Texts.Where(x => PresentationCopy.Archived(x.FieldType)))
-                    {
-                        <div style="overflow-wrap:anywhere">@old.DisplayOrder · @old.FieldType · @old.Value</div>
                     }
                 </details>
             }

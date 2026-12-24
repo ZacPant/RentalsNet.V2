@@ -212,11 +212,11 @@
                 </script>
             }
 
-            @if (booking != null && !String.IsNullOrWhiteSpace(booking.MainEyebrow))
+            @if (booking != null && !String.IsNullOrWhiteSpace(booking.Eyebrow))
             {
                 <a class="layout-button layout-button-solid"
                    href="@menuUrl(booking)">
-                    @booking.MainEyebrow
+                    @booking.Eyebrow
                 </a>
             }
 
@@ -232,7 +232,7 @@
 
                         if (!String.IsNullOrWhiteSpace(link))
                         {
-                            <a href="@link">@item.MainEyebrow</a>
+                            <a href="@link">@item.Eyebrow</a>
                         }
                     }
                 </nav>

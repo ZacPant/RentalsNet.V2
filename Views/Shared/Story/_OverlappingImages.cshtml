@@ -21,7 +21,7 @@
         parent.HasStoryBody;
 
     var hasCopy = hasParentCopy ||
-        !String.IsNullOrWhiteSpace(node.Field("Eyebrow")) ||
+        !String.IsNullOrWhiteSpace(node.Eyebrow) ||
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
         node.HasStoryBody;
 

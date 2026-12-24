@@ -47,7 +47,7 @@
     var hasStory = storyPhotos.Count > 0 ||
         lowerCopy.HasStoryBody ||
         !String.IsNullOrWhiteSpace(lowerCopy.Heading) ||
-        !String.IsNullOrWhiteSpace(lowerCopy.Field("Eyebrow"));
+        !String.IsNullOrWhiteSpace(lowerCopy.Eyebrow);
     var nextSection = Model.Page.Root.Children
         .Where(x => x.Row.ShowOnIndex && x.Row.DisplayOrder > intro.Row.DisplayOrder)
         .OrderBy(x => x.Row.DisplayOrder).FirstOrDefault();
@@ -68,9 +68,9 @@
     }
 
     <div class="layout-hero-content">
-        @if (!String.IsNullOrWhiteSpace(heroCopy.Field("Eyebrow")))
+        @if (!String.IsNullOrWhiteSpace(heroCopy.Eyebrow))
         {
-            <p class="signature-eyebrow">@heroCopy.Field("Eyebrow")</p>
+            <p class="signature-eyebrow">@heroCopy.Eyebrow</p>
         }
         @if (!String.IsNullOrWhiteSpace(heroCopy.Heading))
         {
@@ -86,9 +86,9 @@
 
         @if (editorial)
         {
-            if (destination != null && !String.IsNullOrWhiteSpace(destination.MainEyebrow) && !String.IsNullOrWhiteSpace(discoverUrl))
+            if (destination != null && !String.IsNullOrWhiteSpace(destination.Eyebrow) && !String.IsNullOrWhiteSpace(discoverUrl))
             {
-                <a class="layout-button editorial-hero-link" href="@discoverUrl">@destination.MainEyebrow</a>
+                <a class="layout-button editorial-hero-link" href="@discoverUrl">@destination.Eyebrow</a>
             }
         }
         else

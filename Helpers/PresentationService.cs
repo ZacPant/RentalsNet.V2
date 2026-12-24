@@ -472,7 +472,7 @@ namespace RentalsNet.Helpers
                         .ThenByDescending(x => x.FileId == 9)
                         .ThenBy(x => x.Id);
 
-                    node.MainEyebrow = fields.Where(x => x.LanguageId == languageId && x.FieldType == "Eyebrow")
+                    node.Eyebrow = fields.Where(x => x.LanguageId == languageId && x.FieldType == "Eyebrow")
                         .Select(x => PlainText(x.Value)).FirstOrDefault();
 
                     foreach (var field in fields)
@@ -582,6 +582,10 @@ namespace RentalsNet.Helpers
                 .Select(x => new { x.Id, x.Name, x.FilePath, x.FileTypeId })
                 .ToList().ToDictionary(x => x.Id);
 
+            var eyebrows = db.Database.SqlQuery<SectionEyebrow>(
+                "SELECT SectionId, Eyebrow, Active FROM dbo.RentalSectionEyebrows WHERE HouseId = @p0 AND LanguageId = @p1 AND Active = 1",
+                houseId, languageId).ToDictionary(x => x.SectionId, x => x.Eyebrow);
+
             var usage = detail ? "Detail" : "Main";
             var photos = db.RentalPresentationPhotos.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue && x.Active && x.Usage == usage)
@@ -590,8 +594,7 @@ namespace RentalsNet.Helpers
             var texts = db.RentalPresentationTexts.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
                     x.Active && x.LanguageId == languageId &&
-                    (x.Usage == usage || (x.Usage == "Main" && x.TextKind == "Section" &&
-                        x.FieldType == "Eyebrow")))
+                    x.Usage == usage)
                 .ToList()
                 .Where(x => !string.IsNullOrWhiteSpace(x.Value)).ToList();
 
@@ -633,11 +636,9 @@ namespace RentalsNet.Helpers
             foreach (var row in rows)
             {
                 var node = nodes[row.Id];
-                // Keep navigation separate from Detail copy, including for parent nodes.
-                var eyebrow = textByLayout[row.Id].Where(x => x.Usage == "Main" &&
-                    x.TextKind == "Section" && x.FieldType == "Eyebrow")
-                    .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
-                node.MainEyebrow = eyebrow == null ? null : PlainText(eyebrow.Value);
+                string eyebrow;
+                eyebrows.TryGetValue(row.Id, out eyebrow);
+                node.Eyebrow = eyebrow;
                 var fields = textByLayout[row.Id].Where(x => x.Usage == usage &&
                     x.FieldType != "MenuTitle" && !PresentationCopy.Archived(x.FieldType));
                 var icon = fields.Where(x => x.TextKind == "Section" && x.FieldType == "Icon")
