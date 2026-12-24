@@ -190,9 +190,9 @@ namespace RentalsNet.Models
         }
 
         // Call with the rows of one house, section and language. Never skip an empty value.
-        public static RentalPresentationTexts NavigationEyebrow(IEnumerable<RentalPresentationTexts> rows)
+        public static RentalPresentationTexts FirstActiveEyebrow(IEnumerable<RentalPresentationTexts> rows, string usage)
         {
-            return rows.Where(x => x.TextKind == "Section" && x.Usage == "Main" &&
+            return rows.Where(x => x.TextKind == "Section" && x.Usage == usage &&
                     x.FieldType == "Eyebrow" && x.Active)
                 .OrderBy(x => x.DisplayOrder).FirstOrDefault();
         }
@@ -270,6 +270,7 @@ namespace RentalsNet.Models
             = new List<PresentationDetail>();
 
         public string MainEyebrow { get; set; }
+        public string DetailEyebrow { get; set; }
         public string Heading => Field("Title");
 
         public PresentationSection ToSection(string visualStyle)

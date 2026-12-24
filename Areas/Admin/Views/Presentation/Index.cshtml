@@ -144,7 +144,7 @@
 
             var blocks = Model.Texts.Where(PresentationCopy.Managed).GroupBy(x => x.DisplayOrder)
                 .OrderBy(x => x.Key).ToList();
-            var navigationEyebrow = PresentationCopy.NavigationEyebrow(Model.Texts);
+            var navigationEyebrow = PresentationCopy.FirstActiveEyebrow(Model.Texts, "Main");
             var nextOrder = Enumerable.Range(1, blocks.Count + 1).First(n => !blocks.Any(g => g.Key == n));
             var extra = Model.Texts.Where(x => PresentationCopy.IsExtra(x.TextKind, x.FieldType)).ToList();
             <hr class="my-4" />
