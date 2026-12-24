@@ -23,7 +23,7 @@
         </div>
     }
 
-    <div class="layout-list-grid">
+    <div class="layout-list-grid d-grid align-items-start">
 
         @foreach (var group in groups)
         {
@@ -34,7 +34,7 @@
                     <h4>@group.Title</h4>
                 }
 
-                <ul>
+                <ul class="m-0 p-0">
                     @foreach (var detail in group.Items)
                     {
                         <li>@detail.Text</li>

@@ -15,7 +15,7 @@
 @if (services.Count > 0)
 {
     <dialog id="@dialogId" class="operation-dialog" aria-labelledby="@titleId">
-        <header class="operation-dialog-header">
+        <header class="operation-dialog-header d-flex align-items-start justify-content-between">
             <h2 id="@titleId">@Resources.ServiceRequestTitle</h2>
             <button type="button" class="operation-close" data-operation-close
                     aria-label="@(greek ? "Κλείσιμο" : "Close")">×</button>
@@ -31,18 +31,18 @@
                     <legend>@(greek ? "Επιλέξτε υπηρεσίες" : "Select services")</legend>
                     @foreach (var service in services)
                     {
-                        <label class="operation-checkbox">
+                        <label class="operation-checkbox d-flex align-items-start">
                             <input type="checkbox" name="serviceIds" value="@service.Row.LayoutId" />
                             <span>@service.MainEyebrow</span>
                         </label>
                     }
                 </fieldset>
-                <label class="operation-field">
+                <label class="operation-field d-grid">
                     <span>@(greek ? "Email της κράτησής σας" : "Reservation email")</span>
                     <input type="email" name="email" required maxlength="254" autocomplete="email" />
                 </label>
                 <p class="operation-status" data-service-status role="status" aria-live="polite"></p>
-                <div class="operation-dialog-actions">
+                <div class="operation-dialog-actions d-flex justify-content-end flex-wrap">
                     @if (booking != null)
                     {
                         <a class="layout-button" href="@Url.Action("Book", "Home")"

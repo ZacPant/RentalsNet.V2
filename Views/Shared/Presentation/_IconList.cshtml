@@ -15,7 +15,7 @@
     <section id="@anchor"
              class="service-icons layout-width">
 
-        <header class="service-icons-heading">
+        <header class="service-icons-heading m-auto">
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
             @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
@@ -31,7 +31,7 @@
             @foreach (var service in services)
             {
                 var icon = service.Row.Icon;
-                <div class="service-icon-item">
+                <div class="service-icon-item d-flex align-items-center justify-content-center flex-column">
 
                     @if (RentalsNet.Helpers.PresentationTemplates.IsIconPath(icon))
                     {
@@ -52,7 +52,7 @@
 
         @if (RentalsNet.Helpers.PresentationTemplates.HasPage(node))
         {
-            <a class="service-icons-link"
+            <a class="service-icons-link d-inline-block"
                href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node)">
                 @node.MainEyebrow
             </a>

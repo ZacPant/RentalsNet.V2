@@ -22,7 +22,7 @@
     && String.IsNullOrEmpty(mapUri.UserInfo);
 }
 
-<section class="map-story @(String.IsNullOrWhiteSpace(image) ? "map-story-no-image" : "")">
+<section class="map-story @(storyLightbox ? "d-grid align-items-center" : "") @(String.IsNullOrWhiteSpace(image) ? "map-story-no-image" : "")">
 
     @if (!String.IsNullOrWhiteSpace(image))
     {

@@ -17,7 +17,7 @@
     <section id="@anchor"
              class="story-overview layout-width @(composed ? "story-composition" : "")">
 
-        <header class="story-overview-heading">
+        <header class="story-overview-heading mx-auto">
 
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
@@ -38,7 +38,7 @@
                     var primary = story.MainPhotos.FirstOrDefault();
                     var secondary = story.MainPhotos.ElementAtOrDefault(1);
 
-                    <a class="story-composition-card"
+                    <a class="story-composition-card d-block"
                        href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, story)">
                         @if (primary != null || secondary != null)
                         {
@@ -59,9 +59,9 @@
                                 }
                             </div>
                         }
-                        <div class="story-composition-caption">
-                            <h3>@story.MainEyebrow</h3>
-                            <span class="story-composition-arrow" aria-hidden="true">&#8594;</span>
+                        <div class="story-composition-caption d-flex align-items-center justify-content-between">
+                            <h3 class="m-0">@story.MainEyebrow</h3>
+                            <span class="story-composition-arrow flex-shrink-0" aria-hidden="true">&#8594;</span>
                         </div>
                     </a>
                 }
@@ -84,7 +84,7 @@
                                  decoding="async" />
                         }
 
-                        <h3>@story.MainEyebrow</h3>
+                        <h3 class="m-0">@story.MainEyebrow</h3>
 
                     </a>
                 }

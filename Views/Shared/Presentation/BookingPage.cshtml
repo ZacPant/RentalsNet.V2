@@ -24,7 +24,7 @@
       data-language="@Model.Language"
       data-check-url="@Url.Action("CheckBookingDates", "Home")"
       data-prepare-url="@Url.Action("PrepareBookingDates", "Home")">
-    <header class="booking-hero @(String.IsNullOrWhiteSpace(heroUrl) ? "booking-hero-empty" : "")">
+    <header class="booking-hero d-grid align-items-center text-center position-relative overflow-hidden @(String.IsNullOrWhiteSpace(heroUrl) ? "booking-hero-empty" : "")">
         @if (!String.IsNullOrWhiteSpace(heroUrl))
         {
             <img src="@Url.Content(heroUrl)" title="@node.Cover.ImageTitle" alt="@node.Cover.Alt" fetchpriority="high" />
@@ -42,13 +42,13 @@
         </div>
     </header>
 
-    <div class="content-page booking-content">
-        <section class="booking-search" aria-label="@(greek ? "Αναζήτηση" : "Search")">
+    <div class="content-page mx-auto booking-content">
+        <section class="booking-search mx-auto text-center" aria-label="@(greek ? "Αναζήτηση" : "Search")">
             @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
             {
                 <div class="reading-text">@Html.Raw(node.SafeHtmlField("Text"))</div>
             }
-            <form id="booking-date-search" autocomplete="off">
+            <form id="booking-date-search" class="flex-wrap align-items-end justify-content-center" autocomplete="off">
                 <label for="booking-arrival">
                     <span>@(greek ? "Άφιξη" : "Check-in")</span>
                     <input type="date" id="booking-arrival" name="from" min="@today" required />
@@ -62,19 +62,19 @@
                 </button>
             </form>
             <div class="booking-result" aria-live="polite">
-                <p id="booking-status" role="status"></p>
+                <p class="m-0" id="booking-status" role="status"></p>
                 <button type="button" class="layout-button layout-button-solid" id="booking-continue" hidden>
                     @(greek ? "Συνέχεια στην κράτηση" : "Continue to reservation")
                 </button>
             </div>
-            <button type="button" class="booking-calendar-link" id="booking-calendar-toggle"
+            <button type="button" class="booking-calendar-link d-inline-flex gap-2 align-items-center" id="booking-calendar-toggle"
                     aria-expanded="false" aria-controls="Calend">
                 <span class="material-icons" aria-hidden="true">calendar_month</span>
                 @(greek ? "Ημερολόγιο διαθεσιμότητας" : "Availability calendar")
             </button>
             @if (Model.Booking.offers != null && Model.Booking.offers.Any())
             {
-                <button type="button" class="booking-calendar-link booking-offers-link"
+                <button type="button" class="booking-calendar-link d-inline-flex gap-2 align-items-center booking-offers-link"
                         data-bs-toggle="modal" data-bs-target="#offers">
                     @Resources.BookOffersTab
                 </button>
@@ -86,7 +86,7 @@
                 new ViewDataDictionary { { "UsePresentationLayout", true } })
         </div>
 
-        <section class="booking-contact" aria-labelledby="booking-contact-heading">
+        <section class="booking-contact d-grid align-items-start text-start" aria-labelledby="booking-contact-heading">
             <div class="booking-contact-identity">
                 <h2 id="booking-contact-heading">@(greek ? "Επικοινωνήστε μαζί μας" : "Get in touch")</h2>
                 <p>@Model.Home.Name</p>
@@ -96,7 +96,7 @@
                 }
                 @if (!String.IsNullOrWhiteSpace(Model.Home.Email))
                 {
-                    <a href="@("mailto:" + Model.Home.Email)">@Model.Home.Email</a>
+                    <a class="d-inline-block" href="@("mailto:" + Model.Home.Email)">@Model.Home.Email</a>
                 }
             </div>
             @if (!String.IsNullOrWhiteSpace(Model.Home.Email))
@@ -105,7 +105,7 @@
                     new { id = "booking-contact-form", @class = "booking-contact-form" }))
                 {
                     @Html.AntiForgeryToken()
-                    <div class="booking-contact-fields">
+                    <div class="booking-contact-fields d-grid">
                         <label for="contact-name">
                             <span>@(greek ? "Ονοματεπώνυμο" : "Full name") *</span>
                             <input id="contact-name" name="senderName" autocomplete="name" required minlength="3" maxlength="120" />
@@ -128,8 +128,8 @@
                             <textarea id="contact-message" name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
                         </label>
                     </div>
-                    <div class="booking-contact-actions">
-                        <p id="contact-status" role="status" aria-live="polite"></p>
+                    <div class="booking-contact-actions d-flex flex-wrap align-items-center justify-content-end">
+                        <p class="m-0" id="contact-status" role="status" aria-live="polite"></p>
                         <button class="layout-button" type="submit">
                             @(greek ? "Αποστολή μηνύματος" : "Send message")
                         </button>
@@ -138,7 +138,7 @@
             }
         </section>
         <section class="booking-policy">
-            <button type="button" class="booking-calendar-link" id="booking-policy-toggle"
+            <button type="button" class="booking-calendar-link d-inline-flex gap-2 align-items-center" id="booking-policy-toggle"
                     data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="Name">
                 @Resources.ReservationPolicy
             </button>

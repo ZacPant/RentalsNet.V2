@@ -32,7 +32,7 @@
 }
 
 <div id="presentation-content-@Model.Anchor"
-     class="layout-theme layout-theme-type-@kind layout-theme-@(kind == "gallery" ? "editorial" : kind)"
+     class="layout-theme d-grid align-items-start layout-theme-type-@kind layout-theme-@(kind == "gallery" ? "editorial" : kind)"
      data-title="@Model.ContentHeading">
 
     @if (!String.IsNullOrWhiteSpace(Model.ContentText))
@@ -44,7 +44,7 @@
 
     @if (groups.Count > 0 || Model.PublicDetails.Count > 0)
     {
-        <div class="layout-theme-groups">
+        <div class="layout-theme-groups d-grid">
 
             @foreach (var group in groups)
             {
@@ -55,10 +55,10 @@
                         <h3>@group.Title</h3>
                     }
 
-                    <ul>
+                    <ul class="d-grid m-0 p-0">
                         @foreach (var detail in group.Items)
                         {
-                            <li>
+                            <li class="d-flex align-items-start">
                                 @if (!String.IsNullOrWhiteSpace(detail.IconUrl))
                                 {
                                     <img src="@Url.Content(detail.IconUrl)"
@@ -81,10 +81,10 @@
             @if (groups.Count == 0)
             {
                 <section class="layout-theme-group">
-                    <ul>
+                    <ul class="d-grid m-0 p-0">
                         @foreach (var detail in Model.PublicDetails)
                         {
-                            <li>
+                            <li class="d-flex align-items-start">
                                 <span class="layout-theme-check"
                                       aria-hidden="true">✓</span>
                                 <span>@detail</span>
@@ -99,7 +99,7 @@
 
     @if (style != "TABS4" && photos.Count > 0)
     {
-        <div class="layout-theme-gallery" data-house-gallery>
+        <div class="layout-theme-gallery d-grid" data-house-gallery>
 
             @for (int i = 0; i < photos.Count; i++)
             {
@@ -127,7 +127,7 @@
 
             @if (photos.Count > 1)
             {
-                <a class="layout-theme-all"
+                <a class="layout-theme-all d-flex align-items-center justify-content-between"
                    href="@Url.Content(photos[0].Url)"
                    data-presentation-lightbox="@galleryKey"
                    data-caption="@photos[0].Caption" data-image-title="@photos[0].ImageTitle" data-alt="@photos[0].Alt"

@@ -24,7 +24,7 @@
 }
 
 <section id="@("section-" + intro.Row.DivisionId)"
-         class="layout-hero @(editorial ? "editorial-hero" : "")">
+         class="layout-hero d-flex align-items-end justify-content-center @(editorial ? "editorial-hero" : "")">
     @if (!String.IsNullOrWhiteSpace(heroUrl))
     {
         <img class="layout-hero-image"
@@ -57,7 +57,7 @@
         }
         else
         {
-            <a href="#layout-facts" class="layout-hero-scroll"
+            <a href="#layout-facts" class="layout-hero-scroll d-inline-flex align-items-center justify-content-center"
                aria-label="Discover the residence">&#8595;</a>
         }
     </div>
@@ -65,7 +65,7 @@
 
 @if (!editorial || facts.Count > 0)
 {
-<section id="layout-facts" class="layout-facts">
+<section id="layout-facts" class="layout-facts d-grid">
 
     @foreach (var fact in facts)
     {
@@ -78,7 +78,7 @@
             label = label.Replace("{Capacity}", home.Capacity.ToString());
         }
 
-        <div class="layout-fact">
+        <div class="layout-fact d-flex align-items-center justify-content-center flex-column">
             <i class="material-icons" aria-hidden="true">@icon</i>
             <span>@label</span>
         </div>
@@ -91,7 +91,7 @@
 {
 <section id="layout-story" class="layout-story layout-width @(editorial ? "editorial-introduction" : "")">
 
-    <div class="layout-story-grid @(storyPhotos.Count == 0 ? "layout-no-story-photo" : (!editorial && storyPhotos.Count > 1 ? "layout-story-pair" : ""))">
+    <div class="layout-story-grid align-items-start @(storyPhotos.Count == 0 ? "layout-no-story-photo" : (!editorial && storyPhotos.Count > 1 ? "layout-story-pair" : ""))">
 
         <div class="layout-story-copy">
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", lowerCopy)
@@ -119,7 +119,7 @@
 
         @if (editorial && storyPhotos.Count > 0)
         {
-            <div class="editorial-introduction-media @(storyPhotos.Count > 1 ? "has-pair" : "")">
+            <div class="editorial-introduction-media d-grid align-items-start @(storyPhotos.Count > 1 ? "has-pair" : "")">
                 <figure class="layout-story-primary">
                     <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
                          alt="@storyPhotos[0].Alt"

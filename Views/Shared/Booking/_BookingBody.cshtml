@@ -5,18 +5,18 @@
     var _hd = (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
     var presentationLayout = ViewData["UsePresentationLayout"] is bool && (bool)ViewData["UsePresentationLayout"];
 }
-<div class="row @(presentationLayout ? "booking-engine-row" : "")" style="background-color:white;">
-    <div class="col-lg-12 py-4">
-        <div class="row my-2">
+<div class="row @(presentationLayout ? "booking-engine-row m-0 bg-transparent" : "")" style="background-color:white;">
+    <div class="col-lg-12 @(presentationLayout ? "p-0" : "py-4")">
+        <div class="row @(presentationLayout ? "m-0" : "my-2")">
             <div class="accordion" id="restInfo">
                 <div class="accordion-item @(presentationLayout ? "booking-calendar-item" : "")">
-                    <h2 class="accordion-header text-center @(presentationLayout ? "booking-calendar-header" : "")" id="headingZero">
+                    <h2 class="accordion-header text-center @(presentationLayout ? "booking-calendar-header d-none" : "")" id="headingZero">
                         <button class="accordion-button btn-primary @(presentationLayout ? "collapsed" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#Calend" aria-expanded="@(presentationLayout ? "false" : "true")" aria-controls="Calend">
                             @Html.Raw(Resources.Calendar)
                         </button>
                     </h2>
                     <div id="Calend" class="accordion-collapse collapse @(presentationLayout ? "" : "show")" aria-labelledby="headingZero" data-bs-parent="#restInfo">
-                        <div class="accordion-body py-3 px-0">
+                        <div class="accordion-body py-3 px-0 @(presentationLayout ? "mt-4" : "")">
                             <div id="calendar"></div>
                         </div>
                     </div>
@@ -28,7 +28,7 @@
                         </button>
                     </h2>
                     <div id="Reserve" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#restInfo">
-                        <div class="accordion-body">
+                        <div class="accordion-body @(presentationLayout ? "px-0" : "")">
                             <div id="AreaPartial" class="col-lg-12">
                             </div>
                         </div>

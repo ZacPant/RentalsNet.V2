@@ -15,12 +15,12 @@
     var galleryKey = "story-service-" + node.Row.LayoutId;
 }
 
-<div class="layout-photo-story @(first == null ? "layout-photo-story-text-only" : "")"
+<div class="layout-photo-story row g-0 align-items-center"
      data-photo-story>
 
     @if (first != null)
     {
-        <div class="layout-photo-story-media" data-house-gallery="@(serviceStory ? "true" : null)">
+        <div class="layout-photo-story-media col" data-house-gallery="@(serviceStory ? "true" : null)">
 
             <figure class="layout-photo-story-frame">
 
@@ -58,7 +58,7 @@
 
             @if (serviceStory ? thumbnails.Count > 0 : thumbnails.Count > 1)
             {
-                <div class="layout-photo-story-thumbnails"
+                <div class="layout-photo-story-thumbnails d-grid"
                      aria-label="@(greek ? "Φωτογραφίες" : "Photographs")">
 
                     @for (int i = 0; i < thumbnails.Count; i++)
@@ -111,7 +111,7 @@
         </div>
     }
 
-    <div class="layout-photo-story-copy">
+    <div class="layout-photo-story-copy col">
 
         @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
