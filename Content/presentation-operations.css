@@ -216,6 +216,7 @@ body.design-signature {
     font-size: 1.05rem;
     color: var(--operation-ink);
 }
+.design-signature .operation-page .account-provider-icon { width: 1.25rem; }
 .design-signature .operation-page .accordion-item {
     border: 1px solid var(--operation-line);
     border-radius: 0;

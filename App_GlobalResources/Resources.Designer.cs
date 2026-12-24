@@ -115,6 +115,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Current password.
+        /// </summary>
+        internal static string AccountCurrentPassword {
+            get {
+                return ResourceManager.GetString("AccountCurrentPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Associate your {0} account..
         /// </summary>
         internal static string AccountExternalConfirmation1 {
@@ -214,7 +223,7 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Don&apos;t have a Account? .
+        ///   Looks up a localized string similar to Don&apos;t have an account?.
         /// </summary>
         internal static string AccountLoginDont {
             get {
@@ -231,6 +240,15 @@ namespace Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Password.
+        /// </summary>
+        internal static string AccountPassword {
+            get {
+                return ResourceManager.GetString("AccountPassword", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Create a new account..
         /// </summary>
@@ -312,6 +330,24 @@ namespace Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Show password.
+        /// </summary>
+        internal static string AccountShowPassword {
+            get {
+                return ResourceManager.GetString("AccountShowPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sign out.
+        /// </summary>
+        internal static string AccountSignOut {
+            get {
+                return ResourceManager.GetString("AccountSignOut", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Enter verification code.
         /// </summary>

@@ -135,6 +135,9 @@
   <data name="AccountControlVerify" xml:space="preserve">
     <value>Codice non valido.</value>
   </data>
+  <data name="AccountCurrentPassword" xml:space="preserve">
+    <value>Password attuale</value>
+  </data>
   <data name="AccountExternalConfirmation1" xml:space="preserve">
     <value>Associa il tuo account {0}.</value>
   </data>
@@ -174,6 +177,9 @@
   <data name="AccountLoginForget" xml:space="preserve">
     <value>Hai dimenticato la password?</value>
   </data>
+  <data name="AccountPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
   <data name="AccountRegisterLog" xml:space="preserve">
     <value>Creare un nuovo account.</value>
   </data>
@@ -200,6 +206,12 @@
   </data>
   <data name="AccountSend2" xml:space="preserve">
     <value>Seleziona il provider di autenticazione a due fattori:</value>
+  </data>
+  <data name="AccountShowPassword" xml:space="preserve">
+    <value>Mostra password</value>
+  </data>
+  <data name="AccountSignOut" xml:space="preserve">
+    <value>Esci</value>
   </data>
   <data name="AccountVerify1" xml:space="preserve">
     <value>Inserisci il codice di verifica</value>

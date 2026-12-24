@@ -31,6 +31,14 @@
     }
     var greek = page.Language == "el";
     var homeUrl = Url.Action("Index", "Home");
+    var signedIn = Request.IsAuthenticated;
+    var accountLabel = signedIn ? Resources.MyAccount : Resources.Login;
+    var returnUrl = Request.HttpMethod == "GET" &&
+        !String.Equals(Convert.ToString(ViewContext.RouteData.Values["controller"]), "Account", StringComparison.OrdinalIgnoreCase)
+        ? Request.Url.AbsolutePath : null;
+    var accountUrl = signedIn
+        ? Url.Action("Index", "Manage", new { area = "" })
+        : Url.Action("Login", "Account", new { area = "", returnUrl });
 
     var menuItems = RentalsNet.Helpers.PresentationTemplates.NavigationItems(page.Root);
 
@@ -183,6 +191,16 @@
                 </a>
             }
 
+            <a class="d-inline-flex align-items-center justify-content-center flex-shrink-0 py-2"
+               href="@accountUrl" aria-label="@accountLabel" title="@accountLabel">
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+                     fill="@(signedIn ? "currentColor" : "none")" stroke="currentColor"
+                     stroke-width="1.5" stroke-linejoin="round">
+                    <circle cx="12" cy="7" r="4" />
+                    <path d="M4 21a8 7 0 0 1 16 0Z" />
+                </svg>
+            </a>
+
             <details class="layout-menu">
                 <summary class="d-grid" aria-label="@(greek ? "Μενού" : "Menu")">
                     <span></span><span></span><span></span>
@@ -194,6 +212,10 @@
                         var link = menuUrl(item);
 
                         <a class="d-block" href="@link">@item.MainEyebrow</a>
+                    }
+                    @if (signedIn && User.IsInRole("Administrator"))
+                    {
+                        <a class="d-block" href="@Url.Action("Index", "RentalBookTemp", new { area = "Admin" })">Admin</a>
                     }
                 </nav>
             </details>
