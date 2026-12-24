@@ -3172,13 +3172,22 @@ body.design-signature .signature-eyebrow {
     opacity: var(--eyebrow-line-opacity, .55);
 }
 
+/* Service captions sit below their icons in the normal flow. */
+.service-icon-item .signature-eyebrow:empty::before {
+    content: none;
+}
+
+.service-icon-item .signature-eyebrow::before {
+    margin: 0 auto .5rem;
+}
+
 /* Keep home and hero text anchored while the line sits above it. */
 :is(.layout-home, .story-hero-copy, .booking-hero-copy) .signature-eyebrow,
 .layout-home .signature-section-heading > h2:only-child {
     position: relative;
 }
 
-:is(.layout-home, .story-hero-copy, .booking-hero-copy) .signature-eyebrow::before,
+:is(.layout-home, .story-hero-copy, .booking-hero-copy) .signature-eyebrow:where(:not(.service-icon-item *))::before,
 .layout-home .signature-section-heading > h2:only-child::before {
     position: absolute;
     bottom: 100%;
