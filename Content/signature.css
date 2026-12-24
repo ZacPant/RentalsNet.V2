@@ -293,11 +293,6 @@ h2{
     padding:45px 20px 30px;
 }
 
-.layout-eyebrow{
-    text-transform:uppercase;
-    margin-bottom:15px;
-}
-
 .layout-hero h1{
     margin-bottom:18px;
 }
@@ -2247,11 +2242,6 @@ h2{
 }
 
 
-.signature-eyebrow {
-    text-transform: uppercase;
-    margin: 0 0 14px;
-}
-
 .layout-home .service-icons-link,
 .layout-home .destination-link,
 .layout-home .layout-final .layout-button {
@@ -2511,41 +2501,6 @@ h2{
 /* END SIGNATURE EDITORIAL REFINEMENT */
 
 /* SECTION HEADING V2 */
-
-.story-spread .story-copy::before,
-.layout-home .signature-section-heading::before{
-    content:"";
-    display:block;
-    width:3rem;
-    height:1px;
-    margin-bottom:1.25rem;
-    background:var(--story-accent, var(--presentation-accent-muted, #586b57));
-    opacity:.55;
-}
-
-.layout-home .signature-section-heading {
-    position: relative;
-}
-
-.layout-home .signature-section-heading::before {
-    position: absolute;
-    bottom: 100%;
-    inset-inline-start: 0;
-}
-
-.layout-home :is(.story-overview-heading, .service-icons-heading, .layout-review, .booking-no-cover) .signature-section-heading::before {
-    inset-inline-end: 0;
-    margin-inline: auto;
-}
-
-.layout-home .layout-final .signature-section-heading::before {
-    background: currentColor;
-}
-
-.signature-section-heading .signature-eyebrow {
-    text-transform: uppercase;
-    margin: 0 0 12px;
-}
 
 .layout-home .signature-section-heading h2 {
     margin: 0 0 24px;
@@ -3181,7 +3136,7 @@ body.design-signature .story-overview-card h3 {
 /* BODY TEXT AND REVIEWS */
 body.design-signature :is(.reading-text,.story-copy,.layout-rich-copy),
 body.design-signature blockquote,
-body.design-signature p:where(:not(.signature-eyebrow,.layout-eyebrow)) {
+body.design-signature p:where(:not(.signature-eyebrow)) {
     font-family: var(--signature-font);
     font-size: var(--copy-size);
     font-weight: var(--copy-weight);
@@ -3194,10 +3149,42 @@ body.design-signature .layout-review-slide > blockquote {
 
 /* EYEBROW */
 
-body.design-signature :is(.signature-eyebrow,.layout-eyebrow) {
+body.design-signature .signature-eyebrow {
+    margin: 0 0 .75rem;
     font: var(--copy-weight) var(--eyebrow-size)/1.5 var(--signature-font);
     letter-spacing: .12em;
     text-transform: uppercase;
+}
+
+/* A single rule above each eyebrow. Keep the existing title-only dividers. */
+.signature-eyebrow::before,
+:is(.layout-home, .story-spread) .signature-section-heading > h2:only-child::before {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 1px;
+    margin-bottom: 1.25rem;
+    background: currentColor;
+    opacity: .55;
+}
+
+/* Keep home and hero text anchored while the line sits above it. */
+:is(.layout-home, .story-hero-copy, .booking-hero-copy) .signature-eyebrow,
+.layout-home .signature-section-heading > h2:only-child {
+    position: relative;
+}
+
+:is(.layout-home, .story-hero-copy, .booking-hero-copy) .signature-eyebrow::before,
+.layout-home .signature-section-heading > h2:only-child::before {
+    position: absolute;
+    bottom: 100%;
+    inset-inline: 0;
+}
+
+:is(.layout-hero:not(.editorial-hero), .story-hero-copy, .booking-hero-copy,
+    .story-opening, .story-overview-heading, .service-icons-heading,
+    .layout-review, .booking-no-cover) :is(.signature-eyebrow, h2:only-child)::before {
+    margin-inline: auto;
 }
 
 body.design-signature .story-breadcrumb {
