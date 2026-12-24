@@ -3150,6 +3150,10 @@ body.design-signature .layout-review-slide > blockquote {
 /* EYEBROW */
 
 body.design-signature .signature-eyebrow {
+    color: inherit;
+    --eyebrow-line-width: 3rem;
+    --eyebrow-line-height: 1px;
+    --eyebrow-line-opacity: .55;
     margin: 0 0 .75rem;
     font: var(--copy-weight) var(--eyebrow-size)/1.5 var(--signature-font);
     letter-spacing: .12em;
@@ -3161,11 +3165,11 @@ body.design-signature .signature-eyebrow {
 :is(.layout-home, .story-spread) .signature-section-heading > h2:only-child::before {
     content: "";
     display: block;
-    width: 3rem;
-    height: 1px;
+    width: var(--eyebrow-line-width, 3rem);
+    height: var(--eyebrow-line-height, 1px);
     margin-bottom: 1.25rem;
     background: currentColor;
-    opacity: .55;
+    opacity: var(--eyebrow-line-opacity, .55);
 }
 
 /* Keep home and hero text anchored while the line sits above it. */
