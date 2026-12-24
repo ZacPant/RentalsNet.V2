@@ -640,6 +640,12 @@ namespace RentalsNet.Helpers
                 node.MainEyebrow = eyebrow == null ? null : PlainText(eyebrow.Value);
                 var fields = textByLayout[row.Id].Where(x => x.Usage == usage &&
                     x.FieldType != "MenuTitle" && !PresentationCopy.Archived(x.FieldType));
+                if (!detail)
+                {
+                    var title = fields.Where(x => x.TextKind == "Section" && x.FieldType == "Title")
+                        .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
+                    if (title != null) node.MainTitle = PlainText(title.Value);
+                }
                 var icon = fields.Where(x => x.TextKind == "Section" && x.FieldType == "Icon")
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
                 if (icon != null) node.IconName = PlainText(icon.Value).Trim();
