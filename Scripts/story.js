@@ -4,7 +4,7 @@
     // The header can resize with the logo, fonts or responsive layout.
     // Measure it independently of the parallax (service pages have none).
     var action = document.querySelector("[data-story-sticky-action]");
-    var header = document.querySelector(".layout-head, .story-header");
+    var header = document.querySelector(".layout-head");
     if (action && header) {
         function updateActionOffset() {
             action.style.setProperty("--story-header-height",

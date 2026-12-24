@@ -1,4 +1,4 @@
-﻿.story-header,.story-page{
+﻿.story-page{
     /* Story sizing: total section budget and lower row / top photo. */
     --story-max-height:50rem;
     --story-lower-ratio:0.55;
@@ -11,72 +11,6 @@
     --story-gallery-max-height:250px;
     color:var(--story-ink);
     background:var(--story-paper);
-}
-
-.story-header{
-    position:sticky;
-    top:0;
-    z-index:50;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:13px 4%;
-    border-bottom:1px solid #e8e8e2;
-    gap:25px;
-}
-
-.story-header .brand img{
-    max-width:225px;
-    max-height:66px;
-}
-
-.story-header-actions{
-    display:flex;
-    align-items:center;
-    gap:24px;
-}
-
-.story-book-button{
-    background:var(--story-green);
-    color:white;
-    padding:10px 24px;
-    font-weight:var(--copy-weight);
-    text-transform:uppercase;
-    font-size:.9rem;
-}
-
-.story-menu{position:relative;}
-
-.story-menu summary{
-    list-style:none;
-    cursor:pointer;
-    width:32px;
-    padding:8px 0;
-}
-
-.story-menu summary::-webkit-details-marker{display:none;}
-
-.story-menu summary span{
-    display:block;
-    height:1px;
-    background:currentColor;
-    margin:6px 0;
-}
-
-.story-menu nav{
-    position:absolute;
-    right:0;
-    top:100%;
-    width:min(300px,85vw);
-    padding:25px;
-    background:var(--story-paper);
-    border:1px solid #e4e4dd;
-}
-
-.story-menu nav a{
-    display:block;
-    padding:12px 0;
-    border-bottom:1px solid #e4e4dd;
 }
 
 .story-hero{
@@ -358,19 +292,6 @@
 }
 
 @media(max-width:760px){
-
-    .story-header{
-        padding:12px 5%;
-        gap:10px;
-    }
-
-    .story-header .brand img{
-        max-width:145px;
-        max-height:48px;
-    }
-
-    .story-header-actions{gap:12px;}
-    .story-book-button{padding:9px 13px;font-size:.8rem;}
 
     .story-hero{
         height:clamp(290px,52vh,470px);

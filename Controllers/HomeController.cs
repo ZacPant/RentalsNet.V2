@@ -145,7 +145,7 @@ namespace RentalsNet.Controllers
                 return View(viewPath, model);
             }
 
-            var viewModel = HttpRuntime.Cache["_homeView"] != null ? (HomeViewModel)HttpRuntime.Cache.Get("_homeView") : Global.HomeView();
+            var viewModel = Global.HomeView();
             ViewBag.MetaUrl = Global.HouseData().Website;
             ViewBag.MetaImage = Global.HouseData().MetaImage;
             return View(viewModel);
