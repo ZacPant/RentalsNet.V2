@@ -152,17 +152,17 @@ namespace RentalsNet.Controllers
         [Route("story/{slug}", Name = "StoryPage", Order = -1)]
         public ActionResult Story(string slug)
         {
-            return SectionPage(slug, "Story", "~/Views/Shared/Presentation/StoryPage.cshtml");
+            return SectionPage(slug, "Story");
         }
 
         [HttpGet]
         [Route("guest-guide/{slug}")]
         public ActionResult GuestGuide(string slug)
         {
-            return SectionPage(slug, "GuestGuide", "~/Views/Shared/Presentation/GuestGuide.cshtml");
+            return SectionPage(slug, "GuestGuide");
         }
 
-        private ActionResult SectionPage(string slug, string action, string viewPath)
+        private ActionResult SectionPage(string slug, string legacyAction = null)
         {
             var profile = Global.SiteProfile;
 
@@ -180,24 +180,32 @@ namespace RentalsNet.Controllers
             if (root == null) return HttpNotFound();
 
             var stories = PresentationTemplates.NavigationItems(root)
-                .Where(x => PresentationTemplates.UsesSlug(x.Row.Action)).ToList();
-            var matches = stories.Where(x => x.Row.Action == action &&
+                .Where(x => PresentationTemplates.SectionPageView(x.Row.Action) != null).ToList();
+            var matches = stories.Where(x =>
                 string.Equals(x.Row.Name, slug, StringComparison.OrdinalIgnoreCase)).ToList();
 
             if (matches.Count != 1)
                 return HttpNotFound();
+
+            var node = matches[0];
+            if (legacyAction != null)
+            {
+                if (node.Row.Action != legacyAction) return HttpNotFound();
+                var target = PresentationTemplates.SectionUrl(Url, node.Row.Name);
+                return RedirectPermanent(target + Request.Url.Query);
+            }
 
             var home = service.LoadSiteIdentity(
                 profile.HouseId, profile.LayoutVersion);
 
             if (home == null) return HttpNotFound();
 
-            return View(viewPath, new SitePresentationModel
+            return View(PresentationTemplates.SectionPageView(node.Row.Action), new SitePresentationModel
             {
                 Profile = profile,
                 Home = home,
                 Root = root,
-                CurrentPage = matches[0],
+                CurrentPage = node,
                 StoryPages = stories,
                 Language = System.Threading.Thread
                     .CurrentThread.CurrentUICulture
@@ -525,9 +533,15 @@ namespace RentalsNet.Controllers
         }
 
 
-        [Route("{pagename}")]
+        [Route("{pagename}", Name = "PublicSection")]
         public ActionResult Main(string pagename)
         {
+            if (Global.SiteProfile.LayoutVersion > 1)
+            {
+                if (Request.HttpMethod != "GET") return new HttpStatusCodeResult(405);
+                return SectionPage(pagename);
+            }
+
             if (string.IsNullOrEmpty(pagename) || !Global.DivisionExists(pagename, 1))
             {
                 return RedirectToRoute("");
