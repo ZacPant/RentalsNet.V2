@@ -6,10 +6,7 @@
     var node = Model.Node;
     var greek = Model.Page.Language == "el";
     var isBooking = RentalsNet.Helpers.PresentationTemplates.IsBookingPage(node);
-    var cover = node.UsesOrderedContent
-        ? node.MainPhotos.FirstOrDefault()
-        : node.Photos.FirstOrDefault(x => x.PhotoRole == "Cover");
-
+    var cover = node.Cover;
     var hasCover = cover != null &&
         !String.IsNullOrWhiteSpace(cover.PhotoPath);
 
@@ -87,8 +84,8 @@ else
         @if (!String.IsNullOrWhiteSpace(image))
         {
             <figure class="destination-cover">
-                <img src="@Url.Content(image)" title="@node.PhotoTitleFor(image)"
-                     alt="@node.PhotoAltFor(image)"
+                <img src="@Url.Content(image)" title="@node.Cover.ImageTitle"
+                     alt="@node.Cover.Alt"
                      loading="lazy"
                      decoding="async" />
             </figure>

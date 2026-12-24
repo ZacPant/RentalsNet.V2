@@ -31,18 +31,18 @@
             {
                 <a href="@Url.Content(image)"
                    data-presentation-lightbox="story-images"
-                   data-caption="@node.PhotoTitleFor(image)"
+                   data-caption="@node.Cover.ImageTitle"
                    target="_blank" rel="noopener">
-                    <img src="@Url.Content(image)" title="@node.PhotoTitleFor(image)"
-                         alt="@node.PhotoAltFor(image)"
+                    <img src="@Url.Content(image)" title="@node.Cover.ImageTitle"
+                         alt="@node.Cover.Alt"
                          loading="lazy"
                          decoding="async" />
                 </a>
             }
             else
             {
-                <img src="@Url.Content(image)" title="@node.PhotoTitleFor(image)"
-                     alt="@node.PhotoAltFor(image)"
+                <img src="@Url.Content(image)" title="@node.Cover.ImageTitle"
+                     alt="@node.Cover.Alt"
                      loading="lazy"
                      decoding="async" />
             }

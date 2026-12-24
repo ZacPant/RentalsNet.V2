@@ -5,8 +5,7 @@
 @{
     var node = Model.Node;
 
-    var photo = node.Photos.FirstOrDefault(
-        x => node.UsesOrderedContent || x.PhotoRole == "Hero");
+    var photo = node.Cover;
 }
 
 @if (photo != null && !String.IsNullOrWhiteSpace(photo.PhotoPath))
