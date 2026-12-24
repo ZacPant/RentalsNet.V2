@@ -3,10 +3,7 @@
 @model RentalsNet.Models.LayoutSectionModel
 
 @{
-    var photos = Model.Node.Photos.Where(
-        x => Model.Node.UsesOrderedContent || x.PhotoRole == "Gallery")
-        .OrderBy(x => x.DisplayOrder).ToList();
-
+    var photos = Model.Node.Photos;
     var greek = Model.Page.Language == "el";
 }
 

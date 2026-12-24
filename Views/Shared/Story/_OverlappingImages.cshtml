@@ -1,58 +1,33 @@
-﻿@using System
-@using System.Linq
 @model RentalsNet.Models.LayoutSectionModel
 
-@{
-    var node = Model.Node;
-    var photos = node.Photos.Where(
-        x => node.UsesOrderedContent || x.PhotoRole == "Story")
-        .OrderBy(x => x.DisplayOrder).ToList();
-
-    var hasCopy =
-        !String.IsNullOrWhiteSpace(node.Field("Eyebrow")) ||
-        !String.IsNullOrWhiteSpace(node.Field("Title")) ||
-        node.HasStoryBody;
-
-    var copyColumns = photos.Count > 0 ? "col-12 col-lg-4" : "col-12 col-lg-8";
-}
-
-@if (hasCopy || photos.Count > 0)
-{
-    <section class="container story-spread story-overlap">
-        <div class="row gy-4 gx-lg-5 align-items-center justify-content-center">
-            @if (hasCopy)
-            {
-                <div class="story-copy @copyColumns">
-                    @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
-
-                    @Html.Raw(node.SafeStoryBodyHtml())
-                </div>
-            }
-
-            @if (photos.Count > 0)
-            {
-                <div class="story-composition col-12 col-lg-8">
-                    <div class="row g-0">
-                        @for (int i = 0; i < photos.Count; i++)
-                        {
-                            var photo = photos[i];
-                            var position = Model.FirstPhotoOrder.HasValue ? photo.DisplayOrder - Model.FirstPhotoOrder.Value : i;
-                            var columns = position == 0 ? "col-11 col-md-10 ms-auto"
-                                : position == 1 ? (i == 0 ? "col-9 col-md-8" : "col-9 col-md-8 story-front")
-                                : "col-12 mt-4";
-                            <figure class="@columns mb-0">
-                                <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)"
-                                   data-presentation-lightbox="story-images"
-                                   data-caption="@photo.ImageTitle"
-                                   target="_blank" rel="noopener">
-                                    <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)" title="@photo.ImageTitle"
-                                         alt="@photo.Alt" loading="lazy" decoding="async" />
-                                </a>
-                            </figure>
-                        }
-                    </div>
-                </div>
-            }
+<section class="container story-spread story-overlap">
+    <div class="row gy-4 gx-lg-5 align-items-center justify-content-center">
+        <div class="story-copy col-12 col-lg-4">
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", Model.Node)
+            @Html.Raw(Model.Node.SafeStoryBodyHtml())
         </div>
-    </section>
+        <div class="story-composition col-12 col-lg-8">
+            <div class="row g-0">
+                @foreach (var photo in Model.PrimaryPhotos)
+                {
+                    <figure class="col-11 col-md-10 ms-auto mb-0">@StoryPhoto(photo)</figure>
+                }
+                @foreach (var photo in Model.SecondaryPhotos)
+                {
+                    <figure class="col-9 col-md-8 story-front mb-0">@StoryPhoto(photo)</figure>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@helper StoryPhoto(RentalsNet.Models.PresentationLayoutPhotoRow photo)
+{
+    <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)"
+       data-presentation-lightbox="story-images"
+       data-caption="@photo.ImageTitle"
+       target="_blank" rel="noopener">
+        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)" title="@photo.ImageTitle"
+             alt="@photo.Alt" loading="lazy" decoding="async" />
+    </a>
 }

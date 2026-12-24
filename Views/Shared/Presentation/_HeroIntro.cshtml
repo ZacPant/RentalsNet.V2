@@ -10,7 +10,7 @@
         StringComparison.OrdinalIgnoreCase);
     var greek = Model.Page.Language == "el";
 
-    var selectedHero = intro.Photos.FirstOrDefault();
+    var selectedHero = intro.Cover;
     var heroUrl = selectedHero == null ? null :
         RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, selectedHero.PhotoPath);
     var storyPhotos = intro.Photos.Skip(1).ToList();
@@ -45,7 +45,7 @@
                 !Regex.IsMatch(heroCopy.Heading, @"[\u0370-\u03FF\u1F00-\u1FFF]");
             <h1 class="@(latinHeading ? "signature-latin" : null)">@heroCopy.Heading</h1>
         }
-        @if (intro.UsesOrderedContent && heroCopy.HasStoryBody)
+        @if (heroCopy.HasStoryBody)
         {
             <div class="reading-text">@Html.Raw(heroCopy.SafeStoryBodyHtml())</div>
         }
@@ -94,10 +94,7 @@
     <div class="layout-story-grid @(storyPhotos.Count == 0 ? "layout-no-story-photo" : (!editorial && storyPhotos.Count > 1 ? "layout-story-pair" : ""))">
 
         <div class="layout-story-copy">
-            @if (intro.UsesOrderedContent)
-            {
-                @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", lowerCopy)
-            }
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", lowerCopy)
             @if (lowerCopy.HasStoryBody)
             {
                 var body = new RentalsNet.Models.PresentationLayoutNode();

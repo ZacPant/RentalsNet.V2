@@ -125,16 +125,12 @@ namespace RentalsNet.Models
     {
         public int LayoutId { get; set; }
         public int PhotoId { get; set; }
-        public string PhotoRole { get; set; }
         public string PhotoPath { get; set; }
         public string Alt { get; set; }
         public string Caption { get; set; }
         public string ImageTitle { get; set; }
         public int DisplayOrder { get; set; }
         public bool Active { get; set; }
-        public int SourceDivisionId { get; set; }
-        public int SourceFileTypeId { get; set; }
-        public bool SourceMain { get; set; }
         public bool Portrait { get; set; }
     }
 
@@ -207,7 +203,6 @@ namespace RentalsNet.Models
     {
         public PresentationLayoutRow Row { get; set; }
 
-        public bool UsesOrderedContent { get; set; }
 
         public List<PresentationLayoutPhotoRow> MainPhotos { get; set; }
             = new List<PresentationLayoutPhotoRow>();
@@ -226,7 +221,6 @@ namespace RentalsNet.Models
             return new PresentationLayoutNode
             {
                 Row = Row,
-                UsesOrderedContent = true,
                 Fields = copy == null
                     ? new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
                     : copy.Fields,
@@ -251,32 +245,11 @@ namespace RentalsNet.Models
         public List<PresentationLayoutNode> Children { get; set; }
             = new List<PresentationLayoutNode>();
 
-        public string CoverUrl { get; set; }
+        public PresentationLayoutPhotoRow Cover => Photos.FirstOrDefault();
+        public string CoverUrl => Cover?.PhotoPath;
 
         public List<PresentationPhoto> GalleryPhotos { get; set; }
             = new List<PresentationPhoto>();
-
-        public string PhotoAltFor(string url)
-        {
-            if (string.IsNullOrWhiteSpace(url)) return "";
-            var photo = Photos.Concat(MainPhotos).Concat(DetailPhotos)
-                .FirstOrDefault(x => string.Equals(x.PhotoPath, url, System.StringComparison.OrdinalIgnoreCase));
-            if (photo != null) return photo.Alt;
-            var gallery = GalleryPhotos.FirstOrDefault(x =>
-                string.Equals(x.Url, url, System.StringComparison.OrdinalIgnoreCase));
-            return gallery == null ? "" : gallery.Alt ?? "";
-        }
-
-        public string PhotoTitleFor(string url)
-        {
-            if (string.IsNullOrWhiteSpace(url)) return null;
-            var photo = Photos.Concat(MainPhotos).Concat(DetailPhotos)
-                .FirstOrDefault(x => string.Equals(x.PhotoPath, url, System.StringComparison.OrdinalIgnoreCase));
-            if (photo != null) return photo.ImageTitle;
-            var gallery = GalleryPhotos.FirstOrDefault(x =>
-                string.Equals(x.Url, url, System.StringComparison.OrdinalIgnoreCase));
-            return gallery == null ? null : gallery.ImageTitle;
-        }
 
         public List<PresentationDetail> Details { get; set; }
             = new List<PresentationDetail>();
@@ -295,8 +268,8 @@ namespace RentalsNet.Models
                 Description = null,
                 Text = Field("Text"),
                 ImageUrl = CoverUrl,
-                ImageTitle = PhotoTitleFor(CoverUrl),
-                ImageAlt = PhotoAltFor(CoverUrl),
+                ImageTitle = Cover?.ImageTitle,
+                ImageAlt = Cover?.Alt,
                 HtmlStyle = visualStyle,
                 Photos = GalleryPhotos
             };
@@ -426,7 +399,8 @@ namespace RentalsNet.Models
 
     public sealed class LayoutSectionModel
     {
-        public int? FirstPhotoOrder { get; set; }
+        public IEnumerable<PresentationLayoutPhotoRow> PrimaryPhotos { get; set; }
+        public IEnumerable<PresentationLayoutPhotoRow> SecondaryPhotos { get; set; }
         public SitePresentationModel Page { get; set; }
         public PresentationLayoutNode Node { get; set; }
     }

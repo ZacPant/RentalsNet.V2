@@ -1,63 +1,31 @@
-﻿@using System
 @using System.Linq
 @model RentalsNet.Models.LayoutSectionModel
 
-@{
-    var node = Model.Node;
-
-    var photos = node.Photos.Where(
-        x => node.UsesOrderedContent || x.PhotoRole == "Story")
-        .OrderBy(x => x.DisplayOrder).ToList();
-
-    var top = Model.FirstPhotoOrder.HasValue
-        ? photos.Where(x => x.DisplayOrder == Model.FirstPhotoOrder.Value).ToList()
-        : photos.Take(1).ToList();
-    var bottom = photos.Skip(top.Count).ToList();
-
-    var hasCopy =
-        !String.IsNullOrWhiteSpace(node.Field("Eyebrow")) ||
-        !String.IsNullOrWhiteSpace(node.Field("Title")) ||
-        node.HasStoryBody;
-
-    var copyColumns = photos.Count > 0 ? "col-12 col-lg-4" : "col-12 col-lg-8";
-}
-
-@if (hasCopy || photos.Count > 0)
-{
-    <section class="container story-spread story-image-text">
-        <div class="row gy-4 gx-lg-5 align-items-center justify-content-center">
-            @if (hasCopy)
-            {
-                <div class="story-copy @copyColumns">
-                    @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
-
-                    @Html.Raw(node.SafeStoryBodyHtml())
-                </div>
-            }
-
-            @if (photos.Count > 0)
-            {
-                <div class="story-composition col-12 col-lg-8 order-lg-first">
-                    <div class="story-photo-stack">
-                        @foreach (var photo in top)
+<section class="container story-spread story-image-text">
+    <div class="row gy-4 gx-lg-5 align-items-center justify-content-center">
+        <div class="story-copy col-12 col-lg-4">
+            @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", Model.Node)
+            @Html.Raw(Model.Node.SafeStoryBodyHtml())
+        </div>
+        <div class="story-composition col-12 col-lg-8 order-lg-first">
+            <div class="story-photo-stack">
+                @foreach (var photo in Model.PrimaryPhotos)
+                {
+                    <figure>@StoryPhoto(photo)</figure>
+                }
+                @if (Model.SecondaryPhotos.Any())
+                {
+                    <div class="row g-0 flex-nowrap mx-auto justify-content-between story-secondary">
+                        @foreach (var photo in Model.SecondaryPhotos)
                         {
-                            <figure>@StoryPhoto(photo)</figure>
-                        }
-                        @if (bottom.Count > 0)
-                        {
-                            <div class="row g-0 flex-nowrap mx-auto justify-content-between story-secondary">
-                                @foreach (var photo in bottom)
-                                {
-                                    <figure class="col">@StoryPhoto(photo)</figure>
-                                }
-                            </div>
+                            <figure class="col">@StoryPhoto(photo)</figure>
                         }
                     </div>
-                </div>
-            }
+                }
+            </div>
         </div>
-    </section>
-}
+    </div>
+</section>
 
 @helper StoryPhoto(RentalsNet.Models.PresentationLayoutPhotoRow photo)
 {

@@ -41,7 +41,7 @@
     // At a shared height, the combined width is height times the sum of the ratios.
     document.querySelectorAll(".story-secondary").forEach(function (row) {
         var photos = row.querySelectorAll("img");
-        if (photos.length !== 2) return;
+        if (photos.length !== 2 || !row.parentElement.querySelector(":scope > figure img[src]")) return;
 
         function measurePair() {
             if (!photos[0].naturalHeight || !photos[1].naturalHeight) return;

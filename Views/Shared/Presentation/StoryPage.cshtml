@@ -12,8 +12,8 @@
 
     // The service supplies active Detail photos and localized Section text blocks.
     // DisplayOrder is an explicit slot: missing/inactive photos never shift later photos.
-    var orderedPhotos = node.DetailPhotos.OrderBy(x => x.DisplayOrder).ToList();
-    var orderedTexts = node.OrderedTextBlocks.OrderBy(x => x.DisplayOrder).ToList();
+    var orderedPhotos = node.DetailPhotos;
+    var orderedTexts = node.OrderedTextBlocks;
 
     var hero = orderedPhotos.FirstOrDefault(x => x.DisplayOrder == 1);
     var heroUrl = hero == null ? null : hero.PhotoPath;
@@ -105,8 +105,7 @@
         </section>
     }
 
-    @if (node.UsesOrderedContent)
-    {
+    @{
         // Reuse the same shared partials for the fixed ordered positions.
         // Each copy block has its own DisplayOrder; the landscape has no copy.
         var storyBlocks = new[]
@@ -132,7 +131,8 @@
                     new LayoutSectionModel
                     {
                         Page = Model,
-                        FirstPhotoOrder = block.From,
+                        PrimaryPhotos = photos.Where(x => x.DisplayOrder == block.From),
+                        SecondaryPhotos = photos.Where(x => x.DisplayOrder > block.From),
                         Node = node.ForStoryBlock(copy, photos)
                     })
             }
@@ -170,7 +170,10 @@
                 @Html.Partial(blockView, new LayoutSectionModel
                 {
                     Page = Model,
-                    Node = section
+                    Node = section,
+                    // Independent sections use their own sorted list, without page slots.
+                    PrimaryPhotos = section.Photos.Take(1),
+                    SecondaryPhotos = section.Photos.Skip(1)
                 })
             }
         }

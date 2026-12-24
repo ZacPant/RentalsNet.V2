@@ -344,7 +344,6 @@ namespace RentalsNet.Helpers
             {
                 return new PresentationLayoutNode
                 {
-                    UsesOrderedContent = true,
                     Row = new PresentationLayoutRow
                     {
                         LayoutId = x.Id,
@@ -420,7 +419,6 @@ namespace RentalsNet.Helpers
                     {
                         LayoutId = row.Id,
                         PhotoId = photo.PhotoId,
-                        SourceDivisionId = row.Id,
                         PhotoPath = path,
                         Alt = title == null ? "" : PlainText(title.Value),
                         Caption = imageTitle,
@@ -437,9 +435,6 @@ namespace RentalsNet.Helpers
                 }
 
                 node.Photos = detail ? node.DetailPhotos : node.MainPhotos;
-                var cover = node.Photos.FirstOrDefault();
-                node.CoverUrl = cover == null ? null : cover.PhotoPath;
-
                 node.GalleryPhotos = node.Photos.Select(x => new PresentationPhoto
                 {
                     Id = x.PhotoId, DivisionId = row.Id,
