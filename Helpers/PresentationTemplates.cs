@@ -75,9 +75,14 @@ namespace RentalsNet.Helpers
             return node != null && SectionActions.Contains(node.Row.Action);
         }
 
-        public static bool UsesSlug(string action)
+        public static string SectionPageView(string action)
         {
-            return action == "Story" || action == "GuestGuide";
+            switch (action)
+            {
+                case "Story": return "~/Views/Shared/Presentation/StoryPage.cshtml";
+                case "GuestGuide": return "~/Views/Shared/Presentation/GuestGuide.cshtml";
+                default: return null;
+            }
         }
 
         // Both themes use the same hierarchy for their navigation.
@@ -130,6 +135,13 @@ namespace RentalsNet.Helpers
             return path;
         }
 
+        public static string SectionUrl(UrlHelper url, string name)
+        {
+            return ValidSlug(name)
+                ? url.RouteUrl("PublicSection", new { pagename = name })
+                : null;
+        }
+
         public static string NodeUrl(UrlHelper url, SitePresentationModel page,
             PresentationLayoutNode node)
         {
@@ -138,8 +150,8 @@ namespace RentalsNet.Helpers
             if (row.Action == "Index") return url.Action("Index", "Home");
             if (HasPage(node))
             {
-                if (UsesSlug(row.Action))
-                    return ValidSlug(row.Name) ? url.Action(row.Action, "Home", new { slug = row.Name }) : null;
+                if (SectionPageView(row.Action) != null)
+                    return SectionUrl(url, row.Name);
                 return url.Action(row.Action, "Home");
             }
             if (string.IsNullOrEmpty(row.Action) && row.ShowOnIndex &&
