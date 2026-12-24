@@ -51,6 +51,7 @@ namespace RentalsNet.Models
         public string ExternalUrl { get; set; }
         public bool IsBooking => string.Equals(RouteAction, "Book", System.StringComparison.OrdinalIgnoreCase);
         public bool IsMap => string.Equals(HtmlStyle, "GOOGLE", System.StringComparison.OrdinalIgnoreCase);
+        public string MainEyebrow { get; set; }
         public string ContentHeading => Title;
         public string ContentText => Text;
         public List<PresentationDetailGroup> DetailGroups { get; set; } = new List<PresentationDetailGroup>();
@@ -177,36 +178,20 @@ namespace RentalsNet.Models
             }
         }
 
-        // Import old fields only until the editor saves this block.
-        public static Dictionary<string, string> Import(IEnumerable<RentalPresentationTexts> rows, bool map)
+        public static bool IsLegacy(RentalPresentationTexts row)
+        {
+            return row.TextKind == "Section" && Legacy.Contains(row.FieldType, System.StringComparer.OrdinalIgnoreCase);
+        }
+
+        public static Dictionary<string, string> ReadFields(IEnumerable<RentalPresentationTexts> rows)
         {
             var result = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
-            var body = new List<string>();
-            foreach (var key in new[] { "MapUrl", "Eyebrow", "Title", "Headline", "Tagline", "Description", "Text" })
+            foreach (var row in rows.OrderBy(x => x.Id))
             {
-                foreach (var row in rows.Where(x => string.Equals(x.FieldType, key,
-                    System.StringComparison.OrdinalIgnoreCase)).OrderBy(x => x.Id))
-                {
-                    var value = row.Value;
-                    if (string.IsNullOrWhiteSpace(value)) continue;
-                    System.Uri uri;
-                    if (key == "MapUrl" || (map && key == "Text" && !result.ContainsKey("MapUrl") &&
-                        System.Uri.TryCreate(value.Trim(), System.UriKind.Absolute, out uri) &&
-                        (uri.Scheme == "https" || uri.Scheme == "http")))
-                    {
-                        result["MapUrl"] = value;
-                        continue;
-                    }
-                    var target = key == "Headline" || key == "Tagline" ? "Title" :
-                        key == "Description" ? "Text" : key;
-                    if (target != "Text" && !result.ContainsKey(target))
-                        result[target] = value;
-                    else if (!(target != "Text" && result[target].Trim() == value.Trim()) &&
-                        !body.Contains(value))
-                        body.Add(value);
-                }
+                if (row.TextKind != "Section" || string.IsNullOrWhiteSpace(row.Value)) continue;
+                if (row.FieldType != "MapUrl" && !Keys.Contains(row.FieldType, System.StringComparer.OrdinalIgnoreCase)) continue;
+                if (!result.ContainsKey(row.FieldType)) result[row.FieldType] = row.Value;
             }
-            if (body.Count > 0) result["Text"] = string.Join("\n<br />\n", body);
             return result;
         }
     }
@@ -300,11 +285,8 @@ namespace RentalsNet.Models
         public List<PresentationDetail> Details { get; set; }
             = new List<PresentationDetail>();
 
-        public string MenuTitle { get; set; }
         public string IconName { get; set; }
-        public string MainTitle { get; set; }
         public string MainEyebrow { get; set; }
-        public string BreadcrumbLabel => UsesOrderedContent ? MainEyebrow : Field("Eyebrow");
         public string Heading => Field("Title");
 
         public PresentationSection ToSection(string visualStyle)
@@ -314,6 +296,7 @@ namespace RentalsNet.Models
                 Id = Row.DivisionId,
                 Name = Row.Name,
                 Title = Heading,
+                MainEyebrow = this.MainEyebrow,
                 Description = null,
                 Text = Field("Text"),
                 ImageUrl = CoverUrl,

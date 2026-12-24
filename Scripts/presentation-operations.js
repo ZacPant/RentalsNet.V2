@@ -62,7 +62,7 @@
         form.addEventListener("submit", function (event) {
             event.preventDefault();
             if (pending || !form.reportValidity()) return;
-            book.hidden = true;
+            if (book) book.hidden = true;
             if (!form.querySelector('input[name="serviceIds"]:checked')) {
                 status.textContent = t("Επιλέξτε τουλάχιστον μία υπηρεσία.", "Select at least one service.");
                 return;
@@ -86,7 +86,7 @@
                         break;
                     case "not-eligible":
                         status.textContent = t("Δεν βρέθηκε ενεργή κράτηση με αυτό το email.", "No active reservation was found for this email.");
-                        book.hidden = false;
+                        if (book) book.hidden = false;
                         break;
                     case "invalid":
                         status.textContent = t("Ελέγξτε τις επιλογές και το email σας.", "Please check your selections and email.");

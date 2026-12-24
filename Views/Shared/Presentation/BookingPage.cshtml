@@ -6,6 +6,8 @@
 @{
     Layout = PresentationTemplates.LayoutView(Model.Profile);
     var node = Model.CurrentPage;
+    var showHome = !String.IsNullOrWhiteSpace(Model.Root.MainEyebrow);
+    var showCurrent = !String.IsNullOrWhiteSpace(node.MainEyebrow);
     var greek = Model.Language == "el";
     var today = DateTime.Now.Date.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
     var heroUrl = node.CoverUrl;
@@ -38,14 +40,20 @@
             {
                 <h1>@node.Heading</h1>
             }
-            <nav aria-label="Breadcrumb">
-                <a href="@Url.Action("Index", "Home")">@(greek ? "Αρχική" : "Home")</a>
-                @if (!String.IsNullOrWhiteSpace(node.BreadcrumbLabel))
-                {
-                    <span aria-hidden="true"> / </span>
-                    <span aria-current="page">@node.BreadcrumbLabel</span>
-                }
-            </nav>
+            @if (showHome || showCurrent)
+            {
+                <nav aria-label="Breadcrumb">
+                    @if (showHome)
+                    {
+                        <a href="@Url.Action("Index", "Home")">@Model.Root.MainEyebrow</a>
+                    }
+                    @if (showCurrent)
+                    {
+                        if (showHome) { <span aria-hidden="true"> / </span> }
+                        <span aria-current="page">@node.MainEyebrow</span>
+                    }
+                </nav>
+            }
         </div>
     </header>
 

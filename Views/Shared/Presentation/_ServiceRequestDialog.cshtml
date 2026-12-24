@@ -1,9 +1,13 @@
 ﻿@using System
+@using System.Linq
 @using RentalsNet.Helpers
 @using RentalsNet.Models
 @model LayoutSectionModel
 @{
     var node = Model.Node;
+    var booking = PresentationTemplates.NavigationItems(Model.Page.Root)
+        .FirstOrDefault(x => PresentationTemplates.IsBookingPage(x) ||
+            String.Equals(x.Row.SourceAction, "Book", StringComparison.OrdinalIgnoreCase));
     var services = PresentationTemplates.ServiceChoices(node);
     var greek = Model.Page.Language == "el";
     var dialogId = "service-request-" + node.Row.LayoutId;
@@ -30,7 +34,7 @@
                     {
                         <label class="operation-checkbox">
                             <input type="checkbox" name="serviceIds" value="@service.Row.LayoutId" />
-                            <span>@service.Heading</span>
+                            <span>@service.MainEyebrow</span>
                         </label>
                     }
                 </fieldset>
@@ -40,8 +44,11 @@
                 </label>
                 <p class="operation-status" data-service-status role="status" aria-live="polite"></p>
                 <div class="operation-dialog-actions">
-                    <a class="layout-button" href="@Url.Action("Book", "Home")"
-                       data-service-book hidden>@Resources.BookNow</a>
+                    @if (booking != null && !String.IsNullOrWhiteSpace(booking.MainEyebrow))
+                    {
+                        <a class="layout-button" href="@Url.Action("Book", "Home")"
+                           data-service-book hidden>@booking.MainEyebrow</a>
+                    }
                     <button class="layout-button layout-button-solid" type="submit">@Resources.Submit</button>
                 </div>
             }

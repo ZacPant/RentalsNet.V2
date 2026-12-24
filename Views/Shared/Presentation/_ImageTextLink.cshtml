@@ -18,14 +18,6 @@
 
     var image = node.CoverUrl;
 
-    var actionLabel = node.Field("ActionLabel");
-
-
-    if (String.IsNullOrWhiteSpace(actionLabel))
-    {
-        actionLabel = greek ? "Περισσότερα" : "Explore more";
-    }
-
     var anchor = "section-" + node.Row.DivisionId;
     var link = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node);
     var guideLink = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, guide);
@@ -56,18 +48,16 @@
                 <div class="reading-text">@Html.Raw(node.SafeHtmlField("Text"))</div>
             }
 
-            <a class="layout-button layout-button-white"
-               href="@link">
+            @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && !String.IsNullOrWhiteSpace(link))
+            {
+                <a class="layout-button layout-button-white" href="@link">@node.MainEyebrow</a>
+            }
 
-                @(greek ? "Διαθεσιμότητα" : "Check availability")
-
-            </a>
-
-            @if (guide != null && !String.IsNullOrWhiteSpace(guide.Heading) && !String.IsNullOrWhiteSpace(guideLink))
+            @if (guide != null && !String.IsNullOrWhiteSpace(guide.MainEyebrow) && !String.IsNullOrWhiteSpace(guideLink))
             {
                 <div class="layout-booking-guide">
                     <a href="@guideLink">
-                        @guide.Heading
+                        @guide.MainEyebrow
                     </a>
                 </div>
             }
@@ -104,12 +94,12 @@ else
             </figure>
         }
 
-        @if (RentalsNet.Helpers.PresentationTemplates.PageView(
+        @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && RentalsNet.Helpers.PresentationTemplates.PageView(
             Model.Page.Profile, node) != null)
         {
             <a class="destination-link presentation-link"
                href="@link">
-                @actionLabel
+                @node.MainEyebrow
             </a>
         }
 

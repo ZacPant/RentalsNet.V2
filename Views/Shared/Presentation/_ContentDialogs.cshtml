@@ -104,23 +104,23 @@
             @if (item.Children.Count > 0)
             {
                 <div class="presentation-child-grid">
-                    @foreach (var child in item.Children)
+                    @foreach (var child in item.Children.Where(x => !String.IsNullOrWhiteSpace(x.MainEyebrow)))
                     {
                         <button type="button" class="presentation-child" data-presentation-open="@child.Anchor">
                             @if (!String.IsNullOrWhiteSpace(child.ImageUrl))
                             {
                                 <img src="@Url.Content(child.ImageUrl)" title="@child.ImageTitle" alt="@child.ImageAlt" loading="lazy" decoding="async" />
                             }
-                            <span>@child.ContentHeading →</span>
+                            <span>@child.MainEyebrow →</span>
                         </button>
                     }
                 </div>
             }
 
-            @if (item.HtmlStyle == "SERVICE" && !String.IsNullOrWhiteSpace(requestUrl))
+            @if (item.HtmlStyle == "SERVICE" && serviceNode != null && !String.IsNullOrWhiteSpace(serviceNode.MainEyebrow) && !String.IsNullOrWhiteSpace(requestUrl))
             {
                 <a class="presentation-link" href="@requestUrl" target="_blank" rel="noopener noreferrer">
-                    @(greek ? "Αίτημα υπηρεσίας στον ιστότοπο" : "Request a service on the live website") ↗
+                    @serviceNode.MainEyebrow ↗
                 </a>
             }
         </template>

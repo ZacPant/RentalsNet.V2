@@ -15,12 +15,6 @@
     <div class="alert alert-success" role="status">@TempData["PresentationMessage"]</div>
 }
 
-@using (Html.BeginForm("ImportMenuTitles", "Presentation", new { id = "" }, FormMethod.Post, new { @class = "mb-3" }))
-{
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="menuHouseId" value="@Model.HouseId" />
-    <button class="btn btn-outline-primary" type="submit">Εισαγωγή MenuTitle από V1 · EN / EL / IT / FR · House @Model.HouseId</button>
-}
 <div class="row g-4">
     <aside id="sections" class="col-lg-3">
         <h5>Ενότητες</h5>
@@ -145,7 +139,7 @@
                 }
             }
 
-            var blocks = Model.Texts.Where(x => PresentationCopy.Managed(x) ||
+            var blocks = Model.Texts.Where(x => (PresentationCopy.Managed(x) && !PresentationCopy.IsLegacy(x)) ||
                 (x.TextKind == "Section" && x.FieldType == "MapUrl")).GroupBy(x => x.DisplayOrder)
                 .OrderBy(x => x.Key).ToList();
             var nextOrder = Enumerable.Range(1, blocks.Count + 1).First(n => !blocks.Any(g => g.Key == n));
@@ -163,8 +157,8 @@
                 var fresh = slot == -1;
                 var records = blocks.Where(g => g.Key == slot).SelectMany(g => g).ToList();
                 var map = current.HtmlStyle == "MapGallery" || records.Any(x => x.FieldType == "MapUrl");
-                var live = PresentationCopy.Import(records.Where(x => x.Active), map);
-                var drafts = PresentationCopy.Import(records.Where(x => !x.Active), map);
+                var live = PresentationCopy.ReadFields(records.Where(x => x.Active));
+                var drafts = PresentationCopy.ReadFields(records.Where(x => !x.Active));
                 var keys = map ? new[] { "Eyebrow", "Title", "Text", "MapUrl" } : PresentationCopy.Keys;
                 var previewTitle = live.ContainsKey("Title") ? " · " + live["Title"] : "";
                 <details class="border rounded p-3 mb-2">
@@ -199,7 +193,7 @@
                             var fieldId = "copy-" + slot + "-" + key;
                             var value = live.ContainsKey(key) ? live[key] : drafts.ContainsKey(key) ? drafts[key] : "";
                             var enabled = fresh || live.ContainsKey(key);
-                            var label = key == "Eyebrow" ? "Υπέρτιτλος" : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
+                            var label = key == "Eyebrow" ? (Model.Usage == "Main" ? "Υπέρτιτλος · Ονομασία ενότητας για την πλοήγηση" : "Υπέρτιτλος") : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
                             <div class="mb-3">
                                 <label for="@fieldId" class="form-label">@label</label>
                                 <label class="float-end"><input type="checkbox" name="Enabled" value="@key" checked="@enabled" /> Ενεργό</label>
@@ -214,6 +208,16 @@
                             </div>
                         }
                         <button class="btn btn-primary" type="submit">Αποθήκευση ομάδας</button>
+                    }
+                </details>
+            }
+            var legacyFields = Model.Texts.Where(PresentationCopy.IsLegacy).ToList();
+            if (legacyFields.Count > 0)
+            {
+                <details class="my-3"><summary>Παλιά πεδία εκτός προβολής (@legacyFields.Count)</summary>
+                    @foreach (var old in legacyFields)
+                    {
+                        <div class="text-break">@old.DisplayOrder · @old.FieldType · @old.Value</div>
                     }
                 </details>
             }

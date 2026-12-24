@@ -8,6 +8,8 @@
 
     var node = Model.CurrentPage;
     var home = Model.Home;
+    var homeUrl = Url.Action("Index", "Home");
+    var showHome = !String.IsNullOrWhiteSpace(Model.Root.MainEyebrow);
     var parent = Model.Root.Children.FirstOrDefault(
         x => x.Children.Any(
             y => y.Row.LayoutId == node.Row.LayoutId));
@@ -84,10 +86,6 @@
         }
 
         <div class="story-hero-copy">
-            @{
-    var homeUrl = Url.Action("Index", "Home");
-}
-
 @if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
 {
     <p class="signature-eyebrow">@node.Field("Eyebrow")</p>
@@ -97,28 +95,29 @@
     <h1>@node.Heading</h1>
 }
 
-<nav class="story-breadcrumb" aria-label="Breadcrumb">
-
-    <a href="@homeUrl">
-        @(greek ? "Αρχική" : "Home")
-    </a>
-
-    @if (parent != null && !String.IsNullOrWhiteSpace(parent.BreadcrumbLabel))
-    {
-        <span aria-hidden="true">/</span>
-
-        <a href="@(RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, parent) ?? (homeUrl + "#section-" + parent.Row.DivisionId))">
-            @parent.BreadcrumbLabel
-        </a>
-    }
-
-    @if (!String.IsNullOrWhiteSpace(node.BreadcrumbLabel))
-    {
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">@node.BreadcrumbLabel</span>
-    }
-
-</nav>
+@{
+    var showParent = parent != null && !String.IsNullOrWhiteSpace(parent.MainEyebrow);
+    var showCurrent = !String.IsNullOrWhiteSpace(node.MainEyebrow);
+}
+@if (showHome || showParent || showCurrent)
+{
+    <nav class="story-breadcrumb" aria-label="Breadcrumb">
+        @if (showHome)
+        {
+            <a href="@homeUrl">@Model.Root.MainEyebrow</a>
+        }
+        @if (showParent)
+        {
+            if (showHome) { <span aria-hidden="true">/</span> }
+            <a href="@(RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, parent) ?? (homeUrl + "#section-" + parent.Row.DivisionId))">@parent.MainEyebrow</a>
+        }
+        @if (showCurrent)
+        {
+            if (showHome || showParent) { <span aria-hidden="true">/</span> }
+            <span aria-current="page">@node.MainEyebrow</span>
+        }
+    </nav>
+}
         </div>
     </section>
 
@@ -230,11 +229,11 @@
                 ? parent.Children.AsEnumerable()
                 : Enumerable.Empty<PresentationLayoutNode>())
             .Where(x => x.Row.LayoutId != node.Row.LayoutId &&
-                !String.IsNullOrWhiteSpace(x.Heading) &&
+                !String.IsNullOrWhiteSpace(x.MainEyebrow) &&
                 RentalsNet.Helpers.PresentationTemplates.PageView(Model.Profile, x) != null)
             .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
             .Select(x => new {
-                Label = x.Heading,
+                Label = x.MainEyebrow,
                 Link = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, x)
             })
             .Where(x => !String.IsNullOrWhiteSpace(x.Link))
@@ -244,7 +243,7 @@
 
     @if (siblings.Count > 0)
     {
-        <nav class="story-end container story-siblings" aria-label="@parent.Heading">
+        <nav class="story-end container story-siblings" aria-label="@parent.MainEyebrow">
             <div class="row g-3 justify-content-center">
                 @foreach (var sibling in siblings)
                 {
@@ -257,12 +256,10 @@
             </div>
         </nav>
     }
-    else
+    else if (showHome)
     {
         <nav class="story-end">
-            <a class="layout-button" href="@Url.Action("Index", "Home")">
-                @(greek ? "Επιστροφή στην αρχική" : "Back to home")
-            </a>
+            <a class="layout-button" href="@homeUrl">@Model.Root.MainEyebrow</a>
         </nav>
     }
 

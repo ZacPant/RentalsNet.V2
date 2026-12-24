@@ -200,7 +200,7 @@ namespace RentalsNet.Helpers
         {
             return parent == null
                 ? new List<PresentationLayoutNode>()
-                : parent.Children.Where(x => String.Equals(x.Row.HtmlStyle,
+                : parent.Children.Where(x => !String.IsNullOrWhiteSpace(x.MainEyebrow) && String.Equals(x.Row.HtmlStyle,
                         "ServiceDetail", StringComparison.OrdinalIgnoreCase))
                     .OrderBy(x => x.Row.DisplayOrder)
                     .ThenBy(x => x.Row.LayoutId).ToList();
