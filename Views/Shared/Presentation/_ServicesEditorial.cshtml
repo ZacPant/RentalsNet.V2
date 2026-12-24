@@ -174,13 +174,13 @@
 
     </div>
 
-    @if (!String.IsNullOrWhiteSpace(Model.MainEyebrow) && !String.IsNullOrWhiteSpace(requestUrl))
+    @if (!String.IsNullOrWhiteSpace(Model.Eyebrow) && !String.IsNullOrWhiteSpace(requestUrl))
     {
         <div class="layout-service-request">
             <a class="layout-service-request-link"
                href="@requestUrl"
                target="_blank" rel="noopener noreferrer">
-                @Model.MainEyebrow
+                @Model.Eyebrow
                 <span aria-hidden="true">↗</span>
             </a>
 

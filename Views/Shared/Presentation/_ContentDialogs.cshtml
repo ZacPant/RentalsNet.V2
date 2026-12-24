@@ -111,16 +111,16 @@
                             {
                                 <img src="@Url.Content(child.ImageUrl)" title="@child.ImageTitle" alt="@child.ImageAlt" loading="lazy" decoding="async" />
                             }
-                            <span>@child.MainEyebrow →</span>
+                            <span>@child.Eyebrow →</span>
                         </button>
                     }
                 </div>
             }
 
-            @if (item.HtmlStyle == "SERVICE" && serviceNode != null && !String.IsNullOrWhiteSpace(serviceNode.MainEyebrow) && !String.IsNullOrWhiteSpace(requestUrl))
+            @if (item.HtmlStyle == "SERVICE" && serviceNode != null && !String.IsNullOrWhiteSpace(serviceNode.Eyebrow) && !String.IsNullOrWhiteSpace(requestUrl))
             {
                 <a class="presentation-link" href="@requestUrl" target="_blank" rel="noopener noreferrer">
-                    @serviceNode.MainEyebrow ↗
+                    @serviceNode.Eyebrow ↗
                 </a>
             }
         </template>

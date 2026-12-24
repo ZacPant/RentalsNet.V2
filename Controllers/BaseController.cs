@@ -190,7 +190,7 @@ namespace RentalsNet.Controllers
                 if (Session != null) Session[throttleKey] = DateTime.UtcNow;
                 var body = string.Format("{0} requests information about:<br/>{1}<br/>Reply to: {2}",
                     HttpUtility.HtmlEncode(reservation.Name),
-                    string.Join("<br/>", selected.Select(x => HttpUtility.HtmlEncode(x.MainEyebrow))),
+                    string.Join("<br/>", selected.Select(x => HttpUtility.HtmlEncode(x.Eyebrow))),
                     HttpUtility.HtmlEncode(reservation.Email));
 
                 var sent = EmailServices.EmailService("Services request", body, house.Email, house.Name);

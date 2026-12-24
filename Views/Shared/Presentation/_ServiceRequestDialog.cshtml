@@ -34,7 +34,7 @@
                     {
                         <label class="operation-checkbox">
                             <input type="checkbox" name="serviceIds" value="@service.Row.LayoutId" />
-                            <span>@service.MainEyebrow</span>
+                            <span>@service.Eyebrow</span>
                         </label>
                     }
                 </fieldset>
@@ -44,10 +44,10 @@
                 </label>
                 <p class="operation-status" data-service-status role="status" aria-live="polite"></p>
                 <div class="operation-dialog-actions">
-                    @if (booking != null && !String.IsNullOrWhiteSpace(booking.MainEyebrow))
+                    @if (booking != null && !String.IsNullOrWhiteSpace(booking.Eyebrow))
                     {
                         <a class="layout-button" href="@Url.Action("Book", "Home")"
-                           data-service-book hidden>@booking.MainEyebrow</a>
+                           data-service-book hidden>@booking.Eyebrow</a>
                     }
                     <button class="layout-button layout-button-solid" type="submit">@Resources.Submit</button>
                 </div>

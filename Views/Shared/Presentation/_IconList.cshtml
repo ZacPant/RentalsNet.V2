@@ -42,19 +42,19 @@
                               aria-hidden="true">@icon</i>
                     }
 
-                    <span>@service.MainEyebrow</span>
+                    <span>@service.Eyebrow</span>
 
                 </div>
             }
 
         </div>
 
-        @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && RentalsNet.Helpers.PresentationTemplates.PageView(
+        @if (!String.IsNullOrWhiteSpace(node.Eyebrow) && RentalsNet.Helpers.PresentationTemplates.PageView(
             Model.Page.Profile, node) != null)
         {
             <a class="service-icons-link"
                href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node)">
-                @node.MainEyebrow
+                @node.Eyebrow
             </a>
         }
 

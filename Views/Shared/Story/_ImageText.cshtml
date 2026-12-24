@@ -10,7 +10,7 @@
         .OrderBy(x => x.DisplayOrder).ToList();
 
     var hasCopy =
-        !String.IsNullOrWhiteSpace(node.Field("Eyebrow")) ||
+        !String.IsNullOrWhiteSpace(node.Eyebrow) ||
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
         node.HasStoryBody;
 
