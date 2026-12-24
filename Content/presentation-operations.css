@@ -105,6 +105,16 @@ body.design-signature {
     padding: 20px clamp(20px, 5vw, 38px) 28px;
 }
 .design-signature .modal-footer:empty { display: none; }
+.design-signature .accordion-button[aria-controls="Reserve"],
+.design-signature #reservation-policy-title {
+    text-transform: uppercase;
+}
+.design-signature #reservation-policy .modal-body {
+    white-space: normal;
+}
+.design-signature #reservation-policy .modal-body :is(p, ul) {
+    margin-bottom: .5rem;
+}
 .design-signature .booking-engine .btn,
 .design-signature .operation-page .btn,
 .design-signature .modal .btn {
