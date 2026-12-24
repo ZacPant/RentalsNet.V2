@@ -735,7 +735,7 @@ Si vous n'avez pas reçu d'e-mail de confirmation pour votre réservation, vous 
     <value>Politique de reservation</value>
   </data>
   <data name="ReservationPolicyAware" xml:space="preserve">
-    <value>J'ai lu le &lt;a class="" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="head-name"&gt; {0}&lt;/a&gt;</value>
+    <value>J'ai lu le {0}</value>
   </data>
   <data name="ReservationText10" xml:space="preserve">
     <value>Dans tous les cas, les frais bancaires, les commissions sur les cartes de crédit, etc. sont déduits du montant du remboursement.</value>

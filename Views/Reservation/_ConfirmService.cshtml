@@ -108,14 +108,7 @@
                             <div class="tab-pane" id="formSubmit">
                                 <div class="row">
                                     <div id="checks" class="col-lg-6 pl-4">
-                                        <div class="custom-control custom-checkbox mb-1">
-                                            <input type="checkbox" class="custom-control-input" id="custom1">
-                                            <label class="custom-form-label small" for="custom1">@Html.Raw(string.Format(Resources.ReservationPolicyAware, Resources.ReservationPolicy))</label>
-                                        </div>
-                                        <div class="custom-control custom-checkbox mb-1">
-                                            <input type="checkbox" class="custom-control-input" id="custom2">
-                                            <label class="custom-form-label small" for="custom2">@string.Format(Resources.TermsAndPolicyAware, Resources.PrivacyPolicy, Resources.TermsOfUse)</label>
-                                        </div>
+                                        @Html.Partial("~/Views/Shared/Booking/_ConsentChecks.cshtml")
                                         <div class="input-group">
                                             <div class="form-group label-floating d-flex">
                                                 <input id="sub_res" type="submit" value="@Resources.Submit" class="form-control btn btn-primary btn-block" disabled="disabled" />

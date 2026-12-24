@@ -123,3 +123,5 @@
 <form id="__AjaxAntiForgeryForm" action="#" method="post">
     @Html.AntiForgeryToken()
 </form>
+
+@Html.Partial("~/Views/Shared/Booking/_PolicyDialogs.cshtml", Model.mindays)

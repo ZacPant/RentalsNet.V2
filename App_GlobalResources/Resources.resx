@@ -735,7 +735,7 @@ If you have not received a confirmation email for your reservation, you may have
     <value>Reservation policy</value>
   </data>
   <data name="ReservationPolicyAware" xml:space="preserve">
-    <value>I have read the &lt;a class="" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="head-name"&gt; {0}&lt;/a&gt;</value>
+    <value>I have read the {0}</value>
   </data>
   <data name="ReservationText10" xml:space="preserve">
     <value>In any case, bank charges, credit card commissions, etc. are deducted from the refund amount.</value>

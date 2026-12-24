@@ -1576,6 +1576,8 @@
     <Content Include="Views\Shared\Presentation\StoryPage.cshtml" />
     <Content Include="Views\Shared\Booking\_BookingHead.cshtml" />
     <Content Include="Views\Shared\Booking\_BookingBody.cshtml" />
+    <Content Include="Views\Shared\Booking\_ConsentChecks.cshtml" />
+    <Content Include="Views\Shared\Booking\_PolicyDialogs.cshtml" />
     <Content Include="Views\Shared\Booking\_BookingScripts.cshtml" />
     <Content Include="Views\Shared\Presentation\BookingPage.cshtml" />
     <Content Include="Views\Shared\Presentation\GuestGuide.cshtml" />

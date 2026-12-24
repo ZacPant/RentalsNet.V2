@@ -1,0 +1,27 @@
+@using RentalsNet.Helpers
+@model int
+@{
+    var house = Global.HouseData();
+    var policies = new[] {
+        new { Id = "reservation-policy", Title = Resources.ReservationPolicy,
+            Body = string.Format(Resources.PaymentTerms, Html.Encode(house.Name), Model) },
+        new { Id = "privacy-policy", Title = Resources.PrivacyPolicy,
+            Body = string.Format(Resources.PrivacyPolicyText, Html.Encode(house.Website), Html.Encode(house.Email)) },
+        new { Id = "terms-of-use", Title = Resources.TermsOfUse,
+            Body = string.Format(Resources.TermsOfUseText, Html.Encode(house.Name), Html.Encode(house.Website)) }
+    };
+}
+@foreach (var policy in policies)
+{
+    <div class="modal fade" id="@policy.Id" tabindex="-1" aria-labelledby="@(policy.Id + "-title")" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="@(policy.Id + "-title")">@policy.Title</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Resources.HomeOffersClose"></button>
+                </div>
+                <div class="modal-body reading-text">@Html.Raw(policy.Body)</div>
+            </div>
+        </div>
+    </div>
+}
