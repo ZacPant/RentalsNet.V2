@@ -6,13 +6,13 @@
 @{
     var home = Model.Home;
     var greek = Model.Language == "el";
-    var links = PresentationTemplates.NavigationItems(Model.Root)
-        .Where(x => (x.Row.MainMenu || x.Row.FooterMenu))
+    var footerLinks = PresentationTemplates.NavigationItems(Model.Root)
+        .Where(x => x.Row.FooterMenu)
         .Select(x => new { Node = x, Url = PresentationTemplates.NodeUrl(Url, Model, x) })
         .ToList();
 
-    var main = links.Where(x => x.Node.Row.MainMenu).ToList();
-    var useful = links.Where(x => x.Node.Row.FooterMenu).ToList();
+    var main = footerLinks.Where(x => x.Node.Row.MainMenu).ToList();
+    var useful = footerLinks.Where(x => !x.Node.Row.MainMenu).ToList();
     var social = home.SocialLinks.Where(x => !String.IsNullOrWhiteSpace(x.Url)
         && !String.IsNullOrWhiteSpace(x.Name)).ToList();
 
