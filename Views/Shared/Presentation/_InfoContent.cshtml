@@ -29,13 +29,13 @@
 
 @if (node.Details.Count > 0)
 {
-    <ul class="info-items">
+    <ul class="info-items d-grid m-0 p-0">
         @foreach (var item in node.Details)
         {
-            <li>
+            <li class="d-flex align-items-start">
                 @if (!String.IsNullOrWhiteSpace(item.IconUrl))
                 {
-                    <img src="@Url.Content(item.IconUrl)" alt="" loading="lazy" />
+                    <img class="flex-shrink-0" src="@Url.Content(item.IconUrl)" alt="" loading="lazy" />
                 }
                 <span>@item.Text</span>
             </li>

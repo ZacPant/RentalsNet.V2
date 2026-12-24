@@ -21,7 +21,7 @@
 
     <h2>@node.Heading</h2>
 
-    <div class="layout-editorial-spaces" data-inline-grid>
+    <div class="layout-editorial-spaces d-grid align-items-start" data-inline-grid>
 
         @for (int i = 0; i < children.Count; i++)
         {
@@ -74,7 +74,7 @@
                          data-inline-panel
                          hidden>
 
-                    <div class="layout-inline-panel-header">
+                    <div class="layout-inline-panel-header d-flex align-items-baseline justify-content-between">
 
                         <h3 id="@headingId"
                             tabindex="-1"

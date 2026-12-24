@@ -12,12 +12,16 @@
         .ToList();
 }
 
+@section framework {
+    <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap-grid.css")" />
+}
+
 @section head {
     <link rel="stylesheet" href="@Url.Content("~/Content/presentation-pages.css")" />
 }
 
-<main class="content-page category-page">
-    <header class="content-page-heading">
+<main class="content-page mx-auto category-page">
+    <header class="content-page-heading mx-auto">
         @Html.Partial("~/Views/Shared/Presentation/_Breadcrumb.cshtml", Model)
         <h1>@node.Heading</h1>
         @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
@@ -26,7 +30,7 @@
         }
     </header>
 
-    <div class="content-groups" data-exclusive-details>
+    <div class="content-groups mx-auto" data-exclusive-details>
         @foreach (var child in children)
         {
             var partial = PresentationTemplates.SectionView(Model.Profile, child);
@@ -34,7 +38,7 @@
             {
                 <details class="content-group" id="section-@child.Row.LayoutId"
                          name="@("content-group-" + node.Row.LayoutId)">
-                    <summary>
+                    <summary class="d-flex align-items-center justify-content-between">
                         <span>@child.MainEyebrow</span>
                     </summary>
                     <div class="content-group-body">

@@ -92,9 +92,9 @@
 <body class="design-signature" id="page-top"
       data-presentation-theme="@RentalsNet.Helpers.PresentationTemplates.ThemeName(page.Profile)">
 
-    <header class="layout-head">
+    <header class="layout-head d-flex align-items-center justify-content-between">
 
-        <a class="brand" href="@homeUrl">
+        <a class="brand d-inline-flex align-items-center" href="@homeUrl">
             @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
             {
                 <img src="@Url.Content(home.LogoUrl)" alt="@home.Name" />
@@ -105,7 +105,7 @@
             }
         </a>
 
-        <div class="layout-head-actions">
+        <div class="layout-head-actions d-flex align-items-center">
 
             @{
                 var v2Lang = RentalsNet.Helpers.Global.langModel();
@@ -115,7 +115,7 @@
                  v2Lang.languages != null &&
                  v2Lang.languages.Any())
             {
-                <div class="v2-language-selector">
+                <div class="v2-language-selector d-inline-flex align-items-center flex-shrink-0">
 
                     <select aria-label="Language"
                             onchange="v2ChangeLanguage(this)">
@@ -133,39 +133,6 @@
 
                     </select>
                 </div>
-
-                <style>
-                    .v2-language-selector {
-                        display: inline-flex;
-                        align-items: center;
-                        flex-shrink: 0;
-                    }
-
-                    .v2-language-selector select {
-                        background: transparent;
-                        color: inherit;
-                        border: 0;
-                        
-                        
-                        
-                        
-                        cursor: pointer;
-                        width: 58px;
-                        padding: 6px 2px;
-                    }
-
-                    .v2-language-selector option {
-                        background: white;
-                        color: #222;
-                    }
-
-                    @@media (max-width: 768px) {
-                        .v2-language-selector select {
-                            width: 48px;
-                            
-                        }
-                    }
-                </style>
 
                 <script>
                     async function v2ChangeLanguage(el) {
@@ -217,7 +184,7 @@
             }
 
             <details class="layout-menu">
-                <summary aria-label="@(greek ? "Μενού" : "Menu")">
+                <summary class="d-grid" aria-label="@(greek ? "Μενού" : "Menu")">
                     <span></span><span></span><span></span>
                 </summary>
 
@@ -226,7 +193,7 @@
                     {
                         var link = menuUrl(item);
 
-                        <a href="@link">@item.MainEyebrow</a>
+                        <a class="d-block" href="@link">@item.MainEyebrow</a>
                     }
                 </nav>
             </details>

@@ -21,7 +21,7 @@
         {
             <div class="layout-carousel layout-design-carousel col-12 col-md order-1 order-md-0">
 
-                <div class="layout-track"
+                <div class="layout-track d-grid p-0"
                      data-layout-track="true"
                      tabindex="0"
                      aria-label="@node.MainEyebrow">
@@ -43,7 +43,7 @@
 
                 </div>
 
-                <div class="layout-carousel-controls" hidden>
+                <div class="layout-carousel-controls align-items-center justify-content-center" hidden>
 
                     <button type="button" data-layout-prev
                             aria-label="Previous">‹</button>
@@ -58,11 +58,11 @@
             </div>
         }
 
-        <div class="layout-design-intro col-12 col-md">
+        <div class="layout-design-intro m-0 col-12 col-md">
 
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
-            <div class="reading-text layout-rich-copy">
+            <div class="reading-text layout-rich-copy m-0">
                 @Html.Raw(node.SafeHtmlField("Text"))
             </div>
 

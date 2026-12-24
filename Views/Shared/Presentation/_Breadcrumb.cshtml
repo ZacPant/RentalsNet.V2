@@ -1,6 +1,6 @@
 @using RentalsNet.Helpers
 @model RentalsNet.Models.SitePresentationModel
-<nav class="@(Model.CurrentPage.Row.Action == "Story" ? "story-breadcrumb" : null)" aria-label="Breadcrumb">
+<nav class="@(Model.CurrentPage.Row.Action == "Story" ? "story-breadcrumb d-flex flex-wrap align-items-center justify-content-center" : null)" aria-label="Breadcrumb">
     @foreach (var ancestor in PresentationTemplates.Ancestors(Model))
     {
         <a href="@PresentationTemplates.NodeUrl(Url, Model, ancestor)">@ancestor.MainEyebrow</a>

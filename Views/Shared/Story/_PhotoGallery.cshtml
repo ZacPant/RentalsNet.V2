@@ -9,14 +9,14 @@
 
 @if (photos.Count > 0)
 {
-    <details class="story-extra-gallery story-container">
+    <details class="story-extra-gallery mx-auto story-container">
 
         <summary class="layout-button">
             @(greek ? "Περισσότερες φωτογραφίες" : "More photographs")
             (@photos.Count)
         </summary>
 
-        <div class="story-picture-grid">
+        <div class="story-picture-grid d-grid align-items-start">
             @foreach (var photo in photos)
             {
                 <figure>

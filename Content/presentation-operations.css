@@ -39,9 +39,6 @@ body.design-signature {
 
 .design-signature .operation-dialog-header,
 .design-signature .modal-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
     gap: 20px;
     padding: clamp(20px, 4vw, 34px) clamp(20px, 5vw, 38px) 20px;
     background: transparent;
@@ -49,6 +46,7 @@ body.design-signature {
     color: inherit;
     text-align: start;
 }
+.design-signature .modal-header { align-items: flex-start; justify-content: space-between; }
 .design-signature .operation-dialog-header h2,
 .design-signature .modal-title {
     margin: 0;
@@ -95,9 +93,6 @@ body.design-signature {
 }
 .design-signature .operation-dialog-actions,
 .design-signature .modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
     gap: 10px;
 }
 .design-signature .modal-footer {
@@ -163,8 +158,6 @@ body.design-signature {
     margin-bottom: 8px;
 }
 .design-signature .operation-checkbox {
-    display: flex;
-    align-items: flex-start;
     gap: 10px;
     cursor: pointer;
     padding: 9px 0;
@@ -174,7 +167,7 @@ body.design-signature {
 .design-signature .operation-form input[type=checkbox],
 .design-signature .operation-page input[type=checkbox],
 .design-signature .booking-engine input[type=checkbox] { accent-color: var(--operation-accent); }
-.design-signature .operation-field { display: grid; gap: 7px; }
+.design-signature .operation-field { gap: 7px; }
 .design-signature .operation-field input,
 .design-signature .operation-page .form-control:not(.btn),
 .design-signature .operation-page .form-select,
@@ -209,12 +202,10 @@ body.design-signature {
     cursor: pointer;
 }
 .design-signature .operation-awards {
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    align-items: center;
     gap: 24px;
 }
-.design-signature .operation-awards img { max-width: 100%; width: auto; height: auto; max-height: 65vh; margin: auto; object-fit: contain; }
+.design-signature .operation-awards img { max-width: 100%; width: auto; height: auto; max-height: 65vh; object-fit: contain; }
 .design-signature .booking-offers-link { margin-inline-start: 18px; }
 
 .design-signature .operation-page {

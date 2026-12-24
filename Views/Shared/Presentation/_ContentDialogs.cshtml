@@ -18,11 +18,11 @@
 }
 
 <dialog id="presentation-dialog" class="presentation-dialog @(lightboxOnly ? "story-photo-dialog" : "")" aria-labelledby="presentation-dialog-title">
-    <div class="presentation-dialog-bar">
+    <div class="presentation-dialog-bar d-flex align-items-center justify-content-between">
         <button type="button" class="presentation-link" data-presentation-back hidden>
             ‹ @(greek ? "Πίσω" : "Back")
         </button>
-        <button type="button" class="presentation-close" data-presentation-close
+        <button type="button" class="presentation-close ms-auto" data-presentation-close
                 aria-label="@(greek ? "Κλείσιμο" : "Close")">×</button>
     </div>
     <div data-presentation-body></div>
@@ -32,7 +32,7 @@
     <figure class="presentation-gallery">
         <img alt="" decoding="async" />
         <figcaption data-presentation-caption></figcaption>
-        <div class="presentation-gallery-controls">
+        <div class="presentation-gallery-controls align-items-center justify-content-between">
             <button type="button" data-presentation-prev aria-label="@(greek ? "Προηγούμενη φωτογραφία" : "Previous photo")">‹</button>
             <span data-presentation-position aria-live="polite"></span>
             <button type="button" data-presentation-next aria-label="@(greek ? "Επόμενη φωτογραφία" : "Next photo")">›</button>
@@ -80,13 +80,13 @@
                     {
                         <h3>@group.Title</h3>
                     }
-                    <ul>
+                    <ul class="d-grid m-0 p-0">
                         @foreach (var detail in group.Items)
                         {
-                            <li>
+                            <li class="d-flex align-items-start">
                                 @if (!String.IsNullOrWhiteSpace(detail.IconUrl))
                                 {
-                                    <img src="@Url.Content(detail.IconUrl)" alt="" loading="lazy" />
+                                    <img class="flex-shrink-0" src="@Url.Content(detail.IconUrl)" alt="" loading="lazy" />
                                 }
                                 <span class="reading-text">@detail.Text</span>
                             </li>
@@ -97,7 +97,7 @@
 
             @if (item.Children.Count > 0)
             {
-                <div class="presentation-child-grid">
+                <div class="presentation-child-grid d-grid">
                     @foreach (var child in item.Children)
                     {
                         <button type="button" class="presentation-child" data-presentation-open="@child.Anchor">

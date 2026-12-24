@@ -41,7 +41,7 @@
 
     </header>
 
-    <div class="layout-exp-composition">
+    <div class="layout-exp-composition d-grid align-items-start">
 
         @for (int i = 0; i < photos.Count; i++)
         {
@@ -63,7 +63,7 @@
             var child = entry.Node;
             var panelId = "layout-detail-" + child.Row.LayoutId;
 
-            <a class="layout-exp-link"
+            <a class="layout-exp-link d-block"
                href="#@panelId"
                data-inline-card
                aria-controls="@panelId"
@@ -88,7 +88,7 @@
                      aria-labelledby="@headingId"
                      data-inline-panel hidden>
 
-                <div class="layout-inline-panel-header">
+                <div class="layout-inline-panel-header d-flex align-items-baseline justify-content-between">
 
                     <h3 id="@headingId"
                         tabindex="-1"

@@ -26,7 +26,7 @@
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
      node.HasStoryBody)
 {
-    <section class="story-opening story-copy">
+    <section class="story-opening m-auto story-copy">
         @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
         @Html.Raw(node.SafeStoryBodyHtml())

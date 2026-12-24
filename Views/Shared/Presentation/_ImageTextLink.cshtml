@@ -28,7 +28,7 @@
 
         @if (hasCover)
         {
-            <figure class="booking-cover col-12 col-md">
+            <figure class="booking-cover m-0 col-12 col-md">
                 <img src="@Url.Content(cover.PhotoPath)" title="@cover.ImageTitle"
                      alt="@cover.Alt"
                      loading="lazy"
@@ -71,7 +71,7 @@ else
 
     <div class="destination-overview layout-width d-grid align-items-center @(String.IsNullOrWhiteSpace(image) ? "destination-no-image" : "")">
 
-        <div class="destination-copy">
+        <div class="destination-copy align-self-end">
 
             @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
@@ -83,7 +83,7 @@ else
 
         @if (!String.IsNullOrWhiteSpace(image))
         {
-            <figure class="destination-cover">
+            <figure class="destination-cover m-0">
                 <img src="@Url.Content(image)" title="@node.Cover.ImageTitle"
                      alt="@node.Cover.Alt"
                      loading="lazy"
@@ -93,7 +93,7 @@ else
 
         @if (RentalsNet.Helpers.PresentationTemplates.HasPage(node))
         {
-            <a class="destination-link presentation-link"
+            <a class="destination-link align-self-start presentation-link"
                href="@link">
                 @node.MainEyebrow
             </a>
