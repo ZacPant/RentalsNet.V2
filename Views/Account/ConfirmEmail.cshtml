@@ -1,11 +1,8 @@
 ﻿@{
-    Layout = "~/Views/Shared/_AccountLayoutPage.cshtml";
     ViewBag.Title = Resources.AccountConfirmEmailTitle;
 }
 
-<h2>@ViewBag.Title.</h2>
-<div>
-    <p>
-        @Resources.AccountConfirmEmail1 @Html.ActionLink(Resources.AccountConfirmEmail2, "Login", "Account", routeValues: null, htmlAttributes: new { id = "loginLink" })
-    </p>
-</div>
+<section class="col-12 col-md-8 col-lg-6 mx-auto">
+    <h1 class="text-center text-break mb-4">@ViewBag.Title</h1>
+    <p class="text-center">@Resources.AccountConfirmEmail1 @Html.ActionLink(Resources.AccountConfirmEmail2, "Login", "Account", routeValues: null, htmlAttributes: new { id = "loginLink", @class = "text-decoration-underline" })</p>
+</section>

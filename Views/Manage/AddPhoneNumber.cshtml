@@ -1,30 +1,21 @@
 ﻿@model RentalsNet.Models.AddPhoneNumberViewModel
 @{
-    Layout = "~/Views/Shared/_AccountLayoutPage.cshtml";
     ViewBag.Title = Resources.ManagePhoneTitle;
 }
 
-<h2>@ViewBag.Title.</h2>
+<section class="col-12 col-md-8 col-lg-6 mx-auto">
+    <h1 class="text-center text-break mb-4">@ViewBag.Title</h1>
+    @using (Html.BeginForm("AddPhoneNumber", "Manage", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <p>@Resources.ManagePhone1</p>
+        @Html.ValidationSummary("", new { @class = "text-danger" })
 
-@using (Html.BeginForm("AddPhoneNumber", "Manage", FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
-{
-    @Html.AntiForgeryToken()
-    <h4>@Resources.ManagePhone1</h4>
-    <hr />
-    @Html.ValidationSummary("", new { @class = "text-danger" })
-     <div class="mb-3">
-        @Html.LabelFor(m => m.Number, new { @class = "col-md-2 form-label" })
-        <div class="col-md-10">
-            @Html.TextBoxFor(m => m.Number, new { @class = "form-control" })
+        <div class="mb-3">
+            @Html.LabelFor(m => m.Number, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.Number, new { @class = "form-control", autocomplete = "tel", type = "tel" })
         </div>
-    </div>
-     <div class="mb-3">
-        <div class="col-md-offset-2 col-md-10">
-            <input type="submit" class="btn btn-info" value="Submit" />
-        </div>
-    </div>
-}
 
-@section scripts {
-    @Scripts.Render("~/bundles/jqueryval")
-}
+        <button class="btn btn-primary w-100" type="submit">@Resources.Submit</button>
+    }
+</section>

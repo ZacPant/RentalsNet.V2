@@ -1,9 +1,8 @@
 ﻿@{
-    Layout = "~/Views/Shared/_AccountLayoutPage.cshtml";
     ViewBag.Title = Resources.AccountExternalFailTitle;
 }
 
-<hgroup>
-    <h2>@ViewBag.Title.</h2>
-    <h3 class="text-danger">@Resources.AccountExternalFail</h3>
-</hgroup>
+<section class="col-12 col-md-8 col-lg-6 mx-auto">
+    <h1 class="text-center text-break mb-4">@ViewBag.Title</h1>
+    <p class="text-danger text-center" role="alert">@Resources.AccountExternalFail</p>
+</section>

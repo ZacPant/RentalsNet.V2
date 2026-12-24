@@ -1,96 +1,48 @@
 ﻿@model RentalsNet.Models.ManageLoginsViewModel
-@using Microsoft.Owin.Security
 @{
-    Layout = "~/Views/Shared/_AccountLayoutPage.cshtml";
     ViewBag.Title = Resources.ManageLoginTitle;
 }
-<style>
-    .socialLoginButton {
-        cursor: pointer;
-        color: transparent;
-        border: none;
-        width: 48px;
-        height: 48px;
-        margin-right: 20px;
-    }
 
-        .socialLoginButton.facebook {
-            background: url(/img/icons/facebook.png) no-repeat;
-        }
+<section class="col-12 col-md-8 col-lg-6 mx-auto">
+    <h1 class="text-center text-break mb-4">@ViewBag.Title</h1>
+    <p class="text-success text-center" role="status">@ViewBag.StatusMessage</p>
 
-        .socialLoginButton.google {
-            background: url(/img/icons/google.png) no-repeat;
-        }
-
-        .socialLoginButton.microsoft {
-            background: url(/img/icons/microsoft.png) no-repeat;
-        }
-</style>
-
-<h2>@ViewBag.Title.</h2>
-
-<p class="text-success">@ViewBag.StatusMessage</p>
-@{
-    var loginProviders = Context.GetOwinContext().Authentication.GetExternalAuthenticationTypes();
-    if (loginProviders.Count() == 0)
+    @if (Model.CurrentLogins.Count > 0)
     {
-        @*<div>
-                <p>
-                    There are no external authentication services configured. See <a href="https://go.microsoft.com/fwlink/?LinkId=313242">this article</a>
-                    for details on setting up this ASP.NET application to support logging in via external services.
-                </p>
-            </div>*@
-    }
-    else
-    {
-        if (Model.CurrentLogins.Count > 0)
-        {
-            <h4>@Resources.ManageLogin1</h4>
-            <table class="table">
-                <tbody>
-                    @foreach (var account in Model.CurrentLogins)
-                    {
-                        <tr>
-                            <td class="externalLoginService socialLoginButton @account.LoginProvider.ToLower()"></td>
-                            <td>
-                                @if (ViewBag.ShowRemoveButton)
-                                {
-                                    using (Html.BeginForm("RemoveLogin", "Manage"))
-                                    {
-                                        @Html.AntiForgeryToken()
-                                        <div>
-                                            @Html.Hidden("loginProvider", account.LoginProvider)
-                                            @Html.Hidden("providerKey", account.ProviderKey)
-                                            <input type="submit" class="btn btn-info" value="@Resources.Remove" title="@string.Format(Resources.ManageLogin2, account.LoginProvider)" />
-                                        </div>
-                                    }
-                                }
-                                else
-                                {
-                                    @: &nbsp;
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            
-        }
-        if (Model.OtherLogins.Count > 0)
-        {
-            using (Html.BeginForm("LinkLogin", "Manage"))
+        <p>@Resources.ManageLogin1</p>
+        <ul class="list-unstyled mb-4">
+            @foreach (var account in Model.CurrentLogins)
             {
-                @Html.AntiForgeryToken()
-                <hr />
-                <div id="socialLoginList">
-                    <p>
-                        @foreach (AuthenticationDescription p in Model.OtherLogins)
+                <li class="d-flex align-items-center flex-wrap gap-2 py-2">
+                    <img class="account-provider-icon" alt="" src="@Url.Content("~/img/icons/" + account.LoginProvider.ToLowerInvariant() + ".png")" />
+                    <span class="me-auto">@account.LoginProvider</span>
+                    @if (ViewBag.ShowRemoveButton)
+                    {
+                        using (Html.BeginForm("RemoveLogin", "Manage", FormMethod.Post))
                         {
-                            <button type="submit" class="externalLoginService socialLoginButton @p.AuthenticationType.ToLower()" id="@p.AuthenticationType" name="provider" value="@p.AuthenticationType" title="@string.Format(Resources.ManageLogin3,p.Caption)">@p.AuthenticationType</button>
+                            @Html.AntiForgeryToken()
+                            @Html.Hidden("loginProvider", account.LoginProvider)
+                            @Html.Hidden("providerKey", account.ProviderKey)
+                            <button type="submit" class="btn" aria-label="@String.Format(Resources.ManageLogin2, account.LoginProvider)">
+                                @Resources.Remove
+                            </button>
                         }
-                    </p>
-                </div>
+                    }
+                </li>
             }
+        </ul>
+    }
+
+    @if (Model.OtherLogins.Count > 0)
+    {
+        using (Html.BeginForm("LinkLogin", "Manage", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.Partial("~/Views/Account/_ExternalLoginsListPartial.cshtml", Model.OtherLogins)
         }
     }
-}
+
+    <p class="mt-4 text-center">
+        @Html.ActionLink(Resources.MyAccount, "Index", null, new { @class = "text-decoration-underline" })
+    </p>
+</section>

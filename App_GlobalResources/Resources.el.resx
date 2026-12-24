@@ -135,6 +135,9 @@
   <data name="AccountControlVerify" xml:space="preserve">
     <value>Μη έγκυρος κωδικός.</value>
   </data>
+  <data name="AccountCurrentPassword" xml:space="preserve">
+    <value>Τρέχων κωδικός</value>
+  </data>
   <data name="AccountExternalConfirmation1" xml:space="preserve">
     <value>Συσχετίστε τον λογαριασμό σας {0}.</value>
   </data>
@@ -174,6 +177,9 @@
   <data name="AccountLoginForget" xml:space="preserve">
     <value>Ξεχάσατε τον κωδικό σας;</value>
   </data>
+  <data name="AccountPassword" xml:space="preserve">
+    <value>Κωδικός πρόσβασης</value>
+  </data>
   <data name="AccountRegisterLog" xml:space="preserve">
     <value>Δημιούργησε νέο λογαριασμό.</value>
   </data>
@@ -200,6 +206,12 @@
   </data>
   <data name="AccountSend2" xml:space="preserve">
     <value>Επιλέξτε Πάροχο ελέγχου ταυτότητας δύο παραγόντων:</value>
+  </data>
+  <data name="AccountShowPassword" xml:space="preserve">
+    <value>Εμφάνιση κωδικού</value>
+  </data>
+  <data name="AccountSignOut" xml:space="preserve">
+    <value>Αποσύνδεση</value>
   </data>
   <data name="AccountVerify1" xml:space="preserve">
     <value>Εισαγάγετε τον κωδικό επαλήθευσης</value>
