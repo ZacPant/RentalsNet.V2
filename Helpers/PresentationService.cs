@@ -649,14 +649,15 @@ namespace RentalsNet.Helpers
                 var icon = fields.Where(x => x.TextKind == "Section" && x.FieldType == "Icon")
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
                 if (icon != null) node.IconName = PlainText(icon.Value).Trim();
-                var sectionFields = fields.Where(x => x.TextKind == "Section" && x.FieldType != "Icon");
+                var sectionFields = fields.Where(x => x.TextKind == "Section" && x.FieldType != "Icon" &&
+                    !PresentationCopy.IsLegacy(x));
 
                 foreach (var group in sectionFields.GroupBy(x => x.DisplayOrder)
                     .OrderBy(x => x.Key))
                 {
                     var block = new PresentationContentBlock { DisplayOrder = group.Key };
                     var source = group.ToList();
-                    var values = PresentationCopy.Import(source, row.HtmlStyle == "MapGallery");
+                    var values = PresentationCopy.ReadFields(source);
                     foreach (var field in source.Where(x => !PresentationCopy.Managed(x) &&
                         !PresentationCopy.Archived(x.FieldType) && x.FieldType != "MapUrl")
                         .GroupBy(x => x.FieldType, StringComparer.OrdinalIgnoreCase))

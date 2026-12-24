@@ -145,7 +145,7 @@
                 }
             }
 
-            var blocks = Model.Texts.Where(x => PresentationCopy.Managed(x) ||
+            var blocks = Model.Texts.Where(x => (PresentationCopy.Managed(x) && !PresentationCopy.IsLegacy(x)) ||
                 (x.TextKind == "Section" && x.FieldType == "MapUrl")).GroupBy(x => x.DisplayOrder)
                 .OrderBy(x => x.Key).ToList();
             var nextOrder = Enumerable.Range(1, blocks.Count + 1).First(n => !blocks.Any(g => g.Key == n));
@@ -163,8 +163,8 @@
                 var fresh = slot == -1;
                 var records = blocks.Where(g => g.Key == slot).SelectMany(g => g).ToList();
                 var map = current.HtmlStyle == "MapGallery" || records.Any(x => x.FieldType == "MapUrl");
-                var live = PresentationCopy.Import(records.Where(x => x.Active), map);
-                var drafts = PresentationCopy.Import(records.Where(x => !x.Active), map);
+                var live = PresentationCopy.ReadFields(records.Where(x => x.Active));
+                var drafts = PresentationCopy.ReadFields(records.Where(x => !x.Active));
                 var keys = map ? new[] { "Eyebrow", "Title", "Text", "MapUrl" } : PresentationCopy.Keys;
                 var previewTitle = live.ContainsKey("Title") ? " · " + live["Title"] : "";
                 <details class="border rounded p-3 mb-2">
@@ -214,6 +214,16 @@
                             </div>
                         }
                         <button class="btn btn-primary" type="submit">Αποθήκευση ομάδας</button>
+                    }
+                </details>
+            }
+            var legacyFields = Model.Texts.Where(PresentationCopy.IsLegacy).ToList();
+            if (legacyFields.Count > 0)
+            {
+                <details class="my-3"><summary>Παλιά πεδία εκτός προβολής (@legacyFields.Count)</summary>
+                    @foreach (var old in legacyFields)
+                    {
+                        <div class="text-break">@old.DisplayOrder · @old.FieldType · @old.Value</div>
                     }
                 </details>
             }

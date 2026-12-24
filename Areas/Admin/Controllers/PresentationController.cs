@@ -899,7 +899,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 var scope = Texts().Where(x => x.LayoutId == model.SectionId &&
                     x.TextKind == "Section" && x.LanguageId == model.LanguageId && x.Usage == model.Usage &&
                     (x.DisplayOrder == model.DisplayOrder || x.DisplayOrder == model.OriginalOrder))
-                    .ToList().Where(x => PresentationCopy.Managed(x) || x.FieldType == "MapUrl").ToList();
+                    .ToList().Where(x => (PresentationCopy.Managed(x) && !PresentationCopy.IsLegacy(x)) || x.FieldType == "MapUrl").ToList();
                 var rows = scope.Where(x => x.DisplayOrder == model.OriginalOrder).ToList();
                 if (model.Stamp != PresentationCopy.Stamp(rows) ||
                     (model.OriginalOrder != model.DisplayOrder && scope.Any(x => x.DisplayOrder == model.DisplayOrder)))
