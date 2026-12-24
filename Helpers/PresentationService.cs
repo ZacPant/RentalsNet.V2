@@ -472,6 +472,9 @@ namespace RentalsNet.Helpers
                         .ThenByDescending(x => x.FileId == 9)
                         .ThenBy(x => x.Id);
 
+                    node.MainEyebrow = fields.Where(x => x.LanguageId == languageId && x.FieldType == "Eyebrow")
+                        .Select(x => PlainText(x.Value)).FirstOrDefault();
+
                     foreach (var field in fields)
                     {
                         if (node.Fields.ContainsKey(field.FieldType))
@@ -588,7 +591,7 @@ namespace RentalsNet.Helpers
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
                     x.Active && x.LanguageId == languageId &&
                     (x.Usage == usage || (x.Usage == "Main" && x.TextKind == "Section" &&
-                        (x.FieldType == "MenuTitle" || x.FieldType == "Eyebrow"))))
+                        x.FieldType == "Eyebrow")))
                 .ToList()
                 .Where(x => !string.IsNullOrWhiteSpace(x.Value)).ToList();
 
@@ -630,9 +633,6 @@ namespace RentalsNet.Helpers
             foreach (var row in rows)
             {
                 var node = nodes[row.Id];
-                node.MenuTitle = textByLayout[row.Id].Where(x => x.LanguageId == languageId &&
-                    x.TextKind == "Section" && x.Usage == "Main" && x.FieldType == "MenuTitle")
-                    .OrderBy(x => x.Id).Select(x => x.Value).FirstOrDefault();
                 // Keep navigation separate from Detail copy, including for parent nodes.
                 var eyebrow = textByLayout[row.Id].Where(x => x.Usage == "Main" &&
                     x.TextKind == "Section" && x.FieldType == "Eyebrow")
@@ -640,12 +640,6 @@ namespace RentalsNet.Helpers
                 node.MainEyebrow = eyebrow == null ? null : PlainText(eyebrow.Value);
                 var fields = textByLayout[row.Id].Where(x => x.Usage == usage &&
                     x.FieldType != "MenuTitle" && !PresentationCopy.Archived(x.FieldType));
-                if (!detail)
-                {
-                    var title = fields.Where(x => x.TextKind == "Section" && x.FieldType == "Title")
-                        .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
-                    if (title != null) node.MainTitle = PlainText(title.Value);
-                }
                 var icon = fields.Where(x => x.TextKind == "Section" && x.FieldType == "Icon")
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).FirstOrDefault();
                 if (icon != null) node.IconName = PlainText(icon.Value).Trim();

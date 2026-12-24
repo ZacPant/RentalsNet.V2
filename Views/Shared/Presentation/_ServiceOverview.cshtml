@@ -48,10 +48,10 @@
 else
 {
     var link = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node);
-    if (!String.IsNullOrWhiteSpace(link))
+    if (!String.IsNullOrWhiteSpace(link) && !String.IsNullOrWhiteSpace(node.MainEyebrow))
     {
         <div class="layout-exp-service-request">
-            <a class="presentation-link" href="@link">@Resources.ServiceRequestBtn</a>
+            <a class="presentation-link" href="@link">@node.MainEyebrow</a>
         </div>
     }
 }

@@ -51,6 +51,7 @@ namespace RentalsNet.Models
         public string ExternalUrl { get; set; }
         public bool IsBooking => string.Equals(RouteAction, "Book", System.StringComparison.OrdinalIgnoreCase);
         public bool IsMap => string.Equals(HtmlStyle, "GOOGLE", System.StringComparison.OrdinalIgnoreCase);
+        public string MainEyebrow { get; set; }
         public string ContentHeading => Title;
         public string ContentText => Text;
         public List<PresentationDetailGroup> DetailGroups { get; set; } = new List<PresentationDetailGroup>();
@@ -284,11 +285,8 @@ namespace RentalsNet.Models
         public List<PresentationDetail> Details { get; set; }
             = new List<PresentationDetail>();
 
-        public string MenuTitle { get; set; }
         public string IconName { get; set; }
-        public string MainTitle { get; set; }
         public string MainEyebrow { get; set; }
-        public string BreadcrumbLabel => UsesOrderedContent ? MainEyebrow : Field("Eyebrow");
         public string Heading => Field("Title");
 
         public PresentationSection ToSection(string visualStyle)
@@ -298,6 +296,7 @@ namespace RentalsNet.Models
                 Id = Row.DivisionId,
                 Name = Row.Name,
                 Title = Heading,
+                MainEyebrow = this.MainEyebrow,
                 Description = null,
                 Text = Field("Text"),
                 ImageUrl = CoverUrl,

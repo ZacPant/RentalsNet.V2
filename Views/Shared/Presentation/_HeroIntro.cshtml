@@ -51,6 +51,7 @@
     var nextSection = Model.Page.Root.Children
         .Where(x => x.Row.ShowOnIndex && x.Row.DisplayOrder > intro.Row.DisplayOrder)
         .OrderBy(x => x.Row.DisplayOrder).FirstOrDefault();
+    var destination = hasStory ? intro : nextSection;
     var discoverUrl = hasStory ? "#layout-story" :
         (nextSection == null ? null : "#section-" + nextSection.Row.DivisionId);
 }
@@ -85,9 +86,9 @@
 
         @if (editorial)
         {
-            if (!String.IsNullOrWhiteSpace(discoverUrl))
+            if (destination != null && !String.IsNullOrWhiteSpace(destination.MainEyebrow) && !String.IsNullOrWhiteSpace(discoverUrl))
             {
-                <a class="layout-button editorial-hero-link" href="@discoverUrl">@(greek ? "Ανακαλύψτε το σπίτι" : "Discover the house")</a>
+                <a class="layout-button editorial-hero-link" href="@discoverUrl">@destination.MainEyebrow</a>
             }
         }
         else

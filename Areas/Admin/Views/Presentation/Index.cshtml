@@ -15,12 +15,6 @@
     <div class="alert alert-success" role="status">@TempData["PresentationMessage"]</div>
 }
 
-@using (Html.BeginForm("ImportMenuTitles", "Presentation", new { id = "" }, FormMethod.Post, new { @class = "mb-3" }))
-{
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="menuHouseId" value="@Model.HouseId" />
-    <button class="btn btn-outline-primary" type="submit">Εισαγωγή MenuTitle από V1 · EN / EL / IT / FR · House @Model.HouseId</button>
-}
 <div class="row g-4">
     <aside id="sections" class="col-lg-3">
         <h5>Ενότητες</h5>
@@ -199,7 +193,7 @@
                             var fieldId = "copy-" + slot + "-" + key;
                             var value = live.ContainsKey(key) ? live[key] : drafts.ContainsKey(key) ? drafts[key] : "";
                             var enabled = fresh || live.ContainsKey(key);
-                            var label = key == "Eyebrow" ? "Υπέρτιτλος" : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
+                            var label = key == "Eyebrow" ? (Model.Usage == "Main" ? "Υπέρτιτλος · Ονομασία ενότητας για την πλοήγηση" : "Υπέρτιτλος") : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
                             <div class="mb-3">
                                 <label for="@fieldId" class="form-label">@label</label>
                                 <label class="float-end"><input type="checkbox" name="Enabled" value="@key" checked="@enabled" /> Ενεργό</label>

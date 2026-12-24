@@ -45,7 +45,6 @@ namespace RentalsNet.Areas.Admin.Data
         public bool Active { get; set; }
         public bool IsRoot { get; set; }
         public string ReturnUsage { get; set; }
-        public string[] MenuTitles { get; set; } = new string[4];
         public int MenuHouseId { get; set; }
         public int ReturnLanguageId { get; set; }
     }

@@ -4,7 +4,6 @@
 
 @{
     var node = Model.Node;
-    var greek = Model.Page.Language == "el";
 
     var services = node.Children
         .Where(x => !node.UsesOrderedContent || node.Row.HasCategories)
@@ -35,7 +34,7 @@
             @foreach (var service in services)
             {
                 var icon = service.UsesOrderedContent ? service.IconName : service.Field("Icon");
-                var label = service.UsesOrderedContent ? service.MainTitle : service.Heading;
+                var label = service.MainEyebrow;
                 <div class="service-icon-item">
 
                     @if (!String.IsNullOrWhiteSpace(icon))
@@ -54,13 +53,12 @@
 
         </div>
 
-        @if (RentalsNet.Helpers.PresentationTemplates.PageView(
+        @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && RentalsNet.Helpers.PresentationTemplates.PageView(
             Model.Page.Profile, node) != null)
         {
             <a class="service-icons-link"
                href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node)">
-                @(greek ? "Ανακαλύψτε τις υπηρεσίες μας"
-                        : "Discover our services")
+                @node.MainEyebrow
             </a>
         }
 

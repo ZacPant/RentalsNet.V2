@@ -174,13 +174,13 @@
 
     </div>
 
-    @if (!String.IsNullOrWhiteSpace(requestUrl))
+    @if (!String.IsNullOrWhiteSpace(Model.MainEyebrow) && !String.IsNullOrWhiteSpace(requestUrl))
     {
         <div class="layout-service-request">
             <a class="layout-service-request-link"
                href="@requestUrl"
                target="_blank" rel="noopener noreferrer">
-                @(greek ? "Αίτημα πληροφοριών για τις υπηρεσίες" : "Request service information")
+                @Model.MainEyebrow
                 <span aria-hidden="true">↗</span>
             </a>
 
