@@ -6,7 +6,6 @@
     var node = Model.Node;
 
     var stories = node.Children
-        .Where(x => RentalsNet.Helpers.PresentationTemplates.HasPage(x))
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 
@@ -15,8 +14,6 @@
     var anchor = "section-" + node.Row.DivisionId;
 }
 
-@if (stories.Count > 0 || node.HasStoryBody || !String.IsNullOrWhiteSpace(node.Heading) || !String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
-{
     <section id="@anchor"
              class="story-overview layout-width @(composed ? "story-composition" : "")">
 
@@ -38,10 +35,8 @@
             <div class="story-composition-grid row row-cols-1 row-cols-md-2 row-cols-lg-3 align-items-start">
                 @foreach (var story in stories)
                 {
-                    var primary = story.MainPhotos.FirstOrDefault(p => p.Active &&
-                        p.DisplayOrder == 1 && !String.IsNullOrWhiteSpace(p.PhotoPath));
-                    var secondary = story.MainPhotos.FirstOrDefault(p => p.Active &&
-                        p.DisplayOrder == 2 && !String.IsNullOrWhiteSpace(p.PhotoPath));
+                    var primary = story.MainPhotos.FirstOrDefault();
+                    var secondary = story.MainPhotos.ElementAtOrDefault(1);
 
                     <a class="story-composition-card"
                        href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, story)">
@@ -51,14 +46,14 @@
                                 @if (primary != null)
                                 {
                                     <figure class="story-composition-primary">
-                                        <img src="@Url.Content(primary.PhotoPath)" title="@primary.ImageTitle" alt="@primary.Alt"
+                                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, primary.PhotoPath)" title="@primary.ImageTitle" alt="@primary.Alt"
                                              loading="lazy" decoding="async" />
                                     </figure>
                                 }
                                 @if (secondary != null)
                                 {
                                     <figure class="story-composition-secondary">
-                                        <img src="@Url.Content(secondary.PhotoPath)" title="@secondary.ImageTitle" alt="@secondary.Alt"
+                                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, secondary.PhotoPath)" title="@secondary.ImageTitle" alt="@secondary.Alt"
                                              loading="lazy" decoding="async" />
                                     </figure>
                                 }
@@ -98,4 +93,3 @@
         }
 
     </section>
-}

@@ -6,16 +6,11 @@
     var node = Model.Node;
     var greek = Model.Page.Language == "el";
 
-    var reviews = Model.Page.Home.Reviews
-        .Where(x => !String.IsNullOrWhiteSpace(x.Comment))
-        .ToList();
-
+    var reviews = Model.Page.Home.Reviews;
     var selected = reviews.Take(6).ToList();
     var anchor = "section-" + node.Row.DivisionId;
 }
 
-@if (selected.Count > 0)
-{
     <section id="@anchor"
              class="layout-review layout-signature-reviews"
              data-review-rotator
@@ -29,7 +24,7 @@
             @for (int i = 0; i < selected.Count; i++)
             {
                 var review = selected[i];
-                var excerpt = review.Comment.Trim();
+                var excerpt = (review.Comment ?? "").Trim();
 
                 if (excerpt.Length > 300)
                 {
@@ -99,4 +94,3 @@
         </details>
 
     </section>
-}

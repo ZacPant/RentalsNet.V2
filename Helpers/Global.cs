@@ -85,47 +85,34 @@ namespace RentalsNet.Helpers
         {
             get
             {
-                try
+                var cur = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+                var cacheKey = "_lang:" + cur;
+                if (HttpRuntime.Cache[cacheKey] is int cached) return cached;
+                using (var db = CreateDb())
                 {
-                    var cur = (System.Threading.Thread.CurrentThread.CurrentUICulture?.TwoLetterISOLanguageName ?? "en").ToLowerInvariant();
-                    var cacheKey = "_lang:" + cur;
-                    if (HttpRuntime.Cache[cacheKey] is int cached)
-                    {
-                        return cached;
-                    }
-
-                    using (var db = CreateDb())
-                    {
-                        var langRow = db.RentalLanguage.AsNoTracking()
-                            .FirstOrDefault(x => x.UniqueSeoCode == cur)
-                            ?? db.RentalLanguage.AsNoTracking().FirstOrDefault(x => x.Id == 1);
-
-                        var lang = langRow?.Id ?? 1;
-                        HttpRuntime.Cache[cacheKey] = lang;
-                        return lang;
-                    }
-                }
-                catch
-                {
-                    return 1;
+                    var language = db.RentalLanguage.AsNoTracking()
+                        .SingleOrDefault(x => x.UniqueSeoCode == cur);
+                    if (language == null) return LayoutVersion < 2 ? 1 : 0;
+                    HttpRuntime.Cache[cacheKey] = language.Id;
+                    return language.Id;
                 }
             }
         }
 
         public static LangModel langModel()
         {
-            var cur = (System.Threading.Thread.CurrentThread.CurrentUICulture?.TwoLetterISOLanguageName ?? "en").ToLowerInvariant();
+            var cur = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
             var cacheKey = "_lang:" + cur;
             var lg = HttpRuntime.Cache[cacheKey] is int v ? v : Langu;
             using (var db = CreateDb())
             {
                 var langs = db.RentalLanguage.AsNoTracking().Where(x => x.Active).ToList();
-                var current = langs.First(x => x.Id == lg);
+                var current = langs.FirstOrDefault(x => x.Id == lg);
                 return new LangModel
                 {
                     CurrentId = lg,
-                    CurrentIcon = current.Icon,
-                    CurrentName = current.Name,
+                    CurrentIcon = current?.Icon,
+                    CurrentName = current?.Name,
                     languages = langs.Where(x => x.Id != lg).ToList(),
                 };
             }
@@ -133,7 +120,7 @@ namespace RentalsNet.Helpers
 
         public static CacheDependency langDependency()
         {
-            var cur = (System.Threading.Thread.CurrentThread.CurrentUICulture?.TwoLetterISOLanguageName ?? "en").ToLowerInvariant();
+            var cur = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
             return new CacheDependency(null, new[] { "_lang:" + cur });
         }
 

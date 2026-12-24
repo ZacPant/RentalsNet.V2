@@ -155,13 +155,14 @@
         if (!trigger) return;
         var state = { key: trigger.dataset.presentationOpen, index: 0 };
         if (trigger.dataset.presentationLightbox) {
+            if (trigger.matches('a:not([href]):not([data-gallery-all])')) return;
             var group = trigger.closest('[data-house-gallery]');
 
             var links = Array.from(
                 (group || document).querySelectorAll('[data-presentation-lightbox]')
             ).filter(function (a) {
                 return a.dataset.presentationLightbox === trigger.dataset.presentationLightbox
-                    && !a.hasAttribute('data-gallery-all');
+                    && !a.hasAttribute('data-gallery-all') && a.hasAttribute('href');
             });
 
             state.key = 'lightbox';
@@ -170,13 +171,10 @@
 
             state.photos = links.map(function (a) {
                 var image = a.querySelector('img');
-                var title = (image ? image.title || '' : '').trim() ||
-                    (a.dataset.imageTitle || '').trim();
-
-                if (title) a.dataset.caption = title;
+                var title = image ? image.title : (a.dataset.imageTitle || '');
                 return {
                     href: a.href,
-                    alt: a.dataset.alt || (image ? image.alt : ''),
+                    alt: image ? image.alt : (a.dataset.alt || ''),
                     caption: a.dataset.caption || '',
                     imageTitle: title
                 };

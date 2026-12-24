@@ -7,7 +7,7 @@
     var home = page.Home;
     var story = page.CurrentPage;
     var pageTitle = operation != null
-        ? (Convert.ToString(ViewBag.Title) ?? Resources.BookNow)
+        ? Convert.ToString(ViewBag.Title)
         : (story == null ? home.MetaTitle : story.Heading);
 
     var description = operation != null ? "" : home.MetaDescription;
@@ -208,7 +208,7 @@
                 </script>
             }
 
-            @if (booking != null && !String.IsNullOrWhiteSpace(booking.MainEyebrow))
+            @if (booking != null)
             {
                 <a class="layout-button layout-button-solid"
                    href="@menuUrl(booking)">
@@ -226,10 +226,7 @@
                     {
                         var link = menuUrl(item);
 
-                        if (!String.IsNullOrWhiteSpace(link))
-                        {
-                            <a href="@link">@item.MainEyebrow</a>
-                        }
+                        <a href="@link">@item.MainEyebrow</a>
                     }
                 </nav>
             </details>

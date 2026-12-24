@@ -23,11 +23,11 @@
             @foreach (var photo in photos)
             {
                 <figure>
-                    <a href="@Url.Content(photo.PhotoPath)"
+                    <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)"
                        data-presentation-lightbox="story-images"
                        data-caption="@photo.ImageTitle"
                        target="_blank" rel="noopener">
-                        <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
+                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)" title="@photo.ImageTitle"
                              alt="@photo.Alt"
                              loading="lazy"
                              decoding="async" />

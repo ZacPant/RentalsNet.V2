@@ -7,10 +7,8 @@
     var greek = Model.Page.Language == "el";
 
     var photos = node.Photos
-        .Where(x => x.PhotoRole == "Story")
-        .Where(x => !String.IsNullOrWhiteSpace(x.PhotoPath))
         .OrderBy(x => x.DisplayOrder)
-        .Take(5).ToList();
+        .ToList();
 
     var children = node.Children
         .OrderBy(x => x.Row.DisplayOrder)
@@ -22,11 +20,6 @@
         })
         .Where(x => x.Path != null)
         .ToList();
-
-    var knownPhotos = node.Children
-        .SelectMany(x => x.GalleryPhotos.Concat(
-            x.Children.SelectMany(c => c.GalleryPhotos)))
-        .ToLookup(x => x.Id);
 
     var anchor = "section-" + node.Row.DivisionId;
 }
@@ -53,12 +46,9 @@
         @for (int i = 0; i < photos.Count; i++)
         {
             var photo = photos[i];
-            var original = knownPhotos[photo.PhotoId].FirstOrDefault();
-            var alt = original == null ? "" : original.Alt;
-
             <figure class="layout-exp-slot layout-exp-slot-@(i + 1)">
-                <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
-                     alt="@alt"
+                <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)" title="@photo.ImageTitle"
+                     alt="@photo.Alt"
                      loading="lazy"
                      decoding="async" />
             </figure>

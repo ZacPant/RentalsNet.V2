@@ -9,36 +9,9 @@
     var serviceStory = ViewData["ServiceStory"] is bool
         && (bool)ViewData["ServiceStory"];
 
-    var photos = node.GalleryPhotos
-        .Where(x => !String.IsNullOrWhiteSpace(x.Url))
-        .GroupBy(x => x.Url, StringComparer.OrdinalIgnoreCase)
-        .Select(g => g.First()).ToList();
-
-    if (serviceStory &&
-        !String.IsNullOrWhiteSpace(node.CoverUrl) &&
-        !photos.Any(x => String.Equals(
-            x.Url, node.CoverUrl,
-            StringComparison.OrdinalIgnoreCase)))
-    {
-        photos.Insert(0, new RentalsNet.Models.PresentationPhoto
-        {
-            Id = -1,
-            Url = node.CoverUrl,
-            ImageTitle = node.PhotoTitleFor(node.CoverUrl),
-            Caption = node.PhotoTitleFor(node.CoverUrl),
-            Alt = node.PhotoAltFor(node.CoverUrl)
-        });
-    }
-
-    var first = photos.FirstOrDefault(x =>
-        String.Equals(x.Url, node.CoverUrl,
-            StringComparison.OrdinalIgnoreCase))
-        ?? photos.FirstOrDefault();
-
-    var thumbnails = serviceStory && first != null
-        ? photos.Where(x => !String.Equals(x.Url, first.Url,
-            StringComparison.OrdinalIgnoreCase)).ToList()
-        : photos;
+    var photos = node.GalleryPhotos;
+    var first = photos.FirstOrDefault();
+    var thumbnails = serviceStory ? photos.Skip(1).ToList() : photos;
     var galleryKey = "story-service-" + node.Row.LayoutId;
 }
 
@@ -54,11 +27,11 @@
                 @if (serviceStory)
                 {
                     <a class="layout-photo-story-image"
-                       href="@Url.Content(first.Url)"
+                       href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, first.Url)"
                        data-presentation-lightbox="@galleryKey"
                        data-caption="@first.Caption"
                        target="_blank" rel="noopener">
-                        <img src="@Url.Content(first.Url)" title="@first.ImageTitle"
+                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, first.Url)" title="@first.ImageTitle"
                              alt="@first.Alt"
                              loading="lazy"
                              decoding="async"
@@ -69,7 +42,7 @@
                 {
                     <div class="layout-photo-story-image">
 
-                        <img src="@Url.Content(first.Url)" title="@first.ImageTitle"
+                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, first.Url)" title="@first.ImageTitle"
                              alt="@first.Alt"
                              loading="lazy"
                              decoding="async"
@@ -100,13 +73,13 @@
                         if (serviceStory)
                         {
                             <a class="layout-photo-story-thumbnail"
-                               href="@Url.Content(photo.Url)"
+                               href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.Url)"
                                data-presentation-lightbox="@galleryKey"
                                data-alt="@alt"
                                data-caption="@photo.Caption"
                                aria-label="@label"
                                target="_blank" rel="noopener">
-                                <img src="@Url.Content(photo.Url)" title="@photo.ImageTitle"
+                                <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.Url)" title="@photo.ImageTitle"
                                      alt="@alt"
                                      loading="lazy"
                                      decoding="async" />
@@ -118,12 +91,12 @@
                                     class="layout-photo-story-thumbnail"
                                     aria-label="@label"
                                     aria-pressed="@(photo.Id == first.Id ? "true" : "false")"
-                                    data-story-thumb="@Url.Content(photo.Url)"
+                                    data-story-thumb="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.Url)"
                                     data-image-title="@photo.ImageTitle"
                                     data-alt="@alt"
                                     data-caption="@photo.Caption">
 
-                                <img src="@Url.Content(photo.Url)" title="@photo.ImageTitle"
+                                <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.Url)" title="@photo.ImageTitle"
                                      alt="@alt"
                                      loading="lazy"
                                      decoding="async" />

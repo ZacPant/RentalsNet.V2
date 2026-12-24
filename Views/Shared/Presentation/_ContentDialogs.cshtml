@@ -61,12 +61,6 @@
                     }
                 </div>
             }
-            else if (!String.IsNullOrWhiteSpace(item.ImageUrl))
-            {
-                <div data-presentation-sources hidden>
-                    <a href="@Url.Content(item.ImageUrl)" data-alt="@item.ImageAlt" data-caption="@item.ImageTitle" data-image-title="@item.ImageTitle"></a>
-                </div>
-            }
 
             @if (!String.IsNullOrWhiteSpace(item.ContentText))
             {
@@ -117,7 +111,7 @@
                 </div>
             }
 
-            @if (item.HtmlStyle == "SERVICE" && serviceNode != null && !String.IsNullOrWhiteSpace(serviceNode.MainEyebrow) && !String.IsNullOrWhiteSpace(requestUrl))
+            @if (item.HtmlStyle == "SERVICE" && serviceNode != null && !String.IsNullOrWhiteSpace(requestUrl))
             {
                 <a class="presentation-link" href="@requestUrl" target="_blank" rel="noopener noreferrer">
                     @serviceNode.MainEyebrow ↗

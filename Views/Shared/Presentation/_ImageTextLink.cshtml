@@ -48,12 +48,12 @@
                 <div class="reading-text">@Html.Raw(node.SafeHtmlField("Text"))</div>
             }
 
-            @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && !String.IsNullOrWhiteSpace(link))
+            @if (!String.IsNullOrWhiteSpace(link))
             {
                 <a class="layout-button layout-button-white" href="@link">@node.MainEyebrow</a>
             }
 
-            @if (guide != null && !String.IsNullOrWhiteSpace(guide.MainEyebrow) && !String.IsNullOrWhiteSpace(guideLink))
+            @if (guide != null && !String.IsNullOrWhiteSpace(guideLink))
             {
                 <div class="layout-booking-guide">
                     <a href="@guideLink">
@@ -94,7 +94,7 @@ else
             </figure>
         }
 
-        @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && RentalsNet.Helpers.PresentationTemplates.HasPage(node))
+        @if (RentalsNet.Helpers.PresentationTemplates.HasPage(node))
         {
             <a class="destination-link presentation-link"
                href="@link">

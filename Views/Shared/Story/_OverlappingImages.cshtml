@@ -8,19 +8,7 @@
         x => node.UsesOrderedContent || x.PhotoRole == "Story")
         .OrderBy(x => x.DisplayOrder).ToList();
 
-    var parent = Model.Page.CurrentPage;
-
-    var firstOverlap = parent == null ? null :
-        parent.Children
-            .Where(x => x.Row.SectionView == "OverlappingImages")
-            .OrderBy(x => x.Row.DisplayOrder)
-            .FirstOrDefault();
-
-    var hasParentCopy = !node.UsesOrderedContent && parent != null &&
-        Object.ReferenceEquals(node, firstOverlap) &&
-        parent.HasStoryBody;
-
-    var hasCopy = hasParentCopy ||
+    var hasCopy =
         !String.IsNullOrWhiteSpace(node.Field("Eyebrow")) ||
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
         node.HasStoryBody;
@@ -37,11 +25,6 @@
                 <div class="story-copy @copyColumns">
                     @Html.Partial("~/Views/Shared/_SectionHeading.cshtml", node)
 
-                    @if (hasParentCopy)
-                    {
-                        @Html.Raw(parent.SafeStoryBodyHtml())
-                    }
-
                     @Html.Raw(node.SafeStoryBodyHtml())
                 </div>
             }
@@ -53,16 +36,16 @@
                         @for (int i = 0; i < photos.Count; i++)
                         {
                             var photo = photos[i];
-                            var columns = photos.Count == 1 ? "col-12"
-                                : i == 0 ? "col-11 col-md-10 ms-auto"
-                                : i == 1 ? "col-9 col-md-8 story-front"
+                            var position = Model.FirstPhotoOrder.HasValue ? photo.DisplayOrder - Model.FirstPhotoOrder.Value : i;
+                            var columns = position == 0 ? "col-11 col-md-10 ms-auto"
+                                : position == 1 ? (i == 0 ? "col-9 col-md-8" : "col-9 col-md-8 story-front")
                                 : "col-12 mt-4";
                             <figure class="@columns mb-0">
-                                <a href="@Url.Content(photo.PhotoPath)"
+                                <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)"
                                    data-presentation-lightbox="story-images"
                                    data-caption="@photo.ImageTitle"
                                    target="_blank" rel="noopener">
-                                    <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
+                                    <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)" title="@photo.ImageTitle"
                                          alt="@photo.Alt" loading="lazy" decoding="async" />
                                 </a>
                             </figure>

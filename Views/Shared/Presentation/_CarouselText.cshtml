@@ -6,8 +6,6 @@
     var node = Model.Node;
 
     var photos = node.Photos
-        .Where(x => (node.UsesOrderedContent || x.PhotoRole == "Gallery") &&
-            !String.IsNullOrWhiteSpace(x.PhotoPath))
         .OrderBy(x => x.DisplayOrder)
         .ToList();
 
@@ -30,12 +28,12 @@
 
                     @foreach (var photo in photos)
                     {
-                        <a href="@Url.Content(photo.PhotoPath)"
+                        <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)"
                            data-presentation-lightbox="design"
                            data-caption="@photo.ImageTitle"
                            target="_blank" rel="noopener">
 
-                            <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
+                            <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)" title="@photo.ImageTitle"
                                  alt="@photo.Alt"
                                  loading="lazy"
                                  decoding="async" />
