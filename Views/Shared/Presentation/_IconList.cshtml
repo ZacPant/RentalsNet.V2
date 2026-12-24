@@ -34,7 +34,6 @@
             @foreach (var service in services)
             {
                 var icon = service.UsesOrderedContent ? service.IconName : service.Field("Icon");
-                var label = service.MainEyebrow;
                 <div class="service-icon-item">
 
                     @if (!String.IsNullOrWhiteSpace(icon))
@@ -43,10 +42,7 @@
                               aria-hidden="true">@icon</i>
                     }
 
-                    @if (!String.IsNullOrWhiteSpace(label))
-                    {
-                        <span>@label</span>
-                    }
+                    <span class="signature-eyebrow d-block mb-0">@service.MainEyebrow</span>
 
                 </div>
             }

@@ -13,7 +13,6 @@
         .Take(5).ToList();
 
     var children = node.Children
-        .Where(x => !String.IsNullOrWhiteSpace(x.MainEyebrow))
         .OrderBy(x => x.Row.DisplayOrder)
         .Select(x => new
         {

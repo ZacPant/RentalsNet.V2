@@ -7,7 +7,6 @@
     var greek = Model.Page.Language == "el";
 
     var children = node.Children
-        .Where(x => !String.IsNullOrWhiteSpace(x.MainEyebrow))
         .Where(x => !node.UsesOrderedContent || node.Row.HasCategories)
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();

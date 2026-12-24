@@ -104,7 +104,7 @@
             @if (item.Children.Count > 0)
             {
                 <div class="presentation-child-grid">
-                    @foreach (var child in item.Children.Where(x => !String.IsNullOrWhiteSpace(x.MainEyebrow)))
+                    @foreach (var child in item.Children)
                     {
                         <button type="button" class="presentation-child" data-presentation-open="@child.Anchor">
                             @if (!String.IsNullOrWhiteSpace(child.ImageUrl))

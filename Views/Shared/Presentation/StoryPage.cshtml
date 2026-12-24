@@ -229,7 +229,6 @@
                 ? parent.Children.AsEnumerable()
                 : Enumerable.Empty<PresentationLayoutNode>())
             .Where(x => x.Row.LayoutId != node.Row.LayoutId &&
-                !String.IsNullOrWhiteSpace(x.MainEyebrow) &&
                 RentalsNet.Helpers.PresentationTemplates.PageView(Model.Profile, x) != null)
             .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
             .Select(x => new {

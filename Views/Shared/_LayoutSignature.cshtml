@@ -226,7 +226,7 @@
                 </summary>
 
                 <nav>
-                    @foreach (var item in menuItems.Where(x => x.Row.MainMenu && !String.IsNullOrWhiteSpace(x.MainEyebrow)))
+                    @foreach (var item in menuItems.Where(x => x.Row.MainMenu))
                     {
                         var link = menuUrl(item);
 
