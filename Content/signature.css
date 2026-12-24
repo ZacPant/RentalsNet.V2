@@ -406,7 +406,7 @@ h2{
     border-right:0;
 }
 
-.layout-fact .material-icons{
+:is(.layout-fact, .service-icon-item) .material-icons{
     font-family:"Material Icons";
     font-size:30px;
     width:52px;
@@ -863,7 +863,7 @@ h2{
         letter-spacing:0;
     }
 
-    .layout-fact .material-icons{
+    :is(.layout-fact, .service-icon-item) .material-icons{
         font-size:24px;
         width:44px;
         height:44px;
@@ -2571,9 +2571,7 @@ h2{
 }
 
 .service-icon-item .material-icons{
-    display:block;
-    font-size:36px;
-    margin-bottom:18px;
+    margin:0 auto 18px;
     color:#526459;
 }
 
