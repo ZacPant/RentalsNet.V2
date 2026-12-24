@@ -328,11 +328,11 @@ namespace RentalsNet.Helpers
                 .Where(x => x.HouseId == houseId && x.SectionId.HasValue && x.Active && x.Usage == usage)
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
 
+            // Navigation uses Main and child captions use Detail, even on the home page.
             var texts = db.RentalPresentationTexts.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
                     x.Active && x.LanguageId == languageId &&
-                    (x.Usage == usage || (x.Usage == "Main" && x.TextKind == "Section" &&
-                        x.FieldType == "Eyebrow"))).ToList();
+                    (x.Usage == usage || (x.TextKind == "Section" && x.FieldType == "Eyebrow"))).ToList();
 
             var textByLayout = texts.Where(x => x.TextKind != "Photo")
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToLookup(x => x.LayoutId.Value);
@@ -365,8 +365,10 @@ namespace RentalsNet.Helpers
             {
                 var node = nodes[row.Id];
                 var sectionTexts = textByLayout[row.Id];
-                var eyebrow = PresentationCopy.NavigationEyebrow(sectionTexts);
-                node.MainEyebrow = eyebrow == null ? null : PlainText(eyebrow.Value);
+                var mainEyebrow = PresentationCopy.FirstActiveEyebrow(sectionTexts, "Main");
+                var detailEyebrow = PresentationCopy.FirstActiveEyebrow(sectionTexts, "Detail");
+                node.MainEyebrow = mainEyebrow == null ? null : PlainText(mainEyebrow.Value);
+                node.DetailEyebrow = detailEyebrow == null ? null : PlainText(detailEyebrow.Value);
 
                 var fields = sectionTexts.Where(x => x.Usage == usage);
                 var sectionFields = fields.Where(x => x.TextKind == "Section" && !PresentationCopy.IsHistorical(x));
