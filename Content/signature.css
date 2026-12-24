@@ -3174,6 +3174,11 @@ body.design-signature .signature-eyebrow {
     opacity: var(--eyebrow-line-opacity);
 }
 
+.design-signature #Reserve .tab-pane hr {
+    margin-top: 1.5rem;
+    margin-inline: auto;
+}
+
 /* Keep home and hero text anchored while the line sits above it. */
 :is(.layout-home, .story-hero-copy, .booking-hero-copy) .signature-eyebrow,
 .layout-home .signature-section-heading > h2:only-child {
