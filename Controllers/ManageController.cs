@@ -342,12 +342,6 @@ namespace RentalsNet.Controllers
             return user != null && user.PasswordHash != null;
         }
 
-        private bool HasPhoneNumber()
-        {
-            var user = UserManager.FindById(User.Identity.GetUserId());
-            return user != null && user.PhoneNumber != null;
-        }
-
         public enum ManageMessageId
         {
             AddPhoneSuccess,

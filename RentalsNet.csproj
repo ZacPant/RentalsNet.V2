@@ -1630,7 +1630,6 @@
     <Content Include="Views\Reservation\CardSuccess.cshtml" />
     <Content Include="Views\Reservation\Confirmed.cshtml" />
     <Content Include="Views\Reservation\New.cshtml" />
-    <Content Include="Views\Reservation\PayTerms.cshtml" />
     <Content Include="Views\Reservation\Reviews.cshtml" />
     <Content Include="Views\Reservation\WrongToken.cshtml" />
     <Content Include="Views\Shared\_AccountLayoutPage.cshtml" />
