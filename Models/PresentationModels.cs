@@ -123,8 +123,8 @@ namespace RentalsNet.Models
 
     public sealed class PresentationLayoutPhotoRow
     {
-        public int LayoutId { get; set; }
-        public int PhotoId { get; set; }
+        public int SectionId { get; set; }
+        public int Id { get; set; }
         public string PhotoPath { get; set; }
         public string Alt { get; set; }
         public string Caption { get; set; }

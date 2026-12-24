@@ -432,9 +432,8 @@
             <PropertyRef Name="Id" />
           </Key>
           <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="PhotoId" Type="int" Nullable="false" />
           <Property Name="HouseId" Type="int" Nullable="false" />
-          <Property Name="LayoutId" Type="int" />
+          <Property Name="SectionId" Type="int" />
           <Property Name="Usage" Type="nvarchar" MaxLength="10" Nullable="false" />
           <Property Name="Name" Type="nvarchar" MaxLength="100" />
           <Property Name="PhotoPath" Type="nvarchar" MaxLength="300" />
@@ -3605,9 +3604,8 @@ warning 6035: The relationship 'FK_RentalPresentationTexts_Layout' has columns t
             <PropertyRef Name="Id" />
           </Key>
           <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="PhotoId" Type="Int32" Nullable="false" />
           <Property Name="HouseId" Type="Int32" Nullable="false" />
-          <Property Name="LayoutId" Type="Int32" />
+          <Property Name="SectionId" Type="Int32" />
           <Property Name="Usage" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
           <Property Name="Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="PhotoPath" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
@@ -4327,9 +4325,8 @@ warning 6035: The relationship 'FK_RentalPresentationTexts_Layout' has columns t
                 <ScalarProperty Name="PhotoPath" ColumnName="PhotoPath" />
                 <ScalarProperty Name="Name" ColumnName="Name" />
                 <ScalarProperty Name="Usage" ColumnName="Usage" />
-                <ScalarProperty Name="LayoutId" ColumnName="LayoutId" />
+                <ScalarProperty Name="SectionId" ColumnName="SectionId" />
                 <ScalarProperty Name="HouseId" ColumnName="HouseId" />
-                <ScalarProperty Name="PhotoId" ColumnName="PhotoId" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>
