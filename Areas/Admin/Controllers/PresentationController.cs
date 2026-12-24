@@ -44,6 +44,15 @@ namespace RentalsNet.Areas.Admin.Controllers
             return db.RentalPresentationTexts.Where(x => x.HouseId == HouseId);
         }
 
+        private IQueryable<RentalPresentationTexts> SectionTexts(int sectionId, string usage, int languageId)
+        {
+            return Texts().Where(x => x.TextKind == "Section" && x.LayoutId == sectionId &&
+                x.Usage == usage && x.LanguageId == languageId);
+        }
+
+        private const string DuplicateFieldMessage =
+            "Υπάρχει ήδη εγγραφή για την ίδια ενότητα, χρήση, γλώσσα, σειρά και πεδίο.";
+
         private static bool ValidUsage(string usage)
         {
             return usage == "Main" || usage == "Detail";
@@ -100,7 +109,10 @@ namespace RentalsNet.Areas.Admin.Controllers
             var languages = Languages();
             var language = languageId ?? (languages.Any(x => x.Id == 2) ? 2 :
                 languages.Select(x => x.Id).FirstOrDefault());
-            if (!languages.Any(x => x.Id == language) && languages.Count > 0) language = languages[0].Id;
+            if (languageId.HasValue && !languages.Any(x => x.Id == language))
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+            if (usage != null && !ValidUsage(usage))
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             var section = id.HasValue ? Sections().AsNoTracking().SingleOrDefault(x => x.Id == id.Value) : null;
             if (id.HasValue && section == null) return HttpNotFound();
             if (section == null && choices.Count > 0)
@@ -124,7 +136,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 var sectionId = section.Id;
                 model.Photos = Photos().AsNoTracking().Where(x => x.SectionId == sectionId && x.Usage == usage)
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
-                model.Texts = Texts().AsNoTracking().Where(x => x.FieldType != "MenuTitle" && x.TextKind != "Photo" &&
+                model.Texts = Texts().AsNoTracking().Where(x => x.TextKind != "Photo" &&
                     x.LayoutId == sectionId && x.Usage == usage &&
                     x.LanguageId == language).OrderBy(x => x.DisplayOrder).ThenBy(x => x.TextKind)
                     .ThenBy(x => x.FieldType).ThenBy(x => x.Id).ToList();
@@ -654,8 +666,9 @@ namespace RentalsNet.Areas.Admin.Controllers
             PresentationTextEdit model;
             if (id.HasValue && !sectionId.HasValue)
             {
-                var row = Texts().SingleOrDefault(x => x.Id == id.Value && x.FieldType != "MenuTitle");
-                if (row == null || !row.LayoutId.HasValue || row.TextKind == "Photo" || row.PhotoRecordId.HasValue)
+                var row = Texts().SingleOrDefault(x => x.Id == id.Value);
+                if (row == null || !row.LayoutId.HasValue || row.TextKind == "Photo" || row.PhotoRecordId.HasValue ||
+                    !PresentationCopy.IsExtra(row.TextKind, row.FieldType))
                     return HttpNotFound();
                 model = new PresentationTextEdit
                 {
@@ -695,49 +708,42 @@ namespace RentalsNet.Areas.Admin.Controllers
                 TempData["PresentationMessage"] = "Το κείμενο είχε ήδη αποθηκευτεί. Δεν έγινε δεύτερη καταχώρηση.";
                 return Back(ticket.SectionId, ticket.Usage, ticket.LanguageId);
             }
-            var row = model.Id == 0 ? null : Texts().SingleOrDefault(x => x.Id == model.Id);
-            if (model.Id != 0 && row == null) return HttpNotFound();
-            if (row != null && (row.TextKind == "Photo" || row.PhotoRecordId.HasValue))
-                return HttpNotFound();
-            if (row != null && (row.LayoutId != ticket.SectionId || row.Usage != ticket.Usage ||
-                row.LanguageId != ticket.LanguageId))
-                return new HttpStatusCodeResult(HttpStatusCode.Conflict, "The assignment has changed. Reopen the editor.");
-            ValidateAssignmentChange(ticket, model.SectionId, model.Usage, model.LanguageId, model.ConfirmAssignmentChange);
-
-            if (!Sections().Any(x => x.Id == model.SectionId) ||
-                !ValidUsage(model.Usage) || !db.RentalLanguage.Any(x => x.Id == model.LanguageId))
-                ModelState.AddModelError("", "Μη έγκυρη ενότητα, χρήση ή γλώσσα.");
-            if (!new[] { "Section", "Item" }.Contains(model.TextKind))
-                ModelState.AddModelError("TextKind", "Μη έγκυρος τύπος κειμένου.");
-            model.FieldType = (model.FieldType ?? "").Trim();
-            if ((row != null && row.TextKind == "Section" && row.FieldType == "Icon") ||
-                (model.TextKind == "Section" && string.Equals(model.FieldType, "Icon", StringComparison.OrdinalIgnoreCase)))
-                return new HttpStatusCodeResult(400, "Edit Icon on the section.");
-            if (string.Equals(model.FieldType, "MenuTitle", StringComparison.OrdinalIgnoreCase) ||
-                (row != null && row.FieldType == "MenuTitle")) return HttpNotFound();
-            if ((row != null && (PresentationCopy.Managed(row) || PresentationCopy.Archived(row.FieldType) ||
-                row.FieldType == "MapUrl")) || PresentationCopy.Archived(model.FieldType) ||
-                (model.TextKind == "Section" && (PresentationCopy.IsCopy(model.FieldType) ||
-                    string.Equals(model.FieldType, "MapUrl", StringComparison.OrdinalIgnoreCase))))
-                ModelState.AddModelError("", "Χρησιμοποιήστε την ομάδα κειμένων της ενότητας.");
-            if (string.IsNullOrEmpty(model.FieldType)) ModelState.AddModelError("FieldType", "Απαιτείται πεδίο.");
-            if (model.TextKind == "Item" && model.FieldType != "Text" && row == null)
-                ModelState.AddModelError("FieldType", "Τα στοιχεία λίστας χρησιμοποιούν το πεδίο Text.");
-
-            if (model.Active && model.TextKind == "Section" &&
-                Texts().Any(x => x.Id != model.Id && x.Active && x.TextKind == "Section" &&
-                    x.LayoutId == model.SectionId && x.Usage == model.Usage && x.LanguageId == model.LanguageId &&
-                    x.FieldType == model.FieldType && x.DisplayOrder == model.DisplayOrder))
-                ModelState.AddModelError("", "Υπάρχει ήδη ενεργό κείμενο με το ίδιο πεδίο, γλώσσα και σειρά.");
-
-            if (!ModelState.IsValid)
-            {
-                TextChoices(model, ticket);
-                return View(model);
-            }
-
             using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
+                var row = model.Id == 0 ? null : Texts().SingleOrDefault(x => x.Id == model.Id);
+                if (model.Id != 0 && row == null) return HttpNotFound();
+                if (row != null && (row.TextKind == "Photo" || row.PhotoRecordId.HasValue))
+                    return HttpNotFound();
+                if (row != null && (row.LayoutId != ticket.SectionId || row.Usage != ticket.Usage ||
+                    row.LanguageId != ticket.LanguageId))
+                    return new HttpStatusCodeResult(HttpStatusCode.Conflict, "The assignment has changed. Reopen the editor.");
+                ValidateAssignmentChange(ticket, model.SectionId, model.Usage, model.LanguageId, model.ConfirmAssignmentChange);
+
+                if (!Sections().Any(x => x.Id == model.SectionId) ||
+                    !ValidUsage(model.Usage) || !db.RentalLanguage.Any(x => x.Id == model.LanguageId))
+                    ModelState.AddModelError("", "Μη έγκυρη ενότητα, χρήση ή γλώσσα.");
+                if (!new[] { "Section", "Item" }.Contains(model.TextKind))
+                    ModelState.AddModelError("TextKind", "Μη έγκυρος τύπος κειμένου.");
+                model.FieldType = (model.FieldType ?? "").Trim();
+                if (row != null && !PresentationCopy.IsExtra(row.TextKind, row.FieldType))
+                    return HttpNotFound();
+                if (!PresentationCopy.IsExtra(model.TextKind, model.FieldType))
+                    ModelState.AddModelError("FieldType", "Το πεδίο δεν είναι διαθέσιμο στα πρόσθετα στοιχεία.");
+                if (string.IsNullOrEmpty(model.FieldType)) ModelState.AddModelError("FieldType", "Απαιτείται πεδίο.");
+                if (model.TextKind == "Item" && model.FieldType != "Text" && row == null)
+                    ModelState.AddModelError("FieldType", "Τα στοιχεία λίστας χρησιμοποιούν το πεδίο Text.");
+
+                if (model.TextKind == "Section" &&
+                    SectionTexts(model.SectionId, model.Usage, model.LanguageId).Any(x =>
+                        x.Id != model.Id && x.FieldType == model.FieldType && x.DisplayOrder == model.DisplayOrder))
+                    ModelState.AddModelError("", DuplicateFieldMessage);
+
+                if (!ModelState.IsValid)
+                {
+                    TextChoices(model, ticket);
+                    return View(model);
+                }
+
                 if (row == null)
                 {
                     row = new RentalPresentationTexts { HouseId = HouseId };
@@ -785,50 +791,46 @@ namespace RentalsNet.Areas.Admin.Controllers
             {
                 var section = Sections().SingleOrDefault(x => x.Id == model.SectionId);
                 if (section == null) return HttpNotFound();
-                var scope = Texts().Where(x => x.LayoutId == model.SectionId &&
-                    x.TextKind == "Section" && x.LanguageId == model.LanguageId && x.Usage == model.Usage &&
-                    (x.DisplayOrder == model.DisplayOrder || x.DisplayOrder == model.OriginalOrder))
-                    .ToList().Where(x => (PresentationCopy.Managed(x) && !PresentationCopy.IsLegacy(x)) || x.FieldType == "MapUrl").ToList();
+                var scope = SectionTexts(model.SectionId, model.Usage, model.LanguageId)
+                    .Where(x => x.DisplayOrder == model.DisplayOrder || x.DisplayOrder == model.OriginalOrder)
+                    .ToList().Where(PresentationCopy.Managed).ToList();
                 var rows = scope.Where(x => x.DisplayOrder == model.OriginalOrder).ToList();
-                if (model.Stamp != PresentationCopy.Stamp(rows) ||
-                    (model.OriginalOrder != model.DisplayOrder && scope.Any(x => x.DisplayOrder == model.DisplayOrder)))
+                if (model.Stamp != PresentationCopy.Stamp(rows) || PresentationCopy.DuplicateFields(rows))
                 {
-                    TempData["BlockError"] = "Η σειρά χρησιμοποιείται ήδη ή τα δεδομένα άλλαξαν. Ελέγξτε τη λίστα και δοκιμάστε ξανά.";
+                    TempData["BlockError"] = "Η ομάδα άλλαξε ή περιέχει διπλές εγγραφές. Ελέγξτε τις τιμές της.";
                     return Back(model.SectionId, model.Usage, model.LanguageId);
                 }
-                var values = new Dictionary<string, string> {
+
+                var existing = rows.ToDictionary(x => x.FieldType, PresentationCopy.FieldComparer);
+                var values = new Dictionary<string, string>(PresentationCopy.FieldComparer) {
                     { "Eyebrow", model.Eyebrow }, { "Title", model.Title }, { "Text", model.Body }
                 };
-                if (section.SectionView == "MapGallery" || rows.Any(x => x.FieldType == "MapUrl"))
+                if (section.SectionView == "MapGallery" || existing.ContainsKey("MapUrl"))
                     values["MapUrl"] = model.MapUrl;
-                var import = rows.Any(x => !values.ContainsKey(x.FieldType)) ||
-                    rows.GroupBy(x => x.FieldType).Any(g => g.Count() > 1) ||
-                    (section.SectionView == "MapGallery" && rows.Any(x => x.FieldType == "Text") &&
-                     !rows.Any(x => x.FieldType == "MapUrl") && !string.IsNullOrWhiteSpace(model.MapUrl));
-                if (import)
+
+                // Editing a block moves its rows by ID. Never replace a different row at the target.
+                var writes = values.Where(p => existing.ContainsKey(p.Key) ||
+                    !string.IsNullOrWhiteSpace(p.Value)).ToList();
+                if (model.OriginalOrder != model.DisplayOrder && scope.Any(x =>
+                    x.DisplayOrder == model.DisplayOrder &&
+                    writes.Any(p => PresentationCopy.FieldComparer.Equals(x.FieldType, p.Key))))
                 {
-                    foreach (var old in rows)
-                    {
-                        old.FieldType = "Archive." + (old.Active ? "On." : "Off.") + old.FieldType;
-                        old.Active = false;
-                    }
-                    db.SaveChanges();
-                    rows.Clear();
+                    TempData["BlockError"] = DuplicateFieldMessage;
+                    return Back(model.SectionId, model.Usage, model.LanguageId);
                 }
-                foreach (var pair in values)
+
+                foreach (var pair in writes)
                 {
-                    var row = rows.SingleOrDefault(x => x.FieldType == pair.Key);
-                    if (row == null)
+                    RentalPresentationTexts row;
+                    if (!existing.TryGetValue(pair.Key, out row))
                     {
-                        if (string.IsNullOrWhiteSpace(pair.Value)) continue;
                         row = new RentalPresentationTexts { HouseId = HouseId, LayoutId = model.SectionId,
                             LanguageId = model.LanguageId, Usage = model.Usage, TextKind = "Section", FieldType = pair.Key };
                         db.RentalPresentationTexts.Add(row);
                     }
                     row.DisplayOrder = model.DisplayOrder;
                     row.Value = pair.Value ?? "";
-                    row.Active = !string.IsNullOrWhiteSpace(pair.Value) && model.Enabled != null &&
-                        model.Enabled.Contains(pair.Key);
+                    row.Active = model.Enabled != null && model.Enabled.Contains(pair.Key);
                 }
                 db.SaveChanges();
                 tx.Commit();
@@ -868,18 +870,31 @@ namespace RentalsNet.Areas.Admin.Controllers
                 rows.Select(x => x.Id).Distinct().Count() != rows.Count)
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             var ids = rows.Select(x => x.Id).ToList();
-            var existing = Texts().Where(x => x.FieldType != "MenuTitle" && x.TextKind != "Photo" &&
-                x.LayoutId == sectionId && x.Usage == usage &&
-                x.LanguageId == languageId && ids.Contains(x.Id)).ToList();
-            if (existing.Count != rows.Count || existing.Any(x => x.TextKind == "Photo" || PresentationCopy.Managed(x) ||
-                PresentationCopy.Archived(x.FieldType) || x.FieldType == "MapUrl")) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            foreach (var input in rows)
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
-                var row = existing.Single(x => x.Id == input.Id);
-                row.DisplayOrder = input.DisplayOrder;
-                row.Active = input.Active;
+                var existing = Texts().Where(x => x.TextKind != "Photo" && x.LayoutId == sectionId &&
+                    x.Usage == usage && x.LanguageId == languageId && ids.Contains(x.Id)).ToList();
+                if (existing.Count != rows.Count || existing.Any(x => !PresentationCopy.IsExtra(x.TextKind, x.FieldType)))
+                    return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+
+                var orders = rows.ToDictionary(x => x.Id, x => x.DisplayOrder);
+                var sectionRows = SectionTexts(sectionId, usage, languageId).ToList();
+                var targets = sectionRows.GroupBy(x => orders.ContainsKey(x.Id) ? orders[x.Id] : x.DisplayOrder);
+                if (targets.Any(g => g.GroupBy(x => x.FieldType, PresentationCopy.FieldComparer)
+                    .Any(field => field.Count() > 1 && field.Any(x => orders.ContainsKey(x.Id)))))
+                {
+                    TempData["BlockError"] = DuplicateFieldMessage;
+                    return Back(sectionId, usage, languageId);
+                }
+                foreach (var input in rows)
+                {
+                    var row = existing.Single(x => x.Id == input.Id);
+                    row.DisplayOrder = input.DisplayOrder;
+                    row.Active = input.Active;
+                }
+                db.SaveChanges();
+                tx.Commit();
             }
-            db.SaveChanges();
             TempData["PresentationMessage"] = "Η σειρά των κειμένων αποθηκεύτηκε.";
             return Back(sectionId, usage, languageId);
         }

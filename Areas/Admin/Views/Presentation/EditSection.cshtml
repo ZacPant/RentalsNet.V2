@@ -11,7 +11,7 @@
     @Html.HiddenFor(m => m.ReturnUsage)
     @Html.HiddenFor(m => m.ReturnLanguageId)
     @Html.HiddenFor(m => m.MenuHouseId)
-    <p class="form-text">Ονομασία συνδέσμων ανά γλώσσα από το Main → Υπέρτιτλος.</p>
+    <p class="form-text">Οι σύνδεσμοι χρησιμοποιούν τον πρώτο ενεργό υπέρτιτλο του Main στη συγκεκριμένη γλώσσα, με αύξουσα σειρά.</p>
     @Html.ValidationSummary(false, "", new { @class = "text-danger" })
     <div class="row g-3">
         <div class="col-md-6">

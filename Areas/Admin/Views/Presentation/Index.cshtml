@@ -142,12 +142,11 @@
                 }
             }
 
-            var blocks = Model.Texts.Where(x => (PresentationCopy.Managed(x) && !PresentationCopy.IsLegacy(x)) ||
-                (x.TextKind == "Section" && x.FieldType == "MapUrl")).GroupBy(x => x.DisplayOrder)
+            var blocks = Model.Texts.Where(PresentationCopy.Managed).GroupBy(x => x.DisplayOrder)
                 .OrderBy(x => x.Key).ToList();
+            var navigationEyebrow = PresentationCopy.NavigationEyebrow(Model.Texts);
             var nextOrder = Enumerable.Range(1, blocks.Count + 1).First(n => !blocks.Any(g => g.Key == n));
-            var extra = Model.Texts.Where(x => x.TextKind != "Photo" && !PresentationCopy.Managed(x) &&
-                !(x.TextKind == "Section" && x.FieldType == "Icon") && x.FieldType != "MapUrl" && !PresentationCopy.Archived(x.FieldType)).ToList();
+            var extra = Model.Texts.Where(x => PresentationCopy.IsExtra(x.TextKind, x.FieldType)).ToList();
             <hr class="my-4" />
             <h5 id="texts">Κείμενα (@blocks.Count)</h5>
             if (TempData["BlockError"] != null)
@@ -159,15 +158,26 @@
             {
                 var fresh = slot == -1;
                 var records = blocks.Where(g => g.Key == slot).SelectMany(g => g).ToList();
-                var map = current.SectionView == "MapGallery" || records.Any(x => x.FieldType == "MapUrl");
-                var live = PresentationCopy.ReadFields(records.Where(x => x.Active));
-                var drafts = PresentationCopy.ReadFields(records.Where(x => !x.Active));
-                var keys = map ? new[] { "Eyebrow", "Title", "Text", "MapUrl" } : PresentationCopy.Keys;
-                var previewTitle = live.ContainsKey("Title") ? " · " + live["Title"] : "";
+                if (PresentationCopy.DuplicateFields(records))
+                {
+                    <div class="alert alert-warning" role="alert">
+                        <b>Σειρά @slot · Διπλές εγγραφές</b>
+                        <p>Ελέγξτε τις εγγραφές πριν από την επεξεργασία αυτής της ομάδας.</p>
+                        @foreach (var original in records)
+                        {
+                            <div class="text-break">#@original.Id · @original.FieldType · @(original.Active ? "Ενεργό" : "Ανενεργό") · @original.Value</div>
+                        }
+                    </div>
+                    continue;
+                }
+                var fields = records.ToDictionary(x => x.FieldType, PresentationCopy.FieldComparer);
+                var map = current.SectionView == "MapGallery" || fields.ContainsKey("MapUrl");
+                var keys = map ? PresentationCopy.MapKeys : PresentationCopy.Keys;
+                var previewTitle = fields.ContainsKey("Title") ? " · " + fields["Title"].Value : "";
                 <details class="border rounded p-3 mb-2">
                     <summary class="fw-semibold" style="overflow-wrap:anywhere">
                         @(fresh ? "+ Νέα ομάδα κειμένων" : "Σειρά " + slot + previewTitle)
-                        @if (!fresh && live.Count == 0) { <small>(ανενεργή)</small> }
+                        @if (!fresh && !records.Any(x => x.Active)) { <small>(ανενεργή)</small> }
                     </summary>
                     @using (Html.BeginForm("SaveBlock", "Presentation", new { id = "" }, FormMethod.Post, new { @class = "mt-3" }))
                     {
@@ -181,22 +191,14 @@
                         <label class="mb-2">Σειρά
                             <input class="form-control" type="number" min="0" max="1000000" required name="DisplayOrder" value="@(fresh ? nextOrder : slot)" />
                         </label>
-                        if (records.Any(x => !keys.Contains(x.FieldType)) || records.GroupBy(x => x.FieldType).Any(g => g.Count() > 1))
-                        {
-                            <details class="alert alert-info">
-                                <summary>Ελέγξτε τη μεταφορά πριν αποθηκεύσετε. Δείτε τις αρχικές τιμές.</summary>
-                                @foreach (var original in records)
-                                {
-                                    <div><b>@original.FieldType @(original.Active ? "" : "(ανενεργό)")</b> @original.Value</div>
-                                }
-                            </details>
-                        }
                         foreach (var key in keys)
                         {
                             var fieldId = "copy-" + slot + "-" + key;
-                            var value = live.ContainsKey(key) ? live[key] : drafts.ContainsKey(key) ? drafts[key] : "";
-                            var enabled = fresh || live.ContainsKey(key);
-                            var label = key == "Eyebrow" ? (Model.Usage == "Main" ? "Υπέρτιτλος · Ονομασία ενότητας για την πλοήγηση" : "Υπέρτιτλος") : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
+                            RentalPresentationTexts field;
+                            fields.TryGetValue(key, out field);
+                            var value = field == null ? "" : field.Value;
+                            var enabled = fresh || (field != null && field.Active);
+                            var label = key == "Eyebrow" ? (field != null && field == navigationEyebrow ? "Υπέρτιτλος · Ονομασία ενότητας για την πλοήγηση" : "Υπέρτιτλος") : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
                             <div class="mb-3">
                                 <label for="@fieldId" class="form-label">@label</label>
                                 <label class="float-end"><input type="checkbox" name="Enabled" value="@key" checked="@enabled" /> Ενεργό</label>
@@ -214,7 +216,7 @@
                     }
                 </details>
             }
-            var legacyFields = Model.Texts.Where(x => PresentationCopy.IsLegacy(x) || (x.TextKind == "Section" && x.FieldType == "Icon")).ToList();
+            var legacyFields = Model.Texts.Where(x => PresentationCopy.IsHistorical(x) && !PresentationCopy.Archived(x.FieldType)).ToList();
             if (legacyFields.Count > 0)
             {
                 <details class="my-3"><summary>Παλιά πεδία εκτός προβολής (@legacyFields.Count)</summary>

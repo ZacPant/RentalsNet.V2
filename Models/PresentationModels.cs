@@ -134,14 +134,17 @@ namespace RentalsNet.Models
         public bool Portrait { get; set; }
     }
 
-    // One section, usage, language and DisplayOrder per block. No writes on read.
+    // Within a house, section, usage and language, each order has one row per field.
+    // Active controls publication only. It never identifies a different record.
     public static class PresentationCopy
     {
         public static readonly string[] Keys = { "Eyebrow", "Title", "Text" };
+        public static readonly string[] MapKeys = Keys.Concat(new[] { "MapUrl" }).ToArray();
+        public static readonly System.StringComparer FieldComparer = System.StringComparer.OrdinalIgnoreCase;
         private static readonly string[] Legacy = { "Headline", "Description", "Tagline" };
         public static bool IsCopy(string name)
         {
-            return Keys.Concat(Legacy).Contains(name, System.StringComparer.OrdinalIgnoreCase);
+            return MapKeys.Contains(name, FieldComparer);
         }
         public static bool Managed(RentalPresentationTexts row)
         {
@@ -170,21 +173,33 @@ namespace RentalsNet.Models
             }
         }
 
-        public static bool IsLegacy(RentalPresentationTexts row)
+        public static bool IsHistorical(string kind, string field)
         {
-            return row.TextKind == "Section" && Legacy.Contains(row.FieldType, System.StringComparer.OrdinalIgnoreCase);
+            return Archived(field) || FieldComparer.Equals(field, "MenuTitle") ||
+                (kind == "Section" && (Legacy.Contains(field, FieldComparer) || FieldComparer.Equals(field, "Icon")));
         }
 
-        public static Dictionary<string, string> ReadFields(IEnumerable<RentalPresentationTexts> rows)
+        public static bool IsHistorical(RentalPresentationTexts row)
         {
-            var result = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
-            foreach (var row in rows.OrderBy(x => x.Id))
-            {
-                if (row.TextKind != "Section") continue;
-                if (row.FieldType != "MapUrl" && !Keys.Contains(row.FieldType, System.StringComparer.OrdinalIgnoreCase)) continue;
-                if (!result.ContainsKey(row.FieldType)) result[row.FieldType] = row.Value ?? string.Empty;
-            }
-            return result;
+            return IsHistorical(row.TextKind, row.FieldType);
+        }
+
+        public static bool IsExtra(string kind, string field)
+        {
+            return !IsHistorical(kind, field) && (kind == "Item" || (kind == "Section" && !IsCopy(field)));
+        }
+
+        // Call with the rows of one house, section and language. Never skip an empty value.
+        public static RentalPresentationTexts NavigationEyebrow(IEnumerable<RentalPresentationTexts> rows)
+        {
+            return rows.Where(x => x.TextKind == "Section" && x.Usage == "Main" &&
+                    x.FieldType == "Eyebrow" && x.Active)
+                .OrderBy(x => x.DisplayOrder).FirstOrDefault();
+        }
+
+        public static bool DuplicateFields(IEnumerable<RentalPresentationTexts> block)
+        {
+            return block.GroupBy(x => x.FieldType, FieldComparer).Any(g => g.Count() > 1);
         }
     }
 
