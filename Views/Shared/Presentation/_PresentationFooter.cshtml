@@ -9,16 +9,10 @@
     var links = PresentationTemplates.NavigationItems(Model.Root)
         .Where(x => (x.Row.MainMenu || x.Row.FooterMenu))
         .Select(x => new { Node = x, Url = PresentationTemplates.NodeUrl(Url, Model, x) })
-        .Where(x => !String.IsNullOrWhiteSpace(x.Url))
         .ToList();
 
-    var main = links.Where(x => x.Node.Row.MainMenu)
-        .GroupBy(x => x.Url, StringComparer.OrdinalIgnoreCase)
-        .Select(x => x.First()).ToList();
-    var useful = links.Where(x => x.Node.Row.FooterMenu &&
-        !main.Any(y => String.Equals(y.Url, x.Url, StringComparison.OrdinalIgnoreCase)))
-        .GroupBy(x => x.Url, StringComparer.OrdinalIgnoreCase)
-        .Select(x => x.First()).ToList();
+    var main = links.Where(x => x.Node.Row.MainMenu).ToList();
+    var useful = links.Where(x => x.Node.Row.FooterMenu).ToList();
     var social = home.SocialLinks.Where(x => !String.IsNullOrWhiteSpace(x.Url)
         && !String.IsNullOrWhiteSpace(x.Name)).ToList();
 

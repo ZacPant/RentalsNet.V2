@@ -1581,6 +1581,7 @@
     <Content Include="Views\Shared\Booking\_BookingScripts.cshtml" />
     <Content Include="Views\Shared\Presentation\BookingPage.cshtml" />
     <Content Include="Views\Shared\Presentation\GuestGuide.cshtml" />
+    <Content Include="Views\Shared\Presentation\_Breadcrumb.cshtml" />
     <Content Include="Views\Shared\Presentation\_InfoList.cshtml" />
     <Content Include="Views\Shared\Presentation\_TabbedInfo.cshtml" />
     <Content Include="Views\Shared\Presentation\_DetailList.cshtml" />

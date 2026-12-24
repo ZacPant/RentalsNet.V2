@@ -10,50 +10,17 @@
         StringComparison.OrdinalIgnoreCase);
     var greek = Model.Page.Language == "el";
 
-    var selectedHero = intro.UsesOrderedContent
-        ? (editorial ? intro.Photos.FirstOrDefault(p => p.DisplayOrder == 1) : intro.Photos.FirstOrDefault())
-        : intro.Photos.FirstOrDefault(p => p.PhotoRole == "Hero");
+    var selectedHero = intro.Photos.FirstOrDefault();
+    var heroUrl = selectedHero == null ? null :
+        RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, selectedHero.PhotoPath);
+    var storyPhotos = intro.Photos.Skip(1).ToList();
 
-    var heroPath = selectedHero == null
-        ? (intro.UsesOrderedContent || editorial || home.Hero == null ? null : home.Hero.Url)
-        : selectedHero.PhotoPath;
+    var facts = intro.OrderedTextBlocks.SelectMany(block => block.Fields
+        .Where(x => x.Key.StartsWith("Fact.")).OrderBy(x => x.Key)).ToList();
+    var heroCopy = intro.ForStoryBlock(intro.OrderedTextBlocks.FirstOrDefault(), intro.Photos);
+    var lowerCopy = intro.ForStoryBlock(intro.OrderedTextBlocks.ElementAtOrDefault(1), intro.Photos);
 
-    var heroUrl = String.IsNullOrWhiteSpace(heroPath)
-        ? null
-        : Url.Content(heroPath);
-
-    var storyPhotos = (intro.UsesOrderedContent
-        ? (editorial ? intro.Photos.Where(p => p.DisplayOrder == 2 || p.DisplayOrder == 3) : intro.Photos.Skip(1))
-        : intro.Photos.Where(p => p.PhotoRole == "Story"))
-        .Where(p => !String.IsNullOrWhiteSpace(p.PhotoPath))
-        .OrderBy(p => p.DisplayOrder)
-        .ToList();
-
-
-    var facts = intro.Fields.Where(x => x.Key.StartsWith("Fact."))
-        .OrderBy(x => x.Key).ToList();
-    var heroCopy = intro.UsesOrderedContent
-        ? intro.ForStoryBlock(
-            intro.OrderedTextBlocks.FirstOrDefault(x => x.DisplayOrder == 1),
-            intro.Photos)
-        : intro;
-
-    var lowerCopy = intro.UsesOrderedContent
-        ? intro.ForStoryBlock(
-            intro.OrderedTextBlocks.FirstOrDefault(x => x.DisplayOrder == 2),
-            intro.Photos)
-        : intro;
-
-    var hasStory = storyPhotos.Count > 0 ||
-        lowerCopy.HasStoryBody ||
-        !String.IsNullOrWhiteSpace(lowerCopy.Heading) ||
-        !String.IsNullOrWhiteSpace(lowerCopy.Field("Eyebrow"));
-    var nextSection = Model.Page.Root.Children
-        .Where(x => x.Row.ShowOnIndex && x.Row.DisplayOrder > intro.Row.DisplayOrder)
-        .OrderBy(x => x.Row.DisplayOrder).FirstOrDefault();
-    var destination = hasStory ? intro : nextSection;
-    var discoverUrl = hasStory ? "#layout-story" :
-        (nextSection == null ? null : "#section-" + nextSection.Row.DivisionId);
+    var hasStory = storyPhotos.Count > 0 || intro.OrderedTextBlocks.Count > 1;
 }
 
 <section id="@("section-" + intro.Row.DivisionId)"
@@ -62,8 +29,8 @@
     {
         <img class="layout-hero-image"
              src="@heroUrl"
-             title="@(selectedHero == null ? (home.Hero == null ? null : home.Hero.ImageTitle) : selectedHero.ImageTitle)"
-             alt="@(selectedHero == null ? (home.Hero == null ? "" : home.Hero.Alt) : selectedHero.Alt)"
+             title="@selectedHero.ImageTitle"
+             alt="@selectedHero.Alt"
              fetchpriority="high" />
     }
 
@@ -86,10 +53,7 @@
 
         @if (editorial)
         {
-            if (destination != null && !String.IsNullOrWhiteSpace(destination.MainEyebrow) && !String.IsNullOrWhiteSpace(discoverUrl))
-            {
-                <a class="layout-button editorial-hero-link" href="@discoverUrl">@destination.MainEyebrow</a>
-            }
+            <a class="layout-button editorial-hero-link" href="@(hasStory ? "#layout-story" : null)">@intro.MainEyebrow</a>
         }
         else
         {
@@ -111,14 +75,7 @@
 
         if (label.Contains("{Capacity}"))
         {
-            if (!home.Capacity.HasValue ||
-                home.Capacity.Value <= 0)
-            {
-                continue;
-            }
-
-            label = label.Replace("{Capacity}",
-                home.Capacity.Value.ToString());
+            label = label.Replace("{Capacity}", home.Capacity.ToString());
         }
 
         <div class="layout-fact">
@@ -146,11 +103,6 @@
                 var body = new RentalsNet.Models.PresentationLayoutNode();
                 var html = lowerCopy.HtmlField("Text");
 
-                if (String.IsNullOrWhiteSpace(html))
-                {
-                    html = lowerCopy.Field("Text");
-                }
-
                 for (int pass = 0; pass < 2; pass++)
                 {
                     if (!System.Text.RegularExpressions.Regex.IsMatch(html,
@@ -172,7 +124,7 @@
         {
             <div class="editorial-introduction-media @(storyPhotos.Count > 1 ? "has-pair" : "")">
                 <figure class="layout-story-primary">
-                    <img src="@Url.Content(storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
+                    <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
                          alt="@storyPhotos[0].Alt"
                          loading="lazy"
                          decoding="async" />
@@ -181,7 +133,7 @@
                 @if (storyPhotos.Count > 1)
                 {
                     <figure class="layout-story-secondary">
-                        <img src="@Url.Content(storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
+                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
                              alt="@storyPhotos[1].Alt"
                              loading="lazy"
                              decoding="async" />
@@ -194,9 +146,9 @@
             if (storyPhotos.Count > 0)
             {
                 <figure class="layout-story-primary">
-                    <a href="@Url.Content(storyPhotos[0].PhotoPath)" data-presentation-lightbox="home-intro"
+                    <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[0].PhotoPath)" data-presentation-lightbox="home-intro"
                        data-caption="@storyPhotos[0].ImageTitle">
-                        <img src="@Url.Content(storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
+                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
                              alt="@storyPhotos[0].Alt"
                              loading="lazy"
                              decoding="async" />
@@ -207,9 +159,9 @@
             if (storyPhotos.Count > 1)
             {
                 <figure class="layout-story-secondary">
-                    <a href="@Url.Content(storyPhotos[1].PhotoPath)" data-presentation-lightbox="home-intro"
+                    <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[1].PhotoPath)" data-presentation-lightbox="home-intro"
                        data-caption="@storyPhotos[1].ImageTitle">
-                        <img src="@Url.Content(storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
+                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
                              alt="@storyPhotos[1].Alt"
                              loading="lazy"
                              decoding="async" />

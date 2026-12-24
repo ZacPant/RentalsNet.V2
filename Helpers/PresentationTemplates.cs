@@ -111,6 +111,25 @@ namespace RentalsNet.Helpers
                 Regex.IsMatch(icon, @"\A[a-z0-9_]+\z"));
         }
 
+        public static string PhotoUrl(UrlHelper url, string path)
+        {
+            return string.IsNullOrWhiteSpace(path) ? null : url.Content(path);
+        }
+
+        public static IEnumerable<PresentationLayoutNode> Ancestors(SitePresentationModel page)
+        {
+            var nodes = NavigationItems(page.Root).ToDictionary(n => n.Row.LayoutId);
+            nodes.Add(page.Root.Row.LayoutId, page.Root);
+            var path = new Stack<PresentationLayoutNode>();
+            var current = page.CurrentPage;
+            while (current.Row.ParentLayoutId.HasValue)
+            {
+                current = nodes[current.Row.ParentLayoutId.Value];
+                path.Push(current);
+            }
+            return path;
+        }
+
         public static string NodeUrl(UrlHelper url, SitePresentationModel page,
             PresentationLayoutNode node)
         {

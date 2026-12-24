@@ -184,9 +184,9 @@ namespace RentalsNet.Models
             var result = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
             foreach (var row in rows.OrderBy(x => x.Id))
             {
-                if (row.TextKind != "Section" || string.IsNullOrWhiteSpace(row.Value)) continue;
+                if (row.TextKind != "Section") continue;
                 if (row.FieldType != "MapUrl" && !Keys.Contains(row.FieldType, System.StringComparer.OrdinalIgnoreCase)) continue;
-                if (!result.ContainsKey(row.FieldType)) result[row.FieldType] = row.Value;
+                if (!result.ContainsKey(row.FieldType)) result[row.FieldType] = row.Value ?? string.Empty;
             }
             return result;
         }
@@ -311,7 +311,7 @@ namespace RentalsNet.Models
             PresentationSection section,
             bool root)
         {
-            if (node.Details.Count > 0)
+            if (!root || node.Details.Count > 0)
             {
                 section.DetailGroups.Add(
                     new PresentationDetailGroup
@@ -339,9 +339,7 @@ namespace RentalsNet.Models
         {
             var value = HtmlField(name);
 
-            if (string.IsNullOrWhiteSpace(value))
-                return System.Net.WebUtility.HtmlEncode(Field(name))
-                    .Replace("\r\n", "\n").Replace("\n", "<br />");
+            if (string.IsNullOrWhiteSpace(value)) return string.Empty;
 
             value = System.Text.RegularExpressions.Regex.Replace(
                 value,
@@ -428,6 +426,7 @@ namespace RentalsNet.Models
 
     public sealed class LayoutSectionModel
     {
+        public int? FirstPhotoOrder { get; set; }
         public SitePresentationModel Page { get; set; }
         public PresentationLayoutNode Node { get; set; }
     }

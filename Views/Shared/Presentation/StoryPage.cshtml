@@ -7,27 +7,16 @@
     Layout = RentalsNet.Helpers.PresentationTemplates.LayoutView(Model.Profile);
 
     var node = Model.CurrentPage;
-    var home = Model.Home;
-    var homeUrl = Url.Action("Index", "Home");
-    var showHome = !String.IsNullOrWhiteSpace(Model.Root.MainEyebrow);
     var parent = RentalsNet.Helpers.PresentationTemplates.NavigationItems(Model.Root)
         .FirstOrDefault(x => x.Row.LayoutId == node.Row.ParentLayoutId);
-    var greek = Model.Language == "el";
 
     // The service supplies active Detail photos and localized Section text blocks.
     // DisplayOrder is an explicit slot: missing/inactive photos never shift later photos.
     var orderedPhotos = node.DetailPhotos.OrderBy(x => x.DisplayOrder).ToList();
     var orderedTexts = node.OrderedTextBlocks.OrderBy(x => x.DisplayOrder).ToList();
 
-    var hero = node.UsesOrderedContent
-        ? orderedPhotos.FirstOrDefault(x => x.DisplayOrder == 1)
-        : node.Photos.FirstOrDefault(x => x.PhotoRole == "Hero");
-
-    var heroUrl = hero == null
-        ? (node.UsesOrderedContent ? null : node.CoverUrl)
-        : hero.PhotoPath;
-
-    var heroAlt = hero == null ? node.PhotoAltFor(heroUrl) : hero.Alt;
+    var hero = orderedPhotos.FirstOrDefault(x => x.DisplayOrder == 1);
+    var heroUrl = hero == null ? null : hero.PhotoPath;
 
     var groups = new System.Collections.Generic.List<StorySectionGroupModel>();
 
@@ -75,47 +64,25 @@
             <a class="story-hero-photo"
                href="@Url.Content(heroUrl)"
                data-presentation-lightbox="story-images"
-               data-caption="@(hero == null ? null : hero.ImageTitle)"
+               data-caption="@hero.ImageTitle"
                target="_blank" rel="noopener">
-                <img src="@Url.Content(heroUrl)" title="@(hero == null ? null : hero.ImageTitle)"
-                     alt="@heroAlt"
+                <img src="@Url.Content(heroUrl)" title="@hero.ImageTitle"
+                     alt="@hero.Alt"
                      fetchpriority="high" />
             </a>
         }
 
         <div class="story-hero-copy">
-@if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
-{
-    <p class="signature-eyebrow">@node.Field("Eyebrow")</p>
-}
-@if (!String.IsNullOrWhiteSpace(node.Heading))
-{
-    <h1>@node.Heading</h1>
-}
+            @if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
+            {
+                <p class="signature-eyebrow">@node.Field("Eyebrow")</p>
+            }
+            @if (!String.IsNullOrWhiteSpace(node.Heading))
+            {
+                <h1>@node.Heading</h1>
+            }
 
-@{
-    var showParent = parent != null && !String.IsNullOrWhiteSpace(parent.MainEyebrow);
-    var showCurrent = !String.IsNullOrWhiteSpace(node.MainEyebrow);
-}
-@if (showHome || showParent || showCurrent)
-{
-    <nav class="story-breadcrumb" aria-label="Breadcrumb">
-        @if (showHome)
-        {
-            <a href="@homeUrl">@Model.Root.MainEyebrow</a>
-        }
-        @if (showParent)
-        {
-            if (showHome) { <span aria-hidden="true">/</span> }
-            <a href="@(RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, parent) ?? (homeUrl + "#section-" + parent.Row.DivisionId))">@parent.MainEyebrow</a>
-        }
-        @if (showCurrent)
-        {
-            if (showHome || showParent) { <span aria-hidden="true">/</span> }
-            <span aria-current="page">@node.MainEyebrow</span>
-        }
-    </nav>
-}
+            @Html.Partial("~/Views/Shared/Presentation/_Breadcrumb.cshtml", Model)
         </div>
     </section>
 
@@ -131,9 +98,7 @@
         </div>
     }
 
-    @if ((node.UsesOrderedContent || !node.Children.Any(x =>
-            x.Row.SectionView == "OverlappingImages")) &&
-         node.HasStoryBody)
+    @if (node.HasStoryBody)
     {
         <section class="story-opening story-copy">
             @Html.Raw(node.SafeStoryBodyHtml())
@@ -159,15 +124,15 @@
                 .Where(x => x.DisplayOrder >= block.From && x.DisplayOrder <= block.To)
                 .ToList();
 
-            if (photos.Count > 0)
+            var copy = block.TextOrder == 0 ? null :
+                orderedTexts.FirstOrDefault(x => x.DisplayOrder == block.TextOrder);
+            if (photos.Count > 0 || copy != null)
             {
-                var copy = block.TextOrder == 0 ? null :
-                    orderedTexts.FirstOrDefault(x => x.DisplayOrder == block.TextOrder);
-
                 @Html.Partial("~/Views/Shared/Story/" + block.View + ".cshtml",
                     new LayoutSectionModel
                     {
                         Page = Model,
+                        FirstPhotoOrder = block.From,
                         Node = node.ForStoryBlock(copy, photos)
                     })
             }
@@ -211,31 +176,17 @@
         }
     }
 
-    @if (!node.UsesOrderedContent)
-    {
-        @Html.Partial(
-            "~/Views/Shared/Story/_PhotoGallery.cshtml",
-            new LayoutSectionModel
-            {
-                Page = Model,
-                Node = node
-            })
-    }
-
     @{
         var siblings = (parent != null
                 ? parent.Children.AsEnumerable()
                 : Enumerable.Empty<PresentationLayoutNode>())
-            .Where(x => x.Row.LayoutId != node.Row.LayoutId &&
-                RentalsNet.Helpers.PresentationTemplates.HasPage(x))
+            .Where(x => x.Row.LayoutId != node.Row.LayoutId)
             .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
             .Select(x => new {
                 Label = x.MainEyebrow,
                 Link = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, x)
             })
-            .Where(x => !String.IsNullOrWhiteSpace(x.Link))
-            .GroupBy(x => x.Link, StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.First()).ToList();
+            .ToList();
     }
 
     @if (siblings.Count > 0)
@@ -251,12 +202,6 @@
                     </div>
                 }
             </div>
-        </nav>
-    }
-    else if (showHome)
-    {
-        <nav class="story-end">
-            <a class="layout-button" href="@homeUrl">@Model.Root.MainEyebrow</a>
         </nav>
     }
 

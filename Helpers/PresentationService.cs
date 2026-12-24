@@ -333,8 +333,7 @@ namespace RentalsNet.Helpers
                     x.Active && x.LanguageId == languageId &&
                     (x.Usage == usage || (x.Usage == "Main" && x.TextKind == "Section" &&
                         x.FieldType == "Eyebrow")))
-                .ToList()
-                .Where(x => !string.IsNullOrWhiteSpace(x.Value)).ToList();
+                .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
 
             var textByLayout = texts.ToLookup(x => x.LayoutId.Value);
             var photoByLayout = photos.ToLookup(x => x.LayoutId.Value);
@@ -387,7 +386,7 @@ namespace RentalsNet.Helpers
                         .GroupBy(x => x.FieldType, StringComparer.OrdinalIgnoreCase))
                     {
                         var selected = FirstText(field);
-                        if (selected != null) values[field.Key] = selected.Value;
+                        if (selected != null) values[field.Key] = selected.Value ?? string.Empty;
                     }
                     foreach (var entry in values)
                     {
@@ -399,7 +398,7 @@ namespace RentalsNet.Helpers
 
                 // Story slots 2+ belong to the spreads, even if the opening is empty.
                 var first = detail && row.Action == "Story"
-                    ? node.OrderedTextBlocks.FirstOrDefault(x => x.DisplayOrder <= 1)
+                    ? node.OrderedTextBlocks.FirstOrDefault(x => x.DisplayOrder == 1)
                     : node.OrderedTextBlocks.FirstOrDefault();
                 if (first != null)
                 {
@@ -410,7 +409,6 @@ namespace RentalsNet.Helpers
                 foreach (var photo in photoByLayout[row.Id])
                 {
                     var path = OrderedPhotoAssetPath(photo.PhotoPath);
-                    if (string.IsNullOrWhiteSpace(path)) continue;
 
                     var assigned = captions[photo.Id].Where(x =>
                         x.LayoutId == photo.LayoutId && x.Usage == photo.Usage);
@@ -451,9 +449,7 @@ namespace RentalsNet.Helpers
                 }).ToList();
 
                 var items = fields.Where(x => x.TextKind == "Item" && x.FieldType == "Text");
-                node.Details = items.GroupBy(x => x.ItemId ?? x.Id)
-                    .Select(x => FirstText(x))
-                    .Where(x => x != null)
+                node.Details = items
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id)
                     .Select(x => new PresentationDetail
                     {
@@ -491,8 +487,7 @@ namespace RentalsNet.Helpers
                     .Select(x => x.Capacity).SingleOrDefault();
 
                 var reviews = db.RentalReviews.AsNoTracking()
-                    .Where(x => x.HouseId == houseId && x.Active &&
-                        x.Comment != null && x.Comment != "")
+                    .Where(x => x.HouseId == houseId && x.Active)
                     .OrderByDescending(x => x.ComDate)
                     .Select(x => new { x.Comment, x.GuestName, x.Rating }).ToList();
 

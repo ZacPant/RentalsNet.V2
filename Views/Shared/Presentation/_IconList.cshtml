@@ -12,8 +12,6 @@
     var anchor = "section-" + node.Row.DivisionId;
 }
 
-@if (services.Count > 0)
-{
     <section id="@anchor"
              class="service-icons layout-width">
 
@@ -52,7 +50,7 @@
 
         </div>
 
-        @if (!String.IsNullOrWhiteSpace(node.MainEyebrow) && RentalsNet.Helpers.PresentationTemplates.HasPage(node))
+        @if (RentalsNet.Helpers.PresentationTemplates.HasPage(node))
         {
             <a class="service-icons-link"
                href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node)">
@@ -61,4 +59,3 @@
         }
 
     </section>
-}

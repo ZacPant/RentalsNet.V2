@@ -10,16 +10,6 @@
         (bool)ViewData["StoryLightbox"];
     var image = node.CoverUrl;
 
-    if (String.IsNullOrWhiteSpace(image))
-    {
-        var photo = node.GalleryPhotos.FirstOrDefault();
-
-        if (photo != null)
-        {
-            image = photo.Url;
-        }
-    }
-
     Uri mapUri;
 
     var hasMap = Uri.TryCreate(

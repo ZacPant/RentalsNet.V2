@@ -9,14 +9,14 @@
         x => node.UsesOrderedContent || x.PhotoRole == "Hero");
 }
 
-@if (photo != null)
+@if (photo != null && !String.IsNullOrWhiteSpace(photo.PhotoPath))
 {
-        var imageUrl = Url.Content(photo.PhotoPath);
+    var imageUrl = Url.Content(photo.PhotoPath);
     var backgroundStyle = "--story-landscape:url('" +
         imageUrl.Replace("'", "%27") + "')";
 
     <figure class="story-parallax my-5" style="@backgroundStyle">
-        <img src="@Url.Content(photo.PhotoPath)" title="@photo.ImageTitle"
+        <img src="@imageUrl" title="@photo.ImageTitle"
              alt="@(photo.Alt ?? "")"
              loading="lazy"
              decoding="async" />
