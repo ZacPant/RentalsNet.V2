@@ -122,7 +122,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (section != null)
             {
                 var sectionId = section.Id;
-                model.Photos = Photos().AsNoTracking().Where(x => x.LayoutId == sectionId && x.Usage == usage)
+                model.Photos = Photos().AsNoTracking().Where(x => x.SectionId == sectionId && x.Usage == usage)
                     .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
                 model.Texts = Texts().AsNoTracking().Where(x => x.FieldType != "MenuTitle" && x.TextKind != "Photo" &&
                     x.LayoutId == sectionId && x.Usage == usage &&
@@ -374,7 +374,7 @@ namespace RentalsNet.Areas.Admin.Controllers
         private bool PhotoOrderOccupied(PresentationPhotoEdit model)
         {
             return model.Active && Photos().Any(x => x.Id != model.Id && x.Active &&
-                x.LayoutId == model.SectionId && x.Usage == model.Usage &&
+                x.SectionId == model.SectionId && x.Usage == model.Usage &&
                 x.DisplayOrder == model.DisplayOrder);
         }
 
@@ -401,10 +401,10 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (id.HasValue && !sectionId.HasValue)
             {
                 var row = Photos().SingleOrDefault(x => x.Id == id.Value);
-                if (row == null || !row.LayoutId.HasValue) return HttpNotFound();
+                if (row == null || !row.SectionId.HasValue) return HttpNotFound();
                 model = new PresentationPhotoEdit
                 {
-                    Id = row.Id, SectionId = row.LayoutId.Value, Usage = row.Usage,
+                    Id = row.Id, SectionId = row.SectionId.Value, Usage = row.Usage,
                     Name = row.Name, PhotoPath = row.PhotoPath, Portrait = row.Portrait,
                     DisplayOrder = row.DisplayOrder, Active = row.Active, Aspect = "Original"
                 };
@@ -416,7 +416,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 model = new PresentationPhotoEdit
                 {
                     SectionId = sectionId.Value, Usage = usage, Active = true, Aspect = "Original",
-                    DisplayOrder = (Photos().Where(x => x.LayoutId == sectionId && x.Usage == usage)
+                    DisplayOrder = (Photos().Where(x => x.SectionId == sectionId && x.Usage == usage)
                         .Select(x => (int?)x.DisplayOrder).Max() ?? 0) + 1
                 };
             }
@@ -444,7 +444,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
             var row = model.Id == 0 ? null : Photos().SingleOrDefault(x => x.Id == model.Id);
             if (model.Id != 0 && row == null) return HttpNotFound();
-            if (row != null && (row.LayoutId != ticket.SectionId || row.Usage != ticket.Usage))
+            if (row != null && (row.SectionId != ticket.SectionId || row.Usage != ticket.Usage))
                 return new HttpStatusCodeResult(HttpStatusCode.Conflict, "The assignment has changed. Reopen the editor.");
             model.LanguageId = ticket.LanguageId; // Preserve the list filter, not a photo attribute.
             ValidateAssignmentChange(ticket, model.SectionId, model.Usage, ticket.LanguageId, model.ConfirmAssignmentChange);
@@ -510,24 +510,15 @@ namespace RentalsNet.Areas.Admin.Controllers
                     // might have occupied this position while the image was being encoded.
                     if (PhotoOrderOccupied(model)) throw new PhotoOrderConflictException();
 
-                    if (row == null || !string.Equals(row.PhotoPath, finalPath, StringComparison.OrdinalIgnoreCase))
+                    if (row == null)
                     {
-                        var existing = Photos().Where(x => x.PhotoPath == finalPath)
-                            .Select(x => (int?)x.PhotoId).FirstOrDefault();
-                        var next = existing ?? Math.Max(
-                            db.RentalPresentationPhotos.Select(x => (int?)x.PhotoId).Max() ?? 0,
-                            db.RentalPhotos.Select(x => (int?)x.Id).Max() ?? 0) + 1;
-                        if (row == null)
-                        {
-                            row = new RentalPresentationPhotos { HouseId = HouseId };
-                            db.RentalPresentationPhotos.Add(row);
-                        }
-                        row.PhotoId = next;
+                        row = new RentalPresentationPhotos { HouseId = HouseId };
+                        db.RentalPresentationPhotos.Add(row);
                     }
 
                     row.Name = finalName;
                     row.PhotoPath = finalPath;
-                    row.LayoutId = model.SectionId;
+                    row.SectionId = model.SectionId;
                     row.Usage = model.Usage;
                     row.Active = model.Active;
                     row.DisplayOrder = model.DisplayOrder;
@@ -537,7 +528,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                         var captions = Texts().Where(x => x.PhotoRecordId == row.Id).ToList();
                         foreach (var caption in captions)
                         {
-                            caption.LayoutId = row.LayoutId;
+                            caption.LayoutId = row.SectionId;
                             caption.Usage = row.Usage;
                         }
                     }
@@ -578,9 +569,9 @@ namespace RentalsNet.Areas.Admin.Controllers
 
             using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
-                // Id identifies an assignment; PhotoId can legitimately appear in many sections.
+                // The same file can have independent records and captions in other sections.
                 var row = Photos().SingleOrDefault(x => x.Id == photoRecordId &&
-                    x.LayoutId == sectionId && x.Usage == usage);
+                    x.SectionId == sectionId && x.Usage == usage);
                 if (row == null) return HttpNotFound();
 
                 // The EDMX has a foreign key from texts to the exact photo assignment.
@@ -615,9 +606,9 @@ namespace RentalsNet.Areas.Admin.Controllers
             ViewBag.Fields = model.CaptionMode ? new[] { "Title", "Text" }.ToList() :
                 new[] { "Text", "Icon" }.ToList();
             ViewBag.PhotoOptions = new SelectList(Photos().AsNoTracking()
-                .Where(x => x.LayoutId.HasValue)
-                .OrderBy(x => x.LayoutId).ThenBy(x => x.Usage).ThenBy(x => x.DisplayOrder).ToList()
-                .Select(x => new { x.Id, Label = x.LayoutId + " / " + x.Usage + " / " + x.Name }),
+                .Where(x => x.SectionId.HasValue)
+                .OrderBy(x => x.SectionId).ThenBy(x => x.Usage).ThenBy(x => x.DisplayOrder).ToList()
+                .Select(x => new { x.Id, Label = x.SectionId + " / " + x.Usage + " / " + x.Name }),
                 "Id", "Label", model.PhotoRecordId);
 
             if (model.CaptionMode && model.PhotoRecordId.HasValue)
@@ -657,7 +648,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 if (!sectionId.HasValue || !Sections().Any(x => x.Id == sectionId.Value) ||
                     !ValidUsage(usage) || !db.RentalLanguage.Any(x => x.Id == languageId)) return HttpNotFound();
                 if (photoRecordId.HasValue && !Photos().Any(x => x.Id == photoRecordId.Value &&
-                    x.LayoutId == sectionId && x.Usage == usage)) return HttpNotFound();
+                    x.SectionId == sectionId && x.Usage == usage)) return HttpNotFound();
                 if (photoRecordId.HasValue && !newCaption)
                 {
                     var existing = PhotoCaptions(sectionId.Value, usage, languageId, photoRecordId.Value)
@@ -742,7 +733,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 ModelState.AddModelError("FieldType", "Επιλέξτε Title ή Text από τις λεζάντες της φωτογραφίας.");
             if (model.TextKind == "Photo" && (!model.PhotoRecordId.HasValue ||
                 !Photos().Any(x => x.Id == model.PhotoRecordId.Value &&
-                    x.LayoutId == model.SectionId && x.Usage == model.Usage)))
+                    x.SectionId == model.SectionId && x.Usage == model.Usage)))
                 ModelState.AddModelError("PhotoRecordId", "Επιλέξτε φωτογραφία αυτής της ενότητας και χρήσης.");
 
             if (model.Active && model.TextKind == "Section" &&
@@ -875,7 +866,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 rows.Select(x => x.Id).Distinct().Count() != rows.Count)
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             var ids = rows.Select(x => x.Id).ToList();
-            var existing = Photos().Where(x => x.LayoutId == sectionId && x.Usage == usage && ids.Contains(x.Id)).ToList();
+            var existing = Photos().Where(x => x.SectionId == sectionId && x.Usage == usage && ids.Contains(x.Id)).ToList();
             if (existing.Count != rows.Count) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             foreach (var input in rows)
             {

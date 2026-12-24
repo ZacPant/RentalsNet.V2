@@ -21,9 +21,8 @@ namespace RentalsNet.Models
         }
     
         public int Id { get; set; }
-        public int PhotoId { get; set; }
         public int HouseId { get; set; }
-        public Nullable<int> LayoutId { get; set; }
+        public Nullable<int> SectionId { get; set; }
         public string Usage { get; set; }
         public string Name { get; set; }
         public string PhotoPath { get; set; }

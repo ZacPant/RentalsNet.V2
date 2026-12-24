@@ -325,7 +325,7 @@ namespace RentalsNet.Helpers
 
             var usage = detail ? "Detail" : "Main";
             var photos = db.RentalPresentationPhotos.AsNoTracking()
-                .Where(x => x.HouseId == houseId && x.LayoutId.HasValue && x.Active && x.Usage == usage)
+                .Where(x => x.HouseId == houseId && x.SectionId.HasValue && x.Active && x.Usage == usage)
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
 
             var texts = db.RentalPresentationTexts.AsNoTracking()
@@ -336,7 +336,7 @@ namespace RentalsNet.Helpers
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
 
             var textByLayout = texts.ToLookup(x => x.LayoutId.Value);
-            var photoByLayout = photos.ToLookup(x => x.LayoutId.Value);
+            var photosBySection = photos.ToLookup(x => x.SectionId.Value);
             var captions = texts.Where(x => x.TextKind == "Photo" &&
                 x.PhotoRecordId.HasValue).ToLookup(x => x.PhotoRecordId.Value);
 
@@ -405,20 +405,20 @@ namespace RentalsNet.Helpers
                     node.HtmlFields = first.HtmlFields;
                 }
 
-                foreach (var photo in photoByLayout[row.Id])
+                foreach (var photo in photosBySection[row.Id])
                 {
                     var path = OrderedPhotoAssetPath(photo.PhotoPath);
 
                     var assigned = captions[photo.Id].Where(x =>
-                        x.LayoutId == photo.LayoutId && x.Usage == photo.Usage);
+                        x.LayoutId == photo.SectionId && x.Usage == photo.Usage);
                     var title = FirstText(assigned.Where(x => x.FieldType == "Title"));
                     var caption = FirstText(assigned.Where(x => x.FieldType == "Text"));
                     var imageTitle = caption == null ? "" : PlainText(caption.Value);
 
                     var content = new PresentationLayoutPhotoRow
                     {
-                        LayoutId = row.Id,
-                        PhotoId = photo.PhotoId,
+                        SectionId = row.Id,
+                        Id = photo.Id,
                         PhotoPath = path,
                         Alt = title == null ? "" : PlainText(title.Value),
                         Caption = imageTitle,
@@ -437,7 +437,7 @@ namespace RentalsNet.Helpers
                 node.Photos = detail ? node.DetailPhotos : node.MainPhotos;
                 node.GalleryPhotos = node.Photos.Select(x => new PresentationPhoto
                 {
-                    Id = x.PhotoId, DivisionId = row.Id,
+                    Id = x.Id, DivisionId = row.Id,
                     Url = x.PhotoPath, Alt = x.Alt, Caption = x.Caption, ImageTitle = x.ImageTitle,
                     Portrait = x.Portrait, DisplayOrder = x.DisplayOrder,
                     Gallery = true
