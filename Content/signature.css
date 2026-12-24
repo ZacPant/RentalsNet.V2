@@ -3048,6 +3048,9 @@ body.design-signature {
     --navigation-size: 1rem;
     --card-label-size: .95rem;
     --eyebrow-size: 1.05rem;
+    --eyebrow-line-width: 3rem;
+    --eyebrow-line-height: 1px;
+    --eyebrow-line-opacity: .55;
     --copy-line: 1.5;
     --heading-line: 1.15;
 
@@ -3151,25 +3154,24 @@ body.design-signature .layout-review-slide > blockquote {
 
 body.design-signature .signature-eyebrow {
     color: inherit;
-    --eyebrow-line-width: 3rem;
-    --eyebrow-line-height: 1px;
-    --eyebrow-line-opacity: .55;
     margin: 0 0 .75rem;
     font: var(--copy-weight) var(--eyebrow-size)/1.5 var(--signature-font);
     letter-spacing: .12em;
     text-transform: uppercase;
 }
 
-/* A single rule above each eyebrow. Keep the existing title-only dividers. */
+/* Use the same short line for headings and reservation form separators. */
 .signature-eyebrow::before,
-:is(.layout-home, .story-spread) .signature-section-heading > h2:only-child::before {
+:is(.layout-home, .story-spread) .signature-section-heading > h2:only-child::before,
+.design-signature #Reserve .tab-pane hr {
     content: "";
     display: block;
-    width: var(--eyebrow-line-width, 3rem);
-    height: var(--eyebrow-line-height, 1px);
+    width: var(--eyebrow-line-width);
+    height: var(--eyebrow-line-height);
+    border: 0;
     margin-bottom: 1.25rem;
     background: currentColor;
-    opacity: var(--eyebrow-line-opacity, .55);
+    opacity: var(--eyebrow-line-opacity);
 }
 
 /* Keep home and hero text anchored while the line sits above it. */

@@ -186,7 +186,7 @@
             .Where(x => x.Row.LayoutId != node.Row.LayoutId)
             .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
             .Select(x => new {
-                Label = x.MainEyebrow,
+                Label = x.DetailEyebrow,
                 Link = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, x)
             })
             .ToList();
