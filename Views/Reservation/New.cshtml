@@ -44,6 +44,8 @@
     </div>
 </div>
 
+@Html.Partial("~/Views/Shared/Booking/_PolicyDialogs.cshtml", (int)Global.MinDays)
+
 @section scripts {
     @if (!operation)
     {

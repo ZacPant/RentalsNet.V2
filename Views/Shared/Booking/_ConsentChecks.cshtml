@@ -1,0 +1,21 @@
+@{
+    Func<string, string, string> policyLink = (id, text) =>
+        "<a class=\"text-decoration-underline\" href=\"#" + id +
+        "\" data-bs-toggle=\"modal\" aria-haspopup=\"dialog\" aria-controls=\"" +
+        id + "\">" + Html.Encode(text) + "</a>";
+}
+<div class="custom-control custom-checkbox mb-1">
+    <input type="checkbox" class="custom-control-input" id="custom1">
+    <label class="custom-form-label small" for="custom1">
+        @Html.Raw(string.Format(Html.Encode(Resources.ReservationPolicyAware),
+            policyLink("reservation-policy", Resources.ReservationPolicy)))
+    </label>
+</div>
+<div class="custom-control custom-checkbox mb-1">
+    <input type="checkbox" class="custom-control-input" id="custom2">
+    <label class="custom-form-label small" for="custom2">
+        @Html.Raw(string.Format(Html.Encode(Resources.TermsAndPolicyAware),
+            policyLink("privacy-policy", Resources.PrivacyPolicy),
+            policyLink("terms-of-use", Resources.TermsOfUse)))
+    </label>
+</div>

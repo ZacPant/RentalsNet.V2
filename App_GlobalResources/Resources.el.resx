@@ -735,7 +735,7 @@
     <value>Πολιτική κρατήσεων</value>
   </data>
   <data name="ReservationPolicyAware" xml:space="preserve">
-    <value>Εχω διαβάσει την &lt;a class="" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="head-name"&gt; {0}&lt;/a&gt;</value>
+    <value>Εχω διαβάσει την {0}</value>
   </data>
   <data name="ReservationText10" xml:space="preserve">
     <value>Σε κάθε περίπτωση από το ποσό επιστροφής αφαιρούνται τυχόν τραπεζικά έξοδα, προμήθειες πιστωτικών καρτών κ.λπ.</value>

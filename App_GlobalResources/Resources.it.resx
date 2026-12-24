@@ -490,7 +490,7 @@
     <value>Home</value>
   </data>
   <data name="HomeOffersClose" xml:space="preserve">
-    <value>Vicino</value>
+    <value>Chiudi</value>
   </data>
   <data name="HomeOffersGo" xml:space="preserve">
     <value>Fammi vedere</value>
@@ -734,7 +734,7 @@ Se non hai ricevuto un&amp;#39;email di conferma per la tua prenotazione, potres
     <value>Politica di prenotazione</value>
   </data>
   <data name="ReservationPolicyAware" xml:space="preserve">
-    <value>Ho letto il &lt;a class="" data-bs-toggle="collapse" data-bs-target="#Name" aria-expanded="false" aria-controls="head-name"&gt; {0}&lt;/a&gt;</value>
+    <value>Ho letto il {0}</value>
   </data>
   <data name="ReservationText10" xml:space="preserve">
     <value>In ogni caso, le spese bancarie, le commissioni delle carte di credito, ecc. Vengono detratte dall'importo del rimborso.</value>
