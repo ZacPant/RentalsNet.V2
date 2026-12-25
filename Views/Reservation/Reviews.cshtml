@@ -10,14 +10,13 @@
 
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="@Resources.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>@ViewBag.Title | @_hd.Name</title>
     @Styles.Render("~/Content/css")
-    <link href="~/Content/assets/css/material-bootstrap-wizard.min.css" rel="stylesheet" />
-    <link href="~/Content/Site.css" rel="stylesheet" />
+    <link href="~/Content/Signature/signature.css" rel="stylesheet" />
     <link href="~/Content/star-rating.min.css" rel="stylesheet" />
     <link href="~/Content/themes/krajee-svg/theme.min.css" rel="stylesheet" />
     @Scripts.Render("~/bundles/jquery")
@@ -31,14 +30,15 @@
         }
     </style>
 </head>
-<body class="bg-body-tertiary" style="min-height:300px">
+<body class="design-signature bg-body-tertiary" style="min-height:300px"
+      data-presentation-theme="@PresentationTemplates.ThemeName(Global.SiteProfile)">
     <div style="height: 500px; overflow: hidden; position: absolute; top: 0; width: 100%;z-index:-1">
         <img src="@_hd.BackgroundPic" style="width:100%;opacity:.2" />
     </div>
     <div class="container mt-5">
         <div class="row">
             <div class="col-lg-4 mt-5">
-                <img src="@_hd.ReviewPic" class="img-fluid rounded-circle" />
+                <img src="@_hd.ReviewPic" class="img-fluid w-auto rounded-circle" />
             </div>
             <div id="revDIs" class="col-lg-8">
                 @using (Html.BeginForm())
@@ -71,27 +71,18 @@
                             </div>
                         </div>
 
-                        <div class="form-group col-lg-12" id="lfb">
-                            @Html.TextBoxFor(model => model.Rating, new { @class = "rating", @required = "required", @Value = 5, @data_step = "0.5" })
+                        <div class="d-grid my-4" id="lfb">
+                            @Html.TextBoxFor(model => model.Rating, new { @class = "rating", @required = "required", @Value = 5, @data_step = "0.5", @data_size = "sm", @data_theme = "krajee-svg" })
                             @Html.ValidationMessageFor(model => model.Rating, "", new { @class = "text-danger" })
                         </div>
-                         <div class="mb-3">
-                            <div class="col-lg-offset-2 col-lg-12">
-                                <input type="submit" value="@Resources.Submit" class="btn btn-primary" onclick="disableClicks(this)"/>
-                            </div>
+                        <div class="mb-3">
+                            <button type="submit" class="layout-button layout-button-solid" onclick="disableClicks(this)">@Resources.Submit</button>
                         </div>
                     </div>
                 }
             </div>
         </div>
     </div>
-    <script>
-        $(function () {
-            $('#Review_Rating').rating({
-                theme: 'krajee-svg'
-            });
-        });
-    </script>
     <script>
         function disableClicks(element) {
             element.onclick = function () { return false; };
