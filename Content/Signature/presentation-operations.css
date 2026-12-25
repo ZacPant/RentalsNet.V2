@@ -211,6 +211,7 @@ body.design-signature {
 }
 .design-signature .operation-page .account-provider-icon { width: 1.25rem; }
 .design-signature .operation-page .accordion-item {
+    --bs-accordion-bg: transparent;
     border: 1px solid var(--operation-line);
     border-radius: 0;
 }
@@ -299,6 +300,7 @@ body.design-signature {
 .design-signature .booking-engine .custom-control input { flex-shrink: 0; margin-top: .45em; }
 .design-signature .operation-page .text-danger,
 .design-signature .booking-engine .text-danger { color: var(--operation-danger) !important; }
+.design-signature .operation-page .table { --bs-table-bg: transparent; }
 .design-signature .operation-page .table,
 .design-signature .modal .table { --bs-table-color: var(--operation-ink); color: var(--operation-ink); }
 .design-signature .modal .table th { font-weight: var(--copy-weight); }
