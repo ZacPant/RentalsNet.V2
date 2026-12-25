@@ -917,6 +917,9 @@
   <data name="NextPhoto" xml:space="preserve">
     <value>Επόμενη φωτογραφία</value>
   </data>
+  <data name="PhotoCaption" xml:space="preserve">
+    <value>Λεζάντα φωτογραφίας</value>
+  </data>
   <data name="OpenMap" xml:space="preserve">
     <value>Άνοιγμα χάρτη</value>
   </data>

@@ -21,6 +21,13 @@
         <button type="button" class="presentation-link" data-presentation-back hidden>
             ‹ @Resources.Back
         </button>
+        <button type="button" data-presentation-info hidden aria-label="@Resources.PhotoCaption"
+                aria-controls="presentation-caption" aria-expanded="false">
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v6M12 7v2" />
+            </svg>
+        </button>
         <button type="button" class="presentation-close ms-auto" data-presentation-close
                 aria-label="@Resources.Close">×</button>
     </div>
@@ -30,7 +37,7 @@
 <template id="presentation-gallery-ui">
     <figure class="presentation-gallery">
         <img alt="" decoding="async" />
-        <figcaption data-presentation-caption></figcaption>
+        <figcaption id="presentation-caption" data-presentation-caption></figcaption>
         <div class="presentation-gallery-controls align-items-center justify-content-between">
             <button type="button" data-presentation-prev aria-label="@Resources.PreviousPhoto">‹</button>
             <span data-presentation-position aria-live="polite"></span>

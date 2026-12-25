@@ -916,6 +916,9 @@ Se non hai ricevuto un&amp;#39;email di conferma per la tua prenotazione, potres
   <data name="NextPhoto" xml:space="preserve">
     <value>Foto successiva</value>
   </data>
+  <data name="PhotoCaption" xml:space="preserve">
+    <value>Didascalia della foto</value>
+  </data>
   <data name="OpenMap" xml:space="preserve">
     <value>Apri la mappa</value>
   </data>
