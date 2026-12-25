@@ -1,24 +1,37 @@
 ﻿@using System
-@using System.Linq
 @model RentalsNet.Models.LayoutSectionModel
 
 @{
     var node = Model.Node;
-
     var photo = node.Cover;
 }
 
-@if (photo != null && !String.IsNullOrWhiteSpace(photo.PhotoPath))
+@if (photo != null)
 {
-    var imageUrl = Url.Content(photo.PhotoPath);
-    var backgroundStyle = "--story-landscape:url('" +
+    var imageUrl = RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath);
+    var backgroundStyle = imageUrl == null ? null : "--story-landscape:url('" +
         imageUrl.Replace("'", "%27") + "')";
 
-    <figure class="story-parallax my-5" style="@backgroundStyle">
+    <figure class="story-parallax d-grid my-5" style="@backgroundStyle">
         <img src="@imageUrl" title="@photo.ImageTitle"
              alt="@(photo.Alt ?? "")"
              loading="lazy"
              decoding="async" />
+        @if (photo.TitleActive || photo.TextActive)
+        {
+            <figcaption class="d-flex align-items-center px-4 py-4">
+                <div class="col-12 col-md-10 col-lg-8 col-xl-6 mx-auto">
+                    @if (photo.TitleActive)
+                    {
+                        <p class="signature-eyebrow">@photo.Alt</p>
+                    }
+                    @if (photo.TextActive)
+                    {
+                        <p class="mb-0">@photo.Caption</p>
+                    }
+                </div>
+            </figcaption>
+        }
     </figure>
 }
 
