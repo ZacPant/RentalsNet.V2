@@ -140,6 +140,7 @@ body.design-signature {
 .design-signature .operation-dialog [hidden] { display: none !important; }
 .design-signature .operation-dialog :focus-visible,
 .design-signature .modal :focus-visible,
+.design-signature .booking-engine #Reserve :focus-visible,
 .design-signature .operation-page :focus-visible { outline: 2px solid var(--operation-accent); outline-offset: 3px; }
 
 .design-signature .operation-service-choices {
@@ -180,8 +181,10 @@ body.design-signature {
     font-size: var(--copy-size);
     padding: 10px 13px;
 }
-.design-signature .operation-page input[readonly],
-.design-signature .booking-engine input[readonly] { background: var(--presentation-readonly, #eeeee7); }
+.design-signature #Reserve :is(.form-control, .form-select):not(.btn) {
+    border: 0;
+    background-color: var(--bs-body-bg);
+}
 .design-signature .operation-status { margin: 16px 0; }
 .design-signature .operation-status:empty { display: none; }
 .design-signature .operation-form .operation-dialog-actions { margin-top: 22px; }
@@ -212,7 +215,7 @@ body.design-signature {
 .design-signature .operation-page .account-provider-icon { width: 1.25rem; }
 .design-signature .operation-page .accordion-item {
     --bs-accordion-bg: transparent;
-    border: 1px solid var(--operation-line);
+    border: 0;
     border-radius: 0;
 }
 .design-signature .operation-page .accordion-button,
