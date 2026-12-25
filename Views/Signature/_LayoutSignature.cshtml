@@ -13,7 +13,16 @@
     var description = operation != null ? "" : home.MetaDescription;
     var canonical = operation != null ? null : home.Website;
 
-    if (story != null)
+    if (page.LegalPage != null)
+    {
+        pageTitle = page.LegalPage.Title;
+        if (!String.IsNullOrWhiteSpace(canonical))
+        {
+            var pageUrl = Url.Action(Convert.ToString(ViewContext.RouteData.Values["action"]), "Home");
+            canonical = new System.Uri(new System.Uri(canonical), pageUrl).AbsoluteUri;
+        }
+    }
+    else if (story != null)
     {
         description = story.Field("Text");
 

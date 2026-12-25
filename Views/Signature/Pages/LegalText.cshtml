@@ -1,0 +1,15 @@
+﻿@using RentalsNet.Helpers
+@model RentalsNet.Models.SitePresentationModel
+@{
+    Layout = PresentationTemplates.LayoutView(Model.Profile);
+}
+
+@section framework {
+    <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap-grid.css")" />
+}
+
+<main class="container py-5">
+    <article class="col-12 col-xl-10 mx-auto layout-rich-copy reading-text">
+        @Html.Raw(Model.LegalPage.BodyHtml)
+    </article>
+</main>

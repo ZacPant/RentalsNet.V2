@@ -214,6 +214,10 @@ a.email {
     margin-left: -1.5em
 }
 
+.modal-title {
+    text-transform: uppercase;
+}
+
 .modal-header {
     border-bottom: none
 }
