@@ -26,9 +26,11 @@
         !String.IsNullOrWhiteSpace(node.Field("Title")) ||
      node.HasStoryBody)
 {
-    <section class="story-opening m-auto story-copy">
-        @Html.Partial("~/Views/Signature/Components/_SectionHeading.cshtml", node)
+    <section class="story-opening container-lg px-4">
+        <div class="story-copy col-lg-10 col-xl-9 col-xxl-8 mx-auto">
+            @Html.Partial("~/Views/Signature/Components/_SectionHeading.cshtml", node)
 
-        @Html.Raw(node.SafeStoryBodyHtml())
+            @Html.Raw(node.SafeStoryBodyHtml())
+        </div>
     </section>
 }

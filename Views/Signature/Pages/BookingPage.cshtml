@@ -42,11 +42,11 @@
         </div>
     </header>
 
-    <div class="content-page mx-auto booking-content">
-        <section class="booking-search mx-auto text-center" aria-label="@(greek ? "Αναζήτηση" : "Search")">
+    <div class="content-page container-xxl px-3 px-md-4 px-xl-5 booking-content">
+        <section class="booking-search col-xl-10 col-xxl-9 mx-auto text-center" aria-label="@(greek ? "Αναζήτηση" : "Search")">
             @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
             {
-                <div class="reading-text">@Html.Raw(node.SafeHtmlField("Text"))</div>
+                <div class="reading-text col-md-10 col-lg-8 mx-auto mb-4">@Html.Raw(node.SafeHtmlField("Text"))</div>
             }
             <form id="booking-date-search" class="flex-wrap align-items-end justify-content-center" autocomplete="off">
                 <label for="booking-arrival">

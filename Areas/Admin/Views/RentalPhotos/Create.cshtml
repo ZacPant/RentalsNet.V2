@@ -93,8 +93,8 @@
                 <div class="form-horizontal">
                      <div class="mb-3">
                         @Html.Label("Upload File", htmlAttributes: new { @class = "form-label col-md-6" })
-                        <div class="col-md-10">
-                            @Html.Editor("upload", new { htmlAttributes = new { @type = "file", @style = "max-width:400px", @required = "required" } })
+                        <div class="col-lg-10 col-xxl-8">
+                            @Html.Editor("upload", new { htmlAttributes = new { @type = "file", @class = "mw-100", @required = "required" } })
                         </div>
                     </div>
                 </div>

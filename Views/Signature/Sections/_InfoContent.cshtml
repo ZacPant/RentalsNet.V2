@@ -12,13 +12,13 @@
 
 @if (node.HasStoryBody)
 {
-    <div class="reading-text info-copy">@Html.Raw(node.SafeStoryBodyHtml())</div>
+    <div class="reading-text info-copy col-lg-10">@Html.Raw(node.SafeStoryBodyHtml())</div>
 }
 
 @foreach (var copy in node.OrderedTextBlocks.Skip(1))
 {
     var block = node.ForStoryBlock(copy, Enumerable.Empty<PresentationLayoutPhotoRow>());
-    <div class="info-copy">
+    <div class="info-copy col-lg-10">
         @Html.Partial("~/Views/Signature/Components/_SectionHeading.cshtml", block)
         @if (block.HasStoryBody)
         {

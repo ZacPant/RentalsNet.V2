@@ -234,8 +234,10 @@
 
     @if (operation != null)
     {
-        <main class="operation-page layout-width">
-            @RenderBody()
+        <main class="operation-page container-xl px-3 px-md-5 px-xl-4">
+            <div class="col-xxl-10 mx-auto">
+                @RenderBody()
+            </div>
         </main>
     }
     else

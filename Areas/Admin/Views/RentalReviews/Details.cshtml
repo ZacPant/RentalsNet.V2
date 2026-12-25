@@ -14,8 +14,8 @@
             @Html.DisplayNameFor(model => model.Comment)
         </dt>
 
-        <dd>
-            @Html.TextAreaFor(model => model.Comment,new {@class="form-control", @style="max-width:800px",@cols = "150",@rows="3"})
+        <dd class="col-lg-10 col-xl-9 col-xxl-8">
+            @Html.TextAreaFor(model => model.Comment, new { @class = "form-control mw-100", @rows = "3" })
         </dd>
 
         <dt>
