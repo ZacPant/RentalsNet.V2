@@ -621,13 +621,6 @@ namespace RentalsNet.Controllers
             return View();
         }
 
-        public PartialViewResult GoogleView(DivisionItems item)
-        {
-            ViewBag.MetaUrl = Global.HouseData().Website;
-            ViewBag.MetaImage = Global.HouseData().MetaImage;
-            return PartialView(item);
-        }
-
         public ActionResult Error(Exception ex)
         {
             if (ex == null)

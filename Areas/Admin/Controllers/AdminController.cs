@@ -39,16 +39,6 @@ namespace RentalsNet.Areas.Admin.Controllers
             return View();
         }
 
-        public PartialViewResult _SubmitBottom()
-        {
-            return PartialView();
-        }
-
-        public PartialViewResult _SubmitRight()
-        {
-            return PartialView();
-        }
-
         public PartialViewResult _SideActions(int Id)
         {
             ViewBag.Controller = Request.RequestContext.RouteData.Values["controller"].ToString();
