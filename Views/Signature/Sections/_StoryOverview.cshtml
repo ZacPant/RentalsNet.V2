@@ -1,0 +1,95 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+
+    var stories = node.Children
+        .OrderBy(x => x.Row.DisplayOrder)
+        .ToList();
+
+    var composed = String.Equals(node.Row.SectionView, "StoryComposition",
+        StringComparison.OrdinalIgnoreCase);
+    var anchor = "section-" + node.Row.DivisionId;
+}
+
+    <section id="@anchor"
+             class="story-overview layout-width @(composed ? "story-composition" : "")">
+
+        <header class="story-overview-heading mx-auto">
+
+            @Html.Partial("~/Views/Signature/Components/_SectionHeading.cshtml", node)
+
+            @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
+            {
+                <div class="reading-text">
+                    @Html.Raw(node.SafeHtmlField("Text"))
+                </div>
+            }
+
+        </header>
+
+        @if (composed && stories.Count > 0)
+        {
+            <div class="story-composition-grid row row-cols-1 row-cols-md-2 row-cols-lg-3 align-items-start">
+                @foreach (var story in stories)
+                {
+                    var primary = story.MainPhotos.FirstOrDefault();
+                    var secondary = story.MainPhotos.ElementAtOrDefault(1);
+
+                    <a class="story-composition-card d-block"
+                       href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, story)">
+                        @if (primary != null || secondary != null)
+                        {
+                            <div class="story-composition-media @(primary != null && secondary != null ? "has-pair" : "")">
+                                @if (primary != null)
+                                {
+                                    <figure class="story-composition-primary">
+                                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, primary.PhotoPath)" title="@primary.ImageTitle" alt="@primary.Alt"
+                                             loading="lazy" decoding="async" />
+                                    </figure>
+                                }
+                                @if (secondary != null)
+                                {
+                                    <figure class="story-composition-secondary">
+                                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, secondary.PhotoPath)" title="@secondary.ImageTitle" alt="@secondary.Alt"
+                                             loading="lazy" decoding="async" />
+                                    </figure>
+                                }
+                            </div>
+                        }
+                        <div class="story-composition-caption d-flex align-items-center justify-content-between">
+                            <h3 class="m-0">@story.MainEyebrow</h3>
+                            <span class="story-composition-arrow flex-shrink-0" aria-hidden="true">&#8594;</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+        else if (stories.Count > 0)
+        {
+            <div class="story-overview-grid d-grid">
+
+                @foreach (var story in stories)
+                {
+                    <a class="story-overview-card d-flex align-items-end"
+                       href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, story)">
+
+                        @if (!String.IsNullOrWhiteSpace(story.CoverUrl))
+                        {
+                            <img src="@Url.Content(story.CoverUrl)" title="@story.Cover.ImageTitle"
+                                 alt="@story.Cover.Alt"
+                                 loading="lazy"
+                                 decoding="async" />
+                        }
+
+                        <h3 class="m-0">@story.MainEyebrow</h3>
+
+                    </a>
+                }
+
+            </div>
+        }
+
+    </section>

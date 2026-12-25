@@ -1,0 +1,20 @@
+﻿@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+
+    var cssClass = node.GalleryPhotos.Count > 1
+        ? "layout-exp-service-feature"
+        : "layout-exp-service-compact";
+}
+
+<article class="layout-exp-service @cssClass">
+
+    <h4>@node.Heading</h4>
+
+    @Html.Partial(
+        "~/Views/Signature/Sections/_PhotoStory.cshtml",
+        Model
+    )
+
+</article>

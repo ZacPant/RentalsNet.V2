@@ -1,0 +1,96 @@
+﻿@using System
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var node = Model.Node;
+    var greek = Model.Page.Language == "el";
+
+    var reviews = Model.Page.Home.Reviews;
+    var selected = reviews.Take(6).ToList();
+    var anchor = "section-" + node.Row.DivisionId;
+}
+
+    <section id="@anchor"
+             class="layout-review layout-signature-reviews"
+             data-review-rotator
+             data-review-pause-label="@(greek ? "Παύση" : "Pause")"
+             data-review-play-label="@(greek ? "Συνέχεια" : "Resume")">
+
+        @Html.Partial("~/Views/Signature/Components/_SectionHeading.cshtml", node)
+
+        <div class="layout-review-slides mx-auto">
+
+            @for (int i = 0; i < selected.Count; i++)
+            {
+                var review = selected[i];
+                var excerpt = (review.Comment ?? "").Trim();
+
+                if (excerpt.Length > 300)
+                {
+                    var cut = excerpt.LastIndexOf(' ', 300);
+                    if (cut < 160) { cut = 300; }
+                    excerpt = excerpt.Substring(0, cut) + "…";
+                }
+
+                <figure class="layout-review-slide @(i == 0 ? "is-current" : "")"
+                        data-review-slide
+                        aria-hidden="@(i == 0 ? "false" : "true")">
+
+                    <blockquote>@excerpt</blockquote>
+
+                    <figcaption>
+                        <cite>@review.GuestName</cite>
+                    </figcaption>
+
+                </figure>
+            }
+
+        </div>
+
+        @if (selected.Count > 1)
+        {
+            <div class="layout-review-nav d-flex justify-content-center align-items-center flex-wrap">
+
+                <button type="button" data-review-prev>
+                    @(greek ? "Προηγούμενη" : "Previous")
+                </button>
+
+                <span data-review-count>1 / @selected.Count</span>
+
+                <button type="button" data-review-next>
+                    @(greek ? "Επόμενη" : "Next")
+                </button>
+
+                <button type="button"
+                        data-review-pause
+                        aria-pressed="false">
+                    @(greek ? "Παύση" : "Pause")
+                </button>
+
+            </div>
+        }
+
+        <details class="layout-all-reviews" data-all-reviews>
+
+            <summary class="mx-auto" id="@(anchor + "-review-list-title")">
+                @(greek ? "Όλες οι αξιολογήσεις" : "All guest reviews")
+                (@reviews.Count)
+            </summary>
+
+            <div class="layout-review-list mx-auto" role="region" tabindex="0"
+                 aria-labelledby="@(anchor + "-review-list-title")">
+
+                @foreach (var review in reviews)
+                {
+                    <article>
+                        <blockquote>@review.Comment</blockquote>
+                        <cite>@review.GuestName</cite>
+                    </article>
+                }
+
+            </div>
+
+        </details>
+
+    </section>

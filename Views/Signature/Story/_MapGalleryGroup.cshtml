@@ -1,0 +1,18 @@
+﻿@using RentalsNet.Models
+@model StorySectionGroupModel
+
+<div class="story-container d-grid mx-auto destination-topic-list">
+
+    @foreach (var section in Model.Nodes)
+    {
+        @Html.Partial(
+            "~/Views/Signature/Sections/_MapGallery.cshtml",
+            new LayoutSectionModel
+            {
+                Page = Model.Page,
+                Node = section
+            },
+            new ViewDataDictionary { { "StoryLightbox", true } })
+    }
+
+</div>

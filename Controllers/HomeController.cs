@@ -266,13 +266,12 @@ namespace RentalsNet.Controllers
                     if (candidates.Count == 1)
                     {
                         var node = candidates[0];
-                        const string path = "~/Views/Shared/Presentation/BookingPage.cshtml";
                         var home = service.LoadSiteIdentity(
                             profile.HouseId, profile.LayoutVersion);
 
                         if (home != null)
                         {
-                            return View(path, new SitePresentationModel
+                            return View(PresentationTemplates.BookingPage, new SitePresentationModel
                             {
                                 Profile = profile,
                                 Home = home,

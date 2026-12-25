@@ -1,0 +1,25 @@
+﻿@using RentalsNet.Models
+@model StorySectionGroupModel
+
+<div class="story-container d-grid align-items-start mx-auto service-story-list">
+
+    @foreach (var section in Model.Nodes)
+    {
+        <article class="service-story">
+
+            @Html.Partial(
+                "~/Views/Signature/Sections/_PhotoStory.cshtml",
+                new LayoutSectionModel
+                {
+                    Page = Model.Page,
+                    Node = section
+                },
+                new ViewDataDictionary
+                {
+                    { "ServiceStory", true }
+                })
+
+        </article>
+    }
+
+</div>

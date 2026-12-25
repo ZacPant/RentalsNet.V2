@@ -1,0 +1,39 @@
+@using System.Linq
+@model RentalsNet.Models.LayoutSectionModel
+
+<section class="container story-spread story-image-text">
+    <div class="row gy-4 gx-lg-5 align-items-center justify-content-center">
+        <div class="story-copy col-12 col-lg-4">
+            @Html.Partial("~/Views/Signature/Components/_SectionHeading.cshtml", Model.Node)
+            @Html.Raw(Model.Node.SafeStoryBodyHtml())
+        </div>
+        <div class="story-composition col-12 col-lg-8 order-lg-first">
+            <div class="story-photo-stack">
+                @foreach (var photo in Model.PrimaryPhotos)
+                {
+                    <figure>@StoryPhoto(photo)</figure>
+                }
+                @if (Model.SecondaryPhotos.Any())
+                {
+                    <div class="row g-0 flex-nowrap mx-auto justify-content-between story-secondary">
+                        @foreach (var photo in Model.SecondaryPhotos)
+                        {
+                            <figure class="col">@StoryPhoto(photo)</figure>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@helper StoryPhoto(RentalsNet.Models.PresentationLayoutPhotoRow photo)
+{
+    <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)"
+       data-presentation-lightbox="story-images"
+       data-caption="@photo.ImageTitle"
+       target="_blank" rel="noopener">
+        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, photo.PhotoPath)" title="@photo.ImageTitle"
+             alt="@photo.Alt" loading="lazy" decoding="async" />
+    </a>
+}
