@@ -31,7 +31,7 @@
                     <legend>@(greek ? "Επιλέξτε υπηρεσίες" : "Select services")</legend>
                     @foreach (var service in services)
                     {
-                        <label class="operation-checkbox d-flex align-items-start">
+                        <label class="operation-checkbox py-2">
                             <input type="checkbox" name="serviceIds" value="@service.Row.LayoutId" />
                             <span>@service.MainEyebrow</span>
                         </label>
