@@ -2933,15 +2933,14 @@ body.design-signature .story-overview-card h3 {
 /* BODY TEXT AND REVIEWS */
 body.design-signature :is(.reading-text,.story-copy,.layout-rich-copy,.operation-dialog,.modal-content),
 body.design-signature blockquote,
-body.design-signature p:where(:not(.signature-eyebrow)) {
+body.design-signature p {
     font-family: var(--signature-font);
     font-size: var(--copy-size);
     font-weight: var(--copy-weight);
     line-height: var(--copy-line);
 }
 
-/* Rajdhani paragraphs only. Eyebrows use their own heading style. */
-body.design-signature:not(:lang(el)) p:not(.signature-eyebrow) {
+body.design-signature:not(:lang(el)) p {
     font-weight: 400;
 }
 
@@ -2954,7 +2953,7 @@ body.design-signature .layout-review-slide > blockquote {
 body.design-signature .signature-eyebrow {
     color: inherit;
     margin: 0 0 .75rem;
-    font: var(--copy-weight) var(--eyebrow-size)/1.5 var(--signature-font);
+    font-size: var(--eyebrow-size);
     letter-spacing: .12em;
     text-transform: uppercase;
 }
