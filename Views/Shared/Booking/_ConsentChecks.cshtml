@@ -4,6 +4,7 @@
         "\" data-bs-toggle=\"modal\" aria-haspopup=\"dialog\" aria-controls=\"" +
         id + "\">" + Html.Encode(text) + "</a>";
 }
+<input type="hidden" name="submission" value="@RentalsNet.Helpers.CheckoutSubmission.Issue(Session)" />
 <div class="operation-checkbox mb-2">
     <input type="checkbox" class="custom-control-input" id="custom1">
     <label class="custom-form-label small" for="custom1">

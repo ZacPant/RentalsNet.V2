@@ -1151,4 +1151,10 @@
   <data name="DiscoverResidence" xml:space="preserve">
     <value>Ανακαλύψτε την κατοικία</value>
   </data>
+  <data name="PaymentReviewTitle" xml:space="preserve">
+    <value>Έλεγχος πληρωμής</value>
+  </data>
+  <data name="PaymentReviewText" xml:space="preserve">
+    <value>Δεν μπορέσαμε να επιβεβαιώσουμε την κατάσταση της πληρωμής. Επικοινωνήστε με το κατάλυμα πριν κάνετε άλλη πληρωμή.</value>
+  </data>
 </root>

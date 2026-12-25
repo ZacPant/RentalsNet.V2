@@ -320,6 +320,7 @@ namespace RentalsNet.Models
         public DateTime Dstart { get; set; }
         public DateTime Dend { get; set; }
         public string Uids { get; set; }
+        public bool Cancelled { get; set; }
         public string Summary { get; set; }
         public IcalImports() { }
     }

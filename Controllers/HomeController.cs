@@ -340,13 +340,7 @@ namespace RentalsNet.Controllers
                 quote.Amount += discounted;
             }
 
-            if (quote.Amount > 500m && start > DateTime.UtcNow.AddDays(90))
-            {
-                quote.IsRecurring = true;
-                quote.PaymentDate = start.AddDays(-40);
-                quote.RecurringAdvance = Math.Ceiling(quote.Amount / 3m);
-                quote.RecurringBalance = quote.Amount - quote.RecurringAdvance;
-            }
+            Payments.SetQuote(quote);
 
             return quote;
         }
@@ -403,10 +397,7 @@ namespace RentalsNet.Controllers
 
                 // A normal checkout day can be the next guest's arrival.
                 // Closed periods are inclusive, just as in Global.BookView.
-                if (db.RentalBookTemp.AsNoTracking().Any(x =>
-                    x.HouseId == hId && x.Confirmed && x.StartDate < end &&
-                    ((x.Details == "House reservation" && x.EndDate > start) ||
-                     (x.Details == "CLOSED - Not available" && x.EndDate >= start))))
+                if (BookingService.Overlaps(db, hId, 0, start, end).Any())
                     return "unavailable";
 
                 minimum = Math.Max(1, Convert.ToInt32(house.MinDays));

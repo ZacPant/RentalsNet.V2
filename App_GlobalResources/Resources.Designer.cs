@@ -2306,6 +2306,16 @@ namespace Resources {
                 return ResourceManager.GetString("WrongTokenTitle", resourceCulture);
             }
         }
+        internal static string PaymentReviewTitle {
+            get {
+                return ResourceManager.GetString("PaymentReviewTitle", resourceCulture);
+            }
+        }
+        internal static string PaymentReviewText {
+            get {
+                return ResourceManager.GetString("PaymentReviewText", resourceCulture);
+            }
+        }
         internal static string Awards {
             get {
                 return ResourceManager.GetString("Awards", resourceCulture);
