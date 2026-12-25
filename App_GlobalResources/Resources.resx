@@ -917,6 +917,9 @@ If you have not received a confirmation email for your reservation, you may have
   <data name="NextPhoto" xml:space="preserve">
     <value>Next photo</value>
   </data>
+  <data name="PhotoCaption" xml:space="preserve">
+    <value>Photo caption</value>
+  </data>
   <data name="OpenMap" xml:space="preserve">
     <value>Open map</value>
   </data>

@@ -2382,6 +2382,12 @@ namespace Resources {
             }
         }
 
+        internal static string PhotoCaption {
+            get {
+                return ResourceManager.GetString("PhotoCaption", resourceCulture);
+            }
+        }
+
         internal static string OpenMap {
             get {
                 return ResourceManager.GetString("OpenMap", resourceCulture);

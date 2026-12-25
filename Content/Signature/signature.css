@@ -2442,6 +2442,16 @@ h2{
 .presentation-dialog.is-photo-lightbox .presentation-close {
     font-size: 1.8rem;
 }
+.presentation-dialog.is-photo-lightbox [data-presentation-info] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    line-height: 0;
+    cursor: pointer;
+}
+.presentation-dialog.is-photo-lightbox [data-presentation-info][aria-expanded="true"] {
+    background: white;
+    color: #19201b;
+}
 .presentation-dialog.is-photo-lightbox .presentation-gallery {
     position: relative;
     margin: 0;
@@ -2497,6 +2507,15 @@ h2{
 }
 .presentation-dialog.is-photo-lightbox .presentation-gallery:has(.layout-lightbox-thumbs) figcaption {
     bottom: 160px;
+}
+.presentation-mobile-caption {
+    max-height: max(2.5rem, calc(100% - 8rem));
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+}
+.presentation-gallery:has(.layout-lightbox-thumbs) .presentation-mobile-caption {
+    max-height: max(2.5rem, calc(100% - 14rem));
 }
 
 

@@ -917,6 +917,9 @@ Si vous n'avez pas reçu d'e-mail de confirmation pour votre réservation, vous 
   <data name="NextPhoto" xml:space="preserve">
     <value>Photo suivante</value>
   </data>
+  <data name="PhotoCaption" xml:space="preserve">
+    <value>Légende de la photo</value>
+  </data>
   <data name="OpenMap" xml:space="preserve">
     <value>Ouvrir la carte</value>
   </data>

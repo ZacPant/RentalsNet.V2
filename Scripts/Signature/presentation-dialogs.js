@@ -5,10 +5,29 @@
     var body = dialog.querySelector('[data-presentation-body]');
     var back = dialog.querySelector('[data-presentation-back]');
     var close = dialog.querySelector('[data-presentation-close]');
+    var info = dialog.querySelector('[data-presentation-info]');
+    var phone = window.matchMedia('(max-width: 767.98px), (pointer: coarse) and (max-height: 575.98px)');
     var history = [], current, opener, movePhoto;
+
+    function updateCaption(expanded) {
+        var caption = body.querySelector('[data-presentation-caption]');
+        var mobilePhoto = phone.matches && dialog.classList.contains('is-photo-lightbox');
+        info.hidden = !mobilePhoto || !caption || !caption.textContent.trim();
+        info.setAttribute('aria-expanded', !info.hidden && expanded ? 'true' : 'false');
+        if (caption) {
+            caption.classList.toggle('presentation-mobile-caption', mobilePhoto);
+            caption.hidden = !caption.textContent || (mobilePhoto && (info.hidden || !expanded));
+        }
+    }
+
+    info.addEventListener('click', function () {
+        updateCaption(info.getAttribute('aria-expanded') !== 'true');
+    });
+    phone.addEventListener('change', function () { updateCaption(false); });
 
     function gallery(index) {
         movePhoto = null;
+        info.hidden = true;
         var source = body.querySelector('[data-presentation-sources]');
         if (!source) return;
         var links = Array.from(source.querySelectorAll('a[href]'));
@@ -63,7 +82,7 @@
             else image.removeAttribute('title');
             image.src = a.href;
             caption.textContent = a.dataset.caption || '';
-            caption.hidden = !caption.textContent;
+            updateCaption(false);
             position.textContent = (index + 1) + ' / ' + links.length;
             prev.disabled = index === 0;
             next.disabled = index === links.length - 1;
