@@ -105,7 +105,7 @@
         <a class="brand d-inline-flex align-items-center" href="@homeUrl">
             @if (!String.IsNullOrWhiteSpace(home.LogoUrl))
             {
-                <img src="@Url.Content(home.LogoUrl)" alt="@home.Name" />
+                <img class="mb-2 mb-md-0" src="@Url.Content(home.LogoUrl)" alt="@home.Name" />
             }
             else
             {
@@ -185,7 +185,7 @@
 
             @if (booking != null)
             {
-                <a class="layout-button layout-button-solid"
+                <a class="layout-button layout-button-solid d-none d-md-inline-flex"
                    href="@menuUrl(booking)">
                     @booking.MainEyebrow
                 </a>
