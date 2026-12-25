@@ -9,7 +9,7 @@
     Layout = account ? "~/Views/Shared/_AccountLayoutPage.cshtml" : "~/Views/Shared/_Layout.cshtml";
     if (account || reservation)
     {
-        var shell = RentalsNet.Helpers.PresentationTemplates.OperationShell();
+        var shell = RentalsNet.Helpers.PresentationTemplates.LoadShell();
         if (shell != null)
         {
             System.Web.HttpContext.Current.Items["PresentationOperationShell"] = shell;

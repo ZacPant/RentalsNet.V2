@@ -592,23 +592,43 @@ namespace RentalsNet.Controllers
         }
 
         [Route("terms")]
-        [OutputCache(CacheProfile = "Public5m")]
         public ActionResult Terms()
         {
-            ViewBag.MetaUrl = Global.HouseData().Website;
-            ViewBag.MetaImage = Global.HouseData().MetaImage;
-            ViewBag.Title = Resources.Resources.TermsOfUse;
-            return View();
+            var house = Global.HouseData();
+            return LegalPage(Resources.Resources.TermsOfUse,
+                Resources.Resources.TermsOfUseText, house.Name, house.Website);
         }
 
         [Route("privacy")]
-        [OutputCache(CacheProfile = "Public5m")]
         public ActionResult Privacy()
         {
-            ViewBag.MetaUrl = Global.HouseData().Website;
-            ViewBag.MetaImage = Global.HouseData().MetaImage;
-            ViewBag.Title = Resources.Resources.PrivacyPolicy;
-            return View();
+            var house = Global.HouseData();
+            return LegalPage(Resources.Resources.PrivacyPolicy,
+                Resources.Resources.PrivacyPolicyText, house.Website, house.Email);
+        }
+
+        private ActionResult LegalPage(string title, string template, string first, string second)
+        {
+            if (Global.LayoutVersion < 2)
+            {
+                var house = Global.HouseData();
+                ViewBag.Title = title;
+                ViewBag.MetaUrl = house.Website;
+                ViewBag.MetaImage = house.MetaImage;
+                return View();
+            }
+
+            var page = PresentationTemplates.LoadShell();
+            if (page == null)
+                return new HttpStatusCodeResult(503, "Site presentation not configured");
+
+            page.LegalPage = new LegalPageModel
+            {
+                Title = title,
+                BodyHtml = string.Format(template,
+                    HttpUtility.HtmlEncode(first), HttpUtility.HtmlEncode(second))
+            };
+            return View(PresentationTemplates.LegalPage, page);
         }
 
         [Route("covid")]

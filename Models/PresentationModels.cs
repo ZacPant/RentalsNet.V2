@@ -400,11 +400,18 @@ namespace RentalsNet.Models
         }
     }
 
+    public sealed class LegalPageModel
+    {
+        public string Title { get; set; }
+        public string BodyHtml { get; set; }
+    }
+
     public sealed class SitePresentationModel
     {
         public SiteProfileRecord Profile { get; set; }
         public PresentationLayoutNode CurrentPage { get; set; }
         public BookViewModel Booking { get; set; }
+        public LegalPageModel LegalPage { get; set; }
         public List<PresentationLayoutNode> StoryPages { get; set; }
             = new List<PresentationLayoutNode>();
         public PresentationHome Home { get; set; }

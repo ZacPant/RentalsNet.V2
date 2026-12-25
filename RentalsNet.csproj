@@ -1544,6 +1544,7 @@
     <Content Include="Views\Signature\Pages\BookingPage.cshtml" />
     <Content Include="Views\Signature\Pages\GuestGuide.cshtml" />
     <Content Include="Views\Signature\Pages\Index.cshtml" />
+    <Content Include="Views\Signature\Pages\LegalText.cshtml" />
     <Content Include="Views\Signature\Pages\StoryPage.cshtml" />
     <Content Include="Views\Signature\Sections\_CarouselText.cshtml" />
     <Content Include="Views\Signature\Sections\_DetailList.cshtml" />

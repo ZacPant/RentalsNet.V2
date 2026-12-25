@@ -13,6 +13,7 @@ namespace RentalsNet.Helpers
         private const string Root = "~/Views/Signature/";
         private const string Pages = Root + "Pages/";
         public const string BookingPage = Pages + "BookingPage.cshtml";
+        public const string LegalPage = Pages + "LegalText.cshtml";
 
         private static bool ValidName(string name)
         {
@@ -178,9 +179,8 @@ namespace RentalsNet.Helpers
                     .ThenBy(x => x.Row.LayoutId).ToList();
         }
 
-        // Operational views keep their original form model and share the configured
-        // presentation shell through the current request.
-        public static SitePresentationModel OperationShell()
+        // Shared site identity and navigation for pages with their own content.
+        public static SitePresentationModel LoadShell()
         {
             var profile = Global.SiteProfile;
             if (profile.LayoutVersion < 2) return null;
