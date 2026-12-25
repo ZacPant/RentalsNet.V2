@@ -14,6 +14,7 @@
         </div>
         <div id="toolbar">
             <form method="post" id="postdates">
+                @Html.AntiForgeryToken()
                 <div class="form-group d-inline-flex">
                     <div class="btn-group" style="white-space:nowrap">
                         @Html.Editor("From", new { htmlAttributes = new { placeholder = "From", @class = "form-control datepicker" } })
@@ -150,7 +151,7 @@
                 $.post({
                     url: '@Url.Action("FinalizeService", "Admin")',
                     type: "POST",
-                    data: { serv_array: val + '' },
+                    data: { __RequestVerificationToken: $('#postdates input[name="__RequestVerificationToken"]').val(), serv_array: val + '' },
                     success: function (data) {
                         bootbox.alert({
                             title:'Success !',
@@ -183,7 +184,7 @@
                 $.post({
                     url: '@Url.Action("BalanceService", "Admin")',
                     type: "POST",
-                    data: { serv_array: vale + '' },
+                    data: { __RequestVerificationToken: $('#postdates input[name="__RequestVerificationToken"]').val(), serv_array: vale + '' },
                     success: function (data) {
                         bootbox.alert({
                             title: 'Success !',

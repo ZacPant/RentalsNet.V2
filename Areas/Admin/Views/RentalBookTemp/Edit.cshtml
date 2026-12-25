@@ -31,6 +31,7 @@
             <div class="form-horizontal">
                 @Html.ValidationSummary(true, "", new { @class = "text-danger" })
                 @Html.HiddenFor(model => model.Id)
+                <input type="hidden" name="originalPaid" value="@(Model.Paid ?? 0m)" />
                 @Html.HiddenFor(model => model.StatusId)
                 @Html.HiddenFor(model => model.Active, new { @class = "checks" })
                 @Html.HiddenFor(model => model.Confirmed, new { @class = "checks" })
@@ -203,7 +204,7 @@
                                 $.ajax({
                                     url: '@Url.Action("UpdateOrderNo", "Admin")',
                                     type: 'POST',
-                                    data: { id: '@bookid' }
+                                    data: { id: '@bookid', __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val() }
                                 });
                             }
                         }
@@ -232,9 +233,9 @@
                         callback: function () {
                             $.post({
                                 url: '@Url.Action("UpdatePayment", "Admin")',
-                                data: { id: pid },
+                                data: { id: pid, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val() },
                                 success: function (data) {
-                                    $("input[name=Paid]").val(parseFloat(data)).trigger('change');
+                                    $("input[name=Paid], input[name=originalPaid]").val(data).trigger('change');
                                 }
                             });
                         }

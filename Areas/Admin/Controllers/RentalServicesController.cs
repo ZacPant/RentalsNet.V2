@@ -72,7 +72,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (ModelState.IsValid)
             {
                 var rentalBook = await db.RentalBookTemp.FindAsync(rentalServices.BookId);
-                if (rentalBook != null)
+                if (rentalBook != null && rentalBook.HouseId == Global.House && !rentalBook.Canceled)
                 {
                     rentalServices.Active = false;
                     rentalServices.Confirmed = false;
@@ -121,11 +121,37 @@ namespace RentalsNet.Areas.Admin.Controllers
         {
             if (ModelState.IsValid)
             {
-                db.Entry(rentalServices).State = EntityState.Modified;
-                _ = await db.SaveChangesAsync();
+                using (var tx = db.Database.BeginTransaction())
+                {
+                    var house = Global.House;
+                    var item = await db.RentalServices.SingleOrDefaultAsync(x => x.Id == rentalServices.Id && x.House == house);
+                    if (item == null) return HttpNotFound();
+                    var request = item.Refer.HasValue ? await Payments.LockCheckout(db, house, item.Refer.Value) : null;
+                    if (item.Refer.HasValue && (request == null || request.ReservationType != "service" ||
+                        request.Bookid != item.BookId)) return new HttpStatusCodeResult(409);
 
-                var tempo = db.RentalTemporary.Find(rentalServices.Refer);
-                await Task.Run(() => Payments.PreparePayments(null, tempo));
+                    item.Amount = rentalServices.Amount;
+                    item.Paid = rentalServices.Paid;
+                    item.StartDate = rentalServices.StartDate;
+                    item.EndDate = rentalServices.EndDate;
+                    item.ServiceId = rentalServices.ServiceId;
+                    item.Notes = rentalServices.Notes;
+                    item.Person = rentalServices.Person;
+                    item.Children = rentalServices.Children;
+                    item.Adults = rentalServices.Adults;
+                    item.SendEmail = rentalServices.SendEmail;
+                    item.Active = rentalServices.Active;
+                    item.Confirmed = rentalServices.Confirmed;
+                    if (request != null)
+                    {
+                        Payments.SetServiceStatus(item);
+                        var items = await db.RentalServices.Where(x => x.Refer == request.Id && x.House == house &&
+                            x.BookId == request.Bookid).ToListAsync();
+                        await Payments.ReconcileServices(db, request, items);
+                    }
+                    await db.SaveChangesAsync();
+                    tx.Commit();
+                }
 
                 return returnUrl != null ? Redirect(returnUrl) : (ActionResult)RedirectToAction("Index");
             }

@@ -98,7 +98,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             }
             var retUrl = Request.UrlReferrer.Query?.ToString();
             var rentalBookTemp = await db.RentalBookTemp.FindAsync(id);
-            if (rentalBookTemp == null)
+            if (rentalBookTemp == null || rentalBookTemp.HouseId != Global.House)
             {
                 return HttpNotFound();
             }
@@ -129,46 +129,20 @@ namespace RentalsNet.Areas.Admin.Controllers
                 return View(rentalBookTemp);
             }
 
-            if (isBlocked)
+            try
             {
-                rentalBookTemp.Details = "CLOSED - Not available";
-                rentalBookTemp.GuestId = 129;
-                rentalBookTemp.StatusId = 3;
-                rentalBookTemp.EmlSent = 3;
-                rentalBookTemp.PaymentId = 1;
-                rentalBookTemp.Nights = 0;
+                await BookingService.SaveAdmin(db, rentalBookTemp, Global.House, true, isBlocked, null);
             }
-            else
+            catch (Exception ex)
             {
-                rentalBookTemp.Details = "House reservation";
-
-                // Ensure we only use date parts and never produce negative nights.
-                var start = rentalBookTemp.StartDate.Date;
-                var end = rentalBookTemp.EndDate.Date;
-                rentalBookTemp.Nights = Math.Max(0, (end - start).Days);
-
-                rentalBookTemp.StatusId = Global.BookGetStatus(rentalBookTemp);
+                Logger.LogException(ex, "Admin create reservation");
+                ModelState.AddModelError("", "Η κράτηση δεν αποθηκεύτηκε. Ελέγξτε ημερομηνίες, κανάλι και ποσά.");
+                ViewBag.GuestId = new SelectList(db.RentalGuest.OrderBy(o => o.Name), "GuestId", "Name", rentalBookTemp.GuestId);
+                ViewBag.MediaId = new SelectList(db.RentalMedia.Where(x => x.HouseId == Global.House), "MediaId", "Name", rentalBookTemp.MediaId);
+                ViewBag.PaymentId = new SelectList(db.RentalPayment, "PaymentId", "Name", rentalBookTemp.PaymentId);
+                return View(rentalBookTemp);
             }
 
-            rentalBookTemp.Confirmed = !rentalBookTemp.Canceled && rentalBookTemp.Paid.GetValueOrDefault() > 0m;
-            rentalBookTemp.MediaId = Global.currentMedia;
-            rentalBookTemp.HouseId = Global.House;
-
-            // Safely compute next numeric refer stored as string.
-            // Handle empty DB and non-numeric existing values.
-            var maxReferStr = await db.RentalBookTemp.MaxAsync(r => r.Refer).ConfigureAwait(false) ?? "0";
-            if (!int.TryParse(maxReferStr, out var maxRefer))
-            {
-                // If existing max isn't numeric, fall back to 0.
-                maxRefer = 0;
-            }
-            rentalBookTemp.Refer = (maxRefer + 1).ToString();
-
-            _ = db.RentalBookTemp.Add(rentalBookTemp);
-            _ = await db.SaveChangesAsync().ConfigureAwait(false);
-
-            // Run longer-running side work in parallel without blocking request flow.
-            _ = Task.Run(() => BookingService.UpsertTemporaryFromBookAsync(rentalBookTemp));
             BackgroundJobs.Enqueue(ct => Security.IcalBuildWithRetry(ct), "Security.IcalBuild");
             return RedirectToAction("Index");
         }
@@ -182,7 +156,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
             var rentalBookTemp = await db.RentalBookTemp.FindAsync(id);
 
-            if (rentalBookTemp == null)
+            if (rentalBookTemp == null || rentalBookTemp.HouseId != Global.House)
             {
                 return HttpNotFound();
             }
@@ -200,36 +174,20 @@ namespace RentalsNet.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Edit(RentalBookTemp rentalBookTemp, string fday, string tday)
+        public async Task<ActionResult> Edit(RentalBookTemp rentalBookTemp, string fday, string tday, decimal? originalPaid, bool isBlocked = false)
         {
             if (ModelState.IsValid)
             {
-                // Normalize dates to date-only and recompute state flags
-                rentalBookTemp.StartDate = rentalBookTemp.StartDate.Date;
-                rentalBookTemp.EndDate = rentalBookTemp.EndDate.Date;
-                rentalBookTemp.Active = !rentalBookTemp.Canceled;
-                rentalBookTemp.Confirmed = rentalBookTemp.Paid > 0 && !rentalBookTemp.Canceled;
-                rentalBookTemp.StatusId = Global.BookGetStatus(rentalBookTemp);
-
-                if (rentalBookTemp.GuestId == 129)
-                {
-                    rentalBookTemp.Details = "CLOSED - Not available";
-                    rentalBookTemp.GuestId = 129;
-                    rentalBookTemp.StatusId = 3;
-                    rentalBookTemp.EmlSent = 3;
-                    rentalBookTemp.PaymentId = 1;
-                    rentalBookTemp.Nights = 0;
-                }
-
                 try
                 {
-                    db.Entry(rentalBookTemp).State = EntityState.Modified;
-                    _ = await db.SaveChangesAsync().ConfigureAwait(false);
+                    var closed = isBlocked || (rentalBookTemp.GuestId == BookingService.CalendarGuest &&
+                        rentalBookTemp.Details == BookingService.Closed);
+                    await BookingService.SaveAdmin(db, rentalBookTemp, Global.House, false, closed, originalPaid);
                 }
                 catch (Exception ex)
                 {
                     Logger.LogException(ex, "RentalBookTemp Controller - Edit rentalBookTemp");
-                    // If save fails, fall back to returning the view so user can retry/correct.
+                    ModelState.AddModelError("", "Η κράτηση δεν αποθηκεύτηκε. Ανοίξτε ξανά την κράτηση και ελέγξτε ημερομηνίες και ποσά.");
                     // Re-populate view data below (same as original behavior after invalid ModelState).
                     rentalBookTemp.RentalGuest = db.RentalGuest.Find(rentalBookTemp.GuestId);
                     ViewBag.GuestId = new SelectList(db.RentalGuest.OrderBy(o => o.Name), "GuestId", "Name", rentalBookTemp.GuestId);
@@ -241,33 +199,12 @@ namespace RentalsNet.Areas.Admin.Controllers
                     return View(rentalBookTemp);
                 }
 
-                _ = Task.Run(() => BookingService.UpsertTemporaryFromBookAsync(rentalBookTemp));
                 BackgroundJobs.Enqueue(ct => Security.IcalBuildWithRetry(ct), "Security.IcalBuild");
 
                 var sendEmail = await db.RentalMedia.Where(rm => rm.MediaId == rentalBookTemp.MediaId).Select(rm => rm.SendEmail).FirstOrDefaultAsync();
 
-                if (sendEmail)
-                {
+                if (sendEmail && rentalBookTemp.GuestId != BookingService.CalendarGuest)
                     BackgroundJobs.Enqueue(() => Emails.StatusChanged(rentalBookTemp.Id), "Emails.StatusChangedById");
-                }
-                else
-                {
-                    // Update client AcceptsEmail flag asynchronously
-                    var client = await db.RentalGuest.FindAsync(rentalBookTemp.GuestId).ConfigureAwait(false);
-                    if (client != null)
-                    {
-                        client.AcceptsEmail = false;
-                        try
-                        {
-                            db.Entry(client).State = EntityState.Modified;
-                            _ = await db.SaveChangesAsync().ConfigureAwait(false);
-                        }
-                        catch (Exception ex)
-                        {
-                            Logger.LogException(ex, "RentalBookTemp Controller - Edit client");
-                        }
-                    }
-                }
 
                 return RedirectToAction("Index", new { fday, tday });
             }
@@ -292,7 +229,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             }
 
             var rentalBookTemp = await db.RentalBookTemp.FindAsync(id);
-            if (rentalBookTemp == null)
+            if (rentalBookTemp == null || rentalBookTemp.HouseId != Global.House)
             {
                 return HttpNotFound();
             }
@@ -306,55 +243,14 @@ namespace RentalsNet.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteConfirmed(int id, string fday, string tday)
         {
-            using (var transaction = db.Database.BeginTransaction())
+            try
             {
-                try
-                {
-                    var emailLogs = db.LogEmails.Where(x => x.BookId == id);
-                    if (emailLogs.Any())
-                    {
-                        _ = db.LogEmails.RemoveRange(emailLogs);
-                        _ = await db.SaveChangesAsync();
-                    }
-
-                    var rentalBookTemp = await db.RentalBookTemp.FindAsync(id);
-                    if (rentalBookTemp == null)
-                    {
-                        return HttpNotFound();
-                    }
-
-                    var rentTemp = db.RentalTemporary.Where(x => x.Bookid == id);
-                    if (rentTemp.Any())
-                    {
-                        var tempIds = rentTemp.Select(rt => rt.Id).ToList();
-                        var payments = db.RentalPaymentData.Where(x => tempIds.Contains(x.TempId ?? 0));
-                        if (payments.Any())
-                        {
-                            _ = db.RentalPaymentData.RemoveRange(payments);
-                            _ = await db.SaveChangesAsync();
-                        }
-                        _ = db.RentalTemporary.RemoveRange(rentTemp);
-                        _ = await db.SaveChangesAsync();
-                    }
-
-                    var services = db.RentalServices.Where(x => x.BookId == id);
-                    if (services.Any())
-                    {
-                        _ = db.RentalServices.RemoveRange(services);
-                        _ = await db.SaveChangesAsync();
-                    }
-
-                    _ = db.RentalBookTemp.Remove(rentalBookTemp);
-                    _ = await db.SaveChangesAsync();
-
-                    transaction.Commit();
-                }
-                catch (Exception ex)
-                {
-                    transaction.Rollback();
-                    Logger.LogException(ex, "RentalBookTemp Controller - Deleting rentalBookTemp");
-                    return new HttpStatusCodeResult(HttpStatusCode.InternalServerError);
-                }
+                if (!await BookingService.DeleteStay(db, Global.House, id)) return HttpNotFound();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Admin delete reservation");
+                return new HttpStatusCodeResult(HttpStatusCode.InternalServerError);
             }
             return RedirectToAction("Index", new { fday, tday });
         }
@@ -402,16 +298,12 @@ namespace RentalsNet.Areas.Admin.Controllers
             return null;
         }
 
-        public List<RentalPaymentData> GetPaymentDatas(int bookId)
+        private List<RentalPaymentData> GetPaymentDatas(int bookId)
         {
-            var temp = db.RentalTemporary.FirstOrDefault(x => x.Bookid == bookId && x.ReservationType != "service");
-            var _paym = new List<RentalPaymentData>();
-            if (db.RentalPaymentData.Any(x => x.TempId == temp.Id && (!x.Paid.HasValue || x.Paid == 0) && x.IsActive))
-            {
-                _paym = db.RentalPaymentData.Where(x => x.TempId == temp.Id && (!x.Paid.HasValue || x.Paid == 0) && x.IsActive).ToList();
-            }
-            return _paym;
-
+            var house = Global.House;
+            var id = db.RentalTemporary.Where(x => x.Bookid == bookId && x.HouseId == house &&
+                x.ReservationType == "reservation").Select(x => (int?)x.Id).SingleOrDefault();
+            return Payments.Pending(db, house).Where(x => x.TempId == id && x.IsActive).ToList();
         }
 
         protected override void Dispose(bool disposing)

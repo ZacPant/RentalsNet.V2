@@ -1150,4 +1150,10 @@ Se non hai ricevuto un&amp;#39;email di conferma per la tua prenotazione, potres
   <data name="DiscoverResidence" xml:space="preserve">
     <value>Scopri la casa</value>
   </data>
+  <data name="PaymentReviewTitle" xml:space="preserve">
+    <value>Verifica del pagamento</value>
+  </data>
+  <data name="PaymentReviewText" xml:space="preserve">
+    <value>Non è stato possibile verificare lo stato del pagamento. Contatti la struttura prima di effettuare un altro pagamento.</value>
+  </data>
 </root>

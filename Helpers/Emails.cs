@@ -180,7 +180,7 @@ namespace RentalsNet.Helpers
                     {
                         ChooseLanguage(db, resdata.GuestId);
 
-                        var tempId = db.RentalTemporary.AsNoTracking().Where(x => x.Bookid == id).Select(x => x.Id).FirstOrDefault();
+                        var tempId = db.RentalTemporary.AsNoTracking().Where(x => x.Bookid == id && x.HouseId == resdata.HouseId && x.ReservationType == "reservation").Select(x => x.Id).FirstOrDefault();
                         var pdata = db.RentalPaymentData.AsNoTracking().FirstOrDefault(x => x.TempId == tempId && x.Counter == 1);
 
                         if (pdata != null)
@@ -195,10 +195,9 @@ namespace RentalsNet.Helpers
                             if (EmailServices.EmailService(subj, body, resdata.RentalGuest.Email, Hdata().Name))
                             {
                                 var upd = db.RentalBookTemp.Find(resdata.Id);
-                                if (upd != null)
+                                if (upd != null && upd.StatusId == resdata.StatusId)
                                 {
                                     upd.EmlSent = 1;
-                                    db.Entry(upd).State = EntityState.Modified;
                                     _ = db.SaveChanges();
                                 }
                                 EmailLog(resdata.Id, 1, resdata.GuestId, resdata.RentalGuest.Email, body, "Request");
@@ -220,7 +219,7 @@ namespace RentalsNet.Helpers
                     return;
                 }
 
-                var tmpId = db.RentalTemporary.AsNoTracking().Where(x => x.Bookid == id).Select(x => x.Id).FirstOrDefault();
+                var tmpId = db.RentalTemporary.AsNoTracking().Where(x => x.Bookid == id && x.HouseId == resdata.HouseId && x.ReservationType == "reservation").Select(x => x.Id).FirstOrDefault();
                 var pdata = db.RentalPaymentData.AsNoTracking().FirstOrDefault(x => x.TempId == tmpId && x.Counter == 2);
 
                 if (accepts && !logged && pdata != null)
@@ -233,10 +232,9 @@ namespace RentalsNet.Helpers
                     if (EmailServices.EmailService(subj, body, resdata.RentalGuest.Email, Hdata().Name))
                     {
                         var upd = db.RentalBookTemp.Find(resdata.Id);
-                        if (upd != null)
+                        if (upd != null && upd.StatusId == resdata.StatusId)
                         {
                             upd.EmlSent = 2;
-                            db.Entry(upd).State = EntityState.Modified;
                             _ = db.SaveChanges();
                         }
                     }
@@ -266,10 +264,9 @@ namespace RentalsNet.Helpers
                     if (EmailServices.EmailService(subj, body, resdata.RentalGuest.Email, Hdata().Name))
                     {
                         var upd = db.RentalBookTemp.Find(resdata.Id);
-                        if (upd != null)
+                        if (upd != null && upd.StatusId == resdata.StatusId)
                         {
                             upd.EmlSent = 3;
-                            db.Entry(upd).State = EntityState.Modified;
                             _ = db.SaveChanges();
                         }
                         EmailLog(resdata.Id, 3, resdata.GuestId, resdata.RentalGuest.Email, body, "Balance");
@@ -297,10 +294,9 @@ namespace RentalsNet.Helpers
                     if (EmailServices.EmailService(subj, body, resdata.RentalGuest.Email, Hdata().Name))
                     {
                         var upd = db.RentalBookTemp.Find(resdata.Id);
-                        if (upd != null)
+                        if (upd != null && upd.StatusId == resdata.StatusId)
                         {
                             upd.EmlSent = 4;
-                            db.Entry(upd).State = EntityState.Modified;
                             _ = db.SaveChanges();
                         }
 
@@ -393,7 +389,7 @@ namespace RentalsNet.Helpers
             using (var db = new PLweb2Entities())
             {
                 var tempo = db.RentalTemporary.Find(id);
-                if (tempo == null)
+                if (tempo == null || tempo.ReservationType != "service")
                 {
                     return;
                 }
@@ -409,7 +405,7 @@ namespace RentalsNet.Helpers
 
                 if (EmailServices.EmailService(subject, body, tempo.Email, Hdata().Name))
                 {
-                    var servList = db.RentalServices.Where(x => x.Refer == tempo.Id).ToList();
+                    var servList = db.RentalServices.Where(x => x.Refer == tempo.Id && x.BookId == tempo.Bookid && x.House == tempo.HouseId).ToList();
                     if (servList.Any())
                     {
                         servList.ForEach(sl => sl.EmlSent = 1);
@@ -425,13 +421,13 @@ namespace RentalsNet.Helpers
             using (var db = new PLweb2Entities())
             {
                 var tempo = db.RentalTemporary.Find(id);
-                if (tempo == null)
+                if (tempo == null || tempo.ReservationType != "service" || tempo.PaymentId != Payments.Transfer || Payments.Remaining(tempo) <= 0m)
                 {
                     return;
                 }
 
                 ChooseLanguage(db, (int)tempo.GuestId);
-                var amountDue = tempo.Amount - (tempo.Paid ?? 0m);
+                var amountDue = Payments.Remaining(tempo);
                 var body = BodyStart +
                     string.Format(Resources.Resources.EmailServiceBankTransfer, tempo.GuestName, tempo.StartDate, amountDue) +
                     string.Format(Resources.Resources.BankTransferData) + BodyEnd;
@@ -449,13 +445,13 @@ namespace RentalsNet.Helpers
             using (var db = new PLweb2Entities())
             {
                 var tempo = db.RentalTemporary.Find(id);
-                if (tempo == null)
+                if (tempo == null || tempo.ReservationType != "service" || !Payments.IsSettled(tempo))
                 {
                     return;
                 }
 
                 ChooseLanguage(db, (int)tempo.GuestId);
-                var servList = db.RentalServices.Where(x => x.Refer == tempo.Id).ToList();
+                var servList = db.RentalServices.Where(x => x.Refer == tempo.Id && x.BookId == tempo.Bookid && x.House == tempo.HouseId).ToList();
 
                 var body = $"{BodyStart}{string.Format(Resources.Resources.ServiceBalanceEmailBody, tempo.GuestName)}{BodyEnd}";
                 var subj = string.Format(Resources.Resources.ServiceBalanceEmailSubject, Hdata().Name);

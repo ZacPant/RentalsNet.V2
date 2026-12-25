@@ -109,7 +109,7 @@ namespace RentalsNet.Helpers
                 foreach (var res in _events)
                 {
                     summary = type == 1 ? res.RentalGuest.Name + " - " + res.RentalMedia.Name : res.Details;
-                    var _uid = db.RentalTemporary.AsNoTracking().FirstOrDefault(x => x.Bookid == res.Id)?.Uid;
+                    var _uid = db.RentalTemporary.AsNoTracking().FirstOrDefault(x => x.Bookid == res.Id && x.HouseId == res.HouseId && x.ReservationType == "reservation")?.Uid;
                     var dtStart = res.StartDate;
                     var dtEnd = res.EndDate;
 

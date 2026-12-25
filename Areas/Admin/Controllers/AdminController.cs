@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
@@ -88,140 +89,78 @@ namespace RentalsNet.Areas.Admin.Controllers
             return Json(data);
         }
 
-        [HttpPost]
-        public void UpdateOrderNo(int? id)
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task UpdateOrderNo(int? id)
         {
-            var book = db.RentalBookTemp.Find(id);
-            var temp = db.RentalTemporary.Where(x => x.Bookid == id).FirstOrDefault();
-            if (temp != null)
-            {
-                db.RentalPaymentData.Where(x => x.TempId == temp.Id).ToList().ForEach(paymentData =>
-                {
-                    paymentData.OrderId = temp.HouseId.ToString() + DateTime.Now.ToString("yyyyMMddHHmm");
-                });
-                _ = db.SaveChanges();
-            }
+            if (id.HasValue) await Payments.EnableReminders(db, Hdata().HouseId, id.Value);
         }
 
-
-        [HttpPost]
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<decimal> UpdatePayment(int? id)
         {
-            if (id <= 0)
-            {
-                return 0;
-            }
-
-            var pdata = db.RentalPaymentData.Find(id);
-            if (pdata == null)
-            {
-                return 0;
-            }
-
-            var payment = pdata.Amount - (pdata.Paid ?? 0);
-            pdata.Paid = pdata.Amount;
-            db.Entry(pdata).State = EntityState.Modified;
-            _ = await db.SaveChangesAsync();
-
-            var temp = db.RentalPaymentData.Where(x => x.TempId == pdata.TempId).Sum(x => x.Paid) ?? 0;
-            return temp;
+            if (!id.HasValue || id.Value <= 0) return 0m;
+            return await Payments.RecordManualPayment(db, Hdata().HouseId, id.Value);
         }
 
-
-        [HttpPost]
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<ActionResult> FinalizeService(string serv_array)
         {
-            var servIds = serv_array.Split(',').ToList();
-            var newId = 0;
-            var listId = 0;
-            var data = "All services selected are already finalized !! No changes done.";
-
-            foreach (var e in servIds)
+            var house = Hdata().HouseId;
+            var ids = serv_array.Split(',').Select(int.Parse).Distinct().ToList();
+            var requests = new List<int>();
+            using (var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
             {
-                var serv = db.RentalServices.Find(int.Parse(e));
-                if (!serv.Refer.HasValue)
+                var items = await db.RentalServices.Where(x => ids.Contains(x.Id) &&
+                    x.House == house && !x.Refer.HasValue).OrderBy(x => x.Id).ToListAsync();
+                try
                 {
-                    if (serv.BookId != listId)
-                    {
-                        var newrec = new RentalTemporary
-                        {
-                            StartDate = serv.StartDate,
-                            EndDate = serv.EndDate,
-                            Amount = (decimal)serv.Amount,
-                            Nights = 0,
-                            GuestId = serv.GuestId,
-                            GuestName = serv.RentalGuest.Name,
-                            HouseId = serv.House,
-                            Paid = 0,
-                            PaymentId = 1,
-                            IsValid = true,
-                            Person = serv.Person,
-                            Adults = (short)(serv.Person - serv.Children),
-                            Children = serv.Children,
-                            CountryId = serv.RentalGuest.CountryId,
-                            Email = serv.RentalGuest.Email,
-                            tel = serv.RentalGuest.tel1,
-                            Bookid = serv.BookId,
-                            ReservationType = "service"
-                        };
-                        _ = db.RentalTemporary.Add(newrec);
-                        _ = await db.SaveChangesAsync();
-                        newId = db.RentalTemporary.OrderByDescending(o => o.Id).First().Id;
-
-                        data = "Services finalized and sent to client for payment";
-                        Emails.ServicePaymentRequest(newId);
-                    }
-                    else
-                    {
-                        var existrec = db.RentalTemporary.Find(newId);
-                        var temp = existrec.Amount;
-                        existrec.Amount = (decimal)(temp + serv.Amount);
-                        db.Entry(existrec).State = EntityState.Modified;
-                        _ = await db.SaveChangesAsync();
-                    }
-                    serv.Active = true;
-                    serv.EmlSent = 1;
-                    serv.Refer = newId;
-                    db.Entry(serv).State = EntityState.Modified;
-                    _ = await db.SaveChangesAsync();
-                    listId = (int)serv.BookId;
+                    foreach (var group in items.GroupBy(x => new { x.BookId, x.GuestId }))
+                        requests.Add(await BookingService.CreateServiceRequest(db, house, group));
                 }
+                catch (InvalidOperationException ex)
+                {
+                    Logger.LogException(ex, "Admin service request");
+                    return new HttpStatusCodeResult(409);
+                }
+                tx.Commit();
             }
-            return Json(data);
+
+            foreach (var id in requests) Emails.ServicePaymentRequest(id);
+            return Json(requests.Count == 0
+                ? "All services selected are already finalized !! No changes done."
+                : "Services finalized and sent to client for payment");
         }
 
-        [HttpPost]
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<ActionResult> BalanceService(string serv_array)
         {
-            var servIds = serv_array.Split(',').ToList();
-            var data = "All services selected are already balanced !! No changes done.";
-
-            foreach (var e in servIds)
+            var house = Hdata().HouseId;
+            var ids = serv_array.Split(',').Select(int.Parse).Distinct().ToList();
+            var receipts = new List<int>();
+            var changed = false;
+            using (var tx = db.Database.BeginTransaction())
             {
-                var serv = db.RentalServices.Find(int.Parse(e));
-                if (serv.StatusId != 3)
+                var requests = await db.RentalServices.Where(x => ids.Contains(x.Id) &&
+                    x.House == house && x.Refer.HasValue && x.StatusId != 3)
+                    .Select(x => x.Refer.Value).Distinct().OrderBy(x => x).ToListAsync();
+
+                foreach (var id in requests)
                 {
-                    serv.Paid = serv.Amount;
-                    serv.StatusId = 3;
-                    serv.Confirmed = true;
-                    db.Entry(serv).State = EntityState.Modified;
-                    _ = await db.SaveChangesAsync();
+                    var request = await Payments.LockCheckout(db, house, id);
+                    if (request == null || request.ReservationType != "service")
+                        return new HttpStatusCodeResult(409);
 
-                    var exrec = db.RentalTemporary.Find(serv.Refer);
-                    var pd = (decimal)exrec.Paid;
-                    exrec.Paid = pd + serv.Paid;
-                    db.Entry(exrec).State = EntityState.Modified;
-                    _ = await db.SaveChangesAsync();
-                    if (exrec.Paid == exrec.Amount)
-                    {
-                        Emails.ServicePaymentBalance(exrec.Id);
-                    }
-                    data = "Services balanced. Email was sent to client ";
+                    if (!await Payments.SettleServices(db, request, ids)) continue;
+                    if (Payments.IsSettled(request)) receipts.Add(id);
+                    changed = true;
                 }
+                tx.Commit();
             }
-            return Json(data);
-        }
 
+            foreach (var id in receipts) Emails.ServicePaymentBalance(id);
+            return Json(changed ? "Selected services balanced."
+                : "All services selected are already balanced !! No changes done.");
+        }
 
         //protected override void Dispose(bool disposing)
         //{

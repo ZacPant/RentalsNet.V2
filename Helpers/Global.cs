@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -952,11 +953,6 @@ namespace RentalsNet.Helpers
             return list;
         }
 
-        public static int BookGetStatus(RentalBookTemp rbook)
-        {
-            return rbook.Canceled ? 4 : rbook.Paid > 0 ? (rbook.Paid == rbook.Amount) ? 3 : 2 : 1;
-        }
-
         public static BookViewModel BookView(NewReservation reservation)
         {
             var hId = House;
@@ -1034,38 +1030,25 @@ namespace RentalsNet.Helpers
             }
         }
 
-        public static int InsertOrUpdateGuest(RentalTemporary newtemp)
+        public static async Task<int> ResolveReservationGuestAsync(PLweb2Entities db, RentalTemporary temp)
         {
-            using (var db = CreateDb())
+            if (temp.GuestId > 0 && await db.RentalGuest.AnyAsync(g => g.GuestId == temp.GuestId &&
+                (g.Email == temp.Email || g.Email2 == temp.Email)))
+                return temp.GuestId.Value;
+
+            var guest = new RentalGuest
             {
-                var guest = newtemp.GuestId > 0 ? db.RentalGuest.Find(newtemp.GuestId) : new RentalGuest();
-                guest.Name = newtemp.GuestName;
-                guest.Email = newtemp.Email;
-                guest.CountryId = newtemp.CountryId;
-                guest.Language = HttpRuntime.Cache["_lang"] != null ? (int)HttpRuntime.Cache.Get("_lang") : Langu;
-                guest.tel1 = newtemp.tel == null ? null : Regex.Replace(newtemp.tel, @"\s+", "");
-                guest.AcceptsEmail = true;
-
-                try
-                {
-                    if (newtemp.GuestId > 0)
-                    {
-                        db.Entry(guest).State = EntityState.Modified;
-                    }
-                    else
-                    {
-                        _ = db.RentalGuest.Add(guest);
-                    }
-                    _ = db.SaveChanges();
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogException(ex, "Global.cs - InsertOrUpdateGuest");
-                }
-                return guest.GuestId;
-            }
+                Name = temp.GuestName,
+                Email = temp.Email,
+                CountryId = temp.CountryId,
+                Language = HttpRuntime.Cache["_lang"] != null ? (int)HttpRuntime.Cache.Get("_lang") : Langu,
+                tel1 = temp.tel == null ? null : Regex.Replace(temp.tel, @"\s+", ""),
+                AcceptsEmail = true
+            };
+            db.RentalGuest.Add(guest);
+            await db.SaveChangesAsync();
+            return guest.GuestId;
         }
-
 
         public static int MindaysCalc()
         {

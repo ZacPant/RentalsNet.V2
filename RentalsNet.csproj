@@ -284,6 +284,7 @@
     <Compile Include="Controllers\ReservationController.cs" />
     <Compile Include="Controllers\UtilitiesController.cs" />
     <Compile Include="Helpers\BookingService.cs" />
+    <Compile Include="Helpers\CalendarImport.cs" />
     <Compile Include="Helpers\Filters.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
