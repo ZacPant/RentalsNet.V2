@@ -416,6 +416,8 @@ namespace RentalsNet.Helpers
                     node.HtmlFields = first.HtmlFields;
                 }
 
+                // The database has already selected the requested usage.
+                node.Photos = detail ? node.DetailPhotos : node.MainPhotos;
                 foreach (var photo in photosBySection[row.LayoutId])
                 {
                     var path = OrderedPhotoAssetPath(photo.PhotoPath);
@@ -426,7 +428,7 @@ namespace RentalsNet.Helpers
                     var caption = assigned.SingleOrDefault(x => x.FieldType == "Text");
                     var imageTitle = caption == null ? "" : PlainText(caption.Value);
 
-                    var content = new PresentationLayoutPhotoRow
+                    node.Photos.Add(new PresentationLayoutPhotoRow
                     {
                         SectionId = row.LayoutId,
                         Id = photo.Id,
@@ -437,15 +439,9 @@ namespace RentalsNet.Helpers
                         Portrait = photo.Portrait,
                         DisplayOrder = photo.DisplayOrder,
                         Active = true
-                    };
-
-                    if (photo.Usage == "Main")
-                        node.MainPhotos.Add(content);
-                    else if (photo.Usage == "Detail")
-                        node.DetailPhotos.Add(content);
+                    });
                 }
 
-                node.Photos = detail ? node.DetailPhotos : node.MainPhotos;
                 node.GalleryPhotos = node.Photos.Select(x => new PresentationPhoto
                 {
                     Id = x.Id, DivisionId = row.LayoutId,

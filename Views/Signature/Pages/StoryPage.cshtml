@@ -142,8 +142,8 @@
             }
         }
 
-        // Slots 13-20 are reserved for future story blocks.
-        var galleryPhotos = orderedPhotos.Where(x => x.DisplayOrder > 20).ToList();
+        // Slots 13-19 are reserved for future story blocks.
+        var galleryPhotos = orderedPhotos.Where(x => x.DisplayOrder >= 20).ToList();
         if (galleryPhotos.Count > 0)
         {
             @Html.Partial("~/Views/Signature/Story/_PhotoGallery.cshtml",
