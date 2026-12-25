@@ -32,7 +32,7 @@
                             </button>
                         </h2>
                         <div id="Name" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#restInfo">
-                            <div class="accordion-body" style="font-size:smaller;max-height:600px;overflow:auto">
+                            <div class="accordion-body" style="font-size:.875rem;max-height:600px;overflow:auto">
                                 @Html.Raw(string.Format(Resources.PaymentTerms, _hd.Name, Global.MinDays))
                             </div>
                         </div>
@@ -129,7 +129,7 @@
 
             $("input[name=Children]").change(function () {
                 if ($(this).val() >= $("input[name=Person]").val()) {
-                    bootbox.alert({ title: '@Resources.Warning', closeButton: false, className: 'text-center', message: '<span class="fa fa-warning mr-2" style="font-size:4em; color:#9c27b0"></span>' + '@Resources.Unaccompanied', backdrop: true });
+                    bootbox.alert({ title: '@Resources.Warning', closeButton: false, className: 'text-center', message: '<span class="fa fa-warning mr-2" style="font-size:4rem; color:#9c27b0"></span>' + '@Resources.Unaccompanied', backdrop: true });
                 }
             });
 
@@ -200,7 +200,7 @@
 
             function showWarningDialog(message, userLanguage, userSeo) {
                 const dialogMessage = String.format(
-                    "<i class='fa-solid fa-font-awesome' style='font-size:4em;color:#9c27b0'></i><br/><br/>{0}",
+                    "<i class='fa-solid fa-font-awesome' style='font-size:4rem;color:#9c27b0'></i><br/><br/>{0}",
                     message
                 );
 

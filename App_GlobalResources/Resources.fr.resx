@@ -732,7 +732,7 @@ Si vous n'avez pas reçu d'e-mail de confirmation pour votre réservation, vous 
     <value>Conserver </value>
   </data>
   <data name="RepeaterFormText" xml:space="preserve">
-    <value>C'est un grand plaisir de vous retrouver à {0} ! Nous serons à votre disposition pour que vous passiez à nouveau un bon moment..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4em;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; La réservation sera enregistrée avec les données existantes : &lt;br/&gt;</value>
+    <value>C'est un grand plaisir de vous retrouver à {0} ! Nous serons à votre disposition pour que vous passiez à nouveau un bon moment..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4rem;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; La réservation sera enregistrée avec les données existantes : &lt;br/&gt;</value>
   </data>
   <data name="RepeaterFormText1" xml:space="preserve">
     <value>&lt;hr/&gt;&lt;i&gt;Si vous souhaitez que cette réservation soit enregistrée dans de nouvelles données, veuillez cliquer sur &lt;span style='color:purple'&gt;Nouvelles&lt;/span&gt; bouton.&lt;/i&gt;</value>

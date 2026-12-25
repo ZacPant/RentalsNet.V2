@@ -21,7 +21,7 @@
     gap: 24px;
     list-style: none;
     cursor: pointer;
-    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+    font-size: var(--guide-title-size);
     font-weight: var(--copy-weight);
 }
 .content-group > summary::-webkit-details-marker { display:none; }

@@ -732,7 +732,7 @@ If you have not received a confirmation email for your reservation, you may have
     <value>Keep the Data</value>
   </data>
   <data name="RepeaterFormText" xml:space="preserve">
-    <value>It's our great pleasure to have you back at {0} ! We will be at your disposal to ensure you are going to have a great time again..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4em;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; The reservation will be recorded with the existing data : &lt;br/&gt;</value>
+    <value>It's our great pleasure to have you back at {0} ! We will be at your disposal to ensure you are going to have a great time again..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4rem;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; The reservation will be recorded with the existing data : &lt;br/&gt;</value>
   </data>
   <data name="RepeaterFormText1" xml:space="preserve">
     <value>&lt;hr/&gt;&lt;i&gt;In case you want this reservation to be recorded in new data please click on &lt;span style='color:purple'&gt;New Data&lt;/span&gt; button.&lt;/i&gt;</value>

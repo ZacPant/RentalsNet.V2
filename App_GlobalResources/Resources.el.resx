@@ -732,7 +732,7 @@
     <value>Ιδια στοιχεία</value>
   </data>
   <data name="RepeaterFormText" xml:space="preserve">
-    <value>Είναι μεγάλη χαρά μας να σας έχουμε πάλι στο {0} ! Θα είμαστε στη διάθεση σας για να περάσετε υπέροχα ξανά..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4em;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; Η κράτηση θα γίνει στα υπάρχοντα στοιχεία  : &lt;br/&gt;</value>
+    <value>Είναι μεγάλη χαρά μας να σας έχουμε πάλι στο {0} ! Θα είμαστε στη διάθεση σας για να περάσετε υπέροχα ξανά..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4rem;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; Η κράτηση θα γίνει στα υπάρχοντα στοιχεία  : &lt;br/&gt;</value>
   </data>
   <data name="RepeaterFormText1" xml:space="preserve">
     <value>&lt;hr/&gt;&lt;i&gt;Αν επιθυμείτε αυτή η κράτηση να γίνει σε νέα στοιχεία, κάντε κλίκ στο  &lt;span style='color:purple'&gt;Νέα στοιχεία&lt;/span&gt;.&lt;/i&gt;</value>

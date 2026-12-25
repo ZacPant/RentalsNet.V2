@@ -228,7 +228,7 @@ body.design-signature {
     border-radius: 0;
     box-shadow: none;
     font-family: inherit;
-    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    font-size: var(--accordion-size);
     font-weight: var(--copy-weight);
     line-height: 1.35;
     padding: 14px 20px;
@@ -274,7 +274,7 @@ body.design-signature {
     align-items: start;
 }
 .design-signature .reservation-fields-primary > .input-group > .material-icons {
-    font-size: 22px;
+    font-size: 1.375rem;
     line-height: 1.5rem;
     justify-self: center;
     align-self: start;
