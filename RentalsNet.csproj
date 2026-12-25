@@ -1287,6 +1287,7 @@
     <Content Include="img\Yalitzi\HouseInfo_gr.pdf" />
     <Content Include="Areas\Admin\Views\Admin\EmailNotification.cshtml" />
     <Content Include="Areas\Admin\Views\Presentation\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Presentation\ConfirmDelete.cshtml" />
     <Content Include="Areas\Admin\Views\Presentation\EditSection.cshtml" />
     <Content Include="Areas\Admin\Views\Presentation\EditPhoto.cshtml" />
     <Content Include="Areas\Admin\Views\Presentation\EditText.cshtml" />
