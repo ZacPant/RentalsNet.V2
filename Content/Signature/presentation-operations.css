@@ -3,7 +3,6 @@ body.design-signature {
     --operation-ink: var(--presentation-ink, #414b3d);
     --operation-accent: var(--presentation-accent, #34463a);
     --operation-surface: var(--presentation-paper, #fdfdfb);
-    --operation-field: var(--presentation-field, #f5f4f0);
     --operation-line: var(--presentation-line, #d8d8cf);
     --operation-danger: #9c4540;
 }
@@ -140,7 +139,7 @@ body.design-signature {
 .design-signature .operation-dialog [hidden] { display: none !important; }
 .design-signature .operation-dialog :focus-visible,
 .design-signature .modal :focus-visible,
-.design-signature .booking-engine #Reserve :focus-visible,
+.design-signature .booking-engine :where(#Reserve) :focus-visible,
 .design-signature .operation-page :focus-visible { outline: 2px solid var(--operation-accent); outline-offset: 3px; }
 
 .design-signature .operation-service-choices {
@@ -179,20 +178,10 @@ body.design-signature {
 .design-signature .modal .form-control:not(.btn) {
     min-height: 45px;
     width: 100%;
-    box-shadow: none;
-    border: 1px solid var(--operation-line);
-    border-radius: 0;
-    background: var(--operation-field);
     color: inherit;
     font: inherit;
     font-size: var(--copy-size);
     padding: 10px 13px;
-}
-.design-signature #Reserve :is(.form-control, .form-select):not(.btn) {
-    border: 0;
-    outline-width: 1px;
-    outline-color: var(--operation-line);
-    background-color: var(--bs-body-bg);
 }
 .design-signature .operation-status { margin: 16px 0; }
 .design-signature .operation-status:empty { display: none; }

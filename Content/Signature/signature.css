@@ -12,7 +12,6 @@
     --presentation-paper: #fdfdfb;
     --presentation-sand: #eee9e0;
     --presentation-line: #d8d8cf;
-    --presentation-field: #f5f4f0;
     --presentation-hero-fallback: #526257;
     --presentation-control: #f1f0eb;
     --presentation-readonly: #eeeee7;
@@ -42,7 +41,6 @@
     --presentation-paper: #ffffff;
     --presentation-sand: #eaf1f3;
     --presentation-line: #d7e1e5;
-    --presentation-field: #f5f8f9;
     --presentation-hero-fallback: #56798b;
     --presentation-control: #edf2f4;
     --presentation-readonly: #e8eff2;
@@ -68,6 +66,18 @@ a:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-off
 img{display:block;width:100%;height:auto}
 figure{margin:0;overflow:hidden}
 h1,h2,h3,p,blockquote{margin-top:0}
+
+/* Shared public form controls, including the standalone review form. */
+.design-signature :is(.form-control, .form-select):not(.btn) {
+    background-color: var(--bs-body-bg, white);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+.design-signature :is(.form-control, .form-select):not(.btn):focus {
+    outline: 1px solid var(--presentation-line);
+    outline-offset: 3px;
+}
 
 section,article{scroll-margin-top:24px}
 .location{font-size:.76rem;letter-spacing:.13em;text-transform:uppercase}
