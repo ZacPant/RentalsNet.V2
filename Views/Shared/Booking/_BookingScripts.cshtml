@@ -2,9 +2,9 @@
 @using RentalsNet.Models
 @model BookViewModel
 @{
-    var mes1 = Html.Raw(string.Format("<i class='fa fa-info' style='font-size:4em;color:#9c27b0'></i><br/><br/> {0} <br/><strong> {1} {2} </strong>", Resources.BookAlert1Content, Resources.Note, string.Format(Resources.BookAlert1Note, Model.mindays)));
-    var mes3 = Html.Raw(string.Format("<i class='fa fa-warning' style='font-size:4em; color:#9c27b0'></i><br/><br/> {0} <br/><strong style='color: red'> {1} {2}</strong> ", Resources.BookAlert1Content, Resources.Note, string.Format(Resources.BookAlert1Note, Model.mindays)));
-    var mes4 = Html.Raw(string.Format("<i class='fa fa-warning' style='font-size: 4em; color:#9c27b0'></i><br/> {0} <strong> {1} </strong> {2} ", Resources.BookConfirmContent1, Resources.BookConfirmContent2, Resources.BookConfirmContent3));
+    var mes1 = Html.Raw(string.Format("<i class='fa fa-info' style='font-size:4rem;color:#9c27b0'></i><br/><br/> {0} <br/><strong> {1} {2} </strong>", Resources.BookAlert1Content, Resources.Note, string.Format(Resources.BookAlert1Note, Model.mindays)));
+    var mes3 = Html.Raw(string.Format("<i class='fa fa-warning' style='font-size:4rem; color:#9c27b0'></i><br/><br/> {0} <br/><strong style='color: red'> {1} {2}</strong> ", Resources.BookAlert1Content, Resources.Note, string.Format(Resources.BookAlert1Note, Model.mindays)));
+    var mes4 = Html.Raw(string.Format("<i class='fa fa-warning' style='font-size: 4rem; color:#9c27b0'></i><br/> {0} <strong> {1} </strong> {2} ", Resources.BookConfirmContent1, Resources.BookConfirmContent2, Resources.BookConfirmContent3));
 }
 <script defer src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>

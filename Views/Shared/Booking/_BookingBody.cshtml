@@ -44,7 +44,7 @@
                             </button>
                         </h2>
                         <div id="Name" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#restInfo">
-                            <div class="accordion-body" style="font-size:smaller;max-height:600px;overflow:auto">
+                            <div class="accordion-body" style="max-height:600px;overflow:auto">
                                 @Html.Raw(string.Format(Resources.PaymentTerms, _hd.Name, Global.MinDays))
                             </div>
                         </div>
@@ -80,7 +80,7 @@
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body text-center" style="max-height:550px;overflow:auto;font-size:smaller;word-wrap:break-word">
+            <div class="modal-body text-center" style="max-height:550px;overflow:auto;word-wrap:break-word">
                 <table class="table">
                     <thead>
                         <tr>

@@ -1858,7 +1858,7 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to It&apos;s our great pleasure to have you back at {0} ! We will be at your disposal to ensure you are going to have a great time again..&lt;div class=&apos;text-center mt-3&apos;&gt;&lt;span class=&apos;fa fa-smile-o&apos; style=&apos;font-size:4em;color:#9c27b0&apos;&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; The reservation will be recorded with the existing data : &lt;br/&gt;.
+        ///   Looks up a localized string similar to It&apos;s our great pleasure to have you back at {0} ! We will be at your disposal to ensure you are going to have a great time again..&lt;div class=&apos;text-center mt-3&apos;&gt;&lt;span class=&apos;fa fa-smile-o&apos; style=&apos;font-size:4rem;color:#9c27b0&apos;&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt; The reservation will be recorded with the existing data : &lt;br/&gt;.
         /// </summary>
         internal static string RepeaterFormText {
             get {

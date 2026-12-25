@@ -368,7 +368,7 @@ h2{
 
 :is(.layout-fact, .service-icon-item) .material-icons{
     font-family:"Material Icons";
-    font-size:30px;
+    font-size:1.9rem;
     width:52px;
     height:52px;
     display:grid;
@@ -383,7 +383,7 @@ h2{
 
 :is(.layout-fact, .service-icon-item) span{
     text-transform:uppercase;
-    font-size:.95rem;
+    font-size:var(--card-label-size);
     font-weight:var(--copy-weight);
     letter-spacing:.055em;
 }
@@ -479,7 +479,7 @@ h2{
     right:0;
     padding:45px 18px 15px;
     background:linear-gradient(transparent,#14261ec9);
-    font-size:1.15rem;
+    font-size:var(--card-label-size);
     text-transform:uppercase;
     letter-spacing:.05em;
 }
@@ -534,7 +534,7 @@ h2{
 }
 
 .layout-review cite{
-    font-size:1.1rem;
+    font-size:var(--card-label-size);
     font-weight:var(--copy-weight);
 }
 
@@ -578,12 +578,11 @@ h2{
     }
 
     :is(.layout-fact, .service-icon-item) span{
-        font-size:.83rem;
         letter-spacing:0;
     }
 
     :is(.layout-fact, .service-icon-item) .material-icons{
-        font-size:24px;
+        font-size:1.5rem;
         width:44px;
         height:44px;
     }
@@ -732,8 +731,8 @@ h2{
 
 .layout-theme-group li {
     gap: 12px;
-    font-size: 1.02rem;
-    line-height: 1.5;
+    font-size: var(--copy-size);
+    line-height: var(--copy-line);
     overflow-wrap: anywhere;
 }
 
@@ -975,7 +974,7 @@ h2{
 .layout-service-title {
     grid-area: heading;
     margin: 0;
-    font-size: clamp(1.65rem, 2.6vw, 2.4rem);
+    font-size: var(--subheading-size);
     font-weight: var(--copy-weight);
     line-height: 1.15;
     color: var(--service-ink);
@@ -1028,7 +1027,7 @@ h2{
 
 .layout-service-feature .layout-service-title {
     margin-top: 12px;
-    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    font-size: var(--signature-heading-size);
     font-weight: var(--copy-weight);
 }
 
@@ -1332,7 +1331,7 @@ h2{
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: .9rem;
+    font-size: var(--navigation-size);
     cursor: pointer;
     padding: 0 0 3px;
     border-bottom: 1px solid currentColor;
@@ -1367,7 +1366,7 @@ h2{
 
 .layout-photo-story-caption {
     margin-top: 8px;
-    font-size: .85rem;
+    font-size: var(--caption-size);
     color: #777b70;
 }
 
@@ -1565,8 +1564,8 @@ h2{
 }
 
 .layout-list-group li {
-    font-size: clamp(16px, 1.2vw, 19px);
-    line-height: 1.65;
+    font-size: var(--copy-size);
+    line-height: var(--copy-line);
     margin: 0 0 9px;
 }
 
@@ -1591,10 +1590,6 @@ h2{
 
     .layout-list-group h4 {
         margin-bottom: 15px;
-    }
-
-    .layout-list-group li {
-        font-size: 17px;
     }
 
     .layout-list-group {
@@ -1685,7 +1680,7 @@ h2{
     text-decoration: none;
     border-bottom: 1px solid currentColor;
     padding: 8px 0;
-    font-size: clamp(20px, 2vw, 29px);
+    font-size: var(--subheading-size);
 }
 
 .layout-exp-link[aria-expanded="true"] {
@@ -1782,7 +1777,7 @@ h2{
 }
 
 .layout-review-nav span {
-    font-size: 15px;
+    font-size: var(--caption-size);
     opacity: .7;
 }
 
@@ -2081,7 +2076,6 @@ h2{
 .service-icons-link{
     border:1px solid #758074;
     padding:10px 24px;
-    font-size:.95rem;
     transition:background .2s,color .2s;
 }
 
@@ -2152,7 +2146,7 @@ h2{
     gap: 9px;
     color: inherit;
     font-family: inherit;
-    font-size: .94rem;
+    font-size: var(--navigation-size);
     font-weight: var(--copy-weight);
     line-height: 1.5;
     letter-spacing: .045em;
@@ -2208,7 +2202,7 @@ h2{
     transition: background .2s, color .2s;
 }
 .presentation-footer-award .material-icons {
-    font-size: 30px;
+    font-size: 1.9rem;
     line-height: 1;
 }
 .presentation-footer .presentation-footer-award:hover {
@@ -2220,7 +2214,7 @@ h2{
     gap: 14px 28px;
 }
 .presentation-footer .presentation-footer-social a {
-    font-size: .82rem;
+    font-size: var(--caption-size);
     gap: 8px;
 }
 .presentation-footer-social a .fab,
@@ -2240,7 +2234,7 @@ h2{
     padding-block: 16px;
 }
 .presentation-footer .presentation-footer-utility a {
-    font-size: .74rem;
+    font-size: var(--caption-size);
     letter-spacing: .015em;
     text-transform: lowercase;
 }
@@ -2252,7 +2246,7 @@ h2{
     justify-content: space-between;
     gap: 12px 24px;
     padding-block: 16px;
-    font-size: .85rem;
+    font-size: var(--caption-size);
     font-weight: var(--copy-weight);
 }
 .presentation-footer-legal {
@@ -2286,9 +2280,6 @@ h2{
         gap: 10px 20px;
         padding-block: 24px;
     }
-    .presentation-footer .presentation-footer-main-nav a {
-        font-size: .85rem;
-    }
     .presentation-footer-marks {
         gap: 16px;
     }
@@ -2305,7 +2296,7 @@ h2{
         height: 44px;
     }
     .presentation-footer-award .material-icons {
-        font-size: 25px;
+        font-size: 1.55rem;
     }
     .presentation-footer-social {
         gap: 12px 20px;
@@ -2330,7 +2321,7 @@ h2{
 .layout-home .service-icons-link,
 .layout-home .destination-link,
 .layout-home .layout-final .layout-button {
-    font-size: .84rem;
+    font-size: var(--navigation-size);
     font-weight: var(--copy-weight);
     letter-spacing: .06em;
     padding: 10px 19px;
@@ -2796,12 +2787,18 @@ body.design-signature {
     --signature-latin: "Rajdhani", "Segoe UI Light", "Segoe UI", sans-serif;
     --signature-font: var(--signature-latin);
 
-    --signature-heading-size: clamp(2rem,3vw,3.2rem);
-    --copy-size: 1.125rem;
+    --copy-size: 1rem;
     --copy-weight: 300;
-    --navigation-size: 1rem;
-    --card-label-size: .95rem;
-    --eyebrow-size: 1.05rem;
+    --eyebrow-size: .95rem;
+    --navigation-size: .9rem;
+    --card-label-size: .85rem;
+    --caption-size: .8rem;
+    --hero-title-size: 3.5rem;
+    --editorial-title-size: 2.3rem;
+    --page-title-size: 2rem;
+    --signature-heading-size: 2rem;
+    --subheading-size: 1.3rem;
+    --dialog-title-size: 1.45rem;
     --eyebrow-line-width: 3rem;
     --eyebrow-line-height: 1px;
     --eyebrow-line-opacity: .55;
@@ -2810,6 +2807,60 @@ body.design-signature {
 
     font: var(--copy-weight) var(--copy-size)/var(--copy-line)
         var(--signature-font);
+}
+
+/* Shared type scale at Bootstrap breakpoints and on wide screens.
+   Keep the root size under the reader's control. */
+@media (min-width: 768px) {
+    body.design-signature {
+        --eyebrow-size: 1rem;
+        --navigation-size: .95rem;
+        --card-label-size: .9rem;
+        --caption-size: .85rem;
+        --hero-title-size: 3.75rem;
+        --editorial-title-size: 2.8rem;
+        --dialog-title-size: 1.5rem;
+    }
+}
+
+@media (min-width: 992px) {
+    body.design-signature {
+        --eyebrow-size: 1.05rem;
+        --navigation-size: 1rem;
+        --card-label-size: .95rem;
+        --hero-title-size: 4.25rem;
+        --editorial-title-size: 3.25rem;
+        --page-title-size: 2.5rem;
+        --dialog-title-size: 2rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    body.design-signature {
+        --hero-title-size: 5.25rem;
+        --editorial-title-size: 4rem;
+        --page-title-size: 3rem;
+        --signature-heading-size: 2.4rem;
+        --subheading-size: 1.6rem;
+    }
+}
+
+@media (min-width: 1400px) {
+    body.design-signature {
+        --hero-title-size: 6rem;
+        --editorial-title-size: 4.5rem;
+        --page-title-size: 3.35rem;
+        --signature-heading-size: 2.75rem;
+        --subheading-size: 1.8rem;
+    }
+}
+
+@media (min-width: 1600px) {
+    body.design-signature {
+        --hero-title-size: 7.2rem;
+        --editorial-title-size: 5.2rem;
+        --signature-heading-size: 3.2rem;
+    }
 }
 
 body.design-signature:lang(el) {
@@ -2830,32 +2881,21 @@ body.design-signature :is(h1,h2,h3,h4,h5,h6) {
 }
 
 body.design-signature h1 {
-    font-size: clamp(2rem,3.8vw,3.35rem);
+    font-size: var(--page-title-size);
 }
 
 /* HERO TYPOGRAPHY */
 
 body.design-signature .layout-hero h1 {
-    font-size: clamp(3.2rem,6.6vw,7.2rem);
+    font-size: var(--hero-title-size);
     line-height: 1.5;
     letter-spacing: normal;
 }
 
 body.design-signature .editorial-hero h1 {
-    font-size: clamp(2.8rem,5vw,5.2rem);
+    font-size: var(--editorial-title-size);
     line-height: 1.12;
     letter-spacing: -.025em;
-}
-
-@media (max-width:760px) {
-
-    body.design-signature .layout-hero h1 {
-        font-size: clamp(3.5rem,12vw,5.2rem);
-    }
-
-    body.design-signature .editorial-hero h1 {
-        font-size: clamp(2.3rem,9vw,3.4rem);
-    }
 }
 
 body.design-signature h2 {
@@ -2871,7 +2911,7 @@ body.design-signature h2 {
 }
 
 body.design-signature h3 {
-    font-size: clamp(1.3rem,2vw,1.8rem);
+    font-size: var(--subheading-size);
 }
 
 body.design-signature h4 {
@@ -2891,7 +2931,7 @@ body.design-signature .story-overview-card h3 {
 }
 
 /* BODY TEXT AND REVIEWS */
-body.design-signature :is(.reading-text,.story-copy,.layout-rich-copy),
+body.design-signature :is(.reading-text,.story-copy,.layout-rich-copy,.operation-dialog,.modal-content),
 body.design-signature blockquote,
 body.design-signature p:where(:not(.signature-eyebrow)) {
     font-family: var(--signature-font);
@@ -2901,7 +2941,7 @@ body.design-signature p:where(:not(.signature-eyebrow)) {
 }
 
 body.design-signature .layout-review-slide > blockquote {
-    font-size: larger;
+    font-size: calc(var(--copy-size) * 1.2);
 }
 
 /* EYEBROW */
@@ -2952,14 +2992,14 @@ body.design-signature .signature-eyebrow {
     margin-inline: auto;
 }
 
-body.design-signature .story-breadcrumb {
-    font-size: .85rem;
+body.design-signature .presentation-breadcrumb {
+    font-size: var(--caption-size);
 }
 
 /* DIALOGS */
 
 body.design-signature :is(.operation-dialog-header h2,.modal-title,.presentation-dialog h2) {
-    font-size: clamp(1.45rem,3vw,2rem);
+    font-size: var(--dialog-title-size);
     font-weight: var(--copy-weight);
 }
 
@@ -2970,7 +3010,7 @@ body.design-signature :is(button,input,select,textarea) {
 }
 
 body.design-signature .v2-language-selector select {
-    font: var(--copy-weight) .8125rem/1.5 var(--signature-font);
+    font: var(--copy-weight) var(--caption-size)/1.5 var(--signature-font);
     letter-spacing: 1px;
 }
 

@@ -12,7 +12,7 @@ body {
     padding-top: 55px;
     padding-bottom: 20px;
     background-color: #fff !important;
-    font-size: medium;
+    font-size: 1rem;
     font-style: normal;
     color: #000
 }
@@ -58,7 +58,7 @@ textarea,
   font-family: 'Material Icons' !important;
   font-weight: normal;
   font-style: normal;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1;
   display: inline-block;
   vertical-align: middle;
@@ -130,13 +130,13 @@ textarea,
     .static-content h2 {
         margin-top: 50vh;
         color: #fff;
-        font-size: 2.5em;
+        font-size: 2.5rem;
     }
 
     .static-content h1 {
         margin-top: 50vh;
         color: #fff;
-        font-size: 2.5em;
+        font-size: 2.5rem;
     }
 
 .fa-lg {
@@ -164,7 +164,7 @@ textarea,
 }
 
 .ymail {
-    font-size: small;
+    font-size: .8rem;
     color: #000
 }
 
@@ -172,7 +172,7 @@ textarea,
     display: block;
     color: red;
     font-weight: 700;
-    font-size: smaller;
+    font-size: .85rem;
 }
 
 /*a:hover, form a:focus {
@@ -222,15 +222,11 @@ a.email {
     color: #9c27b0;
     font-style: italic;
     text-decoration:none;
-    font-size:2.0em;
+    font-size:2rem;
 }
 .accordion-header .headers {
-    font-size: 2.5em;
+    font-size: 2.5rem;
 }
-/*li.headers {
-    font-size: 2.5em;
-}
-*/
 
 .navbar-nav > li > a:hover {
     background-color: rgba(0,0,0,.1)
@@ -253,8 +249,7 @@ a.email {
     padding: 10px 20px;
     background: #3a3838;
     color: #fff;
-/*    font-size: smaller;
-*/    min-height: 25rem
+    min-height: 25rem
 }
 
 .smedia {
@@ -402,7 +397,7 @@ a.email {
     .sidenav a {
         padding: 8px 8px 8px 32px;
         text-decoration: none;
-        font-size: 25px;
+        font-size: 1.55rem;
         color: #818181;
         display: block;
         transition: .3s
@@ -416,7 +411,7 @@ a.email {
         position: absolute;
         top: 0;
         right: 25px;
-        font-size: 36px;
+        font-size: 2.25rem;
         margin-left: 50px
     }
 
@@ -431,7 +426,7 @@ a.email {
     }
 
         .sidenav a {
-            font-size: 18px
+            font-size: 1rem
         }
 }
 @media (min-width:915px) {
@@ -540,12 +535,12 @@ a.email {
     .badge {
         background-color: #fff;
         color: #000;
-        font-size: inherit
+        font-size: 1rem
     }
 
     .head_li {
         list-style: none;
-        font-size: x-large;
+        font-size: 1.5rem;
         color: #9c27b0;
     }
 
@@ -558,6 +553,7 @@ a.email {
     }
 
     .addReadMore .readLess, .addReadMore .readMore {
+        font-size: 1.2rem;
         font-weight: 700;
         margin-left: 2px;
         color: #00f;
@@ -590,7 +586,7 @@ a.email {
     }
 
     .fc-header-toolbar {
-        font-size: small;
+        font-size: .8rem;
     }
 
     .accordion > .card > .card-header {

@@ -12,8 +12,8 @@
             var secdHalf = allstr.substring(len);
 
             $this.html(`${firstSet}<span class='ellipsis'>...</span><span class='SecSec' style='display:none;'>${secdHalf}</span>
-                        <span class='readMore' title='Click to Show More' style='color:grey;font-size:larger;cursor:pointer;'>${readMoreTxt}</span>
-                        <span class='readLess' title='Click to Show Less' style='color:grey;font-size:larger;cursor:pointer;display:none;'>${readLessTxt}</span>`);
+                        <span class='readMore' title='Click to Show More' style='color:grey;cursor:pointer;'>${readMoreTxt}</span>
+                        <span class='readLess' title='Click to Show Less' style='color:grey;cursor:pointer;display:none;'>${readLessTxt}</span>`);
         }
     });
 

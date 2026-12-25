@@ -731,7 +731,7 @@ Se non hai ricevuto un&amp;#39;email di conferma per la tua prenotazione, potres
     <value>Conserva i dati</value>
   </data>
   <data name="RepeaterFormText" xml:space="preserve">
-    <value>È per noi un grande piacere riaverti a {0}! Saremo a tua disposizione per assicurarti che ti divertirai di nuovo..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4em;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt;La prenotazione verrà registrata con i dati esistenti: &lt;br/&gt;</value>
+    <value>È per noi un grande piacere riaverti a {0}! Saremo a tua disposizione per assicurarti che ti divertirai di nuovo..&lt;div class='text-center mt-3'&gt;&lt;span class='fa fa-smile-o' style='font-size:4rem;color:#9c27b0'&gt;&lt;/span&gt;&lt;/div&gt;&lt;br/&gt;La prenotazione verrà registrata con i dati esistenti: &lt;br/&gt;</value>
   </data>
   <data name="RepeaterFormText1" xml:space="preserve">
     <value>&lt;hr/&gt;&lt;i&gt;Nel caso in cui desideri che questa prenotazione venga registrata in nuovi dati, fai clic su &lt;span style='color:purple'&gt;Nuovi dati&lt;/span&gt; pulsante.&lt;/i&gt;</value>
