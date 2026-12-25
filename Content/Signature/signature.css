@@ -8,7 +8,7 @@
     --presentation-accent-muted: #586b57;
     --presentation-accent-secondary: #49594a;
     --presentation-ink-strong: #333d33;
-    --presentation-background: #f8f6f0;
+    --presentation-background: #faf9f5;
     --presentation-paper: #fdfdfb;
     --presentation-sand: #eee9e0;
     --presentation-line: #d8d8cf;
@@ -96,7 +96,7 @@ h2{
 
 /* SIGNATURE BASE */
 
-.design-signature{background:var(--presentation-background, #f8f6f0);color:var(--presentation-ink-strong, #333d33)}
+.design-signature{background:var(--presentation-background);color:var(--presentation-ink-strong, #333d33)}
 
 
 @media(prefers-reduced-motion:reduce){
