@@ -316,13 +316,58 @@ namespace RentalsNet.Helpers
             }
         }
 
-        private static PresentationLayoutNode LoadOrderedLayout(
-            PLweb2Entities db, int houseId, int languageId, bool detail)
+        // A sitemap needs the same hierarchy as the site, without the page content.
+        public PresentationLayoutNode LoadSectionTree(int houseId)
+        {
+            using (var db = new PLweb2Entities())
+            {
+                return BuildSectionTree(LoadSections(db, houseId));
+            }
+        }
+
+        private static List<PresentationLayoutNode> LoadSections(PLweb2Entities db, int houseId)
         {
             var rows = db.RentalPresentationSections.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.Active)
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
 
+            return rows.Select(x => new PresentationLayoutNode
+            {
+                Row = new PresentationLayoutRow
+                {
+                    LayoutId = x.Id,
+                    DivisionId = x.Id,
+                    ParentLayoutId = x.ParentId,
+                    Name = x.Name,
+                    SectionView = x.SectionView,
+                    Action = x.Action,
+                    Icon = x.Icon == null ? null : x.Icon.Trim(),
+                    DisplayOrder = x.DisplayOrder,
+                    ShowOnIndex = x.ShowOnIndex,
+                    MainMenu = x.MainMenu,
+                    FooterMenu = x.FooterMenu
+                }
+            }).ToList();
+        }
+
+        private static PresentationLayoutNode BuildSectionTree(List<PresentationLayoutNode> nodes)
+        {
+            var byId = nodes.ToDictionary(x => x.Row.LayoutId);
+            foreach (var node in nodes)
+            {
+                var parentId = node.Row.ParentLayoutId;
+                PresentationLayoutNode parent;
+                if (parentId.HasValue && byId.TryGetValue(parentId.Value, out parent))
+                    parent.Children.Add(node);
+            }
+
+            return nodes.SingleOrDefault(x => !x.Row.ParentLayoutId.HasValue);
+        }
+
+        private static PresentationLayoutNode LoadOrderedLayout(
+            PLweb2Entities db, int houseId, int languageId, bool detail)
+        {
+            var nodes = LoadSections(db, houseId);
             var usage = detail ? "Detail" : "Main";
             var photos = db.RentalPresentationPhotos.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.SectionId.HasValue && x.Active && x.Usage == usage)
@@ -341,31 +386,10 @@ namespace RentalsNet.Helpers
             var captions = texts.Where(x => x.TextKind == "Photo" &&
                 x.PhotoRecordId.HasValue).ToLookup(x => x.PhotoRecordId.Value);
 
-            var nodes = rows.ToDictionary(x => x.Id, x =>
+            foreach (var node in nodes)
             {
-                return new PresentationLayoutNode
-                {
-                    Row = new PresentationLayoutRow
-                    {
-                        LayoutId = x.Id,
-                        DivisionId = x.Id,
-                        ParentLayoutId = x.ParentId,
-                        Name = x.Name,
-                        SectionView = x.SectionView,
-                        Action = x.Action,
-                        Icon = x.Icon == null ? null : x.Icon.Trim(),
-                        DisplayOrder = x.DisplayOrder,
-                        ShowOnIndex = x.ShowOnIndex,
-                        MainMenu = x.MainMenu,
-                        FooterMenu = x.FooterMenu
-                    }
-                };
-            });
-
-            foreach (var row in rows)
-            {
-                var node = nodes[row.Id];
-                var sectionTexts = textByLayout[row.Id];
+                var row = node.Row;
+                var sectionTexts = textByLayout[row.LayoutId];
                 var mainEyebrow = PresentationCopy.FirstActiveMainEyebrow(sectionTexts);
                 node.MainEyebrow = mainEyebrow == null ? null : PlainText(mainEyebrow.Value);
 
@@ -392,7 +416,7 @@ namespace RentalsNet.Helpers
                     node.HtmlFields = first.HtmlFields;
                 }
 
-                foreach (var photo in photosBySection[row.Id])
+                foreach (var photo in photosBySection[row.LayoutId])
                 {
                     var path = OrderedPhotoAssetPath(photo.PhotoPath);
 
@@ -404,7 +428,7 @@ namespace RentalsNet.Helpers
 
                     var content = new PresentationLayoutPhotoRow
                     {
-                        SectionId = row.Id,
+                        SectionId = row.LayoutId,
                         Id = photo.Id,
                         PhotoPath = path,
                         Alt = title == null ? "" : PlainText(title.Value),
@@ -424,7 +448,7 @@ namespace RentalsNet.Helpers
                 node.Photos = detail ? node.DetailPhotos : node.MainPhotos;
                 node.GalleryPhotos = node.Photos.Select(x => new PresentationPhoto
                 {
-                    Id = x.Id, DivisionId = row.Id,
+                    Id = x.Id, DivisionId = row.LayoutId,
                     Url = x.PhotoPath, Alt = x.Alt, Caption = x.Caption, ImageTitle = x.ImageTitle,
                     Portrait = x.Portrait, DisplayOrder = x.DisplayOrder,
                     Gallery = true
@@ -440,14 +464,9 @@ namespace RentalsNet.Helpers
                             x.IconPath.Trim().EndsWith("/")
                             ? null : AssetPath(x.IconPath)
                     }).ToList();
-
-                PresentationLayoutNode parent;
-                if (row.ParentId.HasValue &&
-                    nodes.TryGetValue(row.ParentId.Value, out parent))
-                    parent.Children.Add(node);
             }
 
-            return nodes.Values.SingleOrDefault(x => !x.Row.ParentLayoutId.HasValue);
+            return BuildSectionTree(nodes);
         }
 
         public PresentationHome LoadOrderedHome(

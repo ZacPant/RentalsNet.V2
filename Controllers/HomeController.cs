@@ -25,31 +25,32 @@ namespace RentalsNet.Controllers
                 return new HttpStatusCodeResult(503, "Website URL is not configured");
             }
 
-            var reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-    {
-        "booking", "terms", "privacy", "covid",
-        "sitemap.xml", "robots.txt", "admin", "account",
-        "manage", "home", "reservation", "utilities"
-    };
+            var urls = new List<string> { baseUri.AbsoluteUri };
+            var profile = Global.SiteProfile;
+            if (profile.LayoutVersion > 1)
+            {
+                var root = new PresentationService().LoadSectionTree(profile.HouseId);
+                if (root == null)
+                    return new HttpStatusCodeResult(503, "Site presentation not configured");
 
-            var pages = Global.AllDivisions()
-                .Where(x => x.FileTypeId == 1 && x.Active)
-                .Select(x => x.Name)
-                .Where(name => !string.IsNullOrWhiteSpace(name)
-                    && name != "." && name != ".."
-                    && name.IndexOfAny(new[] { '/', '\\', '?', '#', '\r', '\n' }) < 0
-                    && !reserved.Contains(name))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase);
+                var page = new SitePresentationModel { Profile = profile, Root = root };
+                // Traverse every branch before selecting standalone pages. A parent
+                // can be an anchor on the homepage while its children have routes.
+                foreach (var node in PresentationTemplates.NavigationItems(root)
+                    .Where(PresentationTemplates.HasPage))
+                {
+                    var path = PresentationTemplates.NodeUrl(Url, page, node);
+                    if (String.IsNullOrEmpty(path))
+                        return new HttpStatusCodeResult(503, "Section URL is not configured");
 
-            var urls = new List<string>
-    {
-        baseUri.AbsoluteUri,
-        new Uri(baseUri, "booking").AbsoluteUri
-    };
-
-            urls.AddRange(pages.Select(name =>
-                new Uri(baseUri, Uri.EscapeDataString(name)).AbsoluteUri));
+                    var relative = VirtualPathUtility.ToAppRelative(path, Request.ApplicationPath);
+                    urls.Add(new Uri(baseUri, relative.TrimStart('~', '/')).AbsoluteUri);
+                }
+            }
+            else
+            {
+                urls.AddRange(ClassicSitemapUrls(baseUri));
+            }
 
             XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
@@ -62,6 +63,31 @@ namespace RentalsNet.Controllers
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + xml.ToString(),
                 "application/xml",
                 Encoding.UTF8);
+        }
+
+        private static IEnumerable<string> ClassicSitemapUrls(Uri baseUri)
+        {
+            yield return new Uri(baseUri, "booking").AbsoluteUri;
+
+            var reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "booking", "terms", "privacy", "covid",
+                "sitemap.xml", "robots.txt", "admin", "account",
+                "manage", "home", "reservation", "utilities"
+            };
+
+            var pages = Global.AllDivisions()
+                .Where(x => x.FileTypeId == 1 && x.Active)
+                .Select(x => x.Name)
+                .Where(name => !string.IsNullOrWhiteSpace(name)
+                    && name != "." && name != ".."
+                    && name.IndexOfAny(new[] { '/', '\\', '?', '#', '\r', '\n' }) < 0
+                    && !reserved.Contains(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase);
+
+            foreach (var name in pages)
+                yield return new Uri(baseUri, Uri.EscapeDataString(name)).AbsoluteUri;
         }
 
         [AllowAnonymous]
