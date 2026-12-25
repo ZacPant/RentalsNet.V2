@@ -23,7 +23,7 @@
 
             @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
             {
-                <div class="reading-text">
+                <div class="reading-text layout-rich-copy">
                     @Html.Raw(node.SafeHtmlField("Text"))
                 </div>
             }
