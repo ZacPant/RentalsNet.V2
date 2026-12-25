@@ -164,7 +164,7 @@ textarea,
 }
 
 .ymail {
-    font-size: .8125rem;
+    font-size: .8rem;
     color: #000
 }
 
@@ -172,7 +172,7 @@ textarea,
     display: block;
     color: red;
     font-weight: 700;
-    font-size: .8333rem;
+    font-size: .85rem;
 }
 
 /*a:hover, form a:focus {
@@ -397,7 +397,7 @@ a.email {
     .sidenav a {
         padding: 8px 8px 8px 32px;
         text-decoration: none;
-        font-size: 1.5625rem;
+        font-size: 1.55rem;
         color: #818181;
         display: block;
         transition: .3s
@@ -426,7 +426,7 @@ a.email {
     }
 
         .sidenav a {
-            font-size: 1.125rem
+            font-size: 1rem
         }
 }
 @media (min-width:915px) {
@@ -586,7 +586,7 @@ a.email {
     }
 
     .fc-header-toolbar {
-        font-size: .8125rem;
+        font-size: .8rem;
     }
 
     .accordion > .card > .card-header {
