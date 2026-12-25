@@ -145,12 +145,47 @@ namespace RentalsNet.Controllers
                 await Payments.PreparePayments(db, newres, temp);
             }
 
-            return RedirectToAction("ReservationRequest", temp);
+            return await FinishRequest(temp);
         }
 
-        public ActionResult ReservationRequest(RentalTemporary temp)
+        // Called only by successful form submissions. The redirected GET is read-only.
+        private async Task<ActionResult> FinishRequest(RentalTemporary temp)
         {
-            return temp?.PaymentId == 1 ? RedirectToAction("CardPayment", temp) : RedirectToAction("Confirmed", new { tempid = temp?.Id });
+            if (temp.PaymentId == 1)
+            {
+                return await CardPayment(temp);
+            }
+
+            using (var db = new PLweb2Entities())
+            {
+                await ActivatePayments(db, temp.Id);
+            }
+            NotifyConfirmation(temp);
+            return RedirectToAction("Confirmed", new { tempid = temp.Id });
+        }
+
+        private static async Task ActivatePayments(PLweb2Entities db, int tempId)
+        {
+            var rows = await db.RentalPaymentData.Where(x => x.TempId == tempId).ToListAsync();
+            foreach (var row in rows)
+            {
+                row.IsActive = true;
+            }
+            await db.SaveChangesAsync();
+        }
+
+        private static void NotifyConfirmation(RentalTemporary temp)
+        {
+            if (temp.ReservationType == "reservation")
+            {
+                var bookId = temp.Bookid;
+                BackgroundJobs.Enqueue(() => Emails.StatusChanged(bookId), "Emails.StatusChangedById");
+                BackgroundJobs.Enqueue(ct => Security.IcalBuildWithRetry(ct), "Security.IcalBuild");
+            }
+            else if (temp.ReservationType == "service")
+            {
+                Emails.ServicePaymentBalance(temp.Id);
+            }
         }
 
         public static ReserveAction ParseReserveAction(string actn)
@@ -223,6 +258,8 @@ namespace RentalsNet.Controllers
                 {
                     return RedirectToAction("Book", "Home");
                 }
+                tempRes.HouseId = houseId;
+                tempRes.Bookid = rtemp.Bookid;
 
                 // Manual validation (replaces FluentValidation)
                 ValidateRentalTemporary(tempRes);
@@ -232,25 +269,11 @@ namespace RentalsNet.Controllers
                     return ReserveView(db, rtemp, ReserveAction.Confirm, Resources.Resources.ConfirmInvalidData);
                 }
 
-                rtemp.Bookid = await BookingService.UpsertBookFromTemporaryAsync(tempRes, Global.currentMedia, null, db);
-                try
-                {
-                    db.Entry(rtemp).CurrentValues.SetValues(tempRes);
-                    _ = await db.SaveChangesAsync();
-                }
-                catch (SqlException sqex)
-                {
-                    Logger.LogException(sqex, "Confirm reservation - Edit temporary (SQL)");
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogException(ex, "Confirm reservation - Edit temporary");
-                }
-                finally
-                {
-                    await Payments.PreparePayments(db, null, tempRes);
-                }
-                return RedirectToAction("ReservationRequest", rtemp);
+                tempRes.Bookid = await BookingService.UpsertBookFromTemporaryAsync(tempRes, Global.currentMedia, null, db);
+                db.Entry(rtemp).CurrentValues.SetValues(tempRes);
+                await db.SaveChangesAsync();
+                await Payments.PreparePayments(db, null, rtemp);
+                return await FinishRequest(rtemp);
             }
         }
 
@@ -266,29 +289,17 @@ namespace RentalsNet.Controllers
                 {
                     return RedirectToAction("Book", "Home");
                 }
+                tempRes.HouseId = houseId;
+                tempRes.Bookid = rtemp.Bookid;
                 if (!ModelState.IsValid)
                 {
                     return ReserveView(db, rtemp, ReserveAction.Balance, Resources.Resources.ConfirmInvalidData);
                 }
 
-                rtemp.Bookid = await BookingService.UpsertBookFromTemporaryAsync(tempRes, Global.currentMedia, null, db);
-                try
-                {
-                    db.Entry(rtemp).CurrentValues.SetValues(tempRes);
-                    _ = await db.SaveChangesAsync();
-                }
-                catch (SqlException sqex)
-                {
-                    Logger.LogException(sqex, "Balance reservation - Edit temporary (SQL)");
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogException(ex, "Balance reservation - Edit temporary");
-                }
-                finally
-                {
-                    await Payments.PreparePayments(db, null, tempRes);
-                }
+                tempRes.Bookid = await BookingService.UpsertBookFromTemporaryAsync(tempRes, Global.currentMedia, null, db);
+                db.Entry(rtemp).CurrentValues.SetValues(tempRes);
+                await db.SaveChangesAsync();
+                await Payments.PreparePayments(db, null, rtemp);
 
                 if (tempRes.PaymentId != 1)
                 {
@@ -298,7 +309,7 @@ namespace RentalsNet.Controllers
                         Emails.TransferReminder(pd);
                     }
                 }
-                return RedirectToAction("ReservationRequest", rtemp);
+                return await FinishRequest(rtemp);
             }
         }
 
@@ -314,6 +325,8 @@ namespace RentalsNet.Controllers
                 {
                     return RedirectToAction("Book", "Home");
                 }
+                rentalTemporary.HouseId = houseId;
+                rentalTemporary.Bookid = rtemp.Bookid;
                 if (!ModelState.IsValid)
                 {
                     return ReserveView(db, rtemp, ReserveAction.ConfirmService, Resources.Resources.ConfirmInvalidData);
@@ -322,43 +335,36 @@ namespace RentalsNet.Controllers
                 db.Entry(rtemp).CurrentValues.SetValues(rentalTemporary);
                 _ = await db.SaveChangesAsync();
 
-                var rs = db.RentalServices.Where(x => x.Refer == rentalTemporary.Id).ToList();
+                var rs = db.RentalServices.Where(x => x.House == houseId && x.Refer == rentalTemporary.Id).ToList();
                 if (rs.Any())
                 {
                     rs.ForEach(r => r.PaymentId = rentalTemporary.PaymentId);
                     _ = await db.SaveChangesAsync();
                 }
 
-                await Payments.PreparePayments(db, null, rentalTemporary);
-                return RedirectToAction("ReservationRequest", rentalTemporary);
+                await Payments.PreparePayments(db, null, rtemp);
+                return await FinishRequest(rtemp);
             }
         }
 
+        [HttpGet]
         public ActionResult Confirmed(int? tempid)
         {
+            var house = Hdata();
             using (var db = new PLweb2Entities())
             {
-                if (tempid == null || !db.RentalTemporary.AsNoTracking().Any(x => x.Id == tempid))
+                var temp = db.RentalTemporary.AsNoTracking()
+                    .SingleOrDefault(x => x.Id == tempid && x.HouseId == house.HouseId);
+                if (temp == null)
                 {
                     return RedirectToAction("Book", "Home");
                 }
 
-                var temp = db.RentalTemporary.Find(tempid);
-                var rows = db.RentalPaymentData
-                    .Where(x => x.TempId == temp.Id)
-                    .ToList();
-
-                foreach (var r in rows)
-                {
-                    r.IsActive = true;
-                }
-                _ = db.SaveChanges();
-
-                var message = string.Format(Resources.Resources.ConfirmedContent, temp.GuestName, Hdata().Name);
+                var message = string.Format(Resources.Resources.ConfirmedContent, temp.GuestName, house.Name);
                 switch (temp.ReservationType)
                 {
                     case "reservation":
-                        var newbook = db.RentalBookTemp.Find(temp.Bookid);
+                        var newbook = db.RentalBookTemp.AsNoTracking().SingleOrDefault(x => x.Id == temp.Bookid && x.HouseId == house.HouseId);
                         if (newbook == null)
                         {
                             return RedirectToAction("Book", "Home");
@@ -368,15 +374,12 @@ namespace RentalsNet.Controllers
                             ? message + string.Format(Resources.Resources.ConfirmedContent1, temp.StartDate.ToString("dddd, dd/MM/yyyy")) + string.Format(Resources.Resources.ConfirmedContent2, temp.Email)
                             : message + string.Format(Resources.Resources.ConfirmedContent11) + string.Format(Resources.Resources.ConfirmedContent2, temp.Email);
 
-                        BackgroundJobs.Enqueue(() => Emails.StatusChanged(newbook.Id), "Emails.StatusChangedById");
-                        BackgroundJobs.Enqueue(ct => Security.IcalBuildWithRetry(ct), "Security.IcalBuild");
                         break;
 
                     case "service":
                         message = (temp.Paid == temp.Amount)
                             ? message + string.Format(Resources.Resources.ConfirmedContent1, temp.StartDate.ToString("dddd, dd/MM/yyyy")) + string.Format(Resources.Resources.ConfirmedContent2, temp.Email)
                             : message + string.Format(Resources.Resources.ConfirmedContent11) + string.Format(Resources.Resources.ConfirmedContent2, temp.Email);
-                        Emails.ServicePaymentBalance(temp.Id);
                         break;
                     default:
                         break;
@@ -388,7 +391,7 @@ namespace RentalsNet.Controllers
             }
         }
 
-        public async Task<ActionResult> CardPayment(RentalTemporary temp)
+        private async Task<ActionResult> CardPayment(RentalTemporary temp)
         {
             if (temp == null)
             {
@@ -429,6 +432,7 @@ namespace RentalsNet.Controllers
                 catch (Exception ex)
                 {
                     Logger.LogException(ex, "CardPayment - Add RentalCardSentData");
+                    return RedirectToAction("WrongToken");
                 }
             }
 
@@ -440,9 +444,8 @@ namespace RentalsNet.Controllers
             }
         }
 
-        public async Task<CardDatas> CardData(RentalTemporary temp)
+        private async Task<CardDatas> CardData(RentalTemporary temp)
         {
-            VivaPayments.VivaOrder = "";
             using (var db = new PLweb2Entities())
             {
                 var paydata = await db.RentalPaymentData
@@ -456,7 +459,6 @@ namespace RentalsNet.Controllers
                 }
 
                 var orderId = await VivaPayments.VivaOrderId(db, paydata, temp);
-                VivaPayments.VivaOrder = orderId?.Trim() ?? "";
 
                 return new CardDatas
                 {
@@ -472,204 +474,134 @@ namespace RentalsNet.Controllers
         [HttpGet]
         public async Task<ActionResult> CardSuccess(string t, long? s, string lang, int? eventId, int? eci)
         {
-            var requestUrl = Request?.Url?.OriginalString ?? "";
-            var orderId = (s?.ToString() ?? "").Trim();
-
-            try
+            if (!s.HasValue || s <= 0)
             {
-                Logger.LogException(
-                    new Exception(
-                        $"CardSuccess ENTER | orderId={orderId} | t={t ?? ""} | lang={lang ?? ""} | eventId={eventId?.ToString() ?? ""} | eci={eci?.ToString() ?? ""} | url={requestUrl}"
-                    ),
-                    "CardSuccess"
-                );
+                return RedirectToAction("WrongToken");
+            }
 
-                if (string.IsNullOrWhiteSpace(orderId))
+            var orderId = s.Value.ToString();
+            var houseId = Hdata().HouseId;
+            using (var db = new PLweb2Entities())
+            {
+                RentalTemporary temp;
+                try
                 {
-                    using (var db = new PLweb2Entities())
+                    // Record the response and the payment together. A replay only displays the result.
+                    using (var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
                     {
-                        var cardResp = new RentalCardResponseData
+                        var sent = await db.RentalCardSentData.AsNoTracking()
+                            .SingleOrDefaultAsync(x => x.HouseId == houseId && x.Orderid == orderId);
+                        if (sent == null || !int.TryParse(sent.paymentRef, out var paymentRefId))
                         {
-                            orderid = "",
-                            HouseId = Global.HouseData().HouseId,
-                            status = "CAPTURED",
-                            digest = t,
-                            txId = eventId?.ToString() ?? "",
-                            rid = eci ?? 0,
-                            message = requestUrl,
-                        };
+                            return RedirectToAction("WrongToken");
+                        }
 
-                        db.RentalCardResponseData.Add(cardResp);
-                        await db.SaveChangesAsync();
+                        temp = await db.RentalTemporary.SingleOrDefaultAsync(x => x.Id == sent.rid && x.HouseId == houseId);
+                        var payment = await db.RentalPaymentData
+                            .SingleOrDefaultAsync(x => x.Id == paymentRefId && x.TempId == sent.rid);
+                        if (temp == null || payment == null)
+                        {
+                            return RedirectToAction("WrongToken");
+                        }
 
-                        Logger.LogException(
-                            new Exception($"CardSuccess NO_ORDERID | t={t ?? ""} | url={requestUrl}"),
-                            "CardSuccess"
-                        );
+                        if (await db.RentalCardResponseData.AnyAsync(x => x.HouseId == houseId &&
+                            x.orderid == orderId && x.status == "CAPTURED"))
+                        {
+                            return RedirectToAction("Confirmed", new { tempid = temp.Id });
+                        }
+
+                        db.RentalCardResponseData.Add(CardResponse(sent, "CAPTURED", t, eventId, eci));
+                        await Payments.PaymentSuccess(db, payment);
+                        await ActivatePayments(db, temp.Id);
+                        tx.Commit();
                     }
-
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogException(ex, "CardSuccess");
                     return RedirectToAction("WrongToken");
                 }
 
-                using (var db = new PLweb2Entities())
-                {
-                    Logger.LogException(
-                        new Exception($"CardSuccess STEP1 | Lookup RentalCardSentData | orderId={orderId}"),
-                        "CardSuccess"
-                    );
-
-                    var sent = await db.RentalCardSentData
-                        .AsNoTracking()
-                        .FirstOrDefaultAsync(x => x.Orderid == orderId);
-
-                    if (sent == null)
-                    {
-                        Logger.LogException(
-                            new Exception($"CardSuccess FAIL | RentalCardSentData not found | orderId={orderId}"),
-                            "CardSuccess"
-                        );
-                        return RedirectToAction("WrongToken");
-                    }
-
-                    Logger.LogException(
-                        new Exception($"CardSuccess STEP2 | sent found | sentId={sent.id} | paymentRef={sent.paymentRef} | rid={sent.rid}"),
-                        "CardSuccess"
-                    );
-
-                    if (!int.TryParse(sent.paymentRef, out var paymentRefId))
-                    {
-                        Logger.LogException(
-                            new Exception($"CardSuccess FAIL | Invalid paymentRef={sent.paymentRef} | orderId={orderId}"),
-                            "CardSuccess"
-                        );
-                        return RedirectToAction("WrongToken");
-                    }
-
-                    var paydata = await db.RentalPaymentData.FindAsync(paymentRefId);
-                    if (paydata == null)
-                    {
-                        Logger.LogException(
-                            new Exception($"CardSuccess FAIL | RentalPaymentData not found | paymentRefId={paymentRefId} | orderId={orderId}"),
-                            "CardSuccess"
-                        );
-                        return RedirectToAction("WrongToken");
-                    }
-
-                    Logger.LogException(
-                        new Exception($"CardSuccess STEP3 | paydata found | paydataId={paydata.Id} | tempId={paydata.TempId}"),
-                        "CardSuccess"
-                    );
-
-                    var alreadyCaptured = await db.RentalCardResponseData
-                        .AsNoTracking()
-                        .AnyAsync(x => x.orderid == orderId && x.status == "CAPTURED");
-
-                    if (!alreadyCaptured)
-                    {
-                        var cardResp = new RentalCardResponseData
-                        {
-                            orderid = orderId,
-                            orderAmount = sent.orderAmount,
-                            paymentTotal = sent.orderAmount,
-                            mid = sent.mid,
-                            HouseId = sent.HouseId,
-                            status = "CAPTURED",
-                            digest = t,
-                            paymentRef = sent.paymentRef,
-                            txId = eventId?.ToString() ?? "",
-                            rid = eci ?? 0,
-                            message = requestUrl,
-                        };
-
-                        db.RentalCardResponseData.Add(cardResp);
-                        await db.SaveChangesAsync();
-
-                        Logger.LogException(
-                            new Exception($"CardSuccess STEP4 | RentalCardResponseData inserted | orderId={orderId}"),
-                            "CardSuccess"
-                        );
-                    }
-                    else
-                    {
-                        Logger.LogException(
-                            new Exception($"CardSuccess STEP4 | RentalCardResponseData already exists | orderId={orderId}"),
-                            "CardSuccess"
-                        );
-                    }
-
-                    Logger.LogException(
-                        new Exception($"CardSuccess STEP5 | Before PaymentSuccess | paydataId={paydata.Id} | tempId={paydata.TempId}"),
-                        "CardSuccess"
-                    );
-
-                    await Payments.PaymentSuccess(db, paydata);
-
-                    Logger.LogException(
-                        new Exception($"CardSuccess STEP6 | After PaymentSuccess | paydataId={paydata.Id} | tempId={paydata.TempId}"),
-                        "CardSuccess"
-                    );
-
-                    var temp = await db.RentalTemporary.FindAsync(sent.rid);
-
-                    Logger.LogException(
-                        new Exception($"CardSuccess STEP7 | Redirect Confirmed | tempid={temp?.Id.ToString() ?? "null"} | orderId={orderId}"),
-                        "CardSuccess"
-                    );
-
-                    return RedirectToAction("Confirmed", new { tempid = temp?.Id });
-                }
+                NotifyConfirmation(temp);
+                return RedirectToAction("Confirmed", new { tempid = temp.Id });
             }
-            catch (Exception ex)
+        }
+
+        private RentalCardResponseData CardResponse(RentalCardSentData sent, string status, string digest, int? eventId, int? eci)
+        {
+            return new RentalCardResponseData
             {
-                Logger.LogException(ex, $"CardSuccess EXCEPTION | orderId={orderId} | t={t ?? ""} | url={requestUrl}");
+                orderid = sent.Orderid,
+                orderAmount = sent.orderAmount,
+                paymentTotal = status == "CAPTURED" ? sent.orderAmount : 0m,
+                mid = sent.mid,
+                HouseId = sent.HouseId,
+                status = status,
+                digest = digest,
+                paymentRef = sent.paymentRef,
+                txId = eventId?.ToString() ?? "",
+                rid = eci ?? 0,
+                message = Request?.Url?.OriginalString ?? ""
+            };
+        }
+
+        public ActionResult CardFailure(string t, long? s, string lang, int? eventId, int? eci, int? cancel)
+        {
+            if (!s.HasValue || s <= 0)
+            {
                 return RedirectToAction("WrongToken");
+            }
+
+            var orderId = s.Value.ToString();
+            var houseId = Hdata().HouseId;
+            var status = cancel == 1 ? "CANCELED" : "FAILED";
+            var eventKey = eventId?.ToString() ?? "";
+            using (var db = new PLweb2Entities())
+            using (var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
+            {
+                var sent = db.RentalCardSentData.AsNoTracking()
+                    .SingleOrDefault(x => x.HouseId == houseId && x.Orderid == orderId);
+                if (sent == null || !db.RentalTemporary.Any(x => x.Id == sent.rid && x.HouseId == houseId))
+                {
+                    return RedirectToAction("WrongToken");
+                }
+
+                var response = db.RentalCardResponseData.FirstOrDefault(x => x.HouseId == houseId &&
+                    x.orderid == orderId && x.status == status && x.txId == eventKey);
+                if (response == null)
+                {
+                    response = db.RentalCardResponseData.Add(CardResponse(sent, status, t, eventId, eci));
+                    db.SaveChanges();
+                }
+                tx.Commit();
+                return RedirectToAction("CardResult", new { id = response.id, orderId });
             }
         }
 
         [HttpGet]
-        public ActionResult CardFailure(string t, long? s, string lang, int? eventId, int? eci, int? cancel)
+        public ActionResult CardResult(int id, string orderId)
         {
-            var js = Request?.Url?.OriginalString ?? "";
-            if (s is long order && order > 0)
+            var houseId = Hdata().HouseId;
+            using (var db = new PLweb2Entities())
             {
-                var oid = order.ToString().Trim();
-                using (var db = new PLweb2Entities())
+                if (string.IsNullOrWhiteSpace(orderId)) return RedirectToAction("WrongToken");
+                var result = (from response in db.RentalCardResponseData.AsNoTracking()
+                              join sent in db.RentalCardSentData on response.orderid equals sent.Orderid
+                              join temp in db.RentalTemporary on sent.rid equals temp.Id
+                              where response.id == id && response.orderid == orderId
+                                 && response.HouseId == houseId && sent.HouseId == houseId
+                                 && temp.HouseId == houseId && (response.status == "CANCELED" || response.status == "FAILED")
+                              select new { response.status, Reservation = temp }).SingleOrDefault();
+                if (result == null)
                 {
-                    var sent = db.RentalCardSentData.AsNoTracking().FirstOrDefault(x => x.Orderid == oid)
-                               ?? db.RentalCardSentData.AsNoTracking().OrderByDescending(x => x.id).FirstOrDefault(x => x.Orderid == VivaPayments.VivaOrder);
-
-                    if (sent == null)
-                    {
-                        return RedirectToAction("WrongToken");
-                    }
-
-                    var isCanceled = cancel == 1;
-                    var msg = isCanceled ? Resources.Resources.CardLinkFail2 : Resources.Resources.CardLinkFail1;
-                    var status = isCanceled ? "CANCELED" : "FAILED";
-
-                    var cardResp = new RentalCardResponseData
-                    {
-                        orderid = oid,
-                        orderAmount = sent.orderAmount,
-                        paymentTotal = 0,
-                        mid = sent.mid,
-                        HouseId = sent.HouseId,
-                        status = status,
-                        digest = t,
-                        txId = eventId?.ToString() ?? "",
-                        rid = eci ?? 0,
-                        message = js,
-                    };
-                    _ = db.RentalCardResponseData.Add(cardResp);
-                    _ = db.SaveChanges();
-
-                    var temp = db.RentalTemporary.Find(sent.rid);
-                    ViewBag.Title = isCanceled ? Resources.Resources.CardLinkCancelTitle : Resources.Resources.CardLinkFailTitle;
-                    ViewBag.messg = msg;
-                    return View(temp);
+                    return RedirectToAction("WrongToken");
                 }
+
+                var canceled = result.status == "CANCELED";
+                ViewBag.Title = canceled ? Resources.Resources.CardLinkCancelTitle : Resources.Resources.CardLinkFailTitle;
+                ViewBag.messg = canceled ? Resources.Resources.CardLinkFail2 : Resources.Resources.CardLinkFail1;
+                return View("CardFailure", result.Reservation);
             }
-            return RedirectToAction("WrongToken");
         }
 
         public ActionResult WrongToken(int? id)

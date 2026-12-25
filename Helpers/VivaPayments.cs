@@ -19,7 +19,6 @@ namespace RentalsNet.Helpers
             Timeout = TimeSpan.FromMinutes(2)
         };
 
-        public static string VivaOrder { get; set; } // kept for compatibility, avoid relying on it
 
         public static RentalThirdPartyData Viva()
         {

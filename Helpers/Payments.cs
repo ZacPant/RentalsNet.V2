@@ -22,11 +22,6 @@ namespace RentalsNet.Helpers
             return WithDb(db => CreatePayments(db, temp));
         }
 
-        public static Task PaymentSuccess(RentalPaymentData pdata)
-        {
-            return WithDb(db => PaymentSuccess(db, pdata));
-        }
-
         private static async Task WithDb(Func<PLweb2Entities, Task> action)
         {
             using (var db = new PLweb2Entities())
@@ -237,149 +232,18 @@ namespace RentalsNet.Helpers
             await PreparePayments(db, null, temp);
         }
 
-        public static async Task PaymentSuccess(PLweb2Entities db, RentalPaymentData pdata)
+        // The caller commits the card response and all updates before scheduling notifications.
+        internal static async Task PaymentSuccess(PLweb2Entities db, RentalPaymentData payment)
         {
-            Logger.LogException(
-                new Exception($"PaymentSuccess ENTER | pdataId={pdata?.Id} | tempId={pdata?.TempId} | amount={pdata?.Amount}"),
-                "Payments - PaymentSuccess"
-            );
+            var temp = await db.RentalTemporary.FindAsync(payment.TempId);
+            payment.Paid = payment.Amount;
+            payment.IsActive = false;
+            await db.SaveChangesAsync();
 
-            var row = await db.RentalPaymentData.FindAsync(pdata.Id);
-            var temp = await db.RentalTemporary.FindAsync(pdata.TempId);
-
-            if (row == null || temp == null)
-            {
-                Logger.LogException(
-                    new Exception($"PaymentSuccess FAIL | row={(row == null ? "null" : row.Id.ToString())} | temp={(temp == null ? "null" : temp.Id.ToString())}"),
-                    "Payments - PaymentSuccess"
-                );
-                return;
-            }
-
-            try
-            {
-                Logger.LogException(
-                    new Exception($"PaymentSuccess STEP1 BEFORE | rowId={row.Id} | oldPaid={row.Paid} | newPaid={pdata.Amount}"),
-                    "Payments - PaymentSuccess"
-                );
-
-                row.Paid = pdata.Amount;
-                row.IsActive = false;
-                db.Entry(row).State = EntityState.Modified;
-                await db.SaveChangesAsync();
-
-                Logger.LogException(
-                    new Exception($"PaymentSuccess STEP1 AFTER | rowId={row.Id} | Paid={row.Paid} | IsActive={row.IsActive}"),
-                    "Payments - PaymentSuccess"
-                );
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException(ex, $"Payments - PaymentSuccess step1 | pdataId={pdata.Id} | tempId={pdata.TempId}");
-            }
-
-            try
-            {
-                Logger.LogException(
-                    new Exception($"PaymentSuccess STEP2A BEFORE | tempId={temp.Id}"),
-                    "Payments - PaymentSuccess"
-                );
-
-                temp.Paid = await db.RentalPaymentData
-                    .Where(x => x.TempId == temp.Id)
-                    .SumAsync(x => x.Paid) ?? 0m;
-
-                db.Entry(temp).State = EntityState.Modified;
-                await db.SaveChangesAsync();
-
-                Logger.LogException(
-                    new Exception($"PaymentSuccess STEP2A AFTER | tempId={temp.Id} | temp.Paid={temp.Paid}"),
-                    "Payments - PaymentSuccess"
-                );
-
-                Logger.LogException(
-                    new Exception($"PaymentSuccess STEP2B BEFORE | tempId={temp.Id} | houseId={temp.HouseId} | currentMedia={Global.currentMedia} | currentBookId={temp.Bookid}"),
-                    "Payments - PaymentSuccess"
-                );
-
-                temp.Bookid = await BookingService.UpsertBookFromTemporaryAsync(temp, Global.currentMedia, null, db);
-
-                Logger.LogException(
-                    new Exception($"PaymentSuccess STEP2B AFTER UPSERT | tempId={temp.Id} | newBookId={temp.Bookid}"),
-                    "Payments - PaymentSuccess"
-                );
-
-                db.Entry(temp).State = EntityState.Modified;
-                await db.SaveChangesAsync();
-
-                Logger.LogException(
-                    new Exception($"PaymentSuccess STEP2B AFTER SAVE | tempId={temp.Id} | savedBookId={temp.Bookid}"),
-                    "Payments - PaymentSuccess"
-                );
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException(ex, $"Payments - PaymentSuccess step2 | pdataId={pdata.Id} | tempId={pdata.TempId}");
-            }
-
-            try
-            {
-                Logger.LogException(
-                    new Exception($"PaymentSuccess STEP3 BEFORE EMAIL | tempId={temp.Id} | bookId={temp.Bookid}"),
-                    "Payments - PaymentSuccess"
-                );
-
-                BackgroundJobs.Enqueue(() => Emails.StatusChanged(temp.Bookid), "Emails.StatusChangedById");
-
-                Logger.LogException(
-                    new Exception($"PaymentSuccess STEP3 AFTER EMAIL | tempId={temp.Id} | bookId={temp.Bookid}"),
-                    "Payments - PaymentSuccess"
-                );
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException(ex, $"Payments - PaymentSuccess step3 | pdataId={pdata.Id} | tempId={pdata.TempId} | bookId={temp?.Bookid}");
-            }
+            temp.Paid = await db.RentalPaymentData.Where(x => x.TempId == temp.Id).SumAsync(x => x.Paid) ?? 0m;
+            await db.SaveChangesAsync();
+            temp.Bookid = await BookingService.UpsertBookFromTemporaryAsync(temp, Global.currentMedia, null, db);
+            await db.SaveChangesAsync();
         }
-
-        //public static async Task PaymentSuccess(PLweb2Entities db, RentalPaymentData pdata)
-        //{
-        //    var row = await db.RentalPaymentData.FindAsync(pdata.Id);
-        //    var temp = await db.RentalTemporary.FindAsync(pdata.TempId);
-        //    if (row == null || temp == null)
-        //    {
-        //        return;
-        //    }
-
-        //    try
-        //    {
-        //        row.Paid = pdata.Amount;
-        //        row.IsActive = false;
-        //        db.Entry(row).State = EntityState.Modified;
-        //        _ = await db.SaveChangesAsync();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        Logger.LogException(ex, "Payments - PaymentSuccess step1");
-        //    }
-
-        //    try
-        //    {
-        //        temp.Paid = await db.RentalPaymentData.Where(x => x.TempId == temp.Id).SumAsync(s => s.Paid) ?? 0m;
-        //        db.Entry(temp).State = EntityState.Modified;
-        //        _ = await db.SaveChangesAsync();
-
-        //        temp.Bookid = await BookingService.UpsertBookFromTemporaryAsync(temp, Global.currentMedia, null, db);
-        //        db.Entry(temp).State = EntityState.Modified;
-        //        _ = await db.SaveChangesAsync();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        Logger.LogException(ex, "Payments - PaymentSuccess step2");
-        //    }
-
-        //    //var book = await db.RentalBookTemp.FindAsync(temp.Bookid);
-        //    BackgroundJobs.Enqueue(() => Emails.StatusChanged(temp.Bookid), "Emails.StatusChangedById");
-        //}
     }
 }

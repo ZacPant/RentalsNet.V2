@@ -56,6 +56,7 @@ namespace RentalsNet.Helpers
                         catch (Exception ex)
                         {
                             Logger.LogException(ex, "BookingService - UpdateBookFromTemporary (save)");
+                            throw;
                         }
 
                         book.StatusId = Global.BookGetStatus(book);
@@ -67,6 +68,7 @@ namespace RentalsNet.Helpers
                         catch (Exception ex)
                         {
                             Logger.LogException(ex, "BookingService - UpdateBookFromTemporary (status save)");
+                            throw;
                         }
                     }
                 }
