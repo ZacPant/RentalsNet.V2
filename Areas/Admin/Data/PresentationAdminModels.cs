@@ -30,6 +30,7 @@ namespace RentalsNet.Areas.Admin.Data
     {
         public RentalPresentationSections Section { get; set; }
         public RentalPresentationTexts Text { get; set; }
+        public List<RentalPresentationTexts> Block { get; set; }
         public string Usage { get; set; }
         public RentalLanguage Language { get; set; }
         public string BlockedReason { get; set; }
@@ -91,13 +92,41 @@ namespace RentalsNet.Areas.Admin.Data
 
     public sealed class PresentationBlockEdit
     {
+        private static readonly Dictionary<string, string> FieldLabels =
+            new Dictionary<string, string>(PresentationCopy.FieldComparer)
+            {
+                { "Eyebrow", "Υπέρτιτλος" }, { "Title", "Τίτλος" },
+                { "Text", "Κείμενο / HTML" }, { "MapUrl", "Σύνδεσμος χάρτη" }
+            };
+
+        public static string FieldLabel(string key) => FieldLabels[key];
+
+        // Text groups use 1 for the primary group. Zero keeps its own position.
+        public static int? SeriesFor(int order)
+        {
+            if (order == 1) return null;
+            return order == 0 ? 0 : order - 1;
+        }
+
+        public static string OrderLabel(int order) => order == 1 ? "Κύρια" : "Σειρά " + SeriesFor(order);
+
         public int HouseId { get; set; }
         public int SectionId { get; set; }
         public int LanguageId { get; set; }
         [Required] public string Usage { get; set; }
         [Required] public string Stamp { get; set; }
         [Range(-1, 1000000)] public int OriginalOrder { get; set; }
-        [Range(0, 1000000)] public int DisplayOrder { get; set; }
+        [Required] public bool? IsPrimary { get; set; }
+        [Range(0, 999999)] public int? SeriesNumber { get; set; }
+        public int? DisplayOrder
+        {
+            get
+            {
+                if (IsPrimary == true) return 1;
+                return SeriesNumber == 0 ? 0 : SeriesNumber + 1;
+            }
+        }
+
         [AllowHtml] public string Eyebrow { get; set; }
         [AllowHtml] public string Title { get; set; }
         [AllowHtml] public string Body { get; set; }
