@@ -77,7 +77,6 @@
 /* Booking and enquiries share the property's visual language. */
 .booking-page {
     --booking-line: rgba(65,75,61,.24);
-    --booking-field: var(--presentation-field, #f5f4f0);
 }
 .booking-page [hidden] { display: none !important; }
 .booking-hero {
@@ -130,23 +129,12 @@
     display: block;
     margin-bottom: 7px;
 }
-#booking-date-search input, .booking-contact-fields input, .booking-contact-fields textarea {
-    display: block;
-    width: 100%;
+.booking-search .form-control, .booking-contact-fields .form-control {
     min-height: 49px;
-    padding: 12px 15px;
-    border: 1px solid var(--booking-line);
-    border-radius: 0;
-    background: var(--booking-field);
+    padding: 13px 16px;
     color: inherit;
     font: inherit;
     font-size: var(--copy-size);
-    box-sizing: border-box;
-}
-#booking-date-search input { background: transparent; }
-.booking-page input:focus, .booking-page textarea:focus {
-    outline: 1px solid var(--layout-green, var(--presentation-accent, #34463a));
-    outline-offset: 2px;
 }
 .booking-page .layout-button {
     cursor: pointer;
@@ -185,7 +173,7 @@
     gap: 20px;
 }
 .booking-message-field { grid-column: 1 / -1; }
-.booking-contact-fields textarea { resize: vertical; min-height: 145px; }
+.booking-message-field .form-control { resize: vertical; min-height: 145px; }
 .booking-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .booking-contact-actions {
     gap: 12px;
@@ -205,7 +193,7 @@
     .booking-hero { min-height: 250px; }
     #booking-date-search { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     #booking-date-search button { grid-column: 1 / -1; width: 100%; }
-    #booking-date-search input { padding-inline: 9px; min-width: 0; }
+    #booking-date-search input { padding-inline: 10px; min-width: 0; }
     .booking-contact, .booking-contact-fields { grid-template-columns: minmax(0, 1fr); }
     .booking-contact-actions button { width: 100%; }
     .booking-engine .fc .fc-button { padding: .3em .4em; }
