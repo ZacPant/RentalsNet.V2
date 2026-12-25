@@ -1,0 +1,174 @@
+﻿@using System
+@using System.Linq
+@using System.Text.RegularExpressions
+@model RentalsNet.Models.LayoutSectionModel
+
+@{
+    var intro = Model.Node;
+    var home = Model.Page.Home;
+    var editorial = String.Equals(intro.Row.SectionView, "EditorialIntro",
+        StringComparison.OrdinalIgnoreCase);
+    var greek = Model.Page.Language == "el";
+
+    var selectedHero = intro.Cover;
+    var heroUrl = selectedHero == null ? null :
+        RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, selectedHero.PhotoPath);
+    var storyPhotos = intro.Photos.Skip(1).ToList();
+
+    var facts = intro.OrderedTextBlocks.SelectMany(block => block.Fields
+        .Where(x => x.Key.StartsWith("Fact.")).OrderBy(x => x.Key)).ToList();
+    var heroCopy = intro.ForStoryBlock(intro.OrderedTextBlocks.FirstOrDefault(), intro.Photos);
+    var lowerCopy = intro.ForStoryBlock(intro.OrderedTextBlocks.ElementAtOrDefault(1), intro.Photos);
+
+    var hasStory = storyPhotos.Count > 0 || intro.OrderedTextBlocks.Count > 1;
+}
+
+<section id="@("section-" + intro.Row.DivisionId)"
+         class="layout-hero d-flex align-items-end justify-content-center @(editorial ? "editorial-hero" : "")">
+    @if (!String.IsNullOrWhiteSpace(heroUrl))
+    {
+        <img class="layout-hero-image"
+             src="@heroUrl"
+             title="@selectedHero.ImageTitle"
+             alt="@selectedHero.Alt"
+             fetchpriority="high" />
+    }
+
+    <div class="layout-hero-content">
+        @if (!String.IsNullOrWhiteSpace(heroCopy.Field("Eyebrow")))
+        {
+            <p class="signature-eyebrow">@heroCopy.Field("Eyebrow")</p>
+        }
+        @if (!String.IsNullOrWhiteSpace(heroCopy.Heading))
+        {
+            var latinHeading = greek && Regex.IsMatch(heroCopy.Heading, "[A-Za-z]") &&
+                !Regex.IsMatch(heroCopy.Heading, @"[\u0370-\u03FF\u1F00-\u1FFF]");
+            <h1 class="@(latinHeading ? "signature-latin" : null)">@heroCopy.Heading</h1>
+        }
+        @if (heroCopy.HasStoryBody)
+        {
+            <div class="reading-text">@Html.Raw(heroCopy.SafeStoryBodyHtml())</div>
+        }
+        <p>@home.Address</p>
+
+        @if (editorial)
+        {
+            <a class="layout-button editorial-hero-link" href="@(hasStory ? "#layout-story" : null)">@intro.MainEyebrow</a>
+        }
+        else
+        {
+            <a href="#layout-facts" class="layout-hero-scroll d-inline-flex align-items-center justify-content-center"
+               aria-label="Discover the residence">&#8595;</a>
+        }
+    </div>
+</section>
+
+@if (!editorial || facts.Count > 0)
+{
+<section id="layout-facts" class="layout-facts d-grid">
+
+    @foreach (var fact in facts)
+    {
+        var parts = fact.Key.Split('.');
+        var icon = parts[parts.Length - 1];
+        var label = fact.Value;
+
+        if (label.Contains("{Capacity}"))
+        {
+            label = label.Replace("{Capacity}", home.Capacity.ToString());
+        }
+
+        <div class="layout-fact d-flex align-items-center justify-content-center flex-column">
+            <i class="material-icons" aria-hidden="true">@icon</i>
+            <span>@label</span>
+        </div>
+    }
+
+</section>
+}
+
+@if (hasStory)
+{
+<section id="layout-story" class="layout-story layout-width @(editorial ? "editorial-introduction" : "")">
+
+    <div class="layout-story-grid align-items-start @(storyPhotos.Count == 0 ? "layout-no-story-photo" : (!editorial && storyPhotos.Count > 1 ? "layout-story-pair" : ""))">
+
+        <div class="layout-story-copy">
+            @Html.Partial("~/Views/Signature/Components/_SectionHeading.cshtml", lowerCopy)
+            @if (lowerCopy.HasStoryBody)
+            {
+                var body = new RentalsNet.Models.PresentationLayoutNode();
+                var html = lowerCopy.HtmlField("Text");
+
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    if (!System.Text.RegularExpressions.Regex.IsMatch(html,
+                        @"(?i)&(?:amp;)?lt;/?(?:p|br|strong|em|b|i|ul|ol|li)\b"))
+                    {
+                        break;
+                    }
+
+                    html = System.Net.WebUtility.HtmlDecode(html);
+                }
+
+                body.HtmlFields["Text"] = html;
+
+                <div class="reading-text">@Html.Raw(body.SafeStoryBodyHtml())</div>
+            }
+        </div>
+
+        @if (editorial && storyPhotos.Count > 0)
+        {
+            <div class="editorial-introduction-media d-grid align-items-start @(storyPhotos.Count > 1 ? "has-pair" : "")">
+                <figure class="layout-story-primary">
+                    <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
+                         alt="@storyPhotos[0].Alt"
+                         loading="lazy"
+                         decoding="async" />
+                </figure>
+
+                @if (storyPhotos.Count > 1)
+                {
+                    <figure class="layout-story-secondary">
+                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
+                             alt="@storyPhotos[1].Alt"
+                             loading="lazy"
+                             decoding="async" />
+                    </figure>
+                }
+            </div>
+        }
+        else
+        {
+            if (storyPhotos.Count > 0)
+            {
+                <figure class="layout-story-primary">
+                    <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[0].PhotoPath)" data-presentation-lightbox="home-intro"
+                       data-caption="@storyPhotos[0].ImageTitle">
+                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[0].PhotoPath)" title="@storyPhotos[0].ImageTitle"
+                             alt="@storyPhotos[0].Alt"
+                             loading="lazy"
+                             decoding="async" />
+                    </a>
+                </figure>
+            }
+
+            if (storyPhotos.Count > 1)
+            {
+                <figure class="layout-story-secondary">
+                    <a href="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[1].PhotoPath)" data-presentation-lightbox="home-intro"
+                       data-caption="@storyPhotos[1].ImageTitle">
+                        <img src="@RentalsNet.Helpers.PresentationTemplates.PhotoUrl(Url, storyPhotos[1].PhotoPath)" title="@storyPhotos[1].ImageTitle"
+                             alt="@storyPhotos[1].Alt"
+                             loading="lazy"
+                             decoding="async" />
+                    </a>
+                </figure>
+            }
+        }
+
+    </div>
+</section>
+}
+
+

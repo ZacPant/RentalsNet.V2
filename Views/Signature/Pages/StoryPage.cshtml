@@ -1,0 +1,224 @@
+﻿@using System
+@using System.Linq
+@using RentalsNet.Models
+@model SitePresentationModel
+
+@{
+    Layout = RentalsNet.Helpers.PresentationTemplates.LayoutView(Model.Profile);
+
+    var node = Model.CurrentPage;
+    var parent = RentalsNet.Helpers.PresentationTemplates.NavigationItems(Model.Root)
+        .FirstOrDefault(x => x.Row.LayoutId == node.Row.ParentLayoutId);
+
+    // The service supplies active Detail photos and localized Section text blocks.
+    // DisplayOrder is an explicit slot: missing/inactive photos never shift later photos.
+    var orderedPhotos = node.DetailPhotos;
+    var orderedTexts = node.OrderedTextBlocks;
+
+    var hero = orderedPhotos.FirstOrDefault(x => x.DisplayOrder == 1);
+    var heroUrl = hero == null ? null : hero.PhotoPath;
+
+    var groups = new System.Collections.Generic.List<StorySectionGroupModel>();
+
+    var children = node.Children;
+
+    foreach (var section in children
+        .OrderBy(x => x.Row.DisplayOrder)
+        .ThenBy(x => x.Row.LayoutId))
+    {
+        var group = groups.LastOrDefault();
+
+        if (group == null || !String.Equals(
+            group.Nodes[0].Row.SectionView,
+            section.Row.SectionView,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            group = new StorySectionGroupModel
+            {
+                Page = Model
+            };
+
+            groups.Add(group);
+        }
+
+        group.Nodes.Add(section);
+    }
+
+    var serviceChoices = RentalsNet.Helpers.PresentationTemplates.ServiceChoices(node);
+    var showServiceRequest = groups.SelectMany(g => g.Nodes).Any(x =>
+        serviceChoices.Any(service => service.Row.LayoutId == x.Row.LayoutId));
+
+}
+
+@section framework {
+    <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap-grid.css")" />
+}
+
+<main class="story-page">
+
+    <section class="story-hero d-flex align-items-center justify-content-center mb-5 @(String.IsNullOrWhiteSpace(heroUrl) ?
+        "story-hero-empty" : "")">
+
+        @if (!String.IsNullOrWhiteSpace(heroUrl))
+        {
+            <a class="story-hero-photo"
+               href="@Url.Content(heroUrl)"
+               data-presentation-lightbox="story-images"
+               data-caption="@hero.ImageTitle"
+               target="_blank" rel="noopener">
+                <img src="@Url.Content(heroUrl)" title="@hero.ImageTitle"
+                     alt="@hero.Alt"
+                     fetchpriority="high" />
+            </a>
+        }
+
+        <div class="story-hero-copy mx-auto">
+            @if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
+            {
+                <p class="signature-eyebrow">@node.Field("Eyebrow")</p>
+            }
+            @if (!String.IsNullOrWhiteSpace(node.Heading))
+            {
+                <h1 class="m-0">@node.Heading</h1>
+            }
+
+            @Html.Partial("~/Views/Signature/Components/_Breadcrumb.cshtml", Model)
+        </div>
+    </section>
+
+    @if (showServiceRequest)
+    {
+        <div class="story-sticky-action" data-story-sticky-action>
+            <div class="story-sticky-action-inner d-flex align-items-center justify-content-center mx-auto">
+                <button type="button" class="layout-button layout-button-solid"
+                        data-operation-open="@("service-request-" + node.Row.LayoutId)">
+                    @Resources.ServiceRequestBtn
+                </button>
+            </div>
+        </div>
+    }
+
+    @if (node.HasStoryBody)
+    {
+        <section class="story-opening m-auto story-copy">
+            @Html.Raw(node.SafeStoryBodyHtml())
+        </section>
+    }
+
+    @{
+        // Reuse the same shared partials for the fixed ordered positions.
+        // Each copy block has its own DisplayOrder; the landscape has no copy.
+        var storyBlocks = new[]
+        {
+            new { From = 2, To = 3, View = "_OverlappingImages", TextOrder = 2 },
+            new { From = 4, To = 4, View = "_ParallaxBackground", TextOrder = 0 },
+            new { From = 5, To = 7, View = "_ImageText", TextOrder = 3 },
+            new { From = 8, To = 9, View = "_OverlappingImages", TextOrder = 4 },
+            new { From = 10, To = 12, View = "_ImageText", TextOrder = 5 }
+        };
+
+        foreach (var block in storyBlocks)
+        {
+            var photos = orderedPhotos
+                .Where(x => x.DisplayOrder >= block.From && x.DisplayOrder <= block.To)
+                .ToList();
+
+            var copy = block.TextOrder == 0 ? null :
+                orderedTexts.FirstOrDefault(x => x.DisplayOrder == block.TextOrder);
+            if (photos.Count > 0 || copy != null)
+            {
+                @Html.Partial("~/Views/Signature/Story/" + block.View + ".cshtml",
+                    new LayoutSectionModel
+                    {
+                        Page = Model,
+                        PrimaryPhotos = photos.Where(x => x.DisplayOrder == block.From),
+                        SecondaryPhotos = photos.Where(x => x.DisplayOrder > block.From),
+                        Node = node.ForStoryBlock(copy, photos)
+                    })
+            }
+        }
+
+        // Slots 13-20 are reserved for future story blocks.
+        var galleryPhotos = orderedPhotos.Where(x => x.DisplayOrder > 20).ToList();
+        if (galleryPhotos.Count > 0)
+        {
+            @Html.Partial("~/Views/Signature/Story/_PhotoGallery.cshtml",
+                new LayoutSectionModel
+                {
+                    Page = Model,
+                    Node = node.ForStoryBlock(null, galleryPhotos)
+                })
+        }
+    }
+
+    @foreach (var group in groups)
+    {
+        var style = group.Nodes[0].Row.SectionView;
+        var groupView = RentalsNet.Helpers.PresentationTemplates.StoryBlock(
+            style, true);
+        var blockView = RentalsNet.Helpers.PresentationTemplates.StoryBlock(
+            style, false);
+
+        if (groupView != null)
+        {
+            @Html.Partial(groupView, group)
+        }
+        else if (blockView != null)
+        {
+            foreach (var section in group.Nodes)
+            {
+                @Html.Partial(blockView, new LayoutSectionModel
+                {
+                    Page = Model,
+                    Node = section,
+                    // Independent sections use their own sorted list, without page slots.
+                    PrimaryPhotos = section.Photos.Take(1),
+                    SecondaryPhotos = section.Photos.Skip(1)
+                })
+            }
+        }
+    }
+
+    @{
+        var siblings = (parent != null
+                ? parent.Children.AsEnumerable()
+                : Enumerable.Empty<PresentationLayoutNode>())
+            .Where(x => x.Row.LayoutId != node.Row.LayoutId)
+            .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
+            .Select(x => new {
+                Label = x.MainEyebrow,
+                Link = RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model, x)
+            })
+            .ToList();
+    }
+
+    @if (siblings.Count > 0)
+    {
+        <nav class="story-end container story-siblings" aria-label="@parent.MainEyebrow">
+            <div class="row g-3 justify-content-center">
+                @foreach (var sibling in siblings)
+                {
+                    <div class="col-12 col-md-auto d-flex">
+                        <a class="layout-button flex-fill" href="@sibling.Link">
+                            @sibling.Label <span class="ms-2" aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                }
+            </div>
+        </nav>
+    }
+
+</main>
+
+@if (showServiceRequest)
+{
+    @Html.Partial("~/Views/Signature/Dialogs/_ServiceRequestDialog.cshtml",
+        new LayoutSectionModel
+        {
+            Page = Model,
+            Node = node
+        })
+}
+
+@Html.Partial("~/Views/Signature/Dialogs/_ContentDialogs.cshtml",
+    Model, new ViewDataDictionary { { "LightboxOnly", true } })

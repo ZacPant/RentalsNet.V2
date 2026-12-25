@@ -10,6 +10,10 @@ namespace RentalsNet.Helpers
 {
     public static class PresentationTemplates
     {
+        private const string Root = "~/Views/Signature/";
+        private const string Pages = Root + "Pages/";
+        public const string BookingPage = Pages + "BookingPage.cshtml";
+
         private static bool ValidName(string name)
         {
             return !string.IsNullOrWhiteSpace(name) &&
@@ -39,7 +43,7 @@ namespace RentalsNet.Helpers
             if (!ValidName(template)) return null;
             var shell = string.Equals(template, "Atelier", StringComparison.OrdinalIgnoreCase)
                 ? "Signature" : template;
-            return Existing("~/Views/Shared/_Layout" + shell + ".cshtml");
+            return Existing(Root + "_Layout" + shell + ".cshtml");
         }
 
         public static string ThemeName(SiteProfileRecord profile)
@@ -49,16 +53,9 @@ namespace RentalsNet.Helpers
                 ? "aegean" : "signature";
         }
 
-        private static string SharedView(string name, bool partial)
-        {
-            return !ValidName(name) ? null :
-                Existing("~/Views/Shared/Presentation/" +
-                    (partial ? "_" : "") + name + ".cshtml");
-        }
-
         public static string IndexView(SiteProfileRecord profile)
         {
-            return LayoutView(profile) == null ? null : SharedView("Index", false);
+            return LayoutView(profile) == null ? null : Existing(Pages + "Index.cshtml");
         }
 
         // Only these public destinations can be selected in the section editor.
@@ -79,8 +76,8 @@ namespace RentalsNet.Helpers
         {
             switch (action)
             {
-                case "Story": return "~/Views/Shared/Presentation/StoryPage.cshtml";
-                case "GuestGuide": return "~/Views/Shared/Presentation/GuestGuide.cshtml";
+                case "Story": return Pages + "StoryPage.cshtml";
+                case "GuestGuide": return Pages + "GuestGuide.cshtml";
                 default: return null;
             }
         }
@@ -166,7 +163,8 @@ namespace RentalsNet.Helpers
             var style = node.Row.SectionView;
             if (style == "EditorialIntro") style = "HeroIntro";
             if (style == "StoryComposition") style = "StoryOverview";
-            return SharedView(style, true);
+            return !ValidName(style) ? null :
+                Existing(Root + "Sections/_" + style + ".cshtml");
         }
 
         public static List<PresentationLayoutNode> ServiceChoices(
@@ -207,7 +205,7 @@ namespace RentalsNet.Helpers
         public static string StoryBlock(string style, bool group)
         {
             return !ValidName(style) ? null :
-                Existing("~/Views/Shared/Story/_" + style +
+                Existing(Root + "Story/_" + style +
                     (group ? "Group" : "") + ".cshtml");
         }
     }
