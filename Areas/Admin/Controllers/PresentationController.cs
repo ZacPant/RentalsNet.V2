@@ -81,9 +81,15 @@ namespace RentalsNet.Areas.Admin.Controllers
             return results;
         }
 
-        private List<RentalLanguage> Languages()
+        private IQueryable<RentalLanguage> ActiveLanguages()
         {
-            return db.RentalLanguage.AsNoTracking().OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
+            return db.RentalLanguage.AsNoTracking().Where(x => x.Active)
+                .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id);
+        }
+
+        private bool IsActiveLanguage(int languageId)
+        {
+            return ActiveLanguages().Any(x => x.Id == languageId);
         }
 
         private void CommonChoices(int sectionId, string usage, int? languageId = null)
@@ -95,7 +101,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                     + (x.Active ? "" : " (ανενεργή)")
             }), "Id", "Label", sectionId);
             ViewBag.UsageOptions = new SelectList(new[] { "Main", "Detail" }, usage);
-            ViewBag.LanguageOptions = new SelectList(Languages(), "Id", "Name", languageId);
+            ViewBag.LanguageOptions = new SelectList(ActiveLanguages(), "Id", "Name", languageId);
         }
 
         private ActionResult Back(int sectionId, string usage, int? languageId = null)
@@ -106,7 +112,7 @@ namespace RentalsNet.Areas.Admin.Controllers
         public ActionResult Index(int? id, string usage = null, int? languageId = null)
         {
             var choices = SectionChoices();
-            var languages = Languages();
+            var languages = ActiveLanguages().ToList();
             var language = languageId ?? (languages.Any(x => x.Id == 2) ? 2 :
                 languages.Select(x => x.Id).FirstOrDefault());
             if (languageId.HasValue && !languages.Any(x => x.Id == language))
@@ -399,7 +405,7 @@ namespace RentalsNet.Areas.Admin.Controllers
         {
             CommonChoices(model.SectionId, model.Usage);
             AssignmentOrigin(ticket);
-            ViewBag.CaptionLanguage = db.RentalLanguage.Where(x => x.Id == ticket.LanguageId)
+            ViewBag.CaptionLanguage = ActiveLanguages().Where(x => x.Id == ticket.LanguageId)
                 .Select(x => x.Name).Single();
             ViewBag.Paths = PresentationPhotoFiles.LibraryPaths(Server);
             ViewBag.AspectOptions = new SelectList(new[] { "Original", "16:9", "4:3", "3:2", "1:1" }, model.Aspect);
@@ -408,7 +414,7 @@ namespace RentalsNet.Areas.Admin.Controllers
         [HttpGet]
         public ActionResult EditPhoto(int? id, int? sectionId, string usage = "Detail", int languageId = 2)
         {
-            if (!db.RentalLanguage.Any(x => x.Id == languageId)) return HttpNotFound();
+            if (!IsActiveLanguage(languageId)) return HttpNotFound();
             PresentationPhotoEdit model;
             // The section list supplies sectionId for a NEW assignment. Never mistake
             // an ambient route id (the section id) for an existing photo record.
@@ -468,7 +474,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (model.Id != 0 && row == null) return HttpNotFound();
             if (row != null && (row.SectionId != ticket.SectionId || row.Usage != ticket.Usage))
                 return new HttpStatusCodeResult(HttpStatusCode.Conflict, "The assignment has changed. Reopen the editor.");
-            if (model.LanguageId != ticket.LanguageId)
+            if (model.LanguageId != ticket.LanguageId || !IsActiveLanguage(ticket.LanguageId))
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             ValidateAssignmentChange(ticket, model.SectionId, model.Usage, ticket.LanguageId, model.ConfirmAssignmentChange);
             if (!Sections().Any(x => x.Id == model.SectionId) || !ValidUsage(model.Usage))
@@ -625,7 +631,7 @@ namespace RentalsNet.Areas.Admin.Controllers
         {
             if (!ModelState.IsValid || !ValidUsage(usage)) return new HttpStatusCodeResult(400);
             var section = Sections().SingleOrDefault(x => x.Id == sectionId);
-            var language = db.RentalLanguage.SingleOrDefault(x => x.Id == languageId);
+            var language = ActiveLanguages().SingleOrDefault(x => x.Id == languageId);
             if (section == null || language == null) return HttpNotFound();
             var model = new PresentationDelete { Section = section, Language = language, Usage = usage };
             if (textId.HasValue)
@@ -644,7 +650,7 @@ namespace RentalsNet.Areas.Admin.Controllers
         public ActionResult DeleteText(int houseId, int sectionId, int textId, string usage,
             int languageId, string stamp, bool confirmed = false)
         {
-            if (!confirmed || !ModelState.IsValid || houseId != HouseId || !ValidUsage(usage))
+            if (!confirmed || !ModelState.IsValid || houseId != HouseId || !ValidUsage(usage) || !IsActiveLanguage(languageId))
                 return new HttpStatusCodeResult(400);
             using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
@@ -772,13 +778,14 @@ namespace RentalsNet.Areas.Admin.Controllers
             else
             {
                 if (!sectionId.HasValue || !Sections().Any(x => x.Id == sectionId.Value) ||
-                    !ValidUsage(usage) || !db.RentalLanguage.Any(x => x.Id == languageId)) return HttpNotFound();
+                    !ValidUsage(usage)) return HttpNotFound();
                 model = new PresentationTextEdit
                 {
                     SectionId = sectionId.Value, Usage = usage, LanguageId = languageId,
                     Active = true, TextKind = "Item", FieldType = "Text", DisplayOrder = 1
                 };
             }
+            if (!IsActiveLanguage(model.LanguageId)) return HttpNotFound();
             var ticket = IssueContentTicket(TextTicketsKey, model.Id, model.SectionId, model.Usage, model.LanguageId);
             model.TextSaveToken = ticket.Token.ToString("N");
             Response.Cache.SetNoStore();
@@ -809,8 +816,9 @@ namespace RentalsNet.Areas.Admin.Controllers
                     return new HttpStatusCodeResult(HttpStatusCode.Conflict, "The assignment has changed. Reopen the editor.");
                 ValidateAssignmentChange(ticket, model.SectionId, model.Usage, model.LanguageId, model.ConfirmAssignmentChange);
 
-                if (!Sections().Any(x => x.Id == model.SectionId) ||
-                    !ValidUsage(model.Usage) || !db.RentalLanguage.Any(x => x.Id == model.LanguageId))
+                if (!Sections().Any(x => x.Id == model.SectionId) || !ValidUsage(model.Usage) ||
+                    !IsActiveLanguage(model.LanguageId) ||
+                    (row != null && row.LanguageId != model.LanguageId && !IsActiveLanguage(row.LanguageId)))
                     ModelState.AddModelError("", "Μη έγκυρη ενότητα, χρήση ή γλώσσα.");
                 if (!new[] { "Section", "Item" }.Contains(model.TextKind))
                     ModelState.AddModelError("TextKind", "Μη έγκυρος τύπος κειμένου.");
@@ -875,7 +883,7 @@ namespace RentalsNet.Areas.Admin.Controllers
         public ActionResult SaveBlock(PresentationBlockEdit model)
         {
             if (!ModelState.IsValid || !ValidUsage(model.Usage) || model.HouseId != HouseId ||
-                !db.RentalLanguage.Any(x => x.Id == model.LanguageId))
+                !IsActiveLanguage(model.LanguageId))
                 return new HttpStatusCodeResult(400);
             using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
@@ -955,7 +963,7 @@ namespace RentalsNet.Areas.Admin.Controllers
         public ActionResult SaveTextOrder(int sectionId, string usage, int languageId,
             List<PresentationOrderEdit> rows)
         {
-            if (!ValidUsage(usage) || !Sections().Any(x => x.Id == sectionId) ||
+            if (!ValidUsage(usage) || !IsActiveLanguage(languageId) || !Sections().Any(x => x.Id == sectionId) ||
                 !ModelState.IsValid || rows == null || rows.Count == 0 ||
                 rows.Select(x => x.Id).Distinct().Count() != rows.Count)
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
