@@ -8,7 +8,6 @@
     var booking = PresentationTemplates.NavigationItems(Model.Page.Root)
         .FirstOrDefault(x => PresentationTemplates.IsBookingPage(x));
     var services = PresentationTemplates.ServiceChoices(node);
-    var greek = Model.Page.Language == "el";
     var dialogId = "service-request-" + node.Row.LayoutId;
     var titleId = dialogId + "-title";
 }
@@ -18,7 +17,7 @@
         <header class="operation-dialog-header d-flex align-items-start justify-content-between">
             <h2 id="@titleId">@Resources.ServiceRequestTitle</h2>
             <button type="button" class="operation-close" data-operation-close
-                    aria-label="@(greek ? "Κλείσιμο" : "Close")">×</button>
+                    aria-label="@Resources.Close">×</button>
         </header>
         <div class="operation-dialog-body">
             <p>@Resources.ServiceRequestText</p>
@@ -28,7 +27,7 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="sectionId" value="@node.Row.LayoutId" />
                 <fieldset class="operation-service-choices">
-                    <legend>@(greek ? "Επιλέξτε υπηρεσίες" : "Select services")</legend>
+                    <legend>@Resources.SelectServices</legend>
                     @foreach (var service in services)
                     {
                         <label class="operation-checkbox py-2">
@@ -38,10 +37,17 @@
                     }
                 </fieldset>
                 <label class="operation-field d-grid">
-                    <span>@(greek ? "Email της κράτησής σας" : "Reservation email")</span>
+                    <span>@Resources.BookingEmail</span>
                     <input type="email" class="form-control" name="email" required maxlength="254" autocomplete="email" />
                 </label>
-                <p class="operation-status" data-service-status role="status" aria-live="polite"></p>
+                <p class="operation-status" data-service-status
+                   data-service-required="@Resources.ServiceRequired"
+                   data-sending="@Resources.Sending"
+                   data-service-sent="@Resources.ServiceSent"
+                   data-no-booking="@Resources.NoBooking"
+                   data-service-check="@Resources.ServiceCheck"
+                   data-service-wait="@Resources.ServiceWait"
+                   data-service-failed="@Resources.ServiceFailed" role="status" aria-live="polite"></p>
                 <div class="operation-dialog-actions d-flex justify-content-end flex-wrap">
                     @if (booking != null)
                     {

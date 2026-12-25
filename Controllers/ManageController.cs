@@ -44,12 +44,12 @@ namespace RentalsNet.Controllers
         public async Task<ActionResult> Index(ManageMessageId? message)
         {
             ViewBag.StatusMessage =
-                message == ManageMessageId.ChangePasswordSuccess ? "Your password has been changed."
-                : message == ManageMessageId.SetPasswordSuccess ? "Your password has been set."
-                : message == ManageMessageId.SetTwoFactorSuccess ? "Your two-factor authentication provider has been set."
-                : message == ManageMessageId.Error ? "An error has occurred."
-                : message == ManageMessageId.AddPhoneSuccess ? "Your phone number was added."
-                : message == ManageMessageId.RemovePhoneSuccess ? "Your phone number was removed."
+                message == ManageMessageId.ChangePasswordSuccess ? Resources.Resources.PasswordChanged
+                : message == ManageMessageId.SetPasswordSuccess ? Resources.Resources.PasswordSet
+                : message == ManageMessageId.SetTwoFactorSuccess ? Resources.Resources.TwoFactorSet
+                : message == ManageMessageId.Error ? Resources.Resources.ManageError
+                : message == ManageMessageId.AddPhoneSuccess ? Resources.Resources.PhoneAdded
+                : message == ManageMessageId.RemovePhoneSuccess ? Resources.Resources.PhoneRemoved
                 : "";
 
             var userId = User.Identity.GetUserId();
@@ -270,8 +270,8 @@ namespace RentalsNet.Controllers
         public async Task<ActionResult> ManageLogins(ManageMessageId? message)
         {
             ViewBag.StatusMessage =
-                message == ManageMessageId.RemoveLoginSuccess ? "The external login was removed."
-                : message == ManageMessageId.Error ? "An error has occurred."
+                message == ManageMessageId.RemoveLoginSuccess ? Resources.Resources.LoginRemoved
+                : message == ManageMessageId.Error ? Resources.Resources.ManageError
                 : "";
             var user = await UserManager.FindByIdAsync(User.Identity.GetUserId());
             if (user == null)

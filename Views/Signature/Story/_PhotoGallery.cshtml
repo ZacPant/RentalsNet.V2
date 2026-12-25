@@ -4,7 +4,6 @@
 
 @{
     var photos = Model.Node.Photos;
-    var greek = Model.Page.Language == "el";
 }
 
 @if (photos.Count > 0)
@@ -12,7 +11,7 @@
     <details class="story-extra-gallery mx-auto story-container">
 
         <summary class="layout-button">
-            @(greek ? "Περισσότερες φωτογραφίες" : "More photographs")
+            @Resources.MorePhotos
             (@photos.Count)
         </summary>
 

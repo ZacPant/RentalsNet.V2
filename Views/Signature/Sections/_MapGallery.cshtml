@@ -4,7 +4,6 @@
 
 @{
     var node = Model.Node;
-    var greek = Model.Page.Language == "el";
 
     var storyLightbox = ViewData["StoryLightbox"] is bool &&
         (bool)ViewData["StoryLightbox"];
@@ -64,7 +63,7 @@
                target="_blank"
                rel="noopener noreferrer">
 
-                @(greek ? "Προβολή στον χάρτη" : "View on map")
+                @Resources.ViewMap
 
             </a>
         }

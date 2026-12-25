@@ -7,7 +7,9 @@
         !String.Equals(action, "Reviews", StringComparison.OrdinalIgnoreCase);
 
     Layout = account ? "~/Views/Shared/_AccountLayoutPage.cshtml" : "~/Views/Shared/_Layout.cshtml";
-    if (account || reservation)
+    var success = String.Equals(controller, "Base", StringComparison.OrdinalIgnoreCase) &&
+        String.Equals(action, "SuccessMessage", StringComparison.OrdinalIgnoreCase);
+    if (account || reservation || success)
     {
         var shell = RentalsNet.Helpers.PresentationTemplates.LoadShell();
         if (shell != null)

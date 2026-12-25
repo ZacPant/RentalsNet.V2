@@ -4,7 +4,6 @@
 
 @{
     var node = Model.Node;
-    var greek = Model.Page.Language == "el";
 
     var children = node.Children
         .OrderBy(x => x.Row.DisplayOrder)
@@ -85,7 +84,7 @@
                         <button type="button"
                                 class="layout-inline-close"
                                 data-inline-close>
-                            @(greek ? "Κλείσιμο" : "Close")
+                            @Resources.Close
                         </button>
 
                     </div>

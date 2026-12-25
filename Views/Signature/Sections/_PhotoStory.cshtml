@@ -4,7 +4,6 @@
 
 @{
     var node = Model.Node;
-    var greek = Model.Page.Language == "el";
 
     var serviceStory = ViewData["ServiceStory"] is bool
         && (bool)ViewData["ServiceStory"];
@@ -59,7 +58,7 @@
             @if (serviceStory ? thumbnails.Count > 0 : thumbnails.Count > 1)
             {
                 <div class="layout-photo-story-thumbnails d-grid"
-                     aria-label="@(greek ? "Φωτογραφίες" : "Photographs")">
+                     aria-label="@Resources.Photos">
 
                     @for (int i = 0; i < thumbnails.Count; i++)
                     {
@@ -67,8 +66,7 @@
 
                         var alt = photo.Alt;
 
-                        var label = (greek
-                            ? "Φωτογραφία " : "Photograph ") + (i + (serviceStory ? 2 : 1));
+                        var label = Resources.Photo + " " + (i + (serviceStory ? 2 : 1));
 
                         if (serviceStory)
                         {

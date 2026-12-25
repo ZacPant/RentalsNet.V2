@@ -124,7 +124,7 @@
     <value>Data di rimborso</value>
   </data>
   <data name="CheckIn" xml:space="preserve">
-    <value>Registrare</value>
+    <value>Arrivo</value>
   </data>
   <data name="CheckOut" xml:space="preserve">
     <value>Partenza</value>
@@ -191,5 +191,8 @@
   </data>
   <data name="RecurringBalance" xml:space="preserve">
     <value>Importo del rimborso</value>
+  </data>
+  <data name="DataReviewComment" xml:space="preserve">
+    <value>Commento</value>
   </data>
 </root>

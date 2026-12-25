@@ -124,10 +124,10 @@
     <value>Date de remboursement</value>
   </data>
   <data name="CheckIn" xml:space="preserve">
-    <value>Enregistrement</value>
+    <value>Arrivée</value>
   </data>
   <data name="CheckOut" xml:space="preserve">
-    <value>Vérifier</value>
+    <value>Départ</value>
   </data>
   <data name="Children" xml:space="preserve">
     <value>Enfants ( 0 - 12 ans)</value>
@@ -188,5 +188,8 @@
   </data>
   <data name="DataRangeInvalid" xml:space="preserve">
     <value>Les valeurs de champ {0} acceptables sont comprises entre {2} et  {1}.</value>
+  </data>
+  <data name="DataReviewComment" xml:space="preserve">
+    <value>Commentaire</value>
   </data>
 </root>

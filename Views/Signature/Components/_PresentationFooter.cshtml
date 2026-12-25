@@ -5,7 +5,6 @@
 @model SitePresentationModel
 @{
     var home = Model.Home;
-    var greek = Model.Language == "el";
     var footerLinks = PresentationTemplates.NavigationItems(Model.Root)
         .Where(x => x.Row.FooterMenu)
         .Select(x => new { Node = x, Url = PresentationTemplates.NodeUrl(Url, Model, x) })
@@ -42,8 +41,8 @@
                 @if (hasAwards)
                 {
                     <button class="presentation-footer-award d-inline-flex align-items-center justify-content-center p-0" type="button" data-operation-open="presentation-awards"
-                            aria-label="@(greek ? "Διακρίσεις" : "Awards")"
-                            title="@(greek ? "Διακρίσεις" : "Awards")">
+                            aria-label="@Resources.Awards"
+                            title="@Resources.Awards">
                         <span class="material-icons" aria-hidden="true">workspace_premium</span>
                     </button>
                 }
@@ -51,7 +50,7 @@
 
             @if (social.Count > 0)
             {
-                <nav aria-label="@(greek ? "Κοινωνικά δίκτυα" : "Social media")">
+                <nav aria-label="@Resources.SocialMedia">
                     <ul class="presentation-footer-links d-flex align-items-center justify-content-center flex-wrap mx-0 mb-0 px-0 presentation-footer-social">
                         @foreach (var item in social)
                         {
@@ -78,7 +77,7 @@
     @if (main.Count > 0)
     {
         <div class="presentation-footer-nav-band">
-            <nav class="container-xxl px-0 layout-width" aria-label="@(greek ? "Μενού" : "Menu")">
+            <nav class="container-xxl px-0 layout-width" aria-label="@Resources.Menu">
                 <ul class="presentation-footer-links d-flex align-items-center justify-content-center flex-wrap m-0 px-0 presentation-footer-main-nav">
                     @foreach (var link in main)
                     {
@@ -92,7 +91,7 @@
     @if (useful.Count > 0)
     {
         <div class="presentation-footer-middle">
-            <nav class="container-xxl px-0 layout-width" aria-label="@(greek ? "Χρήσιμες πληροφορίες" : "Useful information")">
+            <nav class="container-xxl px-0 layout-width" aria-label="@Resources.UsefulLinks">
                 <ul class="presentation-footer-links d-flex align-items-center justify-content-center flex-wrap m-0 px-0 presentation-footer-utility">
                     @foreach (var link in useful)
                     {
@@ -112,7 +111,7 @@
                     <span>ΜΗΤΕ: @home.RegistrationNumber</span>
                 }
             </div>
-            <a class="presentation-footer-top d-inline-flex align-items-center justify-content-center" href="#page-top" aria-label="@(greek ? "Στην κορυφή" : "Back to top")">
+            <a class="presentation-footer-top d-inline-flex align-items-center justify-content-center" href="#page-top" aria-label="@Resources.BackToTop">
                 <span class="material-icons" aria-hidden="true">keyboard_arrow_up</span>
             </a>
         </div>

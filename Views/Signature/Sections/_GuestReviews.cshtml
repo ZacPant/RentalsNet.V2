@@ -4,7 +4,6 @@
 
 @{
     var node = Model.Node;
-    var greek = Model.Page.Language == "el";
 
     var reviews = Model.Page.Home.Reviews;
     var selected = reviews.Take(6).ToList();
@@ -14,8 +13,8 @@
 <section id="@anchor"
          class="layout-review layout-signature-reviews"
          data-review-rotator
-         data-review-pause-label="@(greek ? "Παύση" : "Pause")"
-         data-review-play-label="@(greek ? "Συνέχεια" : "Resume")">
+         data-review-pause-label="@Resources.Pause"
+         data-review-play-label="@Resources.Resume">
     <div class="container">
         <div class="col-12 col-xl-10 col-xxl-8 mx-auto">
             @Html.Partial("~/Views/Signature/Components/_SectionHeading.cshtml", node)
@@ -54,19 +53,19 @@
                 <div class="layout-review-nav d-flex justify-content-center align-items-center flex-wrap">
 
                     <button type="button" data-review-prev>
-                        @(greek ? "Προηγούμενη" : "Previous")
+                        @Resources.Previous
                     </button>
 
                     <span data-review-count>1 / @selected.Count</span>
 
                     <button type="button" data-review-next>
-                        @(greek ? "Επόμενη" : "Next")
+                        @Resources.Next
                     </button>
 
                     <button type="button"
                             data-review-pause
                             aria-pressed="false">
-                        @(greek ? "Παύση" : "Pause")
+                        @Resources.Pause
                     </button>
 
                 </div>
@@ -75,7 +74,7 @@
             <details class="layout-all-reviews" data-all-reviews>
 
                 <summary class="mx-auto" id="@(anchor + "-review-list-title")">
-                    @(greek ? "Όλες οι αξιολογήσεις" : "All guest reviews")
+                    @Resources.AllReviews
                     (@reviews.Count)
                 </summary>
 

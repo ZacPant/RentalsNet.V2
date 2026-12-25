@@ -6,7 +6,6 @@
 @{
     Layout = PresentationTemplates.LayoutView(Model.Profile);
     var node = Model.CurrentPage;
-    var greek = Model.Language == "el";
     var today = DateTime.Now.Date.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
     var heroUrl = node.CoverUrl;
 }
@@ -22,6 +21,19 @@
 
 <main class="booking-page" data-booking-page
       data-language="@Model.Language"
+      data-available="@Resources.Available"
+      data-minimum-stay="@Resources.MinimumStay"
+      data-checking="@Resources.Checking"
+      data-dates-unavailable="@Resources.DatesUnavailable"
+      data-check-dates="@Resources.CheckDates"
+      data-check-failed="@Resources.CheckFailed"
+      data-dates-changed="@Resources.DatesChanged"
+      data-booking-failed="@Resources.BookingFailed"
+      data-sending="@Resources.Sending"
+      data-message-sent="@Resources.MessageSent"
+      data-check-message="@Resources.CheckMessage"
+      data-message-wait="@Resources.MessageWait"
+      data-message-failed="@Resources.MessageFailed"
       data-check-url="@Url.Action("CheckBookingDates", "Home")"
       data-prepare-url="@Url.Action("PrepareBookingDates", "Home")">
     <header class="booking-hero d-grid align-items-center text-center position-relative overflow-hidden @(String.IsNullOrWhiteSpace(heroUrl) ? "booking-hero-empty" : "")">
@@ -43,34 +55,34 @@
     </header>
 
     <div class="content-page container-xxl px-3 px-md-4 px-xl-5 booking-content">
-        <section class="booking-search col-xl-10 col-xxl-9 mx-auto text-center" aria-label="@(greek ? "Αναζήτηση" : "Search")">
+        <section class="booking-search col-xl-10 col-xxl-9 mx-auto text-center" aria-label="@Resources.Search">
             @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
             {
                 <div class="reading-text col-md-10 col-lg-8 mx-auto mb-4">@Html.Raw(node.SafeHtmlField("Text"))</div>
             }
             <form id="booking-date-search" class="flex-wrap align-items-end justify-content-center" autocomplete="off">
                 <label for="booking-arrival">
-                    <span>@(greek ? "Άφιξη" : "Check-in")</span>
+                    <span>@Resources.Arrival</span>
                     <input type="date" class="form-control" id="booking-arrival" name="from" min="@today" required />
                 </label>
                 <label for="booking-departure">
-                    <span>@(greek ? "Αναχώρηση" : "Check-out")</span>
+                    <span>@Resources.Departure</span>
                     <input type="date" class="form-control" id="booking-departure" name="to" min="@today" required />
                 </label>
                 <button type="submit" class="layout-button layout-button-solid" id="booking-check">
-                    @(greek ? "Έλεγχος διαθεσιμότητας" : "Check availability")
+                    @Resources.CheckAvailability
                 </button>
             </form>
             <div class="booking-result" aria-live="polite">
                 <p class="m-0" id="booking-status" role="status"></p>
                 <button type="button" class="layout-button layout-button-solid" id="booking-continue" hidden>
-                    @(greek ? "Συνέχεια στην κράτηση" : "Continue to reservation")
+                    @Resources.ContinueBooking
                 </button>
             </div>
             <button type="button" class="booking-calendar-link d-inline-flex gap-2 align-items-center" id="booking-calendar-toggle"
                     aria-expanded="false" aria-controls="Calend">
                 <span class="material-icons" aria-hidden="true">calendar_month</span>
-                @(greek ? "Ημερολόγιο διαθεσιμότητας" : "Availability calendar")
+                @Resources.AvailabilityCalendar
             </button>
             @if (Model.Booking.offers != null && Model.Booking.offers.Any())
             {
@@ -88,7 +100,7 @@
 
         <section class="booking-contact d-grid align-items-start text-start" aria-labelledby="booking-contact-heading">
             <div class="booking-contact-identity">
-                <h2 id="booking-contact-heading">@(greek ? "Επικοινωνήστε μαζί μας" : "Get in touch")</h2>
+                <h2 id="booking-contact-heading">@Resources.ContactTitle</h2>
                 <p>@Model.Home.Name</p>
                 @if (!String.IsNullOrWhiteSpace(Model.Home.Address))
                 {
@@ -107,15 +119,15 @@
                     @Html.AntiForgeryToken()
                     <div class="booking-contact-fields d-grid">
                         <label for="contact-name">
-                            <span>@(greek ? "Ονοματεπώνυμο" : "Full name") *</span>
+                            <span>@Resources.FullName *</span>
                             <input class="form-control" id="contact-name" name="senderName" autocomplete="name" required minlength="3" maxlength="120" />
                         </label>
                         <label for="contact-email">
-                            <span>Email *</span>
+                            <span>@Resources.EmailAddress *</span>
                             <input type="email" class="form-control" id="contact-email" name="senderEmail" autocomplete="email" required maxlength="254" />
                         </label>
                         <label for="contact-phone">
-                            <span>@(greek ? "Τηλέφωνο (προαιρετικό)" : "Telephone (optional)")</span>
+                            <span>@Resources.OptionalPhone</span>
                             <input type="tel" class="form-control" id="contact-phone" name="telephone" autocomplete="tel" maxlength="60" />
                         </label>
                         <div class="booking-trap" aria-hidden="true">
@@ -124,14 +136,14 @@
                         <input type="hidden" name="from" id="contact-from" />
                         <input type="hidden" name="to" id="contact-to" />
                         <label class="booking-message-field" for="contact-message">
-                            <span>@(greek ? "Μήνυμα" : "Message") *</span>
+                            <span>@Resources.MessageLabel *</span>
                             <textarea class="form-control" id="contact-message" name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
                         </label>
                     </div>
                     <div class="booking-contact-actions d-flex flex-wrap align-items-center justify-content-end">
                         <p class="m-0" id="contact-status" role="status" aria-live="polite"></p>
                         <button class="layout-button" type="submit">
-                            @(greek ? "Αποστολή μηνύματος" : "Send message")
+                            @Resources.SendMessage
                         </button>
                     </div>
                 }

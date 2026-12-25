@@ -883,4 +883,271 @@ Se non hai ricevuto un&amp;#39;email di conferma per la tua prenotazione, potres
   <data name="Unavailable" xml:space="preserve">
     <value>Non disponibile</value>
   </data>
+  <data name="Awards" xml:space="preserve">
+    <value>Riconoscimenti</value>
+  </data>
+  <data name="Award" xml:space="preserve">
+    <value>Riconoscimento</value>
+  </data>
+  <data name="SocialMedia" xml:space="preserve">
+    <value>Social media</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="UsefulLinks" xml:space="preserve">
+    <value>Informazioni utili</value>
+  </data>
+  <data name="BackToTop" xml:space="preserve">
+    <value>Torna in alto</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Lingua</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Indietro</value>
+  </data>
+  <data name="PreviousPhoto" xml:space="preserve">
+    <value>Foto precedente</value>
+  </data>
+  <data name="NextPhoto" xml:space="preserve">
+    <value>Foto successiva</value>
+  </data>
+  <data name="OpenMap" xml:space="preserve">
+    <value>Apri la mappa</value>
+  </data>
+  <data name="ReviewsTitle" xml:space="preserve">
+    <value>Recensioni degli ospiti</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="MorePhotos" xml:space="preserve">
+    <value>Altre foto</value>
+  </data>
+  <data name="SelectServices" xml:space="preserve">
+    <value>Seleziona i servizi</value>
+  </data>
+  <data name="BookingEmail" xml:space="preserve">
+    <value>Email della prenotazione</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
+  <data name="Arrival" xml:space="preserve">
+    <value>Arrivo</value>
+  </data>
+  <data name="Departure" xml:space="preserve">
+    <value>Partenza</value>
+  </data>
+  <data name="CheckAvailability" xml:space="preserve">
+    <value>Verifica disponibilità</value>
+  </data>
+  <data name="ContinueBooking" xml:space="preserve">
+    <value>Continua con la prenotazione</value>
+  </data>
+  <data name="AvailabilityCalendar" xml:space="preserve">
+    <value>Calendario delle disponibilità</value>
+  </data>
+  <data name="ContactTitle" xml:space="preserve">
+    <value>Contattaci</value>
+  </data>
+  <data name="FullName" xml:space="preserve">
+    <value>Nome e cognome</value>
+  </data>
+  <data name="OptionalPhone" xml:space="preserve">
+    <value>Telefono (facoltativo)</value>
+  </data>
+  <data name="MessageLabel" xml:space="preserve">
+    <value>Messaggio</value>
+  </data>
+  <data name="SendMessage" xml:space="preserve">
+    <value>Invia messaggio</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pausa</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Riprendi</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Precedente</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Successiva</value>
+  </data>
+  <data name="AllReviews" xml:space="preserve">
+    <value>Tutte le recensioni</value>
+  </data>
+  <data name="ViewMap" xml:space="preserve">
+    <value>Mostra sulla mappa</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Verifica della disponibilità…</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Disponibile · {0} notti · {1}</value>
+  </data>
+  <data name="MinimumStay" xml:space="preserve">
+    <value>Soggiorno minimo di {0} notti.</value>
+  </data>
+  <data name="DatesUnavailable" xml:space="preserve">
+    <value>Queste date non sono disponibili. Consulta il calendario per altre date.</value>
+  </data>
+  <data name="CheckDates" xml:space="preserve">
+    <value>Controlla le date.</value>
+  </data>
+  <data name="CheckFailed" xml:space="preserve">
+    <value>Impossibile verificare la disponibilità. Riprova.</value>
+  </data>
+  <data name="DatesChanged" xml:space="preserve">
+    <value>La disponibilità è cambiata. Seleziona di nuovo le date.</value>
+  </data>
+  <data name="BookingFailed" xml:space="preserve">
+    <value>Impossibile aprire la prenotazione. Riprova.</value>
+  </data>
+  <data name="Sending" xml:space="preserve">
+    <value>Invio in corso…</value>
+  </data>
+  <data name="MessageSent" xml:space="preserve">
+    <value>Il messaggio è stato inviato. Grazie!</value>
+  </data>
+  <data name="CheckMessage" xml:space="preserve">
+    <value>Controlla i tuoi dati e il messaggio.</value>
+  </data>
+  <data name="MessageWait" xml:space="preserve">
+    <value>Attendi prima di inviare un altro messaggio.</value>
+  </data>
+  <data name="MessageFailed" xml:space="preserve">
+    <value>Invio non riuscito. Riprova o scrivici direttamente via email.</value>
+  </data>
+  <data name="ServiceRequired" xml:space="preserve">
+    <value>Seleziona almeno un servizio.</value>
+  </data>
+  <data name="ServiceSent" xml:space="preserve">
+    <value>La richiesta è stata inviata. Grazie!</value>
+  </data>
+  <data name="NoBooking" xml:space="preserve">
+    <value>Nessuna prenotazione attiva per questa email.</value>
+  </data>
+  <data name="ServiceCheck" xml:space="preserve">
+    <value>Controlla le selezioni e l’email.</value>
+  </data>
+  <data name="ServiceWait" xml:space="preserve">
+    <value>Attendi prima di inviare un’altra richiesta.</value>
+  </data>
+  <data name="ServiceFailed" xml:space="preserve">
+    <value>Invio della richiesta non riuscito. Riprova.</value>
+  </data>
+  <data name="NoPending" xml:space="preserve">
+    <value>Non ci sono pagamenti in sospeso per questa prenotazione.</value>
+  </data>
+  <data name="BalanceTitle" xml:space="preserve">
+    <value>Saldo della prenotazione</value>
+  </data>
+  <data name="NewReservationTitle" xml:space="preserve">
+    <value>Nuova prenotazione</value>
+  </data>
+  <data name="ConfirmServicesTitle" xml:space="preserve">
+    <value>Conferma dei servizi</value>
+  </data>
+  <data name="ServiceListIntro" xml:space="preserve">
+    <value>Ecco i servizi aggiuntivi richiesti.</value>
+  </data>
+  <data name="ServiceDetails" xml:space="preserve">
+    <value>Visualizza dettagli</value>
+  </data>
+  <data name="DateLabel" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="GuestsLabel" xml:space="preserve">
+    <value>Ospiti</value>
+  </data>
+  <data name="AmountLabel" xml:space="preserve">
+    <value>Importo</value>
+  </data>
+  <data name="TotalLabel" xml:space="preserve">
+    <value>Importo totale</value>
+  </data>
+  <data name="NoServicesDue" xml:space="preserve">
+    <value>Non ci sono servizi attivi da pagare.</value>
+  </data>
+  <data name="ReviewName" xml:space="preserve">
+    <value>Il tuo nome</value>
+  </data>
+  <data name="ReviewText" xml:space="preserve">
+    <value>La tua recensione</value>
+  </data>
+  <data name="RatingLabel" xml:space="preserve">
+    <value>Voto</value>
+  </data>
+  <data name="ClearRating" xml:space="preserve">
+    <value>Cancella voto</value>
+  </data>
+  <data name="NoRating" xml:space="preserve">
+    <value>Senza voto</value>
+  </data>
+  <data name="WeekNumber" xml:space="preserve">
+    <value>N. settimana</value>
+  </data>
+  <data name="Dates" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="InitialPrice" xml:space="preserve">
+    <value>Prezzo iniziale</value>
+  </data>
+  <data name="OfferLabel" xml:space="preserve">
+    <value>Offerta</value>
+  </data>
+  <data name="Weekday" xml:space="preserve">
+    <value>Feriale</value>
+  </data>
+  <data name="Weekend" xml:space="preserve">
+    <value>Fine settimana</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Errore</value>
+  </data>
+  <data name="RequestError" xml:space="preserve">
+    <value>Si è verificato un errore. Riprova.</value>
+  </data>
+  <data name="LockedTitle" xml:space="preserve">
+    <value>Account bloccato</value>
+  </data>
+  <data name="LockedMessage" xml:space="preserve">
+    <value>L’account è stato bloccato. Riprova più tardi.</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>La password è stata modificata.</value>
+  </data>
+  <data name="PasswordSet" xml:space="preserve">
+    <value>La password è stata impostata.</value>
+  </data>
+  <data name="TwoFactorSet" xml:space="preserve">
+    <value>Il metodo di autenticazione a due fattori è stato impostato.</value>
+  </data>
+  <data name="ManageError" xml:space="preserve">
+    <value>Si è verificato un errore.</value>
+  </data>
+  <data name="PhoneAdded" xml:space="preserve">
+    <value>Il numero di telefono è stato aggiunto.</value>
+  </data>
+  <data name="PhoneRemoved" xml:space="preserve">
+    <value>Il numero di telefono è stato rimosso.</value>
+  </data>
+  <data name="LoginRemoved" xml:space="preserve">
+    <value>L’accesso esterno è stato rimosso.</value>
+  </data>
+  <data name="BreadcrumbLabel" xml:space="preserve">
+    <value>Percorso di navigazione</value>
+  </data>
+  <data name="DiscoverResidence" xml:space="preserve">
+    <value>Scopri la casa</value>
+  </data>
 </root>

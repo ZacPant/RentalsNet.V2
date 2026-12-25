@@ -9,15 +9,14 @@
         <h2>@ViewBag.Title</h2>
 
         @Html.Raw(ViewBag.messg)
-        <hr />
         @if (type == "reservation")
         {
-            @Html.ActionLink("Let's go", "Reserve", "Reservation", new { id = Model.Id, actn = "confirm" }, htmlAttributes: new { @class = "btn btn-primary" })
+            @Html.ActionLink(Resources.CardLinkGo, "Reserve", "Reservation", new { id = Model.Id, actn = "confirm" }, htmlAttributes: new { @class = "btn btn-primary" })
 
         }
         else if (type == "service")
         {
-            @Html.ActionLink("Let's go", "Reserve", "Reservation", new { id = Model.Id, actn = "confirmservice" }, htmlAttributes: new { @class = "btn btn-primary" })
+            @Html.ActionLink(Resources.CardLinkGo, "Reserve", "Reservation", new { id = Model.Id, actn = "confirmservice" }, htmlAttributes: new { @class = "btn btn-primary" })
 
         }
     </div>

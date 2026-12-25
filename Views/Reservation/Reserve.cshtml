@@ -7,9 +7,7 @@
     var plist = ((List<RentalPaymentData>)ViewData["payments"]);
     int pdata = plist.Count;
 
-    var act = ViewBag.ActionToRender is ReserveAction
-        ? (ReserveAction)ViewBag.ActionToRender
-        : ReserveAction.Confirm;
+    var act = (ReserveAction)ViewBag.ActionToRender;
 }
 
 <div class="row">
@@ -24,6 +22,10 @@
                     </h2>
                     <div id="Reserve" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#restInfo">
                         <div class="accordion-body">
+                            @if (pdata == 0)
+                            {
+                                <p role="alert" class="text-danger">@Resources.NoPending</p>
+                            }
                             @switch (act)
                             {
                                 case ReserveAction.Balance:
@@ -112,15 +114,7 @@
             });
 
             if (@pdata == 0) {
-                $('form :input').prop('disabled', true);
-                bootbox.alert({
-                    title: 'Warning !',
-                    closeButton: false,
-                    size: 'small',
-                    className: "text-center",
-                    backdrop: true,
-                    message: 'There are no pending payments fot this reservation'
-                });
+                $('#Reserve form :input').prop('disabled', true);
             }
 
             $('#promo-btn').hide();
@@ -128,11 +122,11 @@
 
         function disptext() {
             const paymentId = $("#PaymentId").val();
-            let des = '@Html.Raw(string.Format(Resources.CardLinkTxt, "Viva payments"))';
+            let des = @Html.Raw(Json.Encode(string.Format(Resources.CardLinkTxt, "Viva payments")));
             let tltp = '@Resources.DelayedPaymentCard';
 
             if (paymentId == 2) {
-                des = '@Html.Raw(Resources.PaymentBankText)';
+                des = @Html.Raw(Json.Encode(Resources.PaymentBankText));
                 tltp = '@Resources.DelayedPaymentTransfer';
             }
 
