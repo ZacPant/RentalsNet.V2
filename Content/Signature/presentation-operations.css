@@ -184,6 +184,7 @@ body.design-signature {
 .design-signature #Reserve :is(.form-control, .form-select):not(.btn) {
     border: 0;
     outline-width: 1px;
+    outline-color: var(--operation-line);
     background-color: var(--bs-body-bg);
 }
 .design-signature .operation-status { margin: 16px 0; }
