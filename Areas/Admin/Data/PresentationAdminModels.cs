@@ -30,6 +30,7 @@ namespace RentalsNet.Areas.Admin.Data
     {
         public RentalPresentationSections Section { get; set; }
         public RentalPresentationTexts Text { get; set; }
+        public List<RentalPresentationTexts> Block { get; set; }
         public string Usage { get; set; }
         public RentalLanguage Language { get; set; }
         public string BlockedReason { get; set; }
@@ -91,6 +92,15 @@ namespace RentalsNet.Areas.Admin.Data
 
     public sealed class PresentationBlockEdit
     {
+        private static readonly Dictionary<string, string> FieldLabels =
+            new Dictionary<string, string>(PresentationCopy.FieldComparer)
+            {
+                { "Eyebrow", "Υπέρτιτλος" }, { "Title", "Τίτλος" },
+                { "Text", "Κείμενο / HTML" }, { "MapUrl", "Σύνδεσμος χάρτη" }
+            };
+
+        public static string FieldLabel(string key) => FieldLabels[key];
+
         public int HouseId { get; set; }
         public int SectionId { get; set; }
         public int LanguageId { get; set; }

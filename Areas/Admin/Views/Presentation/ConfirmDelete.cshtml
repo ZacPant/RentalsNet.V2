@@ -1,13 +1,26 @@
 @using RentalsNet.Models
+@using RentalsNet.Areas.Admin.Data
 @model RentalsNet.Areas.Admin.Data.PresentationDelete
 @{
     var text = Model.Text;
-    var action = text == null ? "DeleteSection" : "DeleteText";
-    ViewBag.Title = text == null ? "Διαγραφή ενότητας" : "Διαγραφή κειμένου";
+    var block = Model.Block;
+    var action = block != null ? "DeleteBlock" : text != null ? "DeleteText" : "DeleteSection";
+    ViewBag.Title = block != null ? "Διαγραφή ομάδας κειμένων" : text != null ? "Διαγραφή κειμένου" : "Διαγραφή ενότητας";
 }
 <h3>@ViewBag.Title</h3>
 <p>Σπίτι #@Model.Section.HouseId · Ενότητα <strong>@Model.Section.Name</strong></p>
-@if (text != null)
+@if (block != null)
+{
+    <p>@Model.Language.Name · @Model.Usage · <strong>Σειρά @block[0].DisplayOrder</strong></p>
+    <p>Θα διαγραφούν τα παρακάτω πεδία μόνο από αυτή τη σειρά, γλώσσα και χρήση.</p>
+    foreach (var field in block)
+    {
+        <strong>@PresentationBlockEdit.FieldLabel(field.FieldType)</strong>
+        <span class="text-muted">#@field.Id · @(field.Active ? "Ενεργό" : "Ανενεργό")</span>
+        <pre class="border p-3 text-wrap text-break">@field.Value</pre>
+    }
+}
+else if (text != null)
 {
     <p>@Model.Language.Name · @Model.Usage · Σειρά @text.DisplayOrder · @text.FieldType · #@text.Id</p>
     <pre class="border p-3 text-wrap text-break">@text.Value</pre>
@@ -25,7 +38,12 @@ else
         <input type="hidden" name="sectionId" value="@Model.Section.Id" />
         <input type="hidden" name="usage" value="@Model.Usage" />
         <input type="hidden" name="languageId" value="@Model.Language.Id" />
-        if (text != null)
+        if (block != null)
+        {
+            <input type="hidden" name="blockOrder" value="@block[0].DisplayOrder" />
+            <input type="hidden" name="stamp" value="@PresentationCopy.Stamp(block)" />
+        }
+        else if (text != null)
         {
             <input type="hidden" name="textId" value="@text.Id" />
             <input type="hidden" name="stamp" value="@PresentationCopy.Stamp(new[] { text })" />

@@ -612,23 +612,43 @@ namespace RentalsNet.Areas.Admin.Controllers
             return null;
         }
 
+        private List<RentalPresentationTexts> DeletableBlock(int sectionId, string usage, int languageId, int blockOrder)
+        {
+            return SectionTexts(sectionId, usage, languageId)
+                .Where(x => x.DisplayOrder == blockOrder && !x.PhotoRecordId.HasValue)
+                .AsEnumerable().Where(PresentationCopy.Managed)
+                .OrderBy(x => Array.FindIndex(PresentationCopy.MapKeys, key => PresentationCopy.FieldComparer.Equals(key, x.FieldType)))
+                .ThenBy(x => x.Id).ToList();
+        }
+
         private RentalPresentationTexts DeletableText(int textId, int sectionId, string usage, int languageId)
         {
             var text = Texts().SingleOrDefault(x => x.Id == textId && x.LayoutId == sectionId &&
                 x.Usage == usage && x.LanguageId == languageId && !x.PhotoRecordId.HasValue);
             if (text == null || PresentationCopy.IsHistorical(text)) return null;
+            // A single managed field may only be removed to resolve a duplicate.
+            if (PresentationCopy.Managed(text) &&
+                !DeletableBlock(sectionId, usage, languageId, text.DisplayOrder)
+                    .Any(x => x.Id != text.Id && PresentationCopy.FieldComparer.Equals(x.FieldType, text.FieldType)))
+                return null;
             return text.TextKind == "Section" || text.TextKind == "Item" ? text : null;
         }
 
         [HttpGet]
-        public ActionResult ConfirmDelete(int sectionId, string usage, int languageId, int? textId)
+        public ActionResult ConfirmDelete(int sectionId, string usage, int languageId, int? textId, int? blockOrder = null)
         {
             if (!ModelState.IsValid || !ValidUsage(usage)) return new HttpStatusCodeResult(400);
             var section = Sections().SingleOrDefault(x => x.Id == sectionId);
             var language = db.RentalLanguage.SingleOrDefault(x => x.Id == languageId);
             if (section == null || language == null) return HttpNotFound();
             var model = new PresentationDelete { Section = section, Language = language, Usage = usage };
-            if (textId.HasValue)
+            if (blockOrder.HasValue)
+            {
+                if (textId.HasValue || blockOrder.Value < 0) return new HttpStatusCodeResult(400);
+                model.Block = DeletableBlock(sectionId, usage, languageId, blockOrder.Value);
+                if (model.Block.Count == 0) return HttpNotFound();
+            }
+            else if (textId.HasValue)
             {
                 model.Text = DeletableText(textId.Value, sectionId, usage, languageId);
                 if (model.Text == null) return HttpNotFound();
@@ -661,6 +681,30 @@ namespace RentalsNet.Areas.Admin.Controllers
                 tx.Commit();
             }
             TempData["PresentationMessage"] = "Το επιλεγμένο κείμενο διαγράφηκε.";
+            return Back(sectionId, usage, languageId);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult DeleteBlock(int houseId, int sectionId, string usage, int languageId,
+            int? blockOrder, string stamp, bool confirmed = false)
+        {
+            if (!confirmed || !ModelState.IsValid || houseId != HouseId || !ValidUsage(usage) ||
+                !blockOrder.HasValue || blockOrder.Value < 0 || !db.RentalLanguage.Any(x => x.Id == languageId && x.Active))
+                return new HttpStatusCodeResult(400);
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                if (!Sections().Any(x => x.Id == sectionId)) return HttpNotFound();
+                var rows = DeletableBlock(sectionId, usage, languageId, blockOrder.Value);
+                if (rows.Count == 0 || stamp != PresentationCopy.Stamp(rows))
+                {
+                    TempData["DeleteError"] = "Η ομάδα άλλαξε. Δεν διαγράφηκε κανένα κείμενο.";
+                    return Back(sectionId, usage, languageId);
+                }
+                db.RentalPresentationTexts.RemoveRange(rows);
+                db.SaveChanges();
+                tx.Commit();
+            }
+            TempData["PresentationMessage"] = "Διαγράφηκε η ομάδα κειμένων της σειράς " + blockOrder + ".";
             return Back(sectionId, usage, languageId);
         }
 

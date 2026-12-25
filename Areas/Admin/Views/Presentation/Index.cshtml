@@ -166,6 +166,9 @@
             {
                 var fresh = slot == -1;
                 var records = blocks.Where(g => g.Key == slot).SelectMany(g => g).ToList();
+                var deleteBlock = fresh ? null : Html.ActionLink("Διαγραφή ομάδας…", "ConfirmDelete",
+                    new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId, blockOrder = slot },
+                    new { @class = "btn btn-outline-danger", aria_label = "Διαγραφή ομάδας κειμένων σειράς " + slot });
                 if (PresentationCopy.DuplicateFields(records))
                 {
                     <div class="alert alert-warning" role="alert">
@@ -173,8 +176,15 @@
                         <p>Ελέγξτε τις εγγραφές πριν από την επεξεργασία αυτής της ομάδας.</p>
                         @foreach (var original in records)
                         {
-                            <div class="text-break">#@original.Id · @original.FieldType · @(original.Active ? "Ενεργό" : "Ανενεργό") · @original.Value @Html.ActionLink("Διαγραφή…", "ConfirmDelete", new { id = "", sectionId = current.Id, textId = original.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-sm btn-outline-danger" })</div>
+                            <div class="text-break">
+                                #@original.Id · @original.FieldType · @(original.Active ? "Ενεργό" : "Ανενεργό") · @original.Value
+                                @if (records.Count(x => PresentationCopy.FieldComparer.Equals(x.FieldType, original.FieldType)) > 1)
+                                {
+                                    @Html.ActionLink("Διαγραφή διπλοεγγραφής…", "ConfirmDelete", new { id = "", sectionId = current.Id, textId = original.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-sm btn-outline-danger" })
+                                }
+                            </div>
                         }
+                        <div class="mt-3">@deleteBlock</div>
                     </div>
                     continue;
                 }
@@ -206,13 +216,13 @@
                             fields.TryGetValue(key, out field);
                             var value = field == null ? "" : field.Value;
                             var enabled = fresh || (field != null && field.Active);
-                            var label = key == "Eyebrow" ? (field != null && field == navigationEyebrow ? "Υπέρτιτλος · Ονομασία ενότητας για την πλοήγηση" : "Υπέρτιτλος") : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
+                            var label = PresentationBlockEdit.FieldLabel(key);
+                            if (key == "Eyebrow" && field != null && field == navigationEyebrow)
+                            {
+                                label += " · Ονομασία ενότητας για την πλοήγηση";
+                            }
                             <div class="mb-3">
                                 <label for="@fieldId" class="form-label">@label</label>
-                                @if (field != null)
-                                {
-                                    @Html.ActionLink("Διαγραφή πεδίου…", "ConfirmDelete", new { id = "", sectionId = current.Id, textId = field.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-link btn-sm text-danger", aria_label = "Διαγραφή " + label })
-                                }
                                 <label class="float-end"><input type="checkbox" name="Enabled" value="@key" checked="@enabled" /> Ενεργό</label>
                                 @if (key == "Text")
                                 {
@@ -224,7 +234,10 @@
                                 }
                             </div>
                         }
-                        <button class="btn btn-primary" type="submit">Αποθήκευση ομάδας</button>
+                        <div class="d-flex flex-wrap gap-2 justify-content-between">
+                            <button class="btn btn-primary" type="submit">Αποθήκευση ομάδας</button>
+                            @deleteBlock
+                        </div>
                     }
                 </details>
             }
