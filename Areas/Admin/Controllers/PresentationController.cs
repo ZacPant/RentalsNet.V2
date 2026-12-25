@@ -704,7 +704,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 db.SaveChanges();
                 tx.Commit();
             }
-            TempData["PresentationMessage"] = "Διαγράφηκε η ομάδα κειμένων της σειράς " + blockOrder + ".";
+            TempData["PresentationMessage"] = "Διαγράφηκε η ομάδα κειμένων «" + PresentationBlockEdit.OrderLabel(blockOrder.Value) + "».";
             return Back(sectionId, usage, languageId);
         }
 
@@ -918,6 +918,8 @@ namespace RentalsNet.Areas.Admin.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult SaveBlock(PresentationBlockEdit model)
         {
+            if (!model.DisplayOrder.HasValue) return new HttpStatusCodeResult(400);
+            var displayOrder = model.DisplayOrder.Value;
             if (!ModelState.IsValid || !ValidUsage(model.Usage) || model.HouseId != HouseId ||
                 !db.RentalLanguage.Any(x => x.Id == model.LanguageId))
                 return new HttpStatusCodeResult(400);
@@ -926,7 +928,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 var section = Sections().SingleOrDefault(x => x.Id == model.SectionId);
                 if (section == null) return HttpNotFound();
                 var scope = SectionTexts(model.SectionId, model.Usage, model.LanguageId)
-                    .Where(x => x.DisplayOrder == model.DisplayOrder || x.DisplayOrder == model.OriginalOrder)
+                    .Where(x => x.DisplayOrder == displayOrder || x.DisplayOrder == model.OriginalOrder)
                     .ToList().Where(PresentationCopy.Managed).ToList();
                 var rows = scope.Where(x => x.DisplayOrder == model.OriginalOrder).ToList();
                 if (model.Stamp != PresentationCopy.Stamp(rows) || PresentationCopy.DuplicateFields(rows))
@@ -945,8 +947,8 @@ namespace RentalsNet.Areas.Admin.Controllers
                 // Editing a block moves its rows by ID. Never replace a different row at the target.
                 var writes = values.Where(p => existing.ContainsKey(p.Key) ||
                     !string.IsNullOrWhiteSpace(p.Value)).ToList();
-                if (model.OriginalOrder != model.DisplayOrder && scope.Any(x =>
-                    x.DisplayOrder == model.DisplayOrder &&
+                if (model.OriginalOrder != displayOrder && scope.Any(x =>
+                    x.DisplayOrder == displayOrder &&
                     writes.Any(p => PresentationCopy.FieldComparer.Equals(x.FieldType, p.Key))))
                 {
                     TempData["BlockError"] = DuplicateFieldMessage;
@@ -962,7 +964,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                             LanguageId = model.LanguageId, Usage = model.Usage, TextKind = "Section", FieldType = pair.Key };
                         db.RentalPresentationTexts.Add(row);
                     }
-                    row.DisplayOrder = model.DisplayOrder;
+                    row.DisplayOrder = displayOrder;
                     row.Value = pair.Value ?? "";
                     row.Active = model.Enabled != null && model.Enabled.Contains(pair.Key);
                 }

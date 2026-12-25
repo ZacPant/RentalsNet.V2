@@ -11,8 +11,8 @@
 <p>Σπίτι #@Model.Section.HouseId · Ενότητα <strong>@Model.Section.Name</strong></p>
 @if (block != null)
 {
-    <p>@Model.Language.Name · @Model.Usage · <strong>Σειρά @block[0].DisplayOrder</strong></p>
-    <p>Θα διαγραφούν τα παρακάτω πεδία μόνο από αυτή τη σειρά, γλώσσα και χρήση.</p>
+    <p>@Model.Language.Name · @Model.Usage · <strong>@PresentationBlockEdit.OrderLabel(block[0].DisplayOrder)</strong></p>
+    <p>Θα διαγραφούν τα παρακάτω πεδία μόνο για την επιλεγμένη ομάδα, γλώσσα και χρήση.</p>
     foreach (var field in block)
     {
         <strong>@PresentationBlockEdit.FieldLabel(field.FieldType)</strong>
@@ -22,7 +22,8 @@
 }
 else if (text != null)
 {
-    <p>@Model.Language.Name · @Model.Usage · Σειρά @text.DisplayOrder · @text.FieldType · #@text.Id</p>
+    var position = PresentationCopy.Managed(text) ? PresentationBlockEdit.OrderLabel(text.DisplayOrder) : "Σειρά " + text.DisplayOrder;
+    <p>@Model.Language.Name · @Model.Usage · @position · @text.FieldType · #@text.Id</p>
     <pre class="border p-3 text-wrap text-break">@text.Value</pre>
 }
 @if (Model.BlockedReason != null)

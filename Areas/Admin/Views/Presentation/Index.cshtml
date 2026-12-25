@@ -161,18 +161,21 @@
             {
                 <div class="alert alert-warning">@TempData["BlockError"]</div>
             }
-            <p class="text-muted">Κάθε σειρά έχει δικό της υπέρτιτλο, τίτλο και κείμενο. Χρησιμοποιήστε την ίδια σειρά στις μεταφράσεις.</p>
+            <p class="text-muted">Κάθε ομάδα έχει δικό της υπέρτιτλο, τίτλο και κείμενο. Χρησιμοποιήστε την ίδια θέση στις μεταφράσεις.</p>
             foreach (var slot in blocks.Select(g => g.Key).Concat(new[] { -1 }))
             {
                 var fresh = slot == -1;
+                var order = fresh ? nextOrder : slot;
+                var groupName = PresentationBlockEdit.OrderLabel(order);
+                var series = PresentationBlockEdit.SeriesFor(order);
                 var records = blocks.Where(g => g.Key == slot).SelectMany(g => g).ToList();
                 var deleteBlock = fresh ? null : Html.ActionLink("Διαγραφή ομάδας…", "ConfirmDelete",
                     new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId, blockOrder = slot },
-                    new { @class = "btn btn-outline-danger", aria_label = "Διαγραφή ομάδας κειμένων σειράς " + slot });
+                    new { @class = "btn btn-outline-danger", aria_label = "Διαγραφή ομάδας · " + groupName });
                 if (PresentationCopy.DuplicateFields(records))
                 {
                     <div class="alert alert-warning" role="alert">
-                        <b>Σειρά @slot · Διπλές εγγραφές</b>
+                        <b>@groupName · Διπλές εγγραφές</b>
                         <p>Ελέγξτε τις εγγραφές πριν από την επεξεργασία αυτής της ομάδας.</p>
                         @foreach (var original in records)
                         {
@@ -194,7 +197,7 @@
                 var previewTitle = fields.ContainsKey("Title") ? " · " + fields["Title"].Value : "";
                 <details class="border rounded p-3 mb-2">
                     <summary class="fw-semibold" style="overflow-wrap:anywhere">
-                        @(fresh ? "+ Νέα ομάδα κειμένων" : "Σειρά " + slot + previewTitle)
+                        @(fresh ? "+ Νέα ομάδα κειμένων" : groupName + previewTitle)
                         @if (!fresh && !records.Any(x => x.Active)) { <small>(ανενεργή)</small> }
                     </summary>
                     @using (Html.BeginForm("SaveBlock", "Presentation", new { id = "" }, FormMethod.Post, new { @class = "mt-3" }))
@@ -206,9 +209,16 @@
                         <input type="hidden" name="LanguageId" value="@Model.LanguageId" />
                         <input type="hidden" name="OriginalOrder" value="@slot" />
                         <input type="hidden" name="Stamp" value="@PresentationCopy.Stamp(records)" />
-                        <label class="mb-2">Σειρά
-                            <input class="form-control" type="number" min="0" max="1000000" required name="DisplayOrder" value="@(fresh ? nextOrder : slot)" />
-                        </label>
+                        <label class="form-label" for="position-@slot">Θέση ομάδας</label>
+                        <div class="d-flex gap-2 mb-3">
+                            <select class="form-select w-auto" name="IsPrimary" id="position-@slot">
+                                <option value="true" selected="@(!series.HasValue)">Κύρια</option>
+                                <option value="false" selected="@series.HasValue">Σειρά</option>
+                            </select>
+                            <input class="form-control w-auto" type="number" min="0" max="999999" required
+                                   name="SeriesNumber" value="@series" aria-label="Αριθμός σειράς"
+                                   hidden="@(!series.HasValue)" disabled="@(!series.HasValue)" />
+                        </div>
                         foreach (var key in keys)
                         {
                             var fieldId = "copy-" + slot + "-" + key;
@@ -317,6 +327,12 @@
 @section scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ckeditor/4.19.1/ckeditor.js"></script>
     <script>
+    document.querySelectorAll('select[name="IsPrimary"]').forEach(function (position) {
+        position.addEventListener('change', function () {
+            var number = position.form.elements.SeriesNumber;
+            number.hidden = number.disabled = position.value === 'true';
+        });
+    });
     document.querySelectorAll('textarea[data-copy-editor]').forEach(function (area) {
         var panel = area.closest('details');
         panel.addEventListener('toggle', function () {
