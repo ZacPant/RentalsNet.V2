@@ -270,6 +270,9 @@
   <data name="Cancel" xml:space="preserve">
     <value>Ακύρωση</value>
   </data>
+  <data name="CardLinkCancelTitle" xml:space="preserve">
+    <value>Η πληρωμή ακυρώθηκε</value>
+  </data>
   <data name="CardLinkFail1" xml:space="preserve">
     <value>Η πληρωμή απέτυχε. Παρακαλώ δοκιμάστε ξανά</value>
   </data>

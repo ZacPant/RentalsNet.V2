@@ -626,8 +626,9 @@ namespace RentalsNet.Controllers
                         return RedirectToAction("WrongToken");
                     }
 
-                    var msg = (cancel == 1) ? Resources.Resources.CardLinkFail2 : Resources.Resources.CardLinkFail1;
-                    var status = (cancel == 1) ? "CANCELED" : "FAILED";
+                    var isCanceled = cancel == 1;
+                    var msg = isCanceled ? Resources.Resources.CardLinkFail2 : Resources.Resources.CardLinkFail1;
+                    var status = isCanceled ? "CANCELED" : "FAILED";
 
                     var cardResp = new RentalCardResponseData
                     {
@@ -646,6 +647,7 @@ namespace RentalsNet.Controllers
                     _ = db.SaveChanges();
 
                     var temp = db.RentalTemporary.Find(sent.rid);
+                    ViewBag.Title = isCanceled ? Resources.Resources.CardLinkCancelTitle : Resources.Resources.CardLinkFailTitle;
                     ViewBag.messg = msg;
                     return View(temp);
                 }

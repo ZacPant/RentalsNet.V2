@@ -520,6 +520,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Payment canceled.
+        /// </summary>
+        internal static string CardLinkCancelTitle {
+            get {
+                return ResourceManager.GetString("CardLinkCancelTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The payment failed. please try again.
         /// </summary>
         internal static string CardLinkFail1 {

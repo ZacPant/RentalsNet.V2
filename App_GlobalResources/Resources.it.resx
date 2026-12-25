@@ -270,6 +270,9 @@
   <data name="Cancel" xml:space="preserve">
     <value>Annulla</value>
   </data>
+  <data name="CardLinkCancelTitle" xml:space="preserve">
+    <value>Il pagamento è stato annullato</value>
+  </data>
   <data name="CardLinkFail1" xml:space="preserve">
     <value>Il pagamento non è andato a buon fine. Per favore riprova</value>
   </data>
