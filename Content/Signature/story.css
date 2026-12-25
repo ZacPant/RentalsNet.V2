@@ -175,12 +175,13 @@
     background:#e9e9e3;
 }
 
-.story-parallax figcaption{
+.story-parallax-caption{
     position:relative;
+    max-width:fit-content;
     text-align:center;
     overflow-wrap:anywhere;
-    color:white;
-    background:radial-gradient(ellipse,rgba(0,0,0,.6),rgba(0,0,0,.52) 55%,rgba(0,0,0,.1));
+    color:#fff;
+    background-color:rgba(0,0,0,.55);
 }
 
 .story-parallax img{

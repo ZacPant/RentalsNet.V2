@@ -13,14 +13,14 @@
         imageUrl.Replace("'", "%27") + "')";
 
     <figure class="story-parallax d-grid my-5" style="@backgroundStyle">
-        <img src="@imageUrl" title="@photo.ImageTitle"
+        <img src="@imageUrl"
              alt="@(photo.Alt ?? "")"
              loading="lazy"
              decoding="async" />
         @if (photo.TitleActive || photo.TextActive)
         {
-            <figcaption class="d-flex align-items-center px-4 py-4">
-                <div class="col-12 col-md-10 col-lg-8 col-xl-6 mx-auto">
+            <figcaption class="d-flex align-items-center px-3 py-2">
+                <div class="story-parallax-caption col-12 col-md-10 col-lg-8 col-xl-6 mx-auto p-3 px-md-4">
                     @if (photo.TitleActive)
                     {
                         <p class="signature-eyebrow">@photo.Alt</p>
