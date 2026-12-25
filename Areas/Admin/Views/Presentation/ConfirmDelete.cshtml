@@ -1,0 +1,44 @@
+@using RentalsNet.Models
+@model RentalsNet.Areas.Admin.Data.PresentationDelete
+@{
+    var text = Model.Text;
+    var action = text == null ? "DeleteSection" : "DeleteText";
+    ViewBag.Title = text == null ? "Διαγραφή ενότητας" : "Διαγραφή κειμένου";
+}
+<h3>@ViewBag.Title</h3>
+<p>Σπίτι #@Model.Section.HouseId · Ενότητα <strong>@Model.Section.Name</strong></p>
+@if (text != null)
+{
+    <p>@Model.Language.Name · @Model.Usage · Σειρά @text.DisplayOrder · @text.FieldType · #@text.Id</p>
+    <pre class="border p-3 text-wrap text-break">@text.Value</pre>
+}
+@if (Model.BlockedReason != null)
+{
+    <div role="alert" class="alert alert-warning">@Model.BlockedReason</div>
+}
+else
+{
+    using (Html.BeginForm(action, "Presentation", new { id = "" }, FormMethod.Post, null))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="houseId" value="@Model.Section.HouseId" />
+        <input type="hidden" name="sectionId" value="@Model.Section.Id" />
+        <input type="hidden" name="usage" value="@Model.Usage" />
+        <input type="hidden" name="languageId" value="@Model.Language.Id" />
+        if (text != null)
+        {
+            <input type="hidden" name="textId" value="@text.Id" />
+            <input type="hidden" name="stamp" value="@PresentationCopy.Stamp(new[] { text })" />
+            <p>Θα διαγραφεί μόνο το συγκεκριμένο πεδίο στη συγκεκριμένη γλώσσα και χρήση.</p>
+        }
+        else
+        {
+            <input type="hidden" name="parentId" value="@Model.Section.ParentId" />
+            <input type="hidden" name="sectionName" value="@Model.Section.Name" />
+            <p>Η διαγραφή της ενότητας ισχύει για όλες τις γλώσσες.</p>
+        }
+        <label class="d-block mb-3"><input type="checkbox" name="confirmed" value="true" required /> Επιβεβαιώνω την οριστική διαγραφή. Η ενέργεια δεν αναιρείται.</label>
+        <button type="submit" class="btn btn-danger mb-3">Οριστική διαγραφή</button>
+    }
+}
+@Html.ActionLink("Επιστροφή χωρίς διαγραφή", "Index", new { id = Model.Section.Id, usage = Model.Usage, languageId = Model.Language.Id }, new { @class = "btn btn-outline-secondary" })

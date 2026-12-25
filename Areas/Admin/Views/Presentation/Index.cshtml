@@ -14,6 +14,10 @@
 {
     <div class="alert alert-success" role="status">@TempData["PresentationMessage"]</div>
 }
+@if (TempData["DeleteError"] != null)
+{
+    <div class="alert alert-warning" role="alert">@TempData["DeleteError"]</div>
+}
 @if (TempData["PhotoError"] != null)
 {
     <div class="alert alert-warning" role="alert">@TempData["PhotoError"]</div>
@@ -54,6 +58,10 @@
                 <div class="d-flex flex-wrap gap-2">
                     @Html.ActionLink("Επεξεργασία ενότητας", "EditSection", new { id = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-primary btn-sm" })
                     @Html.ActionLink("Νέα θυγατρική", "EditSection", new { id = "", parentId = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-secondary btn-sm" })
+                    @if (current.ParentId.HasValue)
+                    {
+                        @Html.ActionLink("Διαγραφή ενότητας…", "ConfirmDelete", new { id = "", sectionId = current.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-outline-danger btn-sm" })
+                    }
                 </div>
             </div>
 
@@ -165,7 +173,7 @@
                         <p>Ελέγξτε τις εγγραφές πριν από την επεξεργασία αυτής της ομάδας.</p>
                         @foreach (var original in records)
                         {
-                            <div class="text-break">#@original.Id · @original.FieldType · @(original.Active ? "Ενεργό" : "Ανενεργό") · @original.Value</div>
+                            <div class="text-break">#@original.Id · @original.FieldType · @(original.Active ? "Ενεργό" : "Ανενεργό") · @original.Value @Html.ActionLink("Διαγραφή…", "ConfirmDelete", new { id = "", sectionId = current.Id, textId = original.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-sm btn-outline-danger" })</div>
                         }
                     </div>
                     continue;
@@ -201,6 +209,10 @@
                             var label = key == "Eyebrow" ? (field != null && field == navigationEyebrow ? "Υπέρτιτλος · Ονομασία ενότητας για την πλοήγηση" : "Υπέρτιτλος") : key == "Title" ? "Τίτλος" : key == "Text" ? "Κείμενο / HTML" : "Σύνδεσμος χάρτη";
                             <div class="mb-3">
                                 <label for="@fieldId" class="form-label">@label</label>
+                                @if (field != null)
+                                {
+                                    @Html.ActionLink("Διαγραφή πεδίου…", "ConfirmDelete", new { id = "", sectionId = current.Id, textId = field.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-link btn-sm text-danger", aria_label = "Διαγραφή " + label })
+                                }
                                 <label class="float-end"><input type="checkbox" name="Enabled" value="@key" checked="@enabled" /> Ενεργό</label>
                                 @if (key == "Text")
                                 {
@@ -274,7 +286,8 @@
                                         <td>
                                             @Html.CheckBox("rows[" + i + "].Active", text.Active, new { @class = "form-check-input", aria_label = "Ενεργό " + text.FieldType })
                                         </td>
-                                        <td>@Html.ActionLink("Επεξ.", "EditText", new { id = text.Id }, new { @class = "btn btn-sm btn-outline-secondary" })</td>
+                                        <td>@Html.ActionLink("Επεξ.", "EditText", new { id = text.Id }, new { @class = "btn btn-sm btn-outline-secondary" })
+                                            @Html.ActionLink("Διαγραφή…", "ConfirmDelete", new { id = "", sectionId = current.Id, textId = text.Id, usage = Model.Usage, languageId = Model.LanguageId }, new { @class = "btn btn-sm btn-outline-danger" })</td>
                                     </tr>
                                 }
                             </tbody>

@@ -598,6 +598,96 @@ namespace RentalsNet.Areas.Admin.Controllers
             return Back(model.SectionId, model.Usage, ticket.LanguageId);
         }
 
+        private string SectionDeleteBlock(RentalPresentationSections section)
+        {
+            if (!section.ParentId.HasValue)
+                return "Η αρχική ενότητα του σπιτιού δεν διαγράφεται.";
+            // Include inactive children and every language and usage, even inconsistent references.
+            if (db.RentalPresentationSections.Any(x => x.ParentId == section.Id))
+                return "Η ενότητα έχει θυγατρικές ενότητες.";
+            if (db.RentalPresentationPhotos.Any(x => x.SectionId == section.Id))
+                return "Η ενότητα έχει φωτογραφίες.";
+            if (db.RentalPresentationTexts.Any(x => x.LayoutId == section.Id))
+                return "Η ενότητα έχει κείμενα. Ελέγξτε όλες τις γλώσσες και τις χρήσεις Main και Detail.";
+            return null;
+        }
+
+        private RentalPresentationTexts DeletableText(int textId, int sectionId, string usage, int languageId)
+        {
+            var text = Texts().SingleOrDefault(x => x.Id == textId && x.LayoutId == sectionId &&
+                x.Usage == usage && x.LanguageId == languageId && !x.PhotoRecordId.HasValue);
+            if (text == null || PresentationCopy.IsHistorical(text)) return null;
+            return text.TextKind == "Section" || text.TextKind == "Item" ? text : null;
+        }
+
+        [HttpGet]
+        public ActionResult ConfirmDelete(int sectionId, string usage, int languageId, int? textId)
+        {
+            if (!ModelState.IsValid || !ValidUsage(usage)) return new HttpStatusCodeResult(400);
+            var section = Sections().SingleOrDefault(x => x.Id == sectionId);
+            var language = db.RentalLanguage.SingleOrDefault(x => x.Id == languageId);
+            if (section == null || language == null) return HttpNotFound();
+            var model = new PresentationDelete { Section = section, Language = language, Usage = usage };
+            if (textId.HasValue)
+            {
+                model.Text = DeletableText(textId.Value, sectionId, usage, languageId);
+                if (model.Text == null) return HttpNotFound();
+            }
+            else
+            {
+                model.BlockedReason = SectionDeleteBlock(section);
+            }
+            return View(model);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult DeleteText(int houseId, int sectionId, int textId, string usage,
+            int languageId, string stamp, bool confirmed = false)
+        {
+            if (!confirmed || !ModelState.IsValid || houseId != HouseId || !ValidUsage(usage))
+                return new HttpStatusCodeResult(400);
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                if (!Sections().Any(x => x.Id == sectionId)) return HttpNotFound();
+                var row = DeletableText(textId, sectionId, usage, languageId);
+                if (row == null) return HttpNotFound();
+                if (stamp != PresentationCopy.Stamp(new[] { row }))
+                {
+                    TempData["DeleteError"] = "Το κείμενο άλλαξε. Ελέγξτε τη νέα τιμή πριν το διαγράψετε.";
+                    return Back(sectionId, usage, languageId);
+                }
+                db.RentalPresentationTexts.Remove(row);
+                db.SaveChanges();
+                tx.Commit();
+            }
+            TempData["PresentationMessage"] = "Το επιλεγμένο κείμενο διαγράφηκε.";
+            return Back(sectionId, usage, languageId);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult DeleteSection(int houseId, int sectionId, int parentId, string sectionName,
+            string usage, int languageId, bool confirmed = false)
+        {
+            if (!confirmed || !ModelState.IsValid || houseId != HouseId || !ValidUsage(usage))
+                return new HttpStatusCodeResult(400);
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                var section = Sections().SingleOrDefault(x => x.Id == sectionId);
+                if (section == null) return HttpNotFound();
+                var reason = SectionDeleteBlock(section);
+                if (reason != null || section.ParentId != parentId || section.Name != sectionName)
+                {
+                    TempData["DeleteError"] = reason ?? "Η ενότητα άλλαξε. Ελέγξτε ξανά τα στοιχεία της.";
+                    return Back(sectionId, usage, languageId);
+                }
+                db.RentalPresentationSections.Remove(section);
+                db.SaveChanges();
+                tx.Commit();
+            }
+            TempData["PresentationMessage"] = "Η ενότητα διαγράφηκε.";
+            return Back(parentId, usage, languageId);
+        }
+
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult DeletePhoto(int photoRecordId, int sectionId, string usage, int languageId)
         {

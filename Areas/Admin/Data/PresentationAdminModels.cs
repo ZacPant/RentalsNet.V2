@@ -26,6 +26,15 @@ namespace RentalsNet.Areas.Admin.Data
         public List<RentalPresentationTexts> Texts { get; set; }
     }
 
+    public sealed class PresentationDelete
+    {
+        public RentalPresentationSections Section { get; set; }
+        public RentalPresentationTexts Text { get; set; }
+        public string Usage { get; set; }
+        public RentalLanguage Language { get; set; }
+        public string BlockedReason { get; set; }
+    }
+
     public sealed class PresentationSectionEdit
     {
         public int Id { get; set; }
