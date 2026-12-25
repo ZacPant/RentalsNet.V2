@@ -2940,6 +2940,11 @@ body.design-signature p:where(:not(.signature-eyebrow)) {
     line-height: var(--copy-line);
 }
 
+/* Rajdhani paragraphs only. Eyebrows use their own heading style. */
+body.design-signature:not(:lang(el)) p:not(.signature-eyebrow) {
+    font-weight: 400;
+}
+
 body.design-signature .layout-review-slide > blockquote {
     font-size: calc(var(--copy-size) * 1.2);
 }
