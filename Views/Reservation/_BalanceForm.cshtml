@@ -27,43 +27,32 @@
     @Html.HiddenFor(model => model.EndDate)
 
     @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-    <div class="tab-pane" id="reservation">
-        <div class="row">
-            <div class="col-lg-12 mb-2">
+    <div class="tab-pane mb-4" id="reservation">
+        <div class="row reservation-fields">
+            <div class="reservation-fields-heading col-lg-12 mb-2">
                 <p class="info-text"> @Resources.ReservationData</p>
                 <p class="field-validation-error text-danger">@Html.Raw(ViewBag.Message)</p>
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-6 reservation-fields-primary">
                 <div class="input-group">
                     <span class="material-icons">event_available</span>
-                    <div class="form-group label-floating">
+                    <div class="form-group label-floating ms-0">
                         @Html.Label("Check in", htmlAttributes: new { @class = "form-label" })
                         @Html.Editor("Check in", new { htmlAttributes = new { @readonly = "readonly", @class = "form-control", @Value = dst } })
                         @Html.ValidationMessage("Check in", "", new { @class = "text-danger" })
-
-                        @*@Html.LabelFor(model => model.StartDate, htmlAttributes: new { @class = "form-label" })
-                            @Html.EditorFor(model => model.StartDate, "{0:dd/MM/yyyy}", new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
-                            @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "text-danger" })*@
-
                     </div>
-                    <div class="input-group">
-                        <span class="material-icons">event_busy</span>
-                        <div class="form-group label-floating">
-                            @Html.Label("Check out", htmlAttributes: new { @class = "form-label" })
-                            @Html.Editor("Check out", new { htmlAttributes = new { @readonly = "readonly", @class = "form-control", @Value = den } })
-                            @Html.ValidationMessage("Check out", "", new { @class = "text-danger" })
-
-
-                            @*@Html.LabelFor(model => model.EndDate, htmlAttributes: new { @class = "form-label" })
-                                @Html.EditorFor(model => model.EndDate, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
-                                @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "text-danger" })*@
-
-                        </div>
+                </div>
+                <div class="input-group">
+                    <span class="material-icons">event_busy</span>
+                    <div class="form-group label-floating ms-0">
+                        @Html.Label("Check out", htmlAttributes: new { @class = "form-label" })
+                        @Html.Editor("Check out", new { htmlAttributes = new { @readonly = "readonly", @class = "form-control", @Value = den } })
+                        @Html.ValidationMessage("Check out", "", new { @class = "text-danger" })
                     </div>
                 </div>
             </div>
 
-            <div class="col-lg-5">
+            <div class="col-lg-5 reservation-fields-secondary">
                 <div class="form-group label-floating">
                     @Html.LabelFor(model => model.Nights, htmlAttributes: new { @class = "form-label " })
                     @Html.EditorFor(model => model.Nights, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
@@ -77,18 +66,17 @@
                 </div>
             </div>
         </div>
-        <hr />
     </div>
 
-    <div class="tab-pane" id="cusdata">
-        <div class="row">
-            <div class="col-lg-12 mb-1">
+    <div class="tab-pane mb-4" id="cusdata">
+        <div class="row reservation-fields">
+            <div class="reservation-fields-heading col-lg-12 mb-2">
                 <p class="info-text"> @Resources.ConfirmPage2Text</p>
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-6 reservation-fields-primary">
                 <div class="input-group">
                     <span class="material-icons">email</span>
-                    <div class="form-group label-floating">
+                    <div class="form-group label-floating ms-0">
                         @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "form-label" })
                         @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
                         @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
@@ -96,7 +84,7 @@
                 </div>
                 <div class="input-group">
                     <span class="material-icons">phone</span>
-                    <div class="form-group label-floating">
+                    <div class="form-group label-floating ms-0">
                         @Html.LabelFor(model => model.tel, "Tel (optional)", htmlAttributes: new { @class = "form-label" })
                         @Html.EditorFor(model => model.tel, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
                         @Html.ValidationMessageFor(model => model.tel, "", new { @class = "text-danger" })
@@ -104,7 +92,7 @@
                 </div>
                 <div class="input-group">
                     <span class="material-icons">people</span>
-                    <div class="form-group label-floating">
+                    <div class="form-group label-floating ms-0">
                         @Html.LabelFor(model => model.Person, htmlAttributes: new { @class = "form-label text-nowrap" })
                         @Html.EditorFor(model => model.Person, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control", @required = "required", @min = 1, @max = _hd.Capacity } })
                         @Html.ValidationMessageFor(model => model.Person, "", new { @class = "text-danger" })
@@ -112,7 +100,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-5">
+            <div class="col-lg-5 reservation-fields-secondary">
                 <div class="form-group label-floating">
                     @Html.LabelFor(model => model.GuestName, htmlAttributes: new { @class = "form-label " })
                     @Html.EditorFor(model => model.GuestName, new { htmlAttributes = new { @readonly = "readonly", @class = "form-control" } })
@@ -130,13 +118,12 @@
                 </div>
             </div>
         </div>
-        <hr />
     </div>
 
-    <div class="tab-pane" id="payment">
+    <div class="tab-pane mb-4" id="payment">
         @if (plist.Count > 1)
         {
-            <div class="row" id="recurPayment">
+            <div class="row mb-4" id="recurPayment">
                 <div class="col-lg-12 mb-4">
                     <p id="tools" class="info-text">@Resources.ReccuringPaymentText</p>
                 </div>
@@ -166,7 +153,6 @@
                     </div>
                 </div>
             </div>
-            <hr />
         }
 
         <div class="row mb-4">
@@ -174,29 +160,28 @@
                 <p class="info-text">@Resources.PendingAmount</p>
                 <input class="form-control" type="text" readonly="readonly" value="@plist.First().Amount" />
             </div>
+        </div>
 
-            <div class="col-lg-12 mb-4">
+        <div class="row reservation-fields">
+            <div class="reservation-fields-heading col-lg-12 mb-2">
                 <p class="info-text"> @Resources.ConfirmPage3Text</p>
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-6 reservation-fields-primary">
                 <div class="input-group">
-                    <span class="input-group-addon">
-                        <i class="material-icons">euro</i>
-                    </span>
-                    <div class="form-group label-floating">
+                    <span class="material-icons">euro</span>
+                    <div class="form-group label-floating ms-0">
                         @Html.LabelFor(model => model.PaymentId, htmlAttributes: new { @class = "form-label " })
                         @Html.DropDownList("PaymentId", null, htmlAttributes: new { @class = "form-control" })
                     </div>
                 </div>
             </div>
-            <div class="col-lg-5">
+            <div class="col-lg-5 reservation-fields-secondary">
                 <div class="form-group label-floating">
                     <label class="form-label">@Resources.Note</label>
                     <p class="description"></p>
                 </div>
             </div>
         </div>
-        <hr />
     </div>
 
     <div class="tab-pane" id="formSubmit">

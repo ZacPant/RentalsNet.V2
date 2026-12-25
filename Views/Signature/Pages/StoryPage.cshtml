@@ -72,24 +72,26 @@
             </a>
         }
 
-        <div class="story-hero-copy mx-auto">
-            @if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
-            {
-                <p class="signature-eyebrow">@node.Field("Eyebrow")</p>
-            }
-            @if (!String.IsNullOrWhiteSpace(node.Heading))
-            {
-                <h1 class="m-0">@node.Heading</h1>
-            }
+        <div class="story-hero-copy container-lg px-4">
+            <div class="col-xl-11 col-xxl-9 mx-auto">
+                @if (!String.IsNullOrWhiteSpace(node.Field("Eyebrow")))
+                {
+                    <p class="signature-eyebrow">@node.Field("Eyebrow")</p>
+                }
+                @if (!String.IsNullOrWhiteSpace(node.Heading))
+                {
+                    <h1 class="m-0">@node.Heading</h1>
+                }
 
-            @Html.Partial("~/Views/Signature/Components/_Breadcrumb.cshtml", Model)
+                @Html.Partial("~/Views/Signature/Components/_Breadcrumb.cshtml", Model)
+            </div>
         </div>
     </section>
 
     @if (showServiceRequest)
     {
         <div class="story-sticky-action" data-story-sticky-action>
-            <div class="story-sticky-action-inner d-flex align-items-center justify-content-center mx-auto">
+            <div class="story-sticky-action-inner container-xxl layout-width px-0 px-xxl-5 d-flex align-items-center justify-content-center">
                 <button type="button" class="layout-button layout-button-solid"
                         data-operation-open="@("service-request-" + node.Row.LayoutId)">
                     @Resources.ServiceRequestBtn
@@ -100,8 +102,10 @@
 
     @if (node.HasStoryBody)
     {
-        <section class="story-opening m-auto story-copy">
-            @Html.Raw(node.SafeStoryBodyHtml())
+        <section class="story-opening container-lg px-4">
+            <div class="story-copy col-lg-10 col-xl-9 col-xxl-8 mx-auto">
+                @Html.Raw(node.SafeStoryBodyHtml())
+            </div>
         </section>
     }
 

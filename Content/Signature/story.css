@@ -59,6 +59,7 @@
     min-height:250px;
 }
 
+/* Allow five 250px thumbnails and four 25px gaps at full size. */
 .story-container{
     width:min(86%,1350px);
 }
@@ -78,8 +79,7 @@
 }
 
 .story-opening{
-    width:min(84%,800px);
-    padding:clamp(65px,8vw,130px) 0;
+    padding-block:clamp(65px,8vw,130px);
     text-align:center;
 }
 
@@ -302,8 +302,7 @@
 }
 
 .story-page .story-hero-copy {
-    width: min(88%, 1000px);
-    padding: 20px 0;
+    padding-block: 20px;
 }
 
 .story-page .story-hero h1 {
@@ -342,8 +341,7 @@
 /* DESTINATION PAGE */
 
 .destination-topic-list {
-    width: min(86%,1180px);
-    padding: 20px 0 90px;
+    padding-block: 20px 90px;
     gap: clamp(60px,8vw,125px);
 }
 
@@ -401,8 +399,7 @@
 @media(max-width:760px) {
 
     .destination-topic-list {
-        width: 88%;
-        padding: 10px 0 60px;
+        padding-block: 10px 60px;
         gap: 50px;
     }
 
@@ -426,8 +423,7 @@
 .story-page .service-story-list {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(60px, 8vw, 125px);
-    width: min(86%, 1180px);
-    padding: clamp(65px, 8vw, 120px) 0;
+    padding-block: clamp(65px, 8vw, 120px);
 }
 
 .service-story {
@@ -474,8 +470,7 @@
 @media (max-width: 760px) {
 
     .story-page .service-story-list {
-        width: 88%;
-        padding: 55px 0;
+        padding-block: 55px;
         gap: 65px;
     }
 
@@ -495,7 +490,6 @@
     border-bottom: 1px solid #e8e8e2;
 }
 .story-sticky-action-inner {
-    width: min(86%, 1180px);
     padding-block: 12px;
 }
 .story-sticky-action .layout-button {
@@ -515,7 +509,6 @@
         top: var(--story-header-height, 79px);
     }
     .story-sticky-action-inner {
-        width: 88%;
         padding-block: 8px;
     }
     .story-sticky-action .layout-button {

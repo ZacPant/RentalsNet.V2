@@ -73,7 +73,6 @@ section,article{scroll-margin-top:24px}
 .location{font-size:.76rem;letter-spacing:.13em;text-transform:uppercase}
 .reading-text{white-space:pre-line;overflow-wrap:anywhere;}
 .brand{font-size:1.35rem}
-.brand img{width:auto;max-width:180px;max-height:70px;object-fit:contain}
 
 blockquote{white-space:pre-line;overflow-wrap:anywhere;}
 cite{font-size:.85rem;font-style:normal}
@@ -82,7 +81,6 @@ cite{font-size:.85rem;font-style:normal}
 
 /* FOOTER */
 .house-footer{text-align:center;padding:65px 6vw}
-.footer-logo{max-width:175px;max-height:90px;object-fit:contain;margin:0 auto 20px}
 .house-footer p{margin-bottom:8px;}
 .house-footer a{font-size:.8rem;border-bottom:1px solid currentColor}
 
@@ -132,9 +130,9 @@ h2{
     scroll-margin-top:115px;
 }
 
+/* Preserve the 6% inset for the auto-fit grids. Bootstrap caps and centers the container. */
 .layout-width{
-    width:min(88%,1380px);
-    margin-inline:auto;
+    width:88%;
 }
 
 .layout-head{
@@ -155,8 +153,10 @@ h2{
 }
 
 .layout-head .brand img{
+    width:auto;
     max-width:100%;
     max-height:72px;
+    object-fit:contain;
 }
 
 .layout-head-actions{
@@ -323,8 +323,7 @@ h2{
 
 .layout-hero-content{
     text-align:center;
-    width:min(96%,1200px);
-    padding:45px 20px 30px;
+    padding-block:45px 30px;
 }
 
 .layout-hero h1{
@@ -553,10 +552,6 @@ h2{
 
 @media(max-width:760px){
 
-
-    .layout-width{
-        width:88%;
-    }
 
     .layout-facts{
         grid-auto-flow:row;
@@ -938,7 +933,6 @@ h2{
 
 .layout-services-intro p {
     margin: 0;
-    max-width: 660px;
 }
 
 .layout-services-flow {
@@ -1683,7 +1677,6 @@ h2{
 
 .layout-atmosphere-no-copy .layout-photo-story {
     display: block;
-    max-width: 1100px;
     margin: 0 auto;
 }
 
@@ -2118,9 +2111,6 @@ h2{
     background: var(--presentation-footer-entry);
     font-family: var(--signature-font, inherit);
 }
-.presentation-footer-inner {
-    width: min(88%, 1260px);
-}
 .presentation-footer-nav-band {
     background: var(--presentation-footer-nav, var(--presentation-footer-light));
     border-top: 1px solid var(--presentation-line);
@@ -2156,7 +2146,6 @@ h2{
 }
 .presentation-footer-marks {
     gap: clamp(18px, 3vw, 40px);
-    max-width: 860px;
 }
 .presentation-footer-identity {
     flex: 0 1 350px;
@@ -2509,13 +2498,11 @@ h2{
                 linear-gradient(0deg, rgba(20,40,52,.34), transparent 60%);
 }
 .layout-hero.editorial-hero .layout-hero-content {
-    width: min(88%, 1380px);
-    padding: clamp(42px, 7vw, 105px) 0;
+    padding-block: clamp(42px, 7vw, 105px);
     text-align: left;
 }
 body.design-signature .editorial-hero h1 {
     margin: 0 0 16px;
-    max-width: 760px;
     color: #fff;
 }
 .editorial-hero .editorial-hero-link {
@@ -2751,7 +2738,7 @@ body.design-signature .layout-home .story-composition-caption h3 {
 }
 @media (max-width: 760px) {
     .layout-hero.editorial-hero .layout-hero-content {
-        padding: 36px 0;
+        padding-block: 36px;
     }
 
     .story-composition-grid {
@@ -2948,10 +2935,8 @@ body.design-signature .signature-eyebrow {
     text-transform: uppercase;
 }
 
-/* Use the same short line for headings and reservation form separators. */
 .signature-eyebrow::before,
-:is(.layout-home, .story-spread) .signature-section-heading > h2:only-child::before,
-.design-signature #Reserve .tab-pane hr {
+:is(.layout-home, .story-spread) .signature-section-heading > h2:only-child::before {
     content: "";
     display: block;
     width: var(--eyebrow-line-width);
@@ -2960,11 +2945,6 @@ body.design-signature .signature-eyebrow {
     margin-bottom: 1.25rem;
     background: currentColor;
     opacity: var(--eyebrow-line-opacity);
-}
-
-.design-signature #Reserve .tab-pane hr {
-    margin-top: 1.5rem;
-    margin-inline: auto;
 }
 
 /* Keep home and hero text anchored while the line sits above it. */

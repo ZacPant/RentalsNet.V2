@@ -20,8 +20,8 @@
     <link rel="stylesheet" href="@Url.Content("~/Content/Signature/presentation-pages.css")" />
 }
 
-<main class="content-page mx-auto category-page">
-    <header class="content-page-heading mx-auto">
+<main class="content-page container-xxl px-3 px-md-4 px-xl-5 category-page">
+    <header class="content-page-heading col-lg-10 col-xl-8 col-xxl-7 mx-auto">
         @Html.Partial("~/Views/Signature/Components/_Breadcrumb.cshtml", Model)
         <h1>@node.Heading</h1>
         @if (!String.IsNullOrWhiteSpace(node.Field("Text")))
@@ -30,7 +30,7 @@
         }
     </header>
 
-    <div class="content-groups mx-auto" data-exclusive-details>
+    <div class="col-xl-10 col-xxl-9 mx-auto" data-exclusive-details>
         @foreach (var child in children)
         {
             var partial = PresentationTemplates.SectionView(Model.Profile, child);

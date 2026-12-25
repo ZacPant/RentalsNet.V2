@@ -34,7 +34,7 @@
              fetchpriority="high" />
     }
 
-    <div class="layout-hero-content">
+    <div class="layout-hero-content container-xxl @(editorial ? "layout-width px-0" : "px-4 px-lg-5")">
         @if (!String.IsNullOrWhiteSpace(heroCopy.Field("Eyebrow")))
         {
             <p class="signature-eyebrow">@heroCopy.Field("Eyebrow")</p>
@@ -43,7 +43,7 @@
         {
             var latinHeading = greek && Regex.IsMatch(heroCopy.Heading, "[A-Za-z]") &&
                 !Regex.IsMatch(heroCopy.Heading, @"[\u0370-\u03FF\u1F00-\u1FFF]");
-            <h1 class="@(latinHeading ? "signature-latin" : null)">@heroCopy.Heading</h1>
+            <h1 class="@(editorial ? "col-lg-10 col-xl-9 col-xxl-7" : null) @(latinHeading ? "signature-latin" : null)">@heroCopy.Heading</h1>
         }
         @if (heroCopy.HasStoryBody)
         {
@@ -89,7 +89,7 @@
 
 @if (hasStory)
 {
-<section id="layout-story" class="layout-story layout-width @(editorial ? "editorial-introduction" : "")">
+<section id="layout-story" class="layout-story container-xxl px-0 layout-width @(editorial ? "editorial-introduction" : "")">
 
     <div class="layout-story-grid align-items-start @(storyPhotos.Count == 0 ? "layout-no-story-photo" : (!editorial && storyPhotos.Count > 1 ? "layout-story-pair" : ""))">
 
