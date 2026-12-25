@@ -3020,7 +3020,7 @@ body.design-signature .signature-eyebrow {
 }
 
 :is(.layout-hero:not(.editorial-hero), .story-hero-copy, .booking-hero-copy,
-    .story-opening, .story-overview-heading, .service-icons-heading,
+    .story-opening, .story-parallax, .story-overview-heading, .service-icons-heading,
     .layout-review, .booking-no-cover) :is(.signature-eyebrow, h2:only-child)::before {
     margin-inline: auto;
 }

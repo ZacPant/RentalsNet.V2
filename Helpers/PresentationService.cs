@@ -433,6 +433,8 @@ namespace RentalsNet.Helpers
                         SectionId = row.LayoutId,
                         Id = photo.Id,
                         PhotoPath = path,
+                        TitleActive = title != null,
+                        TextActive = caption != null,
                         Alt = title == null ? "" : PlainText(title.Value),
                         Caption = imageTitle,
                         ImageTitle = imageTitle,

@@ -126,6 +126,8 @@ namespace RentalsNet.Models
         public int SectionId { get; set; }
         public int Id { get; set; }
         public string PhotoPath { get; set; }
+        public bool TitleActive { get; set; }
+        public bool TextActive { get; set; }
         public string Alt { get; set; }
         public string Caption { get; set; }
         public string ImageTitle { get; set; }
