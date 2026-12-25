@@ -1,19 +1,16 @@
 ﻿@model RentalsNet.Models.SitePresentationModel
-@{
-    var greek = Model.Language == "el";
-}
 <dialog id="presentation-awards" class="operation-dialog operation-dialog-wide"
         aria-labelledby="presentation-awards-title">
     <header class="operation-dialog-header d-flex align-items-start justify-content-between">
-        <h2 id="presentation-awards-title">@(greek ? "Διακρίσεις" : "Awards")</h2>
+        <h2 id="presentation-awards-title">@Resources.Awards</h2>
         <button type="button" class="operation-close" data-operation-close
-                aria-label="@(greek ? "Κλείσιμο" : "Close")">×</button>
+                aria-label="@Resources.Close">×</button>
     </header>
     <div class="operation-dialog-body operation-awards d-grid align-items-center">
         @foreach (var id in Model.Home.AwardIds)
         {
             <img class="m-auto" data-operation-src="@Url.Action("AwardImage", "Base", new { id = id, area = "" })"
-                 alt="@(greek ? "Διάκριση" : "Award")" />
+                 alt="@Resources.Award" />
         }
     </div>
 </dialog>

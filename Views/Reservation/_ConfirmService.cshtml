@@ -22,7 +22,7 @@
     <div class="col-lg-12">
         <div class="text-center mb-5">
             <img src="@Global.HouseData().Logo" class="img-fluid w-50 mb-5" />
-            <h3 class="header">Dear @Model.GuestName,<br />please find bellow your extra services</h3>
+            <h3 class="header">@Resources.EmailDear @Model.GuestName,<br />@Resources.ServiceListIntro</h3>
         </div>
         <div class="col-lg-12">
             @if (((List<RentalServices>)ViewData["services"]).Count > 0)
@@ -32,21 +32,21 @@
                     @foreach (var ser in (List<RentalServices>)ViewData["services"])
                     {
                         counter++;
-                        <div class="accordion w-100 text-center" id="serviceInfo">
+                        <div class="accordion w-100 text-center">
                             <div class="col-lg-12">
                                 <div class="py-2">
-                                    <a href="#" type="button" data-bs-toggle="collapse" data-bs-target="#ac-@counter" aria-expanded="false" aria-controls="head-res" class="text-decoration-none ">
-                                        <h3 class="headers" data-bs-toggle="tooltip" data-placement="top" title="click for details">
-                                            @string.Format("#{0} : {1}", counter, Global.FileData(ser.RentalServiceList.DivId).Title)
+                                    <a href="#" type="button" data-bs-toggle="collapse" data-bs-target="#ac-@counter" aria-expanded="false" id="service-title-@counter" aria-controls="ac-@counter" class="text-decoration-none ">
+                                        <h3 class="headers" data-bs-toggle="tooltip" data-placement="top" title="@Resources.ServiceDetails">
+                                            @string.Format("#{0} : {1}", counter, ser.RentalServiceList == null ? null : Global.FileData(ser.RentalServiceList.DivId)?.Title)
                                         </h3>
                                     </a>
 
                                     <div>
-                                        <b>  Date : <b>@ser.StartDate.ToString("dd / MM / yyyy")</b>   Person : <b>@ser.Person</b>  Value : <b>@ser.Amount</b> </b>
+                                        @Resources.DateLabel <b>@ser.StartDate.ToString("dd / MM / yyyy")</b>   @Resources.GuestsLabel <b>@ser.Person</b>  @Resources.AmountLabel <b>@ser.Amount</b>
                                     </div>
 
                                 </div>
-                                <div class="collapse my-3" id="ac-@counter" aria-labelledby="head-res" data-bs-parent="#serviceInfo">
+                                <div class="collapse my-3" id="ac-@counter" aria-labelledby="service-title-@counter" data-bs-parent="#serviceInfo">
                                     @Html.Raw(ser.Notes)
                                 </div>
                             </div>
@@ -56,7 +56,7 @@
 
                 <div class="col-lg-12">
                     <div class="col-lg-12">
-                        <h2 class="text-center my-4">@string.Format("{0}: {1}", "Total amount ", Model.Amount)</h2>
+                        <h2 class="text-center my-4">@string.Format("{0}: {1}", Resources.TotalLabel, Model.Amount)</h2>
                     </div>
                     @using (Html.BeginForm("ConfirmService", "Reservation", FormMethod.Post))
                     {
@@ -121,7 +121,7 @@
             else
             {
                 <div class="col-lg-12 mt-5 text-center">
-                    <h3 class="text-danger">There are no active services to be paid.</h3>
+                    <h3 class="text-danger">@Resources.NoServicesDue</h3>
                 </div>
             }
         </div>

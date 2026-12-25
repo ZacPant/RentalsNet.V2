@@ -18,11 +18,11 @@ namespace RentalsNet.Controllers
             return (RentalHouses)HttpRuntime.Cache.Get("h_data") ?? Global.HouseData();
         }
 
+        [HttpGet]
         public ActionResult New()
         {
-            ViewBag.PaymentId = SelectLists.ValidPayments(null);
-            ViewBag.CountryId = SelectLists.GetCountries(null);
-            return View();
+            // The booking page builds the dated quote for the form.
+            return RedirectToAction("Book", "Home");
         }
 
         [HttpPost]
@@ -39,7 +39,7 @@ namespace RentalsNet.Controllers
                 ViewBag.Message = Resources.Resources.ConfirmInvalidData;
                 ViewBag.PaymentId = SelectLists.ValidPayments(newres.PaymentId);
                 ViewBag.CountryId = SelectLists.GetCountries(newres.CountryId);
-                ViewBag.Title = "New reservation";
+                ViewBag.Title = Resources.Resources.NewReservationTitle;
                 return View(newres);
             }
 
@@ -176,27 +176,39 @@ namespace RentalsNet.Controllers
             var hId = Hdata().HouseId;
             using (var db = new PLweb2Entities())
             {
-                if (id == null || !db.RentalTemporary.AsNoTracking().Any(x => x.HouseId == hId && x.Id == id))
+                var tempRes = db.RentalTemporary.AsNoTracking()
+                    .SingleOrDefault(x => x.HouseId == hId && x.Id == id);
+                if (tempRes == null)
                 {
                     return RedirectToAction("Book", "Home");
                 }
 
-                var tempRes = db.RentalTemporary.Find(id);
-                var payments = db.RentalPaymentData.AsNoTracking()
-                    .Where(x => x.TempId == tempRes.Id && (!x.Paid.HasValue || x.Paid == 0))
-                    .ToList();
-                var services = db.RentalServices.AsNoTracking().Where(x => x.BookId == tempRes.Bookid && x.Active && x.StatusId != 3).ToList();
-
-                ViewData["services"] = services;
-                ViewData["payments"] = payments;
-                ViewBag.Message = message;
-                ViewBag.PaymentId = SelectLists.ValidPayments(tempRes.PaymentId);
-                ViewBag.CountryId = SelectLists.GetCountries(tempRes.CountryId);
-                ViewBag.HouseId = hId;
-                ViewBag.Title = "Confirm";
-                ViewBag.ActionToRender = ParseReserveAction(actn);
-                return View(tempRes);
+                return ReserveView(db, tempRes, ParseReserveAction(actn), message);
             }
+        }
+
+        private ActionResult ReserveView(PLweb2Entities db, RentalTemporary tempRes, ReserveAction action, string message)
+        {
+            var payments = db.RentalPaymentData.AsNoTracking()
+                .Where(x => x.TempId == tempRes.Id && (!x.Paid.HasValue || x.Paid == 0))
+                .ToList();
+            if (action == ReserveAction.ConfirmService)
+            {
+                ViewData["services"] = db.RentalServices.AsNoTracking()
+                    .Include(x => x.RentalServiceList)
+                    .Where(x => x.House == tempRes.HouseId && x.BookId == tempRes.Bookid && x.Active && x.StatusId != 3)
+                    .ToList();
+            }
+            ViewData["payments"] = payments;
+            ViewBag.Message = message;
+            ViewBag.PaymentId = SelectLists.ValidPayments(tempRes.PaymentId);
+            ViewBag.CountryId = SelectLists.GetCountries(tempRes.CountryId);
+            ViewBag.HouseId = tempRes.HouseId;
+            ViewBag.Title = action == ReserveAction.Balance ? Resources.Resources.BalanceTitle
+                : action == ReserveAction.ConfirmService ? Resources.Resources.ConfirmServicesTitle
+                : Resources.Resources.ConfirmConfirmTitle;
+            ViewBag.ActionToRender = action;
+            return View("Reserve", tempRes);
         }
 
         [HttpPost]
@@ -205,20 +217,19 @@ namespace RentalsNet.Controllers
         {
             using (var db = new PLweb2Entities())
             {
-                var rtemp = await db.RentalTemporary.FindAsync(tempRes.Id);
+                var houseId = Hdata().HouseId;
+                var rtemp = await db.RentalTemporary.SingleOrDefaultAsync(x => x.Id == tempRes.Id && x.HouseId == houseId);
+                if (rtemp == null)
+                {
+                    return RedirectToAction("Book", "Home");
+                }
 
                 // Manual validation (replaces FluentValidation)
                 ValidateRentalTemporary(tempRes);
 
                 if (!ModelState.IsValid)
                 {
-                    var payments = db.RentalPaymentData.AsNoTracking().Where(x => x.TempId == tempRes.Id && (!x.Paid.HasValue || x.Paid == 0)).ToList();
-                    ViewData["payments"] = payments;
-                    ViewBag.Message = Resources.Resources.ConfirmInvalidData;
-                    ViewBag.PaymentId = SelectLists.ValidPayments(tempRes.PaymentId);
-                    ViewBag.CountryId = SelectLists.GetCountries(tempRes.CountryId);
-                    ViewBag.Title = "Confirm reservation";
-                    return View("Reserve", rtemp);
+                    return ReserveView(db, rtemp, ReserveAction.Confirm, Resources.Resources.ConfirmInvalidData);
                 }
 
                 rtemp.Bookid = await BookingService.UpsertBookFromTemporaryAsync(tempRes, Global.currentMedia, null, db);
@@ -249,13 +260,15 @@ namespace RentalsNet.Controllers
         {
             using (var db = new PLweb2Entities())
             {
-                var rtemp = await db.RentalTemporary.FindAsync(tempRes.Id);
+                var houseId = Hdata().HouseId;
+                var rtemp = await db.RentalTemporary.SingleOrDefaultAsync(x => x.Id == tempRes.Id && x.HouseId == houseId);
+                if (rtemp == null)
+                {
+                    return RedirectToAction("Book", "Home");
+                }
                 if (!ModelState.IsValid)
                 {
-                    ViewBag.PaymentId = SelectLists.ValidPayments(tempRes.PaymentId);
-                    ViewBag.CountryId = SelectLists.GetCountries(tempRes.CountryId);
-                    ViewBag.Title = "Balance reservation";
-                    return View("Reserve", rtemp);
+                    return ReserveView(db, rtemp, ReserveAction.Balance, Resources.Resources.ConfirmInvalidData);
                 }
 
                 rtemp.Bookid = await BookingService.UpsertBookFromTemporaryAsync(tempRes, Global.currentMedia, null, db);
@@ -295,11 +308,15 @@ namespace RentalsNet.Controllers
         {
             using (var db = new PLweb2Entities())
             {
-                var rtemp = await db.RentalTemporary.FindAsync(rentalTemporary.Id);
+                var houseId = Hdata().HouseId;
+                var rtemp = await db.RentalTemporary.SingleOrDefaultAsync(x => x.Id == rentalTemporary.Id && x.HouseId == houseId);
+                if (rtemp == null)
+                {
+                    return RedirectToAction("Book", "Home");
+                }
                 if (!ModelState.IsValid)
                 {
-                    ViewBag.Title = "Confirm Services";
-                    return View(rentalTemporary);
+                    return ReserveView(db, rtemp, ReserveAction.ConfirmService, Resources.Resources.ConfirmInvalidData);
                 }
 
                 db.Entry(rtemp).CurrentValues.SetValues(rentalTemporary);
@@ -366,7 +383,7 @@ namespace RentalsNet.Controllers
                 }
 
                 ViewBag.message = message;
-                ViewBag.Title = "Confirmed reservation";
+                ViewBag.Title = Resources.Resources.ConfirmedTitle;
                 return View(temp.Id);
             }
         }
@@ -685,6 +702,7 @@ namespace RentalsNet.Controllers
                 var revs = db.RentalReviews.AsNoTracking().FirstOrDefault(x => x.HouseId == hId && x.BookId == id)
                                   ?? new RentalReviews
                                   {
+                                      Rating = "5",
                                       GuestId = book.GuestId,
                                       BookId = book.Id,
                                       HouseId = book.HouseId,
@@ -694,7 +712,7 @@ namespace RentalsNet.Controllers
                                   };
 
                 ViewBag.Mess = null;
-                ViewBag.Title = "Reviews";
+                ViewBag.Title = Resources.Resources.ReviewsTitle;
                 return View(revs);
             }
         }
@@ -707,7 +725,7 @@ namespace RentalsNet.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    ViewBag.Title = "Reviews";
+                    ViewBag.Title = Resources.Resources.ReviewsTitle;
                     return View(reviews);
                 }
 
@@ -806,7 +824,7 @@ namespace RentalsNet.Controllers
             ViewBag.Message = Resources.Resources.ConfirmInvalidData;
             ViewBag.PaymentId = SelectLists.ValidPayments(newres.PaymentId);
             ViewBag.CountryId = SelectLists.GetCountries(newres.CountryId);
-            ViewBag.Title = "New reservation";
+            ViewBag.Title = Resources.Resources.NewReservationTitle;
             return View(newres);
         }
 

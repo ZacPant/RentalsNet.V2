@@ -2306,5 +2306,539 @@ namespace Resources {
                 return ResourceManager.GetString("WrongTokenTitle", resourceCulture);
             }
         }
+        internal static string Awards {
+            get {
+                return ResourceManager.GetString("Awards", resourceCulture);
+            }
+        }
+
+        internal static string Award {
+            get {
+                return ResourceManager.GetString("Award", resourceCulture);
+            }
+        }
+
+        internal static string SocialMedia {
+            get {
+                return ResourceManager.GetString("SocialMedia", resourceCulture);
+            }
+        }
+
+        internal static string Menu {
+            get {
+                return ResourceManager.GetString("Menu", resourceCulture);
+            }
+        }
+
+        internal static string UsefulLinks {
+            get {
+                return ResourceManager.GetString("UsefulLinks", resourceCulture);
+            }
+        }
+
+        internal static string BackToTop {
+            get {
+                return ResourceManager.GetString("BackToTop", resourceCulture);
+            }
+        }
+
+        internal static string LanguageLabel {
+            get {
+                return ResourceManager.GetString("LanguageLabel", resourceCulture);
+            }
+        }
+
+        internal static string Close {
+            get {
+                return ResourceManager.GetString("Close", resourceCulture);
+            }
+        }
+
+        internal static string Back {
+            get {
+                return ResourceManager.GetString("Back", resourceCulture);
+            }
+        }
+
+        internal static string PreviousPhoto {
+            get {
+                return ResourceManager.GetString("PreviousPhoto", resourceCulture);
+            }
+        }
+
+        internal static string NextPhoto {
+            get {
+                return ResourceManager.GetString("NextPhoto", resourceCulture);
+            }
+        }
+
+        internal static string OpenMap {
+            get {
+                return ResourceManager.GetString("OpenMap", resourceCulture);
+            }
+        }
+
+        internal static string ReviewsTitle {
+            get {
+                return ResourceManager.GetString("ReviewsTitle", resourceCulture);
+            }
+        }
+
+        internal static string Photos {
+            get {
+                return ResourceManager.GetString("Photos", resourceCulture);
+            }
+        }
+
+        internal static string Photo {
+            get {
+                return ResourceManager.GetString("Photo", resourceCulture);
+            }
+        }
+
+        internal static string MorePhotos {
+            get {
+                return ResourceManager.GetString("MorePhotos", resourceCulture);
+            }
+        }
+
+        internal static string SelectServices {
+            get {
+                return ResourceManager.GetString("SelectServices", resourceCulture);
+            }
+        }
+
+        internal static string BookingEmail {
+            get {
+                return ResourceManager.GetString("BookingEmail", resourceCulture);
+            }
+        }
+
+        internal static string Search {
+            get {
+                return ResourceManager.GetString("Search", resourceCulture);
+            }
+        }
+
+        internal static string Arrival {
+            get {
+                return ResourceManager.GetString("Arrival", resourceCulture);
+            }
+        }
+
+        internal static string Departure {
+            get {
+                return ResourceManager.GetString("Departure", resourceCulture);
+            }
+        }
+
+        internal static string CheckAvailability {
+            get {
+                return ResourceManager.GetString("CheckAvailability", resourceCulture);
+            }
+        }
+
+        internal static string ContinueBooking {
+            get {
+                return ResourceManager.GetString("ContinueBooking", resourceCulture);
+            }
+        }
+
+        internal static string AvailabilityCalendar {
+            get {
+                return ResourceManager.GetString("AvailabilityCalendar", resourceCulture);
+            }
+        }
+
+        internal static string ContactTitle {
+            get {
+                return ResourceManager.GetString("ContactTitle", resourceCulture);
+            }
+        }
+
+        internal static string FullName {
+            get {
+                return ResourceManager.GetString("FullName", resourceCulture);
+            }
+        }
+
+        internal static string OptionalPhone {
+            get {
+                return ResourceManager.GetString("OptionalPhone", resourceCulture);
+            }
+        }
+
+        internal static string MessageLabel {
+            get {
+                return ResourceManager.GetString("MessageLabel", resourceCulture);
+            }
+        }
+
+        internal static string SendMessage {
+            get {
+                return ResourceManager.GetString("SendMessage", resourceCulture);
+            }
+        }
+
+        internal static string Pause {
+            get {
+                return ResourceManager.GetString("Pause", resourceCulture);
+            }
+        }
+
+        internal static string Resume {
+            get {
+                return ResourceManager.GetString("Resume", resourceCulture);
+            }
+        }
+
+        internal static string Previous {
+            get {
+                return ResourceManager.GetString("Previous", resourceCulture);
+            }
+        }
+
+        internal static string Next {
+            get {
+                return ResourceManager.GetString("Next", resourceCulture);
+            }
+        }
+
+        internal static string AllReviews {
+            get {
+                return ResourceManager.GetString("AllReviews", resourceCulture);
+            }
+        }
+
+        internal static string ViewMap {
+            get {
+                return ResourceManager.GetString("ViewMap", resourceCulture);
+            }
+        }
+
+        internal static string Checking {
+            get {
+                return ResourceManager.GetString("Checking", resourceCulture);
+            }
+        }
+
+        internal static string Available {
+            get {
+                return ResourceManager.GetString("Available", resourceCulture);
+            }
+        }
+
+        internal static string MinimumStay {
+            get {
+                return ResourceManager.GetString("MinimumStay", resourceCulture);
+            }
+        }
+
+        internal static string DatesUnavailable {
+            get {
+                return ResourceManager.GetString("DatesUnavailable", resourceCulture);
+            }
+        }
+
+        internal static string CheckDates {
+            get {
+                return ResourceManager.GetString("CheckDates", resourceCulture);
+            }
+        }
+
+        internal static string CheckFailed {
+            get {
+                return ResourceManager.GetString("CheckFailed", resourceCulture);
+            }
+        }
+
+        internal static string DatesChanged {
+            get {
+                return ResourceManager.GetString("DatesChanged", resourceCulture);
+            }
+        }
+
+        internal static string BookingFailed {
+            get {
+                return ResourceManager.GetString("BookingFailed", resourceCulture);
+            }
+        }
+
+        internal static string Sending {
+            get {
+                return ResourceManager.GetString("Sending", resourceCulture);
+            }
+        }
+
+        internal static string MessageSent {
+            get {
+                return ResourceManager.GetString("MessageSent", resourceCulture);
+            }
+        }
+
+        internal static string CheckMessage {
+            get {
+                return ResourceManager.GetString("CheckMessage", resourceCulture);
+            }
+        }
+
+        internal static string MessageWait {
+            get {
+                return ResourceManager.GetString("MessageWait", resourceCulture);
+            }
+        }
+
+        internal static string MessageFailed {
+            get {
+                return ResourceManager.GetString("MessageFailed", resourceCulture);
+            }
+        }
+
+        internal static string ServiceRequired {
+            get {
+                return ResourceManager.GetString("ServiceRequired", resourceCulture);
+            }
+        }
+
+        internal static string ServiceSent {
+            get {
+                return ResourceManager.GetString("ServiceSent", resourceCulture);
+            }
+        }
+
+        internal static string NoBooking {
+            get {
+                return ResourceManager.GetString("NoBooking", resourceCulture);
+            }
+        }
+
+        internal static string ServiceCheck {
+            get {
+                return ResourceManager.GetString("ServiceCheck", resourceCulture);
+            }
+        }
+
+        internal static string ServiceWait {
+            get {
+                return ResourceManager.GetString("ServiceWait", resourceCulture);
+            }
+        }
+
+        internal static string ServiceFailed {
+            get {
+                return ResourceManager.GetString("ServiceFailed", resourceCulture);
+            }
+        }
+
+        internal static string NoPending {
+            get {
+                return ResourceManager.GetString("NoPending", resourceCulture);
+            }
+        }
+
+        internal static string BalanceTitle {
+            get {
+                return ResourceManager.GetString("BalanceTitle", resourceCulture);
+            }
+        }
+
+        internal static string NewReservationTitle {
+            get {
+                return ResourceManager.GetString("NewReservationTitle", resourceCulture);
+            }
+        }
+
+        internal static string ConfirmServicesTitle {
+            get {
+                return ResourceManager.GetString("ConfirmServicesTitle", resourceCulture);
+            }
+        }
+
+        internal static string ServiceListIntro {
+            get {
+                return ResourceManager.GetString("ServiceListIntro", resourceCulture);
+            }
+        }
+
+        internal static string ServiceDetails {
+            get {
+                return ResourceManager.GetString("ServiceDetails", resourceCulture);
+            }
+        }
+
+        internal static string DateLabel {
+            get {
+                return ResourceManager.GetString("DateLabel", resourceCulture);
+            }
+        }
+
+        internal static string GuestsLabel {
+            get {
+                return ResourceManager.GetString("GuestsLabel", resourceCulture);
+            }
+        }
+
+        internal static string AmountLabel {
+            get {
+                return ResourceManager.GetString("AmountLabel", resourceCulture);
+            }
+        }
+
+        internal static string TotalLabel {
+            get {
+                return ResourceManager.GetString("TotalLabel", resourceCulture);
+            }
+        }
+
+        internal static string NoServicesDue {
+            get {
+                return ResourceManager.GetString("NoServicesDue", resourceCulture);
+            }
+        }
+
+        internal static string ReviewName {
+            get {
+                return ResourceManager.GetString("ReviewName", resourceCulture);
+            }
+        }
+
+        internal static string ReviewText {
+            get {
+                return ResourceManager.GetString("ReviewText", resourceCulture);
+            }
+        }
+
+        internal static string RatingLabel {
+            get {
+                return ResourceManager.GetString("RatingLabel", resourceCulture);
+            }
+        }
+
+        internal static string ClearRating {
+            get {
+                return ResourceManager.GetString("ClearRating", resourceCulture);
+            }
+        }
+
+        internal static string NoRating {
+            get {
+                return ResourceManager.GetString("NoRating", resourceCulture);
+            }
+        }
+
+        internal static string WeekNumber {
+            get {
+                return ResourceManager.GetString("WeekNumber", resourceCulture);
+            }
+        }
+
+        internal static string Dates {
+            get {
+                return ResourceManager.GetString("Dates", resourceCulture);
+            }
+        }
+
+        internal static string InitialPrice {
+            get {
+                return ResourceManager.GetString("InitialPrice", resourceCulture);
+            }
+        }
+
+        internal static string OfferLabel {
+            get {
+                return ResourceManager.GetString("OfferLabel", resourceCulture);
+            }
+        }
+
+        internal static string Weekday {
+            get {
+                return ResourceManager.GetString("Weekday", resourceCulture);
+            }
+        }
+
+        internal static string Weekend {
+            get {
+                return ResourceManager.GetString("Weekend", resourceCulture);
+            }
+        }
+
+        internal static string ErrorTitle {
+            get {
+                return ResourceManager.GetString("ErrorTitle", resourceCulture);
+            }
+        }
+
+        internal static string RequestError {
+            get {
+                return ResourceManager.GetString("RequestError", resourceCulture);
+            }
+        }
+
+        internal static string LockedTitle {
+            get {
+                return ResourceManager.GetString("LockedTitle", resourceCulture);
+            }
+        }
+
+        internal static string LockedMessage {
+            get {
+                return ResourceManager.GetString("LockedMessage", resourceCulture);
+            }
+        }
+
+        internal static string PasswordChanged {
+            get {
+                return ResourceManager.GetString("PasswordChanged", resourceCulture);
+            }
+        }
+
+        internal static string PasswordSet {
+            get {
+                return ResourceManager.GetString("PasswordSet", resourceCulture);
+            }
+        }
+
+        internal static string TwoFactorSet {
+            get {
+                return ResourceManager.GetString("TwoFactorSet", resourceCulture);
+            }
+        }
+
+        internal static string ManageError {
+            get {
+                return ResourceManager.GetString("ManageError", resourceCulture);
+            }
+        }
+
+        internal static string PhoneAdded {
+            get {
+                return ResourceManager.GetString("PhoneAdded", resourceCulture);
+            }
+        }
+
+        internal static string PhoneRemoved {
+            get {
+                return ResourceManager.GetString("PhoneRemoved", resourceCulture);
+            }
+        }
+
+        internal static string LoginRemoved {
+            get {
+                return ResourceManager.GetString("LoginRemoved", resourceCulture);
+            }
+        }
+
+        internal static string BreadcrumbLabel {
+            get {
+                return ResourceManager.GetString("BreadcrumbLabel", resourceCulture);
+            }
+        }
+
+        internal static string DiscoverResidence {
+            get {
+                return ResourceManager.GetString("DiscoverResidence", resourceCulture);
+            }
+        }
+
     }
 }

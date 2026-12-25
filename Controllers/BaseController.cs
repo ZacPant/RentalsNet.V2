@@ -226,7 +226,7 @@ namespace RentalsNet.Controllers
         public ActionResult SuccessMessage(string messtitle, string messtext)
         {
             ViewBag.Mess = new string[2] { messtitle, messtext };
-            ViewBag.Title = "Success ";
+            ViewBag.Title = messtitle;
             return View();
         }
     }

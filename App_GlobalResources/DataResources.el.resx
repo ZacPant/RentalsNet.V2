@@ -189,4 +189,7 @@
   <data name="RecurringBalance" xml:space="preserve">
     <value>Ποσό αποπληρωμής</value>
   </data>
+  <data name="DataReviewComment" xml:space="preserve">
+    <value>Σχόλιο</value>
+  </data>
 </root>

@@ -5,7 +5,6 @@
     var lightboxOnly = ViewData["LightboxOnly"] is bool &&
         (bool)ViewData["LightboxOnly"];
     var home = Model.Home;
-    var greek = Model.Language == "el";
     var chapters = home.Sections.Where(x => !lightboxOnly && !x.IsBooking).ToList();
     var items = chapters.SelectMany(x => new[] { x }.Concat(x.Children))
         .GroupBy(x => x.Id).Select(x => x.First()).ToList();
@@ -20,10 +19,10 @@
 <dialog id="presentation-dialog" class="presentation-dialog @(lightboxOnly ? "story-photo-dialog" : "")" aria-labelledby="presentation-dialog-title">
     <div class="presentation-dialog-bar d-flex align-items-center justify-content-between">
         <button type="button" class="presentation-link" data-presentation-back hidden>
-            ‹ @(greek ? "Πίσω" : "Back")
+            ‹ @Resources.Back
         </button>
         <button type="button" class="presentation-close ms-auto" data-presentation-close
-                aria-label="@(greek ? "Κλείσιμο" : "Close")">×</button>
+                aria-label="@Resources.Close">×</button>
     </div>
     <div data-presentation-body></div>
 </dialog>
@@ -33,9 +32,9 @@
         <img alt="" decoding="async" />
         <figcaption data-presentation-caption></figcaption>
         <div class="presentation-gallery-controls align-items-center justify-content-between">
-            <button type="button" data-presentation-prev aria-label="@(greek ? "Προηγούμενη φωτογραφία" : "Previous photo")">‹</button>
+            <button type="button" data-presentation-prev aria-label="@Resources.PreviousPhoto">‹</button>
             <span data-presentation-position aria-live="polite"></span>
-            <button type="button" data-presentation-next aria-label="@(greek ? "Επόμενη φωτογραφία" : "Next photo")">›</button>
+            <button type="button" data-presentation-next aria-label="@Resources.NextPhoto">›</button>
         </div>
     </figure>
 </template>
@@ -70,7 +69,7 @@
             @if (!String.IsNullOrWhiteSpace(item.ExternalUrl))
             {
                 <a class="presentation-link" href="@item.ExternalUrl"
-                   target="_blank" rel="noopener noreferrer">@(greek ? "Άνοιγμα χάρτη" : "Open map") ↗</a>
+                   target="_blank" rel="noopener noreferrer">@Resources.OpenMap ↗</a>
             }
 
             @foreach (var group in item.DetailGroups)
@@ -121,7 +120,7 @@
     }
 
     <template id="presentation-reviews">
-        <h2 id="presentation-dialog-title" tabindex="-1">@(greek ? "Αξιολογήσεις επισκεπτών" : "Guest reviews")</h2>
+        <h2 id="presentation-dialog-title" tabindex="-1">@Resources.ReviewsTitle</h2>
         @foreach (var review in home.Reviews)
         {
             <article class="presentation-review">
@@ -134,7 +133,7 @@
 }
 
 <template id="presentation-lightbox">
-    <h2 id="presentation-dialog-title" class="presentation-lightbox-title" tabindex="-1">@(greek ? "Φωτογραφίες" : "Photos")</h2>
+    <h2 id="presentation-dialog-title" class="presentation-lightbox-title" tabindex="-1">@Resources.Photos</h2>
     <div data-presentation-sources hidden></div>
 </template>
 <script defer src="@Url.Content("~/Scripts/Signature/presentation-dialogs.js")"></script>

@@ -38,7 +38,6 @@
                 new System.Uri(new System.Uri(canonical), pageUrl).AbsoluteUri;
         }
     }
-    var greek = page.Language == "el";
     var homeUrl = Url.Action("Index", "Home");
     var signedIn = Request.IsAuthenticated;
     var accountLabel = signedIn ? Resources.MyAccount : Resources.Login;
@@ -134,7 +133,7 @@
             {
                 <div class="v2-language-selector d-inline-flex align-items-center flex-shrink-0">
 
-                    <select aria-label="Language"
+                    <select aria-label="@Resources.LanguageLabel"
                             onchange="v2ChangeLanguage(this)">
 
                         <option value="" selected="selected">
@@ -211,7 +210,7 @@
             </a>
 
             <details class="layout-menu">
-                <summary class="d-grid" aria-label="@(greek ? "Μενού" : "Menu")">
+                <summary class="d-grid" aria-label="@Resources.Menu">
                     <span></span><span></span><span></span>
                 </summary>
 

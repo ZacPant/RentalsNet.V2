@@ -1,8 +1,5 @@
 (function () {
     "use strict";
-    var greek = document.documentElement.lang === "el";
-    function t(el, en) { return greek ? el : en; }
-
     // Native details/name handles this in current browsers. Keep the same
     // exclusive behavior on clients which do not support named details.
     document.querySelectorAll("[data-exclusive-details]").forEach(function (group) {
@@ -57,6 +54,7 @@
     document.querySelectorAll("[data-service-request]").forEach(function (form) {
         var send = form.querySelector("button[type=submit]");
         var status = form.querySelector("[data-service-status]");
+        var labels = status.dataset;
         var book = form.querySelector("[data-service-book]");
         var pending = false;
         form.addEventListener("submit", function (event) {
@@ -64,12 +62,12 @@
             if (pending || !form.reportValidity()) return;
             if (book) book.hidden = true;
             if (!form.querySelector('input[name="serviceIds"]:checked')) {
-                status.textContent = t("Επιλέξτε τουλάχιστον μία υπηρεσία.", "Select at least one service.");
+                status.textContent = labels.serviceRequired;
                 return;
             }
             send.disabled = true;
             pending = true;
-            status.textContent = t("Αποστολή…", "Sending…");
+            status.textContent = labels.sending;
             fetch(form.action, {
                 method: "POST",
                 credentials: "same-origin",
@@ -82,23 +80,23 @@
                 switch (result.status) {
                     case "sent":
                         form.reset();
-                        status.textContent = t("Το αίτημά σας εστάλη. Ευχαριστούμε!", "Your request has been sent. Thank you!");
+                        status.textContent = labels.serviceSent;
                         break;
                     case "not-eligible":
-                        status.textContent = t("Δεν βρέθηκε ενεργή κράτηση με αυτό το email.", "No active reservation was found for this email.");
+                        status.textContent = labels.noBooking;
                         if (book) book.hidden = false;
                         break;
                     case "invalid":
-                        status.textContent = t("Ελέγξτε τις επιλογές και το email σας.", "Please check your selections and email.");
+                        status.textContent = labels.serviceCheck;
                         break;
                     case "wait":
-                        status.textContent = t("Περιμένετε λίγο πριν στείλετε νέο αίτημα.", "Please wait before sending another request.");
+                        status.textContent = labels.serviceWait;
                         break;
                     default:
                         throw new Error("Request failed");
                 }
             }).catch(function () {
-                status.textContent = t("Η αποστολή απέτυχε. Δοκιμάστε ξανά.", "The request could not be sent. Please try again.");
+                status.textContent = labels.serviceFailed;
             }).finally(function () {
                 pending = false;
                 send.disabled = false;

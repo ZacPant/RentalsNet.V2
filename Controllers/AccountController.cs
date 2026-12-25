@@ -303,7 +303,7 @@ namespace RentalsNet.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View();
+                return await SendCode(model.ReturnUrl, model.RememberMe);
             }
 
             // Generate the token and send it

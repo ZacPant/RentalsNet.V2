@@ -4,8 +4,7 @@
     var page = document.querySelector("[data-booking-page]");
     if (!page) return;
 
-    var greek = page.dataset.language === "el";
-    var t = function (el, en) { return greek ? el : en; };
+    var labels = page.dataset;
     var search = document.getElementById("booking-date-search");
     var arrival = document.getElementById("booking-arrival");
     var departure = document.getElementById("booking-departure");
@@ -69,7 +68,7 @@
         var current = generation;
         var dates = { from: arrival.value, to: departure.value };
         checkButton.disabled = true;
-        status.textContent = t("Έλεγχος διαθεσιμότητας…", "Checking availability…");
+        status.textContent = labels.checking;
 
         request = $.ajax({
             url: page.dataset.checkUrl,
@@ -80,27 +79,23 @@
             if (current !== generation) return;
             if (result.status === "available") {
                 checkedDates = dates;
-                var formatted = new Intl.NumberFormat(greek ? "el-GR" : "en-GB", {
+                var formatted = new Intl.NumberFormat(page.dataset.language, {
                     style: "currency", currency: "EUR"
                 }).format(result.amount);
-                status.textContent = t("Διαθέσιμο · ", "Available · ") +
-                    result.nights + t(" διανυκτερεύσεις · ", " nights · ") + formatted;
+                status.textContent = labels.available.replace("{0}", result.nights).replace("{1}", formatted);
                 continueButton.hidden = false;
             } else if (result.status === "minimum") {
-                status.textContent = t("Ελάχιστη διαμονή: ", "Minimum stay: ") +
-                    result.minimum + t(" διανυκτερεύσεις.", " nights.");
+                status.textContent = labels.minimumStay.replace("{0}", result.minimum);
                 showCalendar();
             } else if (result.status === "unavailable") {
-                status.textContent = t("Οι ημερομηνίες αυτές δεν είναι διαθέσιμες. Δείτε εναλλακτικές στο ημερολόγιο.",
-                    "These dates are not available. Explore other dates in the calendar.");
+                status.textContent = labels.datesUnavailable;
                 showCalendar();
             } else {
-                status.textContent = t("Ελέγξτε τις ημερομηνίες σας.", "Please check your dates.");
+                status.textContent = labels.checkDates;
             }
         }).fail(function (_, reason) {
             if (current !== generation || reason === "abort") return;
-            status.textContent = t("Δεν ήταν δυνατός ο έλεγχος. Δοκιμάστε ξανά.",
-                "Availability could not be checked. Please try again.");
+            status.textContent = labels.checkFailed;
         }).always(function () {
             if (current === generation) {
                 request = null;
@@ -146,12 +141,10 @@
             if (xhr.status === 409) {
                 continueButton.hidden = true;
                 checkedDates = null;
-                status.textContent = t("Η διαθεσιμότητα άλλαξε. Επιλέξτε ξανά ημερομηνίες.",
-                    "Availability has changed. Please select dates again.");
+                status.textContent = labels.datesChanged;
                 showCalendar();
             } else {
-                status.textContent = t("Δεν ήταν δυνατό το άνοιγμα της κράτησης. Δοκιμάστε ξανά.",
-                    "Unable to open the reservation. Please try again.");
+                status.textContent = labels.bookingFailed;
             }
         }).always(function () {
             if (current === generation) {
@@ -178,7 +171,7 @@
             document.getElementById("contact-from").value = arrival.value;
             document.getElementById("contact-to").value = departure.value;
             send.disabled = true;
-            contactStatus.textContent = t("Αποστολή…", "Sending…");
+            contactStatus.textContent = labels.sending;
             $.ajax({
                 url: contact.action,
                 type: "POST",
@@ -187,21 +180,16 @@
             }).done(function (result) {
                 if (result.status === "sent") {
                     contact.reset();
-                    contactStatus.textContent = t("Το μήνυμά σας εστάλη. Ευχαριστούμε!",
-                        "Your message has been sent. Thank you!");
+                    contactStatus.textContent = labels.messageSent;
                 } else if (result.status === "invalid") {
-                    contactStatus.textContent = t("Ελέγξτε τα στοιχεία και το μήνυμά σας.",
-                        "Please check your details and message.");
+                    contactStatus.textContent = labels.checkMessage;
                 } else if (result.status === "wait") {
-                    contactStatus.textContent = t("Περιμένετε λίγο πριν στείλετε νέο μήνυμα.",
-                        "Please wait a moment before sending another message.");
+                    contactStatus.textContent = labels.messageWait;
                 } else {
-                    contactStatus.textContent = t("Η αποστολή απέτυχε. Δοκιμάστε ξανά ή χρησιμοποιήστε το email μας.",
-                        "The message could not be sent. Please try again or email us directly.");
+                    contactStatus.textContent = labels.messageFailed;
                 }
             }).fail(function () {
-                contactStatus.textContent = t("Η αποστολή απέτυχε. Δοκιμάστε ξανά ή χρησιμοποιήστε το email μας.",
-                    "The message could not be sent. Please try again or email us directly.");
+                contactStatus.textContent = labels.messageFailed;
             }).always(function () {
                 send.disabled = false;
             });
