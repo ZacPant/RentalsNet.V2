@@ -53,7 +53,7 @@
         </div>
         <div class="col-md-3">
             @Html.LabelFor(m => m.Icon, "Icon", new { @class = "form-label" })
-            @Html.TextBoxFor(m => m.Icon, new { @class = "form-control", maxlength = "100", placeholder = "spa ή /img/example.jpg" })
+            @Html.TextBoxFor(m => m.Icon, new { @class = "form-control", maxlength = "100", placeholder = "spa ή " + RentalsNet.Helpers.HouseImages.Presentation(Model.MenuHouseId) + "example.jpg" })
         </div>
         <div class="col-md-3">
             @Html.LabelFor(m => m.DisplayOrder, "DisplayOrder", new { @class = "form-label" })

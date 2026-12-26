@@ -1,4 +1,6 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
+using System.IO;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
@@ -18,7 +20,6 @@ namespace RentalsNet.Areas.Admin.Controllers
         // GET: Admin/RentalPhotos
         public async Task<ActionResult> Index()
         {
-            //await Task.Run(()=> FixPhotos());
             var rentalPhotos = db.RentalPhotos.Where(x => x.HouseId == Global.House).Include(r => r.RentalDivisions).
                 Include(r => r.RentalFileMapping).Include(r => r.RentalHouses).OrderBy(o => o.RentalDivisions.Name).
                 ThenBy(o => o.DisplayOrder);
@@ -27,7 +28,6 @@ namespace RentalsNet.Areas.Admin.Controllers
                 photos = a,
                 title = db.RentalGlobalization.FirstOrDefault(x => x.LanguageId == 1 && x.FieldType == "Title" && x.FileId == 4 && x.HouseId == Global.House && x.EntityId == a.Id).Value,
             }).ToListAsync();
-            //var rentphot = rentalPhotos.Join(db.RentalGlobalization.Where(x => x.LanguageId == 1 && x.FieldType == "Title" && x.FileId == 4 && x.HouseId == Global.House), p => p.Id, g => g.EntityId, (p, g) => new { p, g.Value });
             return View(indexView);
         }
 
@@ -38,7 +38,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            var rentalPhotos = await db.RentalPhotos.FindAsync(id);
+            var rentalPhotos = await db.RentalPhotos.SingleOrDefaultAsync(x => x.HouseId == Global.House && x.Id == id);
             return rentalPhotos == null ? HttpNotFound() : (ActionResult)View(rentalPhotos);
         }
 
@@ -54,24 +54,12 @@ namespace RentalsNet.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(RentalPhotos rentalPhotos, HttpPostedFileBase upload)
         {
-            if (ModelState.IsValid)
+            rentalPhotos.HouseId = Global.House;
+            rentalPhotos.PhotoPath = null;
+            rentalPhotos.ContentType = null;
+            rentalPhotos.PhotoPathV2 = null;
+            if (ModelState.IsValid && await SavePhoto(rentalPhotos, upload, true))
             {
-                if (upload != null)
-                {
-                    var img = System.Drawing.Image.FromStream(upload.InputStream, true, true);
-                    rentalPhotos.Orient = img.Height > img.Width;
-                    rentalPhotos.Name = System.IO.Path.GetFileName(upload.FileName);
-                    rentalPhotos.MimeType = upload.ContentType;
-                    if (string.IsNullOrEmpty(rentalPhotos.ContentType))
-                    {
-                        rentalPhotos.ContentType = "/img/" + Hdata().Name + "/";
-                    }
-                    rentalPhotos.PhotoPath = rentalPhotos.ContentType + upload.FileName;
-                }
-                _ = db.RentalPhotos.Add(rentalPhotos);
-                _ = await db.SaveChangesAsync();
-
-                AdminHelpers.FileUploadToServer(upload, rentalPhotos, Server);
                 await Task.Run(() => AdminHelpers.GlobalCreate(rentalPhotos.FileTypeId, rentalPhotos.Id));
                 return RedirectToAction("Index");
             }
@@ -87,7 +75,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            var rentalPhotos = await db.RentalPhotos.FindAsync(id);
+            var rentalPhotos = await db.RentalPhotos.SingleOrDefaultAsync(x => x.HouseId == Global.House && x.Id == id);
             if (rentalPhotos == null)
             {
                 return HttpNotFound();
@@ -107,26 +95,16 @@ namespace RentalsNet.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(PhotosEditModel editModel, HttpPostedFileBase upload)
         {
-            if (ModelState.IsValid)
+            var current = await db.RentalPhotos.AsNoTracking().SingleOrDefaultAsync(
+                x => x.HouseId == Global.House && x.Id == editModel.photos.Id);
+            if (current == null) return HttpNotFound();
+            editModel.photos.HouseId = current.HouseId;
+            editModel.photos.PhotoPath = current.PhotoPath;
+            editModel.photos.ContentType = current.ContentType;
+            editModel.photos.PhotoPathV2 = current.PhotoPathV2;
+            editModel.photos.Contents = current.Contents;
+            if (ModelState.IsValid && await SavePhoto(editModel.photos, upload, false))
             {
-                if (upload != null)
-                {
-                    var img = System.Drawing.Image.FromStream(upload.InputStream, true, true);
-                    editModel.photos.Orient = img.Height > img.Width;
-                    editModel.photos.Name = System.IO.Path.GetFileName(upload.FileName);
-                    editModel.photos.MimeType = upload.ContentType;
-                    if (string.IsNullOrEmpty(editModel.photos.ContentType))
-                    {
-                        editModel.photos.ContentType = "/img/" + Hdata().Name + "/";
-                    }
-                    editModel.photos.PhotoPath = editModel.photos.ContentType + upload.FileName;
-                }
-
-                db.Entry(editModel.photos).State = EntityState.Modified;
-                _ = await db.SaveChangesAsync();
-
-                AdminHelpers.FileUploadToServer(upload, editModel.photos, Server);
-
                 if (!db.RentalGlobalization.Any(x => x.FileId == editModel.photos.FileTypeId && x.EntityId == editModel.photos.Id))
                 {
                     await Task.Run(() => AdminHelpers.GlobalCreate(editModel.photos.FileTypeId, editModel.photos.Id));
@@ -140,6 +118,69 @@ namespace RentalsNet.Areas.Admin.Controllers
             return View(editModel);
         }
 
+        private async Task<bool> SavePhoto(RentalPhotos photo, HttpPostedFileBase upload, bool create)
+        {
+            PresentationPhotoFiles.Result written = null;
+            if (upload != null && upload.ContentLength > 0)
+            {
+                try
+                {
+                    // This editor uses a landscape or portrait crop anchored at the top left.
+                    written = PresentationPhotoFiles.Save(Server, photo.HouseId, null, upload,
+                        "16:9 auto", 0, 0, 0, true, maxPathLength: 50);
+                }
+                catch (Exception ex) when (ex is InvalidOperationException || ex is IOException ||
+                    ex is UnauthorizedAccessException)
+                {
+                    ModelState.AddModelError("", ex is InvalidOperationException ? ex.Message :
+                        "Η αποθήκευση της εικόνας απέτυχε.");
+                    return false;
+                }
+
+                photo.Name = Path.GetFileName(upload.FileName);
+                if (photo.Name.Length > 50) photo.Name = Path.GetFileName(written.Path);
+                photo.ContentType = HouseImages.Presentation(photo.HouseId);
+                photo.PhotoPath = written.Path;
+                photo.MimeType = "image/jpeg";
+                photo.Orient = written.Portrait;
+            }
+
+            try
+            {
+                using (var tx = db.Database.BeginTransaction())
+                {
+                    if (create) db.RentalPhotos.Add(photo);
+                    else db.Entry(photo).State = EntityState.Modified;
+                    await db.SaveChangesAsync();
+
+                    if (written != null)
+                    {
+                        var image = await db.RentalImage.SingleOrDefaultAsync(x =>
+                            x.HouseId == photo.HouseId && x.EntityId == photo.Id && x.FileTypeId == photo.FileTypeId);
+                        if (image == null)
+                            image = db.RentalImage.Add(new RentalImage
+                            {
+                                HouseId = photo.HouseId, EntityId = photo.Id, FileTypeId = photo.FileTypeId
+                            });
+
+                        image.Name = photo.Name;
+                        image.ContentType = photo.ContentType;
+                        image.MimeType = photo.MimeType;
+                        image.Content = System.IO.File.ReadAllBytes(PresentationPhotoFiles.PhysicalPath(
+                            Server, photo.HouseId, photo.PhotoPath));
+                        await db.SaveChangesAsync();
+                    }
+                    tx.Commit();
+                }
+                return true;
+            }
+            catch
+            {
+                PresentationPhotoFiles.DeleteCreatedFiles(written);
+                throw;
+            }
+        }
+
         // GET: Admin/RentalPhotos/Delete/5
         public async Task<ActionResult> Delete(int? id)
         {
@@ -147,7 +188,7 @@ namespace RentalsNet.Areas.Admin.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            var rentalPhotos = await db.RentalPhotos.FindAsync(id);
+            var rentalPhotos = await db.RentalPhotos.SingleOrDefaultAsync(x => x.HouseId == Global.House && x.Id == id);
             return rentalPhotos == null ? HttpNotFound() : (ActionResult)View(rentalPhotos);
         }
 
@@ -156,7 +197,8 @@ namespace RentalsNet.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteConfirmed(int id)
         {
-            var rentalPhotos = await db.RentalPhotos.FindAsync(id);
+            var rentalPhotos = await db.RentalPhotos.SingleOrDefaultAsync(x => x.HouseId == Global.House && x.Id == id);
+            if (rentalPhotos == null) return HttpNotFound();
             _ = db.RentalPhotos.Remove(rentalPhotos);
             _ = await db.SaveChangesAsync();
 

@@ -4,6 +4,7 @@ using ImageMagick;
 using System.IO;
 using System.Linq;
 using System.Web;
+using RentalsNet.Helpers;
 
 namespace RentalsNet.Areas.Admin.Data
 {
@@ -29,47 +30,41 @@ namespace RentalsNet.Areas.Admin.Data
                     .Contains(System.IO.Path.GetExtension(path).ToLowerInvariant());
         }
 
-        internal static string PhysicalPath(HttpServerUtilityBase server, string path)
+        // Resolve only direct children of the current house's presentation folder.
+        private static string LibraryRoot(HttpServerUtilityBase server, int houseId)
         {
-            if (!IsLocalImage(path))
-                throw new InvalidOperationException("Επιλέξτε τοπική εικόνα από τον φάκελο img.");
-            var physical = System.IO.Path.GetFullPath(server.MapPath("~" + path.Trim().TrimStart('~')));
-            var root = System.IO.Path.GetFullPath(server.MapPath("~/img/"))
-                .TrimEnd(System.IO.Path.DirectorySeparatorChar) + System.IO.Path.DirectorySeparatorChar;
-            if (!physical.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Μη έγκυρη διαδρομή εικόνας.");
-            return physical;
+            var root = new DirectoryInfo(server.MapPath("~" + HouseImages.Presentation(houseId)));
+            if (IsLink(root) || IsLink(root.Parent))
+                throw new InvalidOperationException("Μη έγκυρος φάκελος εικόνων.");
+            return root.FullName;
         }
 
-        // Browse all local image folders, independently of property or DB assignments.
-        // Do not follow junctions/symlinks outside the application's image library.
-        internal static List<string> LibraryPaths(HttpServerUtilityBase server)
+        private static bool IsLink(FileSystemInfo entry)
         {
-            var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var root = Path.GetFullPath(server.MapPath("~/img/"))
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                + Path.DirectorySeparatorChar;
+            return entry != null && entry.Exists && (entry.Attributes & FileAttributes.ReparsePoint) != 0;
+        }
 
+        internal static string PhysicalPath(HttpServerUtilityBase server, int houseId, string path)
+        {
+            if (!IsLocalImage(path) || !HouseImages.InFolder(path, HouseImages.Presentation(houseId)))
+                throw new InvalidOperationException("Επιλέξτε εικόνα από το " + HouseImages.Presentation(houseId));
+
+            var file = new FileInfo(Path.Combine(LibraryRoot(server, houseId), Path.GetFileName(path.Trim())));
+            if (IsLink(file)) throw new InvalidOperationException("Μη έγκυρη διαδρομή εικόνας.");
+            return file.FullName;
+        }
+
+        internal static List<string> LibraryPaths(HttpServerUtilityBase server, int houseId)
+        {
+            var folder = HouseImages.Presentation(houseId);
+            var root = LibraryRoot(server, houseId);
             if (!Directory.Exists(root)) return new List<string>();
 
-            var pending = new Stack<string>();
-            pending.Push(root);
-            while (pending.Count > 0)
+            var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in new DirectoryInfo(root).EnumerateFiles())
             {
-                var physical = pending.Pop();
-                foreach (var directory in Directory.EnumerateDirectories(physical))
-                {
-                    if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) == 0)
-                        pending.Push(directory);
-                }
-
-                foreach (var file in Directory.EnumerateFiles(physical))
-                {
-                    if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) continue;
-                    var path = "/img/" + file.Substring(root.Length)
-                        .Replace(Path.DirectorySeparatorChar, '/');
-                    if (IsLocalImage(path)) paths.Add(path);
-                }
+                var path = folder + file.Name;
+                if (!IsLink(file) && IsLocalImage(path)) paths.Add(path);
             }
 
             // Prefer the original JPEG or PNG when a matching WebP exists.
@@ -95,6 +90,7 @@ namespace RentalsNet.Areas.Admin.Data
             switch (aspect)
             {
                 case "16:9": return 16d / 9;
+                case "16:9 auto": return 16d / 9;
                 case "4:3": return 4d / 3;
                 case "3:2": return 3d / 2;
                 case "1:1": return 1d;
@@ -131,16 +127,10 @@ namespace RentalsNet.Areas.Admin.Data
             throw new InvalidOperationException("Το περιεχόμενο της εικόνας δεν συμφωνεί με τον τύπο αρχείου JPEG, PNG ή WebP.");
         }
 
-        private static bool HasWebP(string physicalPath)
-        {
-            var webp = System.IO.Path.ChangeExtension(physicalPath, ".webp");
-            return File.Exists(webp) && new FileInfo(webp).Length >= 20;
-        }
-
-        private static void WriteNew(HttpServerUtilityBase server, string relative,
+        private static void WriteNew(HttpServerUtilityBase server, int houseId, string relative,
             byte[] data, Result result)
         {
-            var file = PhysicalPath(server, relative);
+            var file = PhysicalPath(server, houseId, relative);
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file));
             using (var stream = new FileStream(file, FileMode.CreateNew, FileAccess.Write))
             {
@@ -162,7 +152,7 @@ namespace RentalsNet.Areas.Admin.Data
 
         internal static Result Save(HttpServerUtilityBase server, int houseId,
             string originalPath, HttpPostedFileBase upload, string aspect, int maxWidth,
-            int cropX, int cropY, bool sourceChanged)
+            int cropX, int cropY, bool sourceChanged, int maxPathLength = 300)
         {
             const int webpQuality = 88;
             const int jpegQuality = 90;
@@ -197,11 +187,11 @@ namespace RentalsNet.Areas.Admin.Data
             }
             else
             {
-                var physical = PhysicalPath(server, originalPath);
+                var physical = PhysicalPath(server, houseId, originalPath);
                 if (!File.Exists(physical))
                     throw new InvalidOperationException("Η αρχική εικόνα δεν βρέθηκε.");
                 // Reuse a ready WebP or existing JPEG/PNG + WebP pair without encoding again.
-                if (!modified && HasWebP(physical)) return null;
+                if (!modified && HouseImages.HasWebP(Path.ChangeExtension(physical, ".webp"))) return null;
                 if (new FileInfo(physical).Length > maxBytes)
                     throw new InvalidOperationException("Το αρχείο υπερβαίνει τα 20 MB.");
                 original = File.ReadAllBytes(physical);
@@ -231,6 +221,7 @@ namespace RentalsNet.Areas.Admin.Data
                     int sourceWidth = (int)image.Width, sourceHeight = (int)image.Height;
                     int w = sourceWidth, h = sourceHeight;
 
+                    if (aspect == "16:9 auto" && h > w) ratio = 1d / ratio;
                     if (ratio > 0)
                     {
                         if ((double)w / h > ratio) w = Math.Max(1, RoundPixel(h * ratio));
@@ -287,14 +278,15 @@ namespace RentalsNet.Areas.Admin.Data
             if (string.IsNullOrWhiteSpace(stem)) stem = "photo";
             var label = stem + (modified ? "-" + aspect.Replace(':', 'x') +
                 (maxWidth > 0 ? "-" + maxWidth : "") : "") + ".jpg";
-            var name = stem + "-" + Guid.NewGuid().ToString("N").Substring(0, 12);
-            var folder = "/img/presentation/" + houseId + "/";
+            var folder = HouseImages.Presentation(houseId);
+            var suffix = "-" + Guid.NewGuid().ToString("N").Substring(0, 12);
+            var name = stem.Substring(0, Math.Min(stem.Length, maxPathLength - folder.Length - suffix.Length - 4)) + suffix;
             var result = new Result { Name = label, Path = folder + name + ".jpg", Portrait = portrait };
 
             try
             {
-                WriteNew(server, result.Path, jpg, result);
-                WriteNew(server, folder + name + ".webp", webp, result);
+                WriteNew(server, houseId, result.Path, jpg, result);
+                WriteNew(server, houseId, folder + name + ".webp", webp, result);
                 return result;
             }
             catch

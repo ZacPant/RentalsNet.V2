@@ -4,12 +4,27 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 
+using RentalsNet.Helpers;
 using RentalsNet.Models;
 
 namespace RentalsNet.Areas.Admin.Controllers
 {
     public class RentalAwardsController : AdminController
     {
+
+        private bool SetAwardImage(RentalAwards award, HttpPostedFileBase upload)
+        {
+            if (upload == null || upload.ContentLength == 0) return true;
+            if (!award.HouseId.HasValue || award.HouseId.Value <= 0)
+            {
+                ModelState.AddModelError("HouseId", "Επιλέξτε κατάλυμα.");
+                return false;
+            }
+            award.MimeType = upload.ContentType;
+            award.PhotoPath = HouseImages.HouseData(award.HouseId.Value) + System.IO.Path.GetFileName(upload.FileName);
+            award.Contents = Data.AdminHelpers.ImageUploadToDB(upload);
+            return true;
+        }
 
         // GET: Admin/RentalAwards
         public async Task<ActionResult> Index()
@@ -43,15 +58,8 @@ namespace RentalsNet.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(RentalAwards rentalAwards, HttpPostedFileBase upload)
         {
-            if (ModelState.IsValid)
+            if (ModelState.IsValid && SetAwardImage(rentalAwards, upload))
             {
-                if (upload != null && upload.ContentLength > 0)
-                {
-                    var onlyPath = "/img/" + Hdata().Name + "/awards/";
-                    rentalAwards.MimeType = upload.ContentType;
-                    rentalAwards.PhotoPath = onlyPath + upload.FileName;
-                    rentalAwards.Contents = Data.AdminHelpers.ImageUploadToDB(upload);
-                }
                 rentalAwards.InsDate = System.DateTime.Now;
                 _ = db.RentalAwards.Add(rentalAwards);
                 _ = await db.SaveChangesAsync();
@@ -89,15 +97,8 @@ namespace RentalsNet.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(RentalAwards rentalAwards, HttpPostedFileBase upload)
         {
-            if (ModelState.IsValid)
+            if (ModelState.IsValid && SetAwardImage(rentalAwards, upload))
             {
-                if (upload != null && upload.ContentLength > 0)
-                {
-                    var onlyPath = "/img/" + Hdata().Name + "/awards/";
-                    rentalAwards.MimeType = upload.ContentType;
-                    rentalAwards.PhotoPath = onlyPath + upload.FileName;
-                    rentalAwards.Contents = Data.AdminHelpers.ImageUploadToDB(upload);
-                }
                 db.Entry(rentalAwards).State = EntityState.Modified;
                 _ = await db.SaveChangesAsync();
                 return RedirectToAction("Index");

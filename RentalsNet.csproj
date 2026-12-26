@@ -295,6 +295,7 @@
     <Compile Include="Helpers\Emails.cs" />
     <Compile Include="Helpers\EmailServices.cs" />
     <Compile Include="Helpers\Global.cs" />
+    <Compile Include="Helpers\HouseImages.cs" />
     <Compile Include="Helpers\IdentityExtensions.cs" />
     <Compile Include="Helpers\Logger.cs" />
     <Compile Include="Helpers\Payments.cs" />
@@ -1292,6 +1293,8 @@
     <Content Include="Areas\Admin\Views\Presentation\EditSection.cshtml" />
     <Content Include="Areas\Admin\Views\Presentation\EditPhoto.cshtml" />
     <Content Include="Areas\Admin\Views\Presentation\EditText.cshtml" />
+    <Content Include="img\*\Presentation\*.jpg;img\*\Presentation\*.jpeg;img\*\Presentation\*.png;img\*\Presentation\*.webp" />
+    <Content Include="img\*\HouseData\*.jpg;img\*\HouseData\*.jpeg;img\*\HouseData\*.png;img\*\HouseData\*.webp" />
     <Content Include="img\presentation\**\*.jpg;img\presentation\**\*.jpeg;img\presentation\**\*.png;img\presentation\**\*.webp"
              Exclude="img\presentation\**\originals\**\*" />
     <Content Include="Areas\Admin\Views\Admin\IcalUpdate.cshtml" />

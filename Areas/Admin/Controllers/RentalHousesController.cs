@@ -3,6 +3,7 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web.Mvc;
 
+using RentalsNet.Helpers;
 using RentalsNet.Models;
 
 namespace RentalsNet.Areas.Admin.Controllers
@@ -67,6 +68,13 @@ namespace RentalsNet.Areas.Admin.Controllers
         [ValidateInput(false)]
         public async Task<ActionResult> Edit(RentalHouses rentalHouses)
         {
+            var current = await db.RentalHouses.AsNoTracking().SingleOrDefaultAsync(x => x.HouseId == rentalHouses.HouseId);
+            if (current == null) return HttpNotFound();
+            var id = current.HouseId;
+            ValidateImage(id, "Logo", rentalHouses.Logo, current.Logo);
+            ValidateImage(id, "ReviewPic", rentalHouses.ReviewPic, current.ReviewPic);
+            ValidateImage(id, "BackgroundPic", rentalHouses.BackgroundPic, current.BackgroundPic);
+            ValidateImage(id, "MetaImage", rentalHouses.MetaImage, current.MetaImage);
             if (ModelState.IsValid)
             {
                 db.Entry(rentalHouses).State = EntityState.Modified;
@@ -74,6 +82,16 @@ namespace RentalsNet.Areas.Admin.Controllers
                 return RedirectToAction("Index");
             }
             return View(rentalHouses);
+        }
+
+        private void ValidateImage(int houseId, string field, string path, string current)
+        {
+            if (string.IsNullOrWhiteSpace(path) || path == current || Data.PresentationPhotoFiles.ExternalImage(path))
+                return;
+            if (!Data.PresentationPhotoFiles.IsLocalImage(path) ||
+                !(HouseImages.InFolder(path, HouseImages.HouseData(houseId)) ||
+                  HouseImages.InFolder(path, HouseImages.Presentation(houseId))))
+                ModelState.AddModelError(field, "Επιλέξτε τοπική εικόνα του καταλύματος ή δώστε πλήρες URL.");
         }
 
         // GET: Admin/RentalHouses/Delete/5
