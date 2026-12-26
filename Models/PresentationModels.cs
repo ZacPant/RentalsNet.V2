@@ -430,6 +430,34 @@ namespace RentalsNet.Models
         public PresentationLayoutNode Node { get; set; }
     }
 
+    public sealed class AccordionModel
+    {
+        public PresentationLayoutNode Node { get; }
+        public bool InDialog { get; }
+        public List<PresentationLayoutNode> Groups { get; }
+
+        public AccordionModel(PresentationLayoutNode node, bool inDialog = false)
+        {
+            Node = node;
+            InDialog = inDialog;
+            Groups = node.Children
+                .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
+                .Where(x => !string.IsNullOrWhiteSpace(x.Heading) && Content(x).Any())
+                .ToList();
+        }
+
+        public IEnumerable<PresentationLayoutNode> Content(PresentationLayoutNode group)
+        {
+            // Ordered children can store their items in a separate detail list.
+            var lists = group.Children.Where(x => x.Row.SectionView == "DetailList")
+                .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId);
+            return new[] { group }.Concat(lists).Where(x =>
+                x.OrderedTextBlocks.Any(b => b.Fields.ContainsKey("Text") &&
+                    !string.IsNullOrWhiteSpace(b.Fields["Text"])) ||
+                x.Details.Any(item => !string.IsNullOrWhiteSpace(item.Text)));
+        }
+    }
+
     public sealed class StorySectionGroupModel
     {
         public SitePresentationModel Page { get; set; }

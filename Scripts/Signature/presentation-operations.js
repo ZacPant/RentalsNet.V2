@@ -3,6 +3,15 @@
     // Native details/name handles this in current browsers. Keep the same
     // exclusive behavior on clients which do not support named details.
     document.querySelectorAll("[data-exclusive-details]").forEach(function (group) {
+        var inline = group.closest(".story-accordion");
+        var selected;
+        if (inline) {
+            // The initially open panel also fires toggle on page load.
+            group.addEventListener("click", function (event) {
+                var summary = event.target.closest("summary");
+                selected = summary && summary.parentElement;
+            });
+        }
         group.addEventListener("toggle", function (event) {
             var opened = event.target;
             if (opened.tagName !== "DETAILS" || !opened.open ||
@@ -14,7 +23,15 @@
             });
 
             // Keep the selected summary in view when the previous category folds up.
-            if (group.classList.contains("va-categories")) {
+            if (inline) {
+                if (opened !== selected) return;
+                selected = null;
+                var header = document.querySelector(".layout-head");
+                var top = header ? header.getBoundingClientRect().bottom : 0;
+                var summary = opened.querySelector("summary").getBoundingClientRect();
+                if (summary.top < top || summary.bottom > window.innerHeight)
+                    window.scrollBy(0, summary.top - top - 12);
+            } else if (group.classList.contains("va-categories")) {
                 var bounds = group.getBoundingClientRect();
                 var row = opened.getBoundingClientRect();
                 if (row.top < bounds.top || row.bottom > bounds.bottom)

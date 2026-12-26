@@ -1538,6 +1538,7 @@
     <Content Include="Scripts\Signature\presentation-dialogs.js" />
     <Content Include="Scripts\Signature\presentation-operations.js" />
     <Content Include="Scripts\Signature\story.js" />
+    <Content Include="Views\Signature\Components\_Accordion.cshtml" />
     <Content Include="Views\Signature\Components\_Breadcrumb.cshtml" />
     <Content Include="Views\Signature\Components\_PresentationFooter.cshtml" />
     <Content Include="Views\Signature\Components\_SectionHeading.cshtml" />
