@@ -1,10 +1,27 @@
+@using System.Linq
 @using RentalsNet.Helpers
 @model RentalsNet.Models.SitePresentationModel
-<nav class="presentation-breadcrumb @(Model.CurrentPage.Row.Action == "Story" ? "story-breadcrumb d-flex flex-wrap align-items-center justify-content-center" : null)" aria-label="@Resources.BreadcrumbLabel">
-    @foreach (var ancestor in PresentationTemplates.Ancestors(Model))
-    {
-        <a href="@PresentationTemplates.NodeUrl(Url, Model, ancestor)">@ancestor.MainEyebrow</a>
-        <span aria-hidden="true"> / </span>
-    }
-    <span aria-current="page">@Model.CurrentPage.MainEyebrow</span>
-</nav>
+@{
+    var trail = PresentationTemplates.Ancestors(Model)
+        .Concat(new[] { Model.CurrentPage }).Where(x => x.HasMainEyebrow).ToList();
+}
+@if (trail.Any())
+{
+    <nav class="presentation-breadcrumb @(Model.CurrentPage.Row.Action == "Story" ? "story-breadcrumb d-flex flex-wrap align-items-center justify-content-center" : null)" aria-label="@Resources.BreadcrumbLabel">
+        @foreach (var item in trail)
+        {
+            if (item != trail[0])
+            {
+                <span aria-hidden="true"> / </span>
+            }
+            if (item == Model.CurrentPage)
+            {
+                <span aria-current="page">@item.MainEyebrow</span>
+            }
+            else
+            {
+                <a href="@PresentationTemplates.NodeUrl(Url, Model, item)">@item.MainEyebrow</a>
+            }
+        }
+    </nav>
+}

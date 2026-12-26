@@ -5,7 +5,7 @@
 @model SitePresentationModel
 @{
     var home = Model.Home;
-    var footerLinks = PresentationTemplates.NavigationItems(Model.Root)
+    var footerLinks = PresentationTemplates.MenuItems(Model.Root)
         .Where(x => x.Row.FooterMenu)
         .Select(x => new { Node = x, Url = PresentationTemplates.NodeUrl(Url, Model, x) })
         .ToList();

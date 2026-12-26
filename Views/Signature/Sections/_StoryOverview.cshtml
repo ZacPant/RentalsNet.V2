@@ -6,6 +6,7 @@
     var node = Model.Node;
 
     var stories = node.Children
+        .Where(x => x.HasMainEyebrow)
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 

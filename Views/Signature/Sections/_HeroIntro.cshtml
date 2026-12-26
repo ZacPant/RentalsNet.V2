@@ -51,11 +51,11 @@
         }
         <p>@home.Address</p>
 
-        @if (editorial)
+        @if (editorial && intro.HasMainEyebrow && hasStory)
         {
-            <a class="layout-button editorial-hero-link" href="@(hasStory ? "#layout-story" : null)">@intro.MainEyebrow</a>
+            <a class="layout-button editorial-hero-link" href="#layout-story">@intro.MainEyebrow</a>
         }
-        else
+        else if (!editorial)
         {
             <a href="#layout-facts" class="layout-hero-scroll d-inline-flex align-items-center justify-content-center"
                aria-label="@Resources.DiscoverResidence">&#8595;</a>

@@ -10,7 +10,10 @@
 
 <article class="layout-exp-service @cssClass">
 
-    <h4>@node.Heading</h4>
+    @if (node.HasMainEyebrow)
+    {
+        <h4>@node.MainEyebrow</h4>
+    }
 
     @Html.Partial(
         "~/Views/Signature/Sections/_PhotoStory.cshtml",

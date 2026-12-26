@@ -50,6 +50,7 @@
 {
     foreach (var item in items)
     {
+        var choices = item.Children.Where(x => !String.IsNullOrWhiteSpace(x.MainEyebrow)).ToList();
         <template id="presentation-@item.Anchor">
             <h2 id="presentation-dialog-title" tabindex="-1">@item.ContentHeading</h2>
 
@@ -82,9 +83,9 @@
             @foreach (var group in item.DetailGroups)
             {
                 <section class="presentation-detail-group">
-                    @if (!String.IsNullOrWhiteSpace(group.Title))
+                    @if (!String.IsNullOrWhiteSpace(group.MainEyebrow))
                     {
-                        <h3>@group.Title</h3>
+                        <h3>@group.MainEyebrow</h3>
                     }
                     <ul class="d-grid m-0 p-0">
                         @foreach (var detail in group.Items)
@@ -101,10 +102,10 @@
                 </section>
             }
 
-            @if (item.Children.Count > 0)
+            @if (choices.Count > 0)
             {
                 <div class="presentation-child-grid d-grid">
-                    @foreach (var child in item.Children)
+                    @foreach (var child in choices)
                     {
                         <button type="button" class="presentation-child" data-presentation-open="@child.Anchor">
                             @if (!String.IsNullOrWhiteSpace(child.ImageUrl))
@@ -117,7 +118,7 @@
                 </div>
             }
 
-            @if (item.HtmlStyle == "SERVICE" && serviceNode != null && !String.IsNullOrWhiteSpace(requestUrl))
+            @if (item.HtmlStyle == "SERVICE" && serviceNode != null && serviceNode.HasMainEyebrow && !String.IsNullOrWhiteSpace(requestUrl))
             {
                 <a class="presentation-link" href="@requestUrl" target="_blank" rel="noopener noreferrer">
                     @serviceNode.MainEyebrow ↗
