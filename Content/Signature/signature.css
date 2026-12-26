@@ -375,12 +375,18 @@ h2{
     border-right:0;
 }
 
-:is(.layout-fact, .service-icon-item) :is(.material-icons, img){
+.layout-fact, .service-icon-item, .story-accordion {
+    --icon-circle-size:52px;
+    --icon-circle-font:1.9rem;
+}
+
+:is(.layout-fact, .service-icon-item) :is(.material-icons, img),
+.story-accordion .material-icons.info-icon {
     object-fit:cover;
     font-family:"Material Icons";
-    font-size:1.9rem;
-    width:52px;
-    height:52px;
+    font-size:var(--icon-circle-font);
+    width:var(--icon-circle-size);
+    height:var(--icon-circle-size);
     display:grid;
     place-items:center;
     border-radius:50%;
@@ -585,10 +591,9 @@ h2{
         letter-spacing:0;
     }
 
-    :is(.layout-fact, .service-icon-item) :is(.material-icons, img){
-        font-size:1.5rem;
-        width:44px;
-        height:44px;
+    .layout-fact, .service-icon-item, .story-accordion {
+        --icon-circle-size:44px;
+        --icon-circle-font:1.5rem;
     }
 
     .layout-story{
@@ -2239,6 +2244,12 @@ details[open] .va-sign::after {display:none}
     object-fit:contain;
 }
 .story-accordion .va-items .info-sections > li {white-space:normal}
+.story-accordion .info-sections > li.with-icon:has(> .material-icons.info-icon) {
+    min-height:var(--icon-circle-size);
+    padding-left:calc(var(--icon-circle-size) + var(--va-gap));
+    align-content:center;
+}
+.story-accordion .material-icons.info-icon {top:0}
 .va-items li::before {
     content:"";
     position:absolute;
@@ -2294,7 +2305,8 @@ details[open] .va-sign::after {display:none}
     margin:50px 0;
 }
 
-.service-icon-item .material-icons{
+.service-icon-item .material-icons,
+.story-accordion .material-icons.info-icon {
     color:#526459;
 }
 
