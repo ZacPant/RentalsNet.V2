@@ -198,7 +198,7 @@
         var siblings = (parent != null
                 ? parent.Children.AsEnumerable()
                 : Enumerable.Empty<PresentationLayoutNode>())
-            .Where(x => x.HasMainEyebrow && x.Row.LayoutId != node.Row.LayoutId)
+            .Where(x => x.Row.LayoutId != node.Row.LayoutId)
             .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
             .Select(x => new {
                 Label = x.MainEyebrow,

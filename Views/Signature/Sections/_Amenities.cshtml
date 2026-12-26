@@ -10,7 +10,7 @@
     var accordion = new AccordionModel(node, inDialog: true, page: Model.Page);
 }
 
-@if (accordion.Groups.Any() && node.HasMainEyebrow && !String.IsNullOrWhiteSpace(node.Heading))
+@if (accordion.Groups.Any())
 {
     <section class="villa-amenities" id="@("section-" + node.Row.DivisionId)">
         <button class="va-open" type="button" aria-haspopup="dialog" aria-controls="@dialogId" data-operation-open="@dialogId">

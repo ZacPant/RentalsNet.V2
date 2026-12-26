@@ -109,12 +109,6 @@ namespace RentalsNet.Helpers
             return items;
         }
 
-        // Keep the full tree for routing, including children of unlabelled parents.
-        public static IEnumerable<PresentationLayoutNode> MenuItems(PresentationLayoutNode root)
-        {
-            return NavigationItems(root).Where(x => x.HasMainEyebrow);
-        }
-
         public static bool IsIconPath(string icon)
         {
             return !string.IsNullOrWhiteSpace(icon) &&
@@ -188,7 +182,7 @@ namespace RentalsNet.Helpers
         {
             return parent == null
                 ? new List<PresentationLayoutNode>()
-                : parent.Children.Where(x => x.HasMainEyebrow && String.Equals(x.Row.SectionView,
+                : parent.Children.Where(x => String.Equals(x.Row.SectionView,
                         "ServiceDetail", StringComparison.OrdinalIgnoreCase))
                     .OrderBy(x => x.Row.DisplayOrder)
                     .ThenBy(x => x.Row.LayoutId).ToList();

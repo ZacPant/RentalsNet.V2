@@ -6,7 +6,6 @@
     var node = Model.Node;
 
     var services = node.Children
-        .Where(x => x.HasMainEyebrow)
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 
@@ -51,7 +50,7 @@
 
         </div>
 
-        @if (node.HasMainEyebrow && RentalsNet.Helpers.PresentationTemplates.HasPage(node))
+        @if (RentalsNet.Helpers.PresentationTemplates.HasPage(node))
         {
             <a class="service-icons-link d-inline-block"
                href="@RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, Model.Page, node)">

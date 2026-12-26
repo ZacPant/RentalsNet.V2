@@ -290,7 +290,6 @@ namespace RentalsNet.Models
             = new List<PresentationDetail>();
 
         public string MainEyebrow { get; set; }
-        public bool HasMainEyebrow => !string.IsNullOrWhiteSpace(MainEyebrow);
         public string Heading => Field("Title");
 
         public PresentationSection ToSection(string visualStyle)
@@ -463,10 +462,9 @@ namespace RentalsNet.Models
             Page = page;
             Groups = node.Children
                 .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
-                .Where(x => x.HasMainEyebrow &&
-                    (Helpers.PresentationTemplates.IsInfoView(x.Row.SectionView)
-                        ? x.InfoBlocks.Any() || x.InfoChildren.Any()
-                        : Content(x).Any()))
+                .Where(x => Helpers.PresentationTemplates.IsInfoView(x.Row.SectionView)
+                    ? x.InfoBlocks.Any() || x.InfoChildren.Any()
+                    : Content(x).Any())
                 .ToList();
         }
 

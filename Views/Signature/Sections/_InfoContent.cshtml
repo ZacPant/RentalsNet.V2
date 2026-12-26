@@ -34,7 +34,7 @@
                         {
                             <i class="material-icons info-icon" aria-hidden="true">@icon</i>
                         }
-                        @if (entry.HasMainEyebrow)
+                        @if (!String.IsNullOrWhiteSpace(entry.MainEyebrow))
                         {
                             <h3>@entry.MainEyebrow</h3>
                         }
@@ -90,7 +90,7 @@
     if (partial != null)
     {
         <section class="info-subgroup">
-            @if (child.HasMainEyebrow)
+            @if (!String.IsNullOrWhiteSpace(child.MainEyebrow))
             {
                 <h3>@child.MainEyebrow</h3>
             }

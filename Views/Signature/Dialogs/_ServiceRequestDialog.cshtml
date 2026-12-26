@@ -5,7 +5,7 @@
 @model LayoutSectionModel
 @{
     var node = Model.Node;
-    var booking = PresentationTemplates.MenuItems(Model.Page.Root)
+    var booking = PresentationTemplates.NavigationItems(Model.Page.Root)
         .FirstOrDefault(x => PresentationTemplates.IsBookingPage(x));
     var services = PresentationTemplates.ServiceChoices(node);
     var dialogId = "service-request-" + node.Row.LayoutId;

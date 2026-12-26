@@ -49,7 +49,7 @@
         ? Url.Action("Index", "Manage", new { area = "" })
         : Url.Action("Login", "Account", new { area = "", returnUrl });
 
-    var menuItems = RentalsNet.Helpers.PresentationTemplates.MenuItems(page.Root);
+    var menuItems = RentalsNet.Helpers.PresentationTemplates.NavigationItems(page.Root);
 
     Func<RentalsNet.Models.PresentationLayoutNode, string> menuUrl =
         item => RentalsNet.Helpers.PresentationTemplates.NodeUrl(Url, page, item);

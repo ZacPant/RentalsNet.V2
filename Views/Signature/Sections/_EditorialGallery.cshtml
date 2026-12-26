@@ -6,7 +6,6 @@
     var node = Model.Node;
 
     var children = node.Children
-        .Where(x => x.HasMainEyebrow)
         .OrderBy(x => x.Row.DisplayOrder)
         .ToList();
 
