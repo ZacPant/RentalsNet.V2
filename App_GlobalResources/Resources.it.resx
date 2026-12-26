@@ -625,7 +625,7 @@
     <value>Villa di lusso in affitto nell'isola di Rodi. Bellissima piscina e grande giardino per rilassarsi. Ambiente accogliente, servizi e strutture complete</value>
   </data>
   <data name="MetaOgImage" xml:space="preserve">
-    <value>https://rhodeshilltopvilla.hotelnmore.gr/img/12/Aerial-1.jpg</value>
+    <value>https://rhodeshilltopvilla.hotelnmore.gr/img/2/Presentation/Aerial-1.jpg</value>
   </data>
   <data name="MetaOgTitle" xml:space="preserve">
     <value>Villa di lusso in Ixia, Rhodi.</value>
@@ -863,7 +863,7 @@ Se non hai ricevuto un&amp;#39;email di conferma per la tua prenotazione, potres
     <value>Benvenuti </value>
   </data>
   <data name="WelcomeFilePath" xml:space="preserve">
-    <value>{0}img/{1}/HouseInfo_en.pdf</value>
+    <value>HouseInfo_en.pdf</value>
   </data>
   <data name="WelcomeGuest" xml:space="preserve">
     <value>Ti diamo il benvenuto come membro! Un nuovo link chiamato "VISITORI" è stato aggiunto al menu principale, dove puoi trovare ulteriori informazioni sulla casa e il tuo soggiorno.</value>
