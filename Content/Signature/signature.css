@@ -3212,14 +3212,16 @@ body.design-signature .story-overview-card h3 {
 /* BODY TEXT AND REVIEWS */
 body.design-signature :is(.reading-text,.story-copy,.layout-rich-copy,.operation-dialog,.modal-content),
 body.design-signature blockquote,
-body.design-signature p {
+body.design-signature p,
+body.design-signature .story-accordion summary > span:not(.va-sign) {
     font-family: var(--signature-font);
     font-size: var(--copy-size);
     font-weight: var(--copy-weight);
     line-height: var(--copy-line);
 }
 
-body.design-signature:not(:lang(el)) p {
+body.design-signature:not(:lang(el)) p,
+body.design-signature:not(:lang(el)) .story-accordion summary > span:not(.va-sign) {
     font-weight: 400;
 }
 
@@ -3230,8 +3232,13 @@ body.design-signature .layout-review-slide > blockquote {
 /* EYEBROW */
 
 body.design-signature .signature-eyebrow {
-    color: inherit;
     margin: 0 0 .75rem;
+}
+
+/* Inline accordion labels share eyebrow type only, without the decorative line. */
+body.design-signature .signature-eyebrow,
+body.design-signature .story-accordion summary > span:not(.va-sign) {
+    color: inherit;
     font-size: var(--eyebrow-size);
     letter-spacing: .12em;
     text-transform: uppercase;
