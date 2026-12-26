@@ -5,6 +5,47 @@
 @model LayoutSectionModel
 @{
     var node = Model.Node;
+    if (PresentationTemplates.IsInfoView(node.Row.SectionView))
+    {
+        foreach (var copy in node.InfoBlocks)
+        {
+            var block = node.ForStoryBlock(copy, Enumerable.Empty<PresentationLayoutPhotoRow>());
+            if (!String.IsNullOrWhiteSpace(block.Heading) && block.Heading != node.MainTitle)
+            {
+                <h3>@block.Heading</h3>
+            }
+            @Html.Raw(block.SafeStoryBodyHtml())
+        }
+
+        var entries = node.InfoChildren.ToList();
+        if (entries.Any())
+        {
+            <ul class="info-sections">
+                @foreach (var entry in entries)
+                {
+                    var icon = entry.Row.Icon;
+                    var partial = PresentationTemplates.SectionView(Model.Page.Profile, entry);
+                    <li class="@(PresentationTemplates.ValidIcon(icon) ? "with-icon" : null)">
+                        @if (PresentationTemplates.IsIconPath(icon))
+                        {
+                            <img class="info-icon" src="@Url.Content(icon)" alt="" loading="lazy" />
+                        }
+                        else if (PresentationTemplates.ValidIcon(icon))
+                        {
+                            <i class="material-icons info-icon" aria-hidden="true">@icon</i>
+                        }
+                        @if (!String.IsNullOrWhiteSpace(entry.MainTitle))
+                        {
+                            <h3>@entry.MainTitle</h3>
+                        }
+                        @Html.Partial(partial, new LayoutSectionModel { Page = Model.Page, Node = entry })
+                    </li>
+                }
+            </ul>
+        }
+        return;
+    }
+
     var children = node.Children
         .OrderBy(x => x.Row.DisplayOrder)
         .ThenBy(x => x.Row.LayoutId);

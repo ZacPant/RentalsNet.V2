@@ -21,7 +21,7 @@
     var groups = new System.Collections.Generic.List<StorySectionGroupModel>();
 
     var accordion = node.Row.SectionView == RentalsNet.Helpers.PresentationTemplates.AccordionView
-        ? new AccordionModel(node) : null;
+        ? new AccordionModel(node, page: Model) : null;
 
     // An accordion presents its own children. Do not render them again as story rows.
     var children = accordion == null ? node.Children : Enumerable.Empty<PresentationLayoutNode>();

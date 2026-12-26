@@ -7,7 +7,7 @@
     var node = Model.Node;
     var dialogId = "amenities-" + node.Row.LayoutId;
     var headingId = dialogId + "-title";
-    var accordion = new AccordionModel(node, inDialog: true);
+    var accordion = new AccordionModel(node, inDialog: true, page: Model.Page);
 }
 
 @if (accordion.Groups.Any() && !String.IsNullOrWhiteSpace(node.MainEyebrow) && !String.IsNullOrWhiteSpace(node.Heading))

@@ -58,6 +58,11 @@ namespace RentalsNet.Areas.Admin.Controllers
             return usage == "Main" || usage == "Detail";
         }
 
+        private static string DefaultUsage(bool showOnIndex, bool isRoot, string view)
+        {
+            return showOnIndex || isRoot || PresentationTemplates.IsInfoView(view) ? "Main" : "Detail";
+        }
+
         private List<PresentationSectionChoice> SectionChoices()
         {
             var rows = Sections().AsNoTracking().OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
@@ -70,6 +75,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 results.Add(new PresentationSectionChoice
                 {
                     Id = row.Id, Name = row.Name, Depth = depth,
+                    UsesInfoView = PresentationTemplates.IsInfoView(row.SectionView),
                     Active = row.Active, DisplayOrder = row.DisplayOrder
                 });
                 foreach (var child in rows.Where(x => x.ParentId == row.Id))
@@ -129,7 +135,8 @@ namespace RentalsNet.Areas.Admin.Controllers
             }
 
             if (!ValidUsage(usage))
-                usage = section == null || section.ShowOnIndex || !section.ParentId.HasValue ? "Main" : "Detail";
+                usage = section == null ? "Main" :
+                    DefaultUsage(section.ShowOnIndex, !section.ParentId.HasValue, section.SectionView);
 
             var model = new PresentationAdminIndex
             {
@@ -168,7 +175,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 x.Id, Label = new string('·', Math.Min(x.Depth, 10)) + " " + x.Name
             }), "Id", "Label", model.ParentId);
 
-            var styles = rows.Select(x => x.SectionView).Concat(new[] {
+            var styles = rows.Select(x => x.SectionView).Concat(PresentationTemplates.InfoViews).Concat(new[] {
                 "HeroIntro", "EditorialIntro", "CarouselText", "StoryOverview", "StoryComposition", "IconList",
                 "GuestReviews", "Amenities", PresentationTemplates.AccordionView, "ImageTextLink", "EditorialGallery", "GuestGuide", "LegalText",
                 "PhotoStory", "PhotoGallery", "GroupedGallery", "GroupedList", "InfoList",
@@ -209,7 +216,8 @@ namespace RentalsNet.Areas.Admin.Controllers
                     DisplayOrder = (short)Math.Min(short.MaxValue, max + 10)
                 };
             }
-            model.ReturnUsage = ValidUsage(usage) ? usage : (model.ShowOnIndex || model.IsRoot ? "Main" : "Detail");
+            model.ReturnUsage = ValidUsage(usage) ? usage :
+                DefaultUsage(model.ShowOnIndex, model.IsRoot, model.SectionView);
             model.ReturnLanguageId = languageId;
             model.MenuHouseId = HouseId;
             SectionOptions(model);
@@ -218,7 +226,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
         private static bool SafeTemplateName(string value)
         {
-            return string.IsNullOrWhiteSpace(value) ||
+            return string.IsNullOrWhiteSpace(value) || PresentationTemplates.IsInfoView(value) ||
                 System.Text.RegularExpressions.Regex.IsMatch(value, @"\A[A-Za-z][A-Za-z0-9_]*\z");
         }
 
@@ -240,8 +248,10 @@ namespace RentalsNet.Areas.Admin.Controllers
                 ModelState.AddModelError("Icon", "Δώστε όνομα Material Icon ή τοπική διαδρομή εικόνας.");
 
             if (model.Icon != row?.Icon && PresentationTemplates.IsIconPath(model.Icon) &&
-                (!PresentationPhotoFiles.IsLocalImage(model.Icon) || !HouseImages.InFolder(model.Icon, HouseImages.Presentation(HouseId))))
-                ModelState.AddModelError("Icon", "Επιλέξτε εικόνα από το " + HouseImages.Presentation(HouseId));
+                (!PresentationPhotoFiles.IsLocalImage(model.Icon) ||
+                 (!HouseImages.InFolder(model.Icon, HouseImages.Presentation(HouseId)) &&
+                  !HouseImages.InFolder(model.Icon, "/img/icons/"))))
+                ModelState.AddModelError("Icon", "Χρησιμοποιήστε το " + HouseImages.Presentation(HouseId) + " ή το /img/icons/.");
 
             if (model.IsRoot)
             {
@@ -301,8 +311,9 @@ namespace RentalsNet.Areas.Admin.Controllers
                 tx.Commit();
             }
             TempData["PresentationMessage"] = "Η ενότητα αποθηκεύτηκε.";
-            return Back(row.Id, ValidUsage(model.ReturnUsage) ? model.ReturnUsage :
-                (row.ShowOnIndex || !row.ParentId.HasValue ? "Main" : "Detail"), model.ReturnLanguageId);
+            var newInfo = model.Id == 0 && PresentationTemplates.IsInfoView(row.SectionView);
+            return Back(row.Id, !newInfo && ValidUsage(model.ReturnUsage) ? model.ReturnUsage :
+                DefaultUsage(row.ShowOnIndex, !row.ParentId.HasValue, row.SectionView), model.ReturnLanguageId);
         }
 
         // Server-side form context: a separate ticket for every browser tab/editor.
@@ -870,10 +881,13 @@ namespace RentalsNet.Areas.Admin.Controllers
                     return new HttpStatusCodeResult(HttpStatusCode.Conflict, "The assignment has changed. Reopen the editor.");
                 ValidateAssignmentChange(ticket, model.SectionId, model.Usage, model.LanguageId, model.ConfirmAssignmentChange);
 
-                if (!Sections().Any(x => x.Id == model.SectionId) || !ValidUsage(model.Usage) ||
+                var destination = Sections().AsNoTracking().SingleOrDefault(x => x.Id == model.SectionId);
+                if (destination == null || !ValidUsage(model.Usage) ||
                     !IsActiveLanguage(model.LanguageId) ||
                     (row != null && row.LanguageId != model.LanguageId && !IsActiveLanguage(row.LanguageId)))
                     ModelState.AddModelError("", "Μη έγκυρη ενότητα, χρήση ή γλώσσα.");
+                if (model.TextKind == "Item" && PresentationTemplates.IsInfoView(destination?.SectionView))
+                    ModelState.AddModelError("TextKind", "Προσθέστε θυγατρική ενότητα για κάθε στοιχείο.");
                 if (!new[] { "Section", "Item" }.Contains(model.TextKind))
                     ModelState.AddModelError("TextKind", "Μη έγκυρος τύπος κειμένου.");
                 model.FieldType = (model.FieldType ?? "").Trim();

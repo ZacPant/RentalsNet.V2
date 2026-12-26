@@ -137,6 +137,23 @@ namespace RentalsNet.Helpers
             return nodes.SingleOrDefault(x => !x.Row.ParentLayoutId.HasValue);
         }
 
+        private static List<PresentationContentBlock> TextBlocks(IEnumerable<RentalPresentationTexts> fields)
+        {
+            var blocks = new List<PresentationContentBlock>();
+            var sectionFields = fields.Where(x => x.TextKind == "Section" && !PresentationCopy.IsHistorical(x));
+            foreach (var group in sectionFields.GroupBy(x => x.DisplayOrder).OrderBy(x => x.Key))
+            {
+                var block = new PresentationContentBlock { DisplayOrder = group.Key };
+                foreach (var field in group)
+                {
+                    block.Fields.Add(field.FieldType, PlainText(field.Value));
+                    block.HtmlFields.Add(field.FieldType, field.Value);
+                }
+                blocks.Add(block);
+            }
+            return blocks;
+        }
+
         private static PresentationLayoutNode LoadOrderedLayout(
             PLweb2Entities db, int houseId, int languageId, bool detail)
         {
@@ -146,12 +163,14 @@ namespace RentalsNet.Helpers
                 .Where(x => x.HouseId == houseId && x.SectionId.HasValue && x.Active && x.Usage == usage)
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
 
-            // Detail pages also need Main eyebrows for references to sections.
+            // A story can show a parent's Detail alongside its children's Main.
+            // Fetch both in the same localized query, independently of the selected partial.
             var texts = db.RentalPresentationTexts.AsNoTracking()
                 .Where(x => x.HouseId == houseId && x.LayoutId.HasValue &&
                     x.Active && x.LanguageId == languageId &&
                     (x.Usage == usage ||
-                        (x.Usage == "Main" && x.TextKind == "Section" && x.FieldType == "Eyebrow"))).ToList();
+                        (x.Usage == "Main" && x.TextKind == "Section" &&
+                            (x.FieldType == "Eyebrow" || x.FieldType == "Title" || x.FieldType == "Text")))).ToList();
 
             var textByLayout = texts.Where(x => x.TextKind != "Photo")
                 .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToLookup(x => x.LayoutId.Value);
@@ -167,17 +186,9 @@ namespace RentalsNet.Helpers
                 node.MainEyebrow = mainEyebrow == null ? null : PlainText(mainEyebrow.Value);
 
                 var fields = sectionTexts.Where(x => x.Usage == usage);
-                var sectionFields = fields.Where(x => x.TextKind == "Section" && !PresentationCopy.IsHistorical(x));
-                foreach (var group in sectionFields.GroupBy(x => x.DisplayOrder).OrderBy(x => x.Key))
-                {
-                    var block = new PresentationContentBlock { DisplayOrder = group.Key };
-                    foreach (var field in group)
-                    {
-                        block.Fields.Add(field.FieldType, PlainText(field.Value));
-                        block.HtmlFields.Add(field.FieldType, field.Value);
-                    }
-                    node.OrderedTextBlocks.Add(block);
-                }
+                node.MainTextBlocks = TextBlocks(sectionTexts.Where(x => x.Usage == "Main"));
+                if (detail) node.DetailTextBlocks = TextBlocks(fields);
+                node.OrderedTextBlocks = detail ? node.DetailTextBlocks : node.MainTextBlocks;
 
                 // Story slots 2+ belong to the spreads, even if the opening is empty.
                 var first = detail && row.Action == "Story"

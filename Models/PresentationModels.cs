@@ -231,6 +231,33 @@ namespace RentalsNet.Models
         public List<PresentationContentBlock> OrderedTextBlocks { get; set; }
             = new List<PresentationContentBlock>();
 
+        // Main introduces a section in its parent. Detail belongs to the section itself.
+        public List<PresentationContentBlock> MainTextBlocks { get; set; }
+            = new List<PresentationContentBlock>();
+        public List<PresentationContentBlock> DetailTextBlocks { get; set; }
+            = new List<PresentationContentBlock>();
+
+        public string MainTitle
+        {
+            get
+            {
+                string title;
+                var first = MainTextBlocks.FirstOrDefault();
+                return first != null && first.Fields.TryGetValue("Title", out title) ? title : "";
+            }
+        }
+
+        // A leaf contributes its Main. A parent opens its own body in the current
+        // context (Detail on a story page, Main in the home dialog).
+        public IEnumerable<PresentationContentBlock> InfoBlocks =>
+            (Children.Count == 0 ? MainTextBlocks : OrderedTextBlocks).Where(block =>
+                block.Fields.ContainsKey("Text") && !string.IsNullOrWhiteSpace(block.Fields["Text"]));
+
+        public IEnumerable<PresentationLayoutNode> InfoChildren => Children
+            .Where(child => Helpers.PresentationTemplates.IsInfoView(child.Row.SectionView) &&
+                (child.InfoBlocks.Any() || child.InfoChildren.Any()))
+            .OrderBy(child => child.Row.DisplayOrder).ThenBy(child => child.Row.LayoutId);
+
         // A rendering block, never a division or a database record.
         public PresentationLayoutNode ForStoryBlock(
             PresentationContentBlock copy,
@@ -436,15 +463,24 @@ namespace RentalsNet.Models
         public bool InDialog { get; }
         public List<PresentationLayoutNode> Groups { get; }
 
-        public AccordionModel(PresentationLayoutNode node, bool inDialog = false)
+        public SitePresentationModel Page { get; }
+
+        public AccordionModel(PresentationLayoutNode node, bool inDialog = false, SitePresentationModel page = null)
         {
             Node = node;
             InDialog = inDialog;
+            Page = page;
             Groups = node.Children
                 .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
-                .Where(x => !string.IsNullOrWhiteSpace(x.Heading) && Content(x).Any())
+                .Where(x => !string.IsNullOrWhiteSpace(Summary(x)) &&
+                    (Helpers.PresentationTemplates.IsInfoView(x.Row.SectionView)
+                        ? x.InfoBlocks.Any() || x.InfoChildren.Any()
+                        : Content(x).Any()))
                 .ToList();
         }
+
+        public string Summary(PresentationLayoutNode group) =>
+            Helpers.PresentationTemplates.IsInfoView(group.Row.SectionView) ? group.MainTitle : group.Heading;
 
         public IEnumerable<PresentationLayoutNode> Content(PresentationLayoutNode group)
         {

@@ -10,6 +10,7 @@ namespace RentalsNet.Areas.Admin.Data
         public int Id { get; set; }
         public string Name { get; set; }
         public int Depth { get; set; }
+        public bool UsesInfoView { get; set; }
         public bool Active { get; set; }
         public short DisplayOrder { get; set; }
     }
