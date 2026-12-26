@@ -17,6 +17,12 @@ namespace RentalsNet.Helpers
         public const string BookingPage = Pages + "BookingPage.cshtml";
         public const string LegalPage = Pages + "LegalText.cshtml";
 
+        // Canonical names are the actual partial names. Legacy names are resolved below.
+        public static readonly IReadOnlyList<string> InfoViews =
+            Array.AsReadOnly(new[] { "_InfoContent", "_InfoList", "_TabbedInfo" });
+
+        public static bool IsInfoView(string name) => InfoViews.Contains(name);
+
         private static bool ValidName(string name)
         {
             return !string.IsNullOrWhiteSpace(name) &&
@@ -164,6 +170,7 @@ namespace RentalsNet.Helpers
         {
             if (node == null || node.Row == null) return null;
             var style = node.Row.SectionView;
+            if (IsInfoView(style)) return Root + "Sections/" + style + ".cshtml";
             if (style == "EditorialIntro") style = "HeroIntro";
             if (style == "StoryComposition") style = "StoryOverview";
             return !ValidName(style) ? null :

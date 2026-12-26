@@ -2225,6 +2225,20 @@ details[open] .va-sign::after {display:none}
     font-weight:400;
     overflow-wrap:anywhere;
 }
+:is(.villa-amenities dialog.va-modal, .story-accordion) .info-sections > li.with-icon {
+    min-height:1.75rem;
+    padding-left:2.4rem;
+}
+.info-sections > li.with-icon::before {display:none}
+.info-sections .info-icon {
+    position:absolute;
+    left:0;
+    top:.1em;
+    width:1.55rem;
+    height:1.55rem;
+    object-fit:contain;
+}
+.story-accordion .va-items .info-sections > li {white-space:normal}
 .va-items li::before {
     content:"";
     position:absolute;

@@ -25,33 +25,41 @@
                 {
                     <i class="material-icons va-icon" aria-hidden="true">@icon</i>
                 }
-                <span>@group.Heading</span>
+                <span>@Model.Summary(group)</span>
                 <span aria-hidden="true" class="va-sign"></span>
             </summary>
             <div class="va-items">
-                @foreach (var source in Model.Content(group))
+                @if (PresentationTemplates.IsInfoView(group.Row.SectionView))
                 {
-                    var items = source.Details.Where(x => !String.IsNullOrWhiteSpace(x.Text)).ToList();
-                    foreach (var copy in source.OrderedTextBlocks)
+                    @Html.Partial(PresentationTemplates.SectionView(Model.Page.Profile, group),
+                        new LayoutSectionModel { Page = Model.Page, Node = group })
+                }
+                else
+                {
+                    foreach (var source in Model.Content(group))
                     {
-                        var block = source.ForStoryBlock(copy, Enumerable.Empty<PresentationLayoutPhotoRow>());
-                        if (block.HasStoryBody && !String.IsNullOrWhiteSpace(block.Heading) && block.Heading != group.Heading)
+                        var items = source.Details.Where(x => !String.IsNullOrWhiteSpace(x.Text)).ToList();
+                        foreach (var copy in source.OrderedTextBlocks)
                         {
-                            <h3>@block.Heading</h3>
-                        }
-                        if (block.HasStoryBody)
-                        {
-                            @Html.Raw(block.SafeStoryBodyHtml())
-                        }
-                    }
-                    if (items.Any())
-                    {
-                        <ul>
-                            @foreach (var item in items)
+                            var block = source.ForStoryBlock(copy, Enumerable.Empty<PresentationLayoutPhotoRow>());
+                            if (block.HasStoryBody && !String.IsNullOrWhiteSpace(block.Heading) && block.Heading != group.Heading)
                             {
-                                <li>@item.Text</li>
+                                <h3>@block.Heading</h3>
                             }
-                        </ul>
+                            if (block.HasStoryBody)
+                            {
+                                @Html.Raw(block.SafeStoryBodyHtml())
+                            }
+                        }
+                        if (items.Any())
+                        {
+                            <ul>
+                                @foreach (var item in items)
+                                {
+                                    <li>@item.Text</li>
+                                }
+                            </ul>
+                        }
                     }
                 }
             </div>
