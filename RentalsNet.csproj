@@ -1564,6 +1564,7 @@
     <Content Include="Views\Signature\Sections\_PhotoGallery.cshtml" />
     <Content Include="Views\Signature\Sections\_PhotoStory.cshtml" />
     <Content Include="Views\Signature\Sections\_ServiceDetail.cshtml" />
+    <Content Include="Views\Signature\Sections\_Amenities.cshtml" />
     <Content Include="Views\Signature\Sections\_StoryOverview.cshtml" />
     <Content Include="Views\Signature\Sections\_TabbedInfo.cshtml" />
     <Content Include="Views\Signature\Story\_ImageText.cshtml" />

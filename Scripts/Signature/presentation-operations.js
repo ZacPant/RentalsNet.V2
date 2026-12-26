@@ -12,6 +12,14 @@
                 if (item !== opened && item.tagName === "DETAILS" && item.open)
                     item.open = false;
             });
+
+            // Keep the selected summary in view when the previous category folds up.
+            if (group.classList.contains("va-categories")) {
+                var bounds = group.getBoundingClientRect();
+                var row = opened.getBoundingClientRect();
+                if (row.top < bounds.top || row.bottom > bounds.bottom)
+                    group.scrollTop += row.top - bounds.top;
+            }
         }, true);
     });
 
