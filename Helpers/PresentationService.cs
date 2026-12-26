@@ -10,234 +10,6 @@ namespace RentalsNet.Helpers
 {
     public sealed class PresentationService
     {
-        public PresentationHome LoadHome(int houseId, int languageId, int version = 1)
-        {
-            if (houseId <= 0)
-                throw new ArgumentOutOfRangeException(nameof(houseId));
-
-            using (var db = new PLweb2Entities())
-            {
-                var h = db.RentalHouses.AsNoTracking()
-                    .Where(x => x.HouseId == houseId)
-                    .Select(x => new
-                    {
-                        x.HouseId, x.Name, x.Address, x.Email, x.Website, x.Logo,
-                        x.MetaTitle, x.MetaDescription, x.MetaImage, x.Capacity, x.Mite
-                    }).SingleOrDefault();
-
-                if (h == null) return null;
-
-                var divisions = db.RentalDivisions.AsNoTracking()
-                    .Where(x => x.HouseId == houseId && x.Active && x.Parent > 0)
-                    .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
-
-                var introDivision = divisions.FirstOrDefault(x => x.FileTypeId == 8);
-                var homeParent = introDivision?.Parent;
-
-                var localized = db.RentalGlobalization.AsNoTracking()
-                    .Where(x => x.HouseId == houseId &&
-                        (x.LanguageId == languageId || x.LanguageId == 1) &&
-                        x.FileId.HasValue &&
-                        (x.FieldType == "Title" ||
-                         x.FieldType == "Description" ||
-                         x.FieldType == "Text"))
-                    .Select(x => new
-                    {
-                        x.Id, x.FileId, x.EntityId,
-                        x.FieldType, x.LanguageId, x.Value
-                    }).ToList()
-                    .Where(x => !string.IsNullOrWhiteSpace(x.Value))
-                    .OrderByDescending(x => x.LanguageId == languageId)
-                    .ThenBy(x => x.Id)
-                    .GroupBy(x => Tuple.Create(x.FileId.Value, x.EntityId, x.FieldType))
-                    .ToDictionary(g => g.Key, g => g.First().Value);
-
-                Func<int, int, string, string> read = (fileId, entityId, field) =>
-                {
-                    string value;
-                    return localized.TryGetValue(
-                        Tuple.Create(fileId, entityId, field), out value)
-                        ? PlainText(value) : string.Empty;
-                };
-
-                var rawPhotos = LoadSourcePhotos(db, houseId, version);
-
-                var photos = rawPhotos.Select(x => new PresentationPhoto
-                {
-                    Id = x.Id,
-                    DivisionId = x.DivId,
-                    Url = version >= 2 ? LayoutAssetPath(x.PhotoPath) : AssetPath(x.PhotoPath),
-                    Main = x.Main,
-                    Gallery = x.Gallery,
-                    Portrait = x.Orient,
-                    DisplayOrder = x.DisplayOrder,
-                    Alt = read(x.FileTypeId, x.Id, "Title"),
-                    Caption = read(x.FileTypeId, x.Id, "Text")
-                }).Where(x => !string.IsNullOrEmpty(x.Url)).ToList();
-
-                var photoGroups = photos.ToLookup(p => p.DivisionId);
-
-                var publicDetails = db.RentalKeimena.AsNoTracking()
-                    .Where(x => x.HouseId == houseId && x.Active && x.uClass == "3")
-                    .OrderBy(x => x.DisplayOrder)
-                    .ThenBy(x => x.Id)
-                    .Select(x => new { x.Id, x.FileTypeId, x.DivId, x.Icon })
-                    .ToList()
-                    .ToLookup(x => x.DivId);
-
-                var children = divisions.ToLookup(x => x.Parent);
-
-                Func<int, List<PresentationDetail>> readDetails = id => publicDetails[id]
-                    .Select(x => new PresentationDetail
-                    {
-                        Text = read(x.FileTypeId, x.Id, "Text"),
-                        IconUrl = string.IsNullOrWhiteSpace(x.Icon) || x.Icon.Trim().EndsWith("/") ? null : VersionedAssetPath(x.Icon, houseId, version)
-                    }).Where(x => !string.IsNullOrWhiteSpace(x.Text)).ToList();
-
-                Func<RentalDivisions, PresentationSection> section = d =>
-                {
-                    var items = photoGroups[d.Id].ToList();
-                    var main = items.FirstOrDefault(p => p.Main && !p.Portrait);
-                    var icon = VersionedAssetPath(d.Icon, houseId, version);
-
-                    return new PresentationSection
-                    {
-                        Id = d.Id,
-                        Name = d.Name,
-                        Title = read(d.FileTypeId, d.Id, "Title"),
-                        Description = read(d.FileTypeId, d.Id, "Description"),
-                        Text = read(d.FileTypeId, d.Id, "Text"),
-                        HtmlStyle = d.HtmlStyle,
-                        RouteAction = d.FilePath,
-                        ExternalUrl = string.Equals(d.HtmlStyle, "GOOGLE", StringComparison.OrdinalIgnoreCase)
-                            ? SafeExternalUrl(read(d.FileTypeId, d.Id, "Text")) : null,
-                        DetailGroups = new[] { new PresentationDetailGroup { Items = readDetails(d.Id) } }
-                            .Where(g => g.Items.Count > 0).ToList(),
-                        Photos = items,
-                        ImageUrl = !string.IsNullOrEmpty(icon)
-                            ? icon : (main ?? items.FirstOrDefault())?.Url,
-                        PublicDetails = publicDetails[d.Id]
-                            .Select(x => read(x.FileTypeId, x.Id, "Text"))
-                            .Where(x => !string.IsNullOrWhiteSpace(x))
-                            .ToList()
-                    };
-                };
-
-                var homeItems = homeParent.HasValue
-                    ? children[homeParent].ToList()
-                    : new List<RentalDivisions>();
-
-                var intro = homeItems
-                    .Where(x => x.FileTypeId == 8)
-                    .Select(section).ToList();
-
-                var sections = homeItems
-                    .Where(x => x.MainMenu && x.FileTypeId == 1)
-                    .Select(d =>
-                    {
-                        var item = section(d);
-                        item.Children = children[d.Id]
-                            .Where(x => x.FileTypeId == 2)
-                            .Select(child =>
-                            {
-                                var sub = section(child);
-
-                                sub.PublicDetails.AddRange(children[child.Id]
-                                    .SelectMany(c => publicDetails[c.Id])
-                                    .Select(x => read(x.FileTypeId, x.Id, "Text"))
-                                    .Where(x => !string.IsNullOrWhiteSpace(x)));
-
-                                foreach (var category in children[child.Id])
-                                {
-                                    var rows = readDetails(category.Id);
-                                    if (rows.Count > 0)
-                                    {
-                                        sub.DetailGroups.Add(new PresentationDetailGroup
-                                        {
-                                            Title = category.HasCategories
-                                                ? read(category.FileTypeId, category.Id, "Title") : null,
-                                            Items = rows
-                                        });
-                                    }
-                                }
-
-                                return sub;
-                            }).ToList();
-
-                        return item;
-                    }).ToList();
-
-                var gallery = photos.Where(x => x.Gallery).ToList();
-
-                var hero = gallery.FirstOrDefault(x => x.Main && !x.Portrait)
-                    ?? gallery.FirstOrDefault(x => !x.Portrait)
-                    ?? photos.FirstOrDefault(x => x.Main && !x.Portrait);
-
-                if (hero == null)
-                {
-                    var fallback = VersionedAssetPath(h.MetaImage, houseId, version);
-                    if (!string.IsNullOrEmpty(fallback))
-                        hero = new PresentationPhoto
-                        {
-                            Url = fallback,
-                            Alt = h.Name
-                        };
-                }
-
-                var reviewQuery = db.RentalReviews.AsNoTracking()
-                    .Where(x => x.HouseId == houseId && x.Active &&
-                        x.Comment != null && x.Comment != "");
-
-                var allReviews = reviewQuery
-                    .OrderByDescending(x => x.ComDate)
-                    .Select(x => new { x.Comment, x.GuestName, x.Rating })
-                    .ToList();
-
-                var featured = allReviews.Take(25).ToList();
-
-                var review = featured.FirstOrDefault(
-                    x => (x.Rating ?? "").Trim() == "5" &&
-                         x.Comment.Length > 150)
-                    ?? featured.FirstOrDefault();
-
-                return new PresentationHome
-                {
-                    HouseId = h.HouseId,
-                    Name = h.Name,
-                    Address = h.Address,
-                    Email = h.Email,
-                    RegistrationNumber = PlainText(h.Mite),
-                    AwardIds = version >= 2 ? db.RentalAwards.AsNoTracking()
-                        .Where(x => x.HouseId == houseId && x.Contents != null)
-                        .OrderByDescending(x => x.Main).ThenByDescending(x => x.InsDate)
-                        .Select(x => x.Id).ToList() : new List<int>(),
-                    SocialLinks = version >= 2
-                        ? LoadSocialLinks(db, houseId)
-                        : new List<PresentationPublicLink>(),
-                    Website = WebsiteUrl(h.Website),
-                    LogoUrl = VersionedAssetPath(h.Logo, houseId, version),
-                    MetaTitle = PlainText(h.MetaTitle),
-                    MetaDescription = PlainText(h.MetaDescription),
-                    Capacity = h.Capacity,
-                    Intro = intro,
-                    Sections = sections,
-                    Gallery = gallery,
-                    Hero = hero,
-                    ReviewCount = allReviews.Count,
-                    Reviews = allReviews.Select(x => new PresentationReview
-                    {
-                        Comment = PlainText(x.Comment),
-                        GuestName = PlainText(x.GuestName)
-                    }).ToList(),
-                    Review = review == null ? null : new PresentationReview
-                    {
-                        Comment = PlainText(review.Comment),
-                        GuestName = PlainText(review.GuestName)
-                    }
-                };
-            }
-        }
-
         private static List<PresentationPublicLink> LoadSocialLinks(
             PLweb2Entities db, int houseId)
         {
@@ -298,8 +70,7 @@ namespace RentalsNet.Helpers
                         ? LoadSocialLinks(db, houseId)
                         : new List<PresentationPublicLink>(),
                     Website = WebsiteUrl(h.Website),
-                    LogoUrl = VersionedAssetPath(
-                        h.Logo, houseId, version),
+                    LogoUrl = AssetPath(h.Logo),
                     MetaTitle = PlainText(h.MetaTitle),
                     MetaDescription = PlainText(h.MetaDescription)
                 };
@@ -341,7 +112,7 @@ namespace RentalsNet.Helpers
                     Name = x.Name,
                     SectionView = x.SectionView,
                     Action = x.Action,
-                    Icon = x.Icon == null ? null : x.Icon.Trim(),
+                    Icon = HouseImages.PreferWebP(x.Icon?.Trim()),
                     DisplayOrder = x.DisplayOrder,
                     ShowOnIndex = x.ShowOnIndex,
                     MainMenu = x.MainMenu,
@@ -420,7 +191,7 @@ namespace RentalsNet.Helpers
                 node.Photos = detail ? node.DetailPhotos : node.MainPhotos;
                 foreach (var photo in photosBySection[row.LayoutId])
                 {
-                    var path = OrderedPhotoAssetPath(photo.PhotoPath);
+                    var path = AssetPath(photo.PhotoPath);
 
                     var assigned = captions[photo.Id].Where(x =>
                         x.LayoutId == photo.SectionId && x.Usage == photo.Usage);
@@ -510,100 +281,6 @@ namespace RentalsNet.Helpers
             return home;
         }
 
-        public sealed class SourcePhotoRow
-        {
-            public int Id { get; set; }
-            public int DivId { get; set; }
-            public int FileTypeId { get; set; }
-            public string PhotoPath { get; set; }
-            public bool Main { get; set; }
-            public bool Gallery { get; set; }
-            public bool Orient { get; set; }
-            public short? DisplayOrder { get; set; }
-        }
-
-        private static List<SourcePhotoRow> LoadSourcePhotos(
-            PLweb2Entities db, int houseId, int version)
-        {
-            return db.Database.SqlQuery<SourcePhotoRow>(@"
-                SELECT P.Id, P.DivId, P.FileTypeId,
-                       A.PhotoPath,
-                       P.Main, P.Gallery, P.Orient,
-                       P.DisplayOrder
-                FROM dbo.RentalPhotos P
-                CROSS APPLY (VALUES (
-                    CASE WHEN @p1 >= 2
-                        THEN COALESCE(
-                            NULLIF(P.PhotoPathV2, N''),
-                            P.PhotoPath)
-                        ELSE P.PhotoPath
-                    END
-                )) A(PhotoPath)
-                WHERE P.HouseId = @p0
-                    AND P.Active = 1
-                    AND NULLIF(A.PhotoPath, N'') IS NOT NULL
-                ORDER BY P.Main DESC, P.DisplayOrder, P.Id",
-                houseId, version).ToList();
-        }
-
-        private static string VersionedAssetPath(
-            string source, int houseId, int version)
-        {
-            var path = AssetPath(source);
-
-            if (version < 2 || string.IsNullOrWhiteSpace(path))
-                return path;
-
-            return LayoutAssetPath(
-                Global.LocalPhotoPath(path, houseId));
-        }
-
-        private static string OrderedPhotoAssetPath(string source)
-        {
-            var path = AssetPath(source);
-            if (string.IsNullOrEmpty(path) || !path.StartsWith("~/img/", StringComparison.OrdinalIgnoreCase))
-                return path;
-
-            var ext = System.IO.Path.GetExtension(path);
-            if (new[] { ".jpg", ".jpeg", ".png" }.Contains(ext, StringComparer.OrdinalIgnoreCase))
-            {
-                var webp = System.IO.Path.ChangeExtension(path, ".webp");
-                var physical = System.Web.Hosting.HostingEnvironment.MapPath(webp);
-                if (!string.IsNullOrEmpty(physical) && System.IO.File.Exists(physical) &&
-                    new System.IO.FileInfo(physical).Length >= 20)
-                    return webp;
-            }
-
-            return path;
-        }
-
-        private static string LayoutAssetPath(string source)
-        {
-            var path = AssetPath(source);
-
-            if (string.IsNullOrWhiteSpace(path) ||
-                !path.StartsWith("~/",
-                    StringComparison.OrdinalIgnoreCase))
-                return path;
-
-            foreach (var candidate in new[]
-            {
-                path,
-                System.IO.Path.ChangeExtension(path, ".webp"),
-                System.IO.Path.ChangeExtension(path, ".jpg")
-            })
-            {
-                var physical =
-                    System.Web.Hosting.HostingEnvironment.MapPath(
-                        candidate);
-
-                if (System.IO.File.Exists(physical))
-                    return candidate;
-            }
-
-            return path;
-        }
-
         private static string PlainText(string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return string.Empty;
@@ -670,7 +347,7 @@ namespace RentalsNet.Helpers
             path = path.TrimStart('~', '/');
 
             return string.IsNullOrWhiteSpace(path)
-                ? null : ("~/" + path);
+                ? null : HouseImages.PreferWebP("~/" + path);
         }
     }
 }

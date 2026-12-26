@@ -33,12 +33,12 @@
 <body class="design-signature bg-body-tertiary" style="min-height:300px"
       data-presentation-theme="@PresentationTemplates.ThemeName(Global.SiteProfile)">
     <div style="height: 500px; overflow: hidden; position: absolute; top: 0; width: 100%;z-index:-1">
-        <img src="@_hd.BackgroundPic" style="width:100%;opacity:.2" />
+        <img src="@RentalsNet.Helpers.HouseImages.PreferWebP(_hd.BackgroundPic)" style="width:100%;opacity:.2" />
     </div>
     <div class="container mt-5">
         <div class="row">
             <div class="col-lg-4 mt-5">
-                <img src="@_hd.ReviewPic" class="img-fluid w-auto rounded-circle" />
+                <img src="@RentalsNet.Helpers.HouseImages.PreferWebP(_hd.ReviewPic)" class="img-fluid w-auto rounded-circle" />
             </div>
             <div id="revDIs" class="col-lg-8">
                 @using (Html.BeginForm())

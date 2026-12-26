@@ -16,6 +16,7 @@
                 @Html.ValidationSummary(true, "", new { @class = "text-danger" })
                 @Html.HiddenFor(model => model.HouseId)
                 <h4>RentalHouses</h4>
+                <small class="text-muted">Εικόνες καταλύματος <code>@RentalsNet.Helpers.HouseImages.HouseData(Model.HouseId)</code>. Για υφιστάμενη φωτογραφία παρουσίασης χρησιμοποιήστε την ίδια διαδρομή από το <code>@RentalsNet.Helpers.HouseImages.Presentation(Model.HouseId)</code></small>
                 <hr />
 
                  <div class="mb-3">

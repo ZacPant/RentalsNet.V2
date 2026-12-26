@@ -239,6 +239,10 @@ namespace RentalsNet.Areas.Admin.Controllers
             if (model.Icon != null && !PresentationTemplates.ValidIcon(model.Icon))
                 ModelState.AddModelError("Icon", "Δώστε όνομα Material Icon ή τοπική διαδρομή εικόνας.");
 
+            if (model.Icon != row?.Icon && PresentationTemplates.IsIconPath(model.Icon) &&
+                (!PresentationPhotoFiles.IsLocalImage(model.Icon) || !HouseImages.InFolder(model.Icon, HouseImages.Presentation(HouseId))))
+                ModelState.AddModelError("Icon", "Επιλέξτε εικόνα από το " + HouseImages.Presentation(HouseId));
+
             if (model.IsRoot)
             {
                 model.ParentId = null;
@@ -408,7 +412,8 @@ namespace RentalsNet.Areas.Admin.Controllers
             AssignmentOrigin(ticket);
             ViewBag.CaptionLanguage = ActiveLanguages().Where(x => x.Id == ticket.LanguageId)
                 .Select(x => x.Name).Single();
-            ViewBag.Paths = PresentationPhotoFiles.LibraryPaths(Server);
+            ViewBag.ImageFolder = HouseImages.Presentation(HouseId);
+            ViewBag.Paths = PresentationPhotoFiles.LibraryPaths(Server, HouseId);
             ViewBag.AspectOptions = new SelectList(new[] { "Original", "16:9", "4:3", "3:2", "1:1" }, model.Aspect);
         }
 
@@ -488,15 +493,17 @@ namespace RentalsNet.Areas.Admin.Controllers
 
             var uploaded = upload != null && upload.ContentLength > 0;
             model.PhotoPath = (model.PhotoPath ?? "").Trim();
+            var sourceChanged = row == null || !string.Equals(
+                row.PhotoPath, model.PhotoPath, StringComparison.Ordinal);
             if (!uploaded)
             {
                 if (PresentationPhotoFiles.IsLocalImage(model.PhotoPath))
                 {
-                    model.PhotoPath = model.PhotoPath.TrimStart('~');
-                    if ((row == null || !string.Equals(row.PhotoPath, model.PhotoPath, StringComparison.OrdinalIgnoreCase)
-                        || model.Aspect != "Original" || model.MaxWidth > 0) &&
-                        !System.IO.File.Exists(PresentationPhotoFiles.PhysicalPath(Server, model.PhotoPath)))
-                        ModelState.AddModelError("PhotoPath", "Η εικόνα δεν υπάρχει στον τοπικό φάκελο.");
+                    if ((sourceChanged || model.Aspect != "Original" || model.MaxWidth > 0) &&
+                        !HouseImages.InFolder(model.PhotoPath, HouseImages.Presentation(HouseId)))
+                        ModelState.AddModelError("PhotoPath", "Επιλέξτε εικόνα από το " + HouseImages.Presentation(HouseId));
+                    else if (sourceChanged)
+                        model.PhotoPath = model.PhotoPath.TrimStart('~');
                 }
                 else if (!PresentationPhotoFiles.ExternalImage(model.PhotoPath))
                     ModelState.AddModelError("PhotoPath", "Επιλέξτε έγκυρη τοπική εικόνα ή URL.");
@@ -511,8 +518,6 @@ namespace RentalsNet.Areas.Admin.Controllers
             PresentationPhotoFiles.Result written = null;
             try
             {
-                var sourceChanged = row == null ||
-                    !string.Equals(row.PhotoPath, model.PhotoPath, StringComparison.OrdinalIgnoreCase);
                 written = PresentationPhotoFiles.Save(Server, HouseId, model.PhotoPath,
                     upload, model.Aspect, model.MaxWidth, model.CropX, model.CropY, sourceChanged);
             }
@@ -879,6 +884,12 @@ namespace RentalsNet.Areas.Admin.Controllers
                 if (string.IsNullOrEmpty(model.FieldType)) ModelState.AddModelError("FieldType", "Απαιτείται πεδίο.");
                 if (model.TextKind == "Item" && model.FieldType != "Text" && row == null)
                     ModelState.AddModelError("FieldType", "Τα στοιχεία λίστας χρησιμοποιούν το πεδίο Text.");
+
+                if (model.TextKind == "Item" && model.IconPath != row?.IconPath &&
+                    PresentationTemplates.IsIconPath(model.IconPath) &&
+                    !HouseImages.InFolder(model.IconPath, HouseImages.Presentation(HouseId)) &&
+                    !HouseImages.InFolder(model.IconPath, "/img/icons/"))
+                    ModelState.AddModelError("IconPath", "Χρησιμοποιήστε το " + HouseImages.Presentation(HouseId) + " ή το /img/icons/.");
 
                 if (model.TextKind == "Section" &&
                     SectionTexts(model.SectionId, model.Usage, model.LanguageId).Any(x =>

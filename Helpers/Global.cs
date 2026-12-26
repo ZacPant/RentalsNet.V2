@@ -1,14 +1,11 @@
 ﻿using System;
 using System.Threading.Tasks;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data.Entity;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Caching;
-using System.Web.Hosting;
 
 using Newtonsoft.Json;
 
@@ -216,8 +213,6 @@ namespace RentalsNet.Helpers
 
             using (var db = CreateDb())
             {
-                var mainPhotos = db.RentalPhotos.AsNoTracking().Where(p => ids.Contains(p.DivId) && p.Active && p.Main && !p.Orient && p.PhotoPath != null && p.PhotoPath != "").OrderBy(p => p.DisplayOrder).Select(p => new { p.DivId, p.PhotoPath }).ToList().GroupBy(p => p.DivId).ToDictionary(g => g.Key, g => g.First().PhotoPath);
-
                 var glist = db.RentalGlobalization
                     .AsNoTracking()
                     .Where(g => g.HouseId == hId
@@ -241,7 +236,7 @@ namespace RentalsNet.Helpers
                 {
                     var a = src[i];
 
-                    var iconPath = !string.IsNullOrEmpty(a.Icon) ? PicMemoGallery(a.Icon) : (mainPhotos.TryGetValue(a.Id, out var p) ? PicMemoGallery(p) : string.Empty);
+                    var iconPath = HouseImages.PreferWebP(a.Icon);
 
                     var key = Tuple.Create(a.FileTypeId, a.Id);
                     var loc = glist.TryGetValue(key, out var locVal) ? locVal : new { title = string.Empty, description = string.Empty, text = string.Empty };
@@ -540,7 +535,7 @@ namespace RentalsNet.Helpers
                     var data = GlobalData(a.FileTypeId, a.Id);
                     list.Add(new GalleryPhotos
                     {
-                        ImagePath = PicMemoGallery(a.PhotoPath),
+                        ImagePath = HouseImages.PreferWebP(a.PhotoPath),
                         Title = data[0],
                         Text = data[2],
                         DispOrder = a.DisplayOrder,
@@ -613,7 +608,7 @@ namespace RentalsNet.Helpers
                         PhotoId = a.Id,
                         DivId = a.DivId,
                         FileTypeId = a.FileTypeId,
-                        ImagePath = PicMemoGallery(a.PhotoPath),
+                        ImagePath = HouseImages.PreferWebP(a.PhotoPath),
                         Title = title,
                         Text = text,
                         DispOrder = a.DisplayOrder,
@@ -819,7 +814,7 @@ namespace RentalsNet.Helpers
                     website = oth.Website,
                     rname = oth.Name,
                     address = oth.Address,
-                    photo = photos.TryGetValue(oth.HouseId, out var path) ? PictureForGallery(path, oth.HouseId) : string.Empty
+                    photo = photos.TryGetValue(oth.HouseId, out var path) ? HouseImages.PreferWebP(path) : string.Empty
                 }).ToList();
 
                 return result;
@@ -1117,151 +1112,5 @@ namespace RentalsNet.Helpers
                 return languageCode;
             }
         }
-
-        // WebP existence memo (κοινό για όλα τα helpers)
-        private static readonly ConcurrentDictionary<string, bool> WebpExists =
-            new ConcurrentDictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-
-        // Memoized mapping για gallery/imagelist εικόνες (χωρίς DB)
-        private static readonly ConcurrentDictionary<string, string> GalleryMap =
-            new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        private static bool AcceptsWebp()
-        {
-            var ctx = HttpContext.Current;
-            if (ctx == null)
-            {
-                return false;
-            }
-
-            var items = ctx.Items;
-            if (items["__accepts_webp"] is bool b)
-            {
-                return b;
-            }
-
-            var accept = ctx.Request?.Headers?["Accept"] ?? string.Empty;
-            var res = accept.IndexOf("image/webp", StringComparison.OrdinalIgnoreCase) >= 0;
-            items["__accepts_webp"] = res;
-            return res;
-        }
-
-        public sealed class PhotoPathMappingRow
-        {
-            public string PhotoPath { get; set; }
-            public string PhotoPathV2 { get; set; }
-        }
-
-        public static string LocalPhotoPath(
-            string rawPath, int houseId)
-        {
-            if (string.IsNullOrWhiteSpace(rawPath))
-                return string.Empty;
-
-            var path = rawPath.Trim().Replace('\\', '/');
-
-            if (!path.StartsWith("/img/", StringComparison.OrdinalIgnoreCase) &&
-                !path.StartsWith("~/img/", StringComparison.OrdinalIgnoreCase))
-                return rawPath;
-
-            path = "/" + path.TrimStart('~', '/');
-
-            var key = "_photoPathsV2:" + houseId;
-
-            var map = HttpRuntime.Cache[key]
-                as Dictionary<string, string>;
-
-            if (map == null)
-            {
-                using (var db = CreateDb())
-                {
-                    map = db.Database.SqlQuery<PhotoPathMappingRow>(
-                        @"SELECT PhotoPath, PhotoPathV2
-                          FROM dbo.RentalPhotos
-                          WHERE HouseId = @p0
-                            AND PhotoPath IS NOT NULL
-                            AND PhotoPathV2 IS NOT NULL
-                          ORDER BY Id", houseId)
-                        .ToList()
-                        .GroupBy(x => x.PhotoPath,
-                            StringComparer.OrdinalIgnoreCase)
-                        .ToDictionary(g => g.Key,
-                            g => g.First().PhotoPathV2,
-                            StringComparer.OrdinalIgnoreCase);
-                }
-
-                HttpRuntime.Cache.Insert(key, map, null,
-                    DateTime.UtcNow.AddMinutes(5),
-                    Cache.NoSlidingExpiration);
-            }
-
-            string mapped;
-            if (map.TryGetValue(path, out mapped))
-                return mapped;
-
-            if (Regex.IsMatch(path, @"\.(jpg|webp)$",
-                RegexOptions.IgnoreCase))
-            {
-                string folder = null;
-
-                if (houseId == 1) folder = "/img/11/";
-                if (houseId == 2) folder = "/img/12/";
-
-                if (folder != null &&
-                    !File.Exists(HostingEnvironment.MapPath("~" + path)))
-                {
-                    var candidate = folder + Path.GetFileName(path);
-
-                    if (File.Exists(HostingEnvironment.MapPath("~" + candidate)))
-                        return candidate;
-                }
-            }
-            return rawPath;
-        }
-
-        public static string PictureForGallery(string picturePath)
-        {
-            return PictureForGallery(picturePath, House);
-        }
-
-        private static string PictureForGallery(
-            string picturePath, int houseId)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(picturePath))
-                {
-                    return string.Empty;
-                }
-
-                picturePath = LocalPhotoPath(picturePath, houseId);
-                if (!string.Equals(Path.GetExtension(picturePath), ".jpg", StringComparison.OrdinalIgnoreCase))
-                {
-                    return picturePath;
-                }
-
-                var accepts = AcceptsWebp();
-                var webpRel = Path.ChangeExtension(picturePath, ".webp");
-
-                var hasWebp = WebpExists.GetOrAdd(webpRel, rel =>
-                {
-                    try
-                    {
-                        var abs = HostingEnvironment.MapPath(rel);
-                        return !string.IsNullOrEmpty(abs) && File.Exists(abs) && new FileInfo(abs).Length > 100;
-                    }
-                    catch { return false; }
-                });
-
-                return accepts && hasWebp ? webpRel : picturePath;
-            }
-            catch { return picturePath ?? string.Empty; }
-        }
-
-        public static string PicMemoGallery(string rawPath)
-        {
-            return string.IsNullOrWhiteSpace(rawPath) ? string.Empty : PictureForGallery(rawPath);
-        }
-
     }
 }
