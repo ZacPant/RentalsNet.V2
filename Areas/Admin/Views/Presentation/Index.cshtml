@@ -100,6 +100,23 @@
                     <input type="hidden" name="usage" value="@Model.Usage" />
                     <input type="hidden" name="languageId" value="@Model.LanguageId" />
                 </form>
+                <script>
+                    (function () {
+                        var form = document.getElementById('presentation-delete-photo');
+                        var deleting = false;
+                        form.addEventListener('submit', function (event) {
+                            if (deleting || !confirm('Να διαγραφεί οριστικά η εγγραφή και οι λεζάντες της από τη βάση; Τα αρχεία JPG/WebP και οι άλλες ενότητες δεν θα επηρεαστούν.')) {
+                                event.preventDefault();
+                                return;
+                            }
+                            // Keep the submit button enabled so its photoRecordId is posted.
+                            deleting = true;
+                        });
+                        window.addEventListener('pageshow', function (event) {
+                            if (event.persisted) deleting = false;
+                        });
+                    })();
+                </script>
                 using (Html.BeginForm("SavePhotoOrder", "Presentation", new { id = "" }, FormMethod.Post, null))
                 {
                     @Html.AntiForgeryToken()
@@ -136,8 +153,7 @@
                                         <td>
                                             @Html.ActionLink("Επεξεργασία", "EditPhoto", new { id = photo.Id, languageId = Model.LanguageId }, new { @class = "btn btn-sm btn-outline-secondary", title = "Φωτογραφία και λεζάντα" })
                                             <button type="submit" form="presentation-delete-photo" name="photoRecordId"
-                                                    value="@photo.Id" class="btn btn-sm btn-outline-danger"
-                                                    onclick="return confirm('Να διαγραφεί οριστικά η εγγραφή και οι λεζάντες της από τη βάση; Τα αρχεία JPG/WebP και οι άλλες ενότητες δεν θα επηρεαστούν.');">
+                                                    value="@photo.Id" class="btn btn-sm btn-outline-danger">
                                                 Διαγραφή
                                             </button>
                                         </td>
