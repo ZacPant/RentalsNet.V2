@@ -1510,11 +1510,6 @@ h2{
     margin-bottom: 0;
 }
 
-.layout-rich-copy strong,
-.layout-rich-copy b {
-    font-weight: var(--copy-weight);
-}
-
 .layout-rich-copy ul,
 .layout-rich-copy ol {
     padding-left: 1.25em;
@@ -3059,7 +3054,7 @@ body.design-signature .material-icons {
 }
 
 
-body.design-signature :is(b,strong,th,button,input,textarea,select,label,summary,a,li) {
+body.design-signature :is(th,button,input,textarea,select,label,summary,a,li) {
     font-weight: var(--copy-weight);
 }
 
