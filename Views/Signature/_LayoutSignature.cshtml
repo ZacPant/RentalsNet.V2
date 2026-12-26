@@ -38,6 +38,7 @@
                 new System.Uri(new System.Uri(canonical), pageUrl).AbsoluteUri;
         }
     }
+    var documentTitle = (String.IsNullOrWhiteSpace(pageTitle) ? "" : pageTitle + " | ") + home.Name;
     var homeUrl = Url.Action("Index", "Home");
     var signedIn = Request.IsAuthenticated;
     var accountLabel = signedIn ? Resources.MyAccount : Resources.Login;
@@ -63,7 +64,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1" />
 
-    <title>@(String.IsNullOrWhiteSpace(pageTitle) ? "" : pageTitle + " | ")@home.Name</title>
+    <title>@documentTitle</title>
     <meta name="description"
           content="@description" />
 
@@ -79,6 +80,15 @@
     @if (!String.IsNullOrWhiteSpace(canonical))
     {
         <link rel="canonical" href="@canonical" />
+        <meta property="og:url" content="@canonical" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="@documentTitle" />
+        <meta property="og:description" content="@description" />
+    }
+
+    @if (operation == null && !String.IsNullOrWhiteSpace(home.MetaImageUrl))
+    {
+        <meta property="og:image" content="@home.MetaImageUrl" />
     }
 
     @if (operation != null)

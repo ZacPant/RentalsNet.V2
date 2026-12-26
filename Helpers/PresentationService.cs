@@ -50,11 +50,12 @@ namespace RentalsNet.Helpers
                     {
                         x.HouseId, x.Name, x.Address, x.Email,
                         x.Website, x.Logo,
-                        x.MetaTitle, x.MetaDescription, x.Mite
+                        x.MetaTitle, x.MetaDescription, x.MetaImage, x.Mite
                     }).SingleOrDefault();
 
                 if (h == null) return null;
 
+                var website = WebsiteUrl(h.Website);
                 return new PresentationHome
                 {
                     HouseId = h.HouseId,
@@ -69,7 +70,8 @@ namespace RentalsNet.Helpers
                     SocialLinks = version >= 2
                         ? LoadSocialLinks(db, houseId)
                         : new List<PresentationPublicLink>(),
-                    Website = WebsiteUrl(h.Website),
+                    Website = website,
+                    MetaImageUrl = ShareImageUrl(website, h.MetaImage),
                     LogoUrl = AssetPath(h.Logo),
                     MetaTitle = PlainText(h.MetaTitle),
                     MetaDescription = PlainText(h.MetaDescription)
@@ -310,6 +312,17 @@ namespace RentalsNet.Helpers
                 && Uri.TryCreate(value.Trim(), UriKind.Absolute, out uri)
                 && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
                 && string.IsNullOrEmpty(uri.UserInfo) ? uri.AbsoluteUri : null;
+        }
+
+        // Open Graph requires an absolute URL. Keep the explicit image format for link previews.
+        private static string ShareImageUrl(string website, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            var path = value.Trim().TrimStart('~');
+            if (!path.StartsWith("/img/", StringComparison.OrdinalIgnoreCase))
+                return SafeExternalUrl(value);
+            if (website == null || path.Contains("..") || path.Contains("\\")) return null;
+            return new Uri(new Uri(website), path).AbsoluteUri;
         }
 
         private static string WebsiteUrl(string value)

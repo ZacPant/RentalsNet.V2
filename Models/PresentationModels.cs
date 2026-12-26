@@ -20,6 +20,7 @@ namespace RentalsNet.Models
         public string LogoUrl { get; set; }
         public string MetaTitle { get; set; }
         public string MetaDescription { get; set; }
+        public string MetaImageUrl { get; set; }
         public string RegistrationNumber { get; set; }
 
         public List<PresentationPublicLink> SocialLinks { get; set; }
