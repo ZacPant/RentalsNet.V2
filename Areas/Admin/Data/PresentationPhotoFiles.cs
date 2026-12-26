@@ -293,9 +293,6 @@ namespace RentalsNet.Areas.Admin.Data
 
             try
             {
-                // Uploaded originals survive even when cropped; existing library files are never overwritten.
-                if (uploaded)
-                    WriteNew(server, folder + "originals/" + name + extension, original, result);
                 WriteNew(server, result.Path, jpg, result);
                 WriteNew(server, folder + name + ".webp", webp, result);
                 return result;

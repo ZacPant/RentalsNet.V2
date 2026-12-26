@@ -1292,10 +1292,8 @@
     <Content Include="Areas\Admin\Views\Presentation\EditSection.cshtml" />
     <Content Include="Areas\Admin\Views\Presentation\EditPhoto.cshtml" />
     <Content Include="Areas\Admin\Views\Presentation\EditText.cshtml" />
-    <Content Include="img\presentation\**\*.jpg" />
-    <Content Include="img\presentation\**\*.jpeg" />
-    <Content Include="img\presentation\**\*.png" />
-    <Content Include="img\presentation\**\*.webp" />
+    <Content Include="img\presentation\**\*.jpg;img\presentation\**\*.jpeg;img\presentation\**\*.png;img\presentation\**\*.webp"
+             Exclude="img\presentation\**\originals\**\*" />
     <Content Include="Areas\Admin\Views\Admin\IcalUpdate.cshtml" />
     <Content Include="Areas\Admin\Views\Admin\LanguagesTab.cshtml" />
     <Content Include="Areas\Admin\Views\Admin\_SideActions.cshtml" />
