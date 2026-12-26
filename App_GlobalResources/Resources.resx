@@ -626,7 +626,7 @@
     <value>Luxury villa with big private pool for rent in Rhodes island. Emerging through the forest, overlooking the bay of Ixia. Beautiful big garden for relaxing. Cosy environment, full amenities and facilities</value>
   </data>
   <data name="MetaOgImage" xml:space="preserve">
-    <value>https://rhodeshilltopvilla.hotelnmore.gr/img/12/Aerial-1.jpg</value>
+    <value>https://rhodeshilltopvilla.hotelnmore.gr/img/2/Presentation/Aerial-1.jpg</value>
   </data>
   <data name="MetaOgTitle" xml:space="preserve">
     <value>Luxury villa with pool in Rhodes</value>
@@ -864,7 +864,7 @@ If you have not received a confirmation email for your reservation, you may have
     <value>Welcome !</value>
   </data>
   <data name="WelcomeFilePath" xml:space="preserve">
-    <value>{0}img/{1}/HouseInfo_en.pdf</value>
+    <value>HouseInfo_en.pdf</value>
   </data>
   <data name="WelcomeGuest" xml:space="preserve">
     <value>We welcome you as a member ! A new link named "GUESTS" has been added to the main menu, where you can find additional information about the house and your stay.  </value>

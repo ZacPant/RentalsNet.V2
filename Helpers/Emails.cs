@@ -571,7 +571,8 @@ namespace RentalsNet.Helpers
 
                 ChooseLanguage(db, resdata.GuestId);
                 var house = db.RentalHouses.Find(resdata.HouseId);
-                var infofile = string.Format(Resources.Resources.WelcomeFilePath, house?.Website ?? "", house?.Name ?? "");
+                var infofile = (house?.Website ?? "").TrimEnd('/') + HouseImages.HouseData(resdata.HouseId)
+                    + Resources.Resources.WelcomeFilePath;
                 var html = BodyStart + string.Format(Resources.Resources.EmailWelcomeBody, resdata.RentalGuest.Name, house?.Name ?? "", infofile) + BodyEnd;
 
                 var subj = string.Format(Resources.Resources.EmailWelcomeSubject, house?.Name ?? "");

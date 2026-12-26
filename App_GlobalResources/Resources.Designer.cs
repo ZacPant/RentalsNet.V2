@@ -1591,7 +1591,7 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to https://rhodeshilltopvilla.hotelnmore.gr/img/12/Aerial-1.jpg.
+        ///   Looks up a localized string similar to https://rhodeshilltopvilla.hotelnmore.gr/img/2/Presentation/Aerial-1.jpg.
         /// </summary>
         internal static string MetaOgImage {
             get {
@@ -2263,7 +2263,7 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0}img/{1}/HouseInfo_en.pdf.
+        ///   Looks up a localized string similar to HouseInfo_en.pdf.
         /// </summary>
         internal static string WelcomeFilePath {
             get {

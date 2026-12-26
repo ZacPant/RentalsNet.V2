@@ -626,7 +626,7 @@
     <value>Villa de luxe à louer sur l'île de Rhodes. Belle piscine et grand jardin pour se détendre. Environnement confortable, équipements et installations complets</value>
   </data>
   <data name="MetaOgImage" xml:space="preserve">
-    <value>https://rhodeshilltopvilla.hotelnmore.gr/img/12/Aerial-1.jpg</value>
+    <value>https://rhodeshilltopvilla.hotelnmore.gr/img/2/Presentation/Aerial-1.jpg</value>
   </data>
   <data name="MetaOgTitle" xml:space="preserve">
     <value>Villa de luxe à Rhodes</value>
@@ -864,7 +864,7 @@ Si vous n'avez pas reçu d'e-mail de confirmation pour votre réservation, vous 
     <value>Bienvenue</value>
   </data>
   <data name="WelcomeFilePath" xml:space="preserve">
-    <value>{0}img/{1}/HouseInfo_en.pdf</value>
+    <value>HouseInfo_en.pdf</value>
   </data>
   <data name="WelcomeGuest" xml:space="preserve">
     <value>Nous vous souhaitons la bienvenue en tant que membre! Un nouveau lien nommé «VISITEURS» a été ajouté au menu principal, où vous pouvez trouver des informations supplémentaires sur la maison et votre séjour.</value>

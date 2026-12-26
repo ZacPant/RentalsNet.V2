@@ -21,7 +21,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 return false;
             }
             award.MimeType = upload.ContentType;
-            award.PhotoPath = HouseImages.HouseData(award.HouseId.Value) + System.IO.Path.GetFileName(upload.FileName);
+            award.PhotoPath = HouseImages.HouseData(award.HouseId.Value) + "awards/" + System.IO.Path.GetFileName(upload.FileName);
             award.Contents = Data.AdminHelpers.ImageUploadToDB(upload);
             return true;
         }

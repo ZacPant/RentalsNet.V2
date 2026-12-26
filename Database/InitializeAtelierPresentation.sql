@@ -92,10 +92,7 @@ BEGIN TRY
 
     INSERT @PhotoSource
     SELECT P.Id,P.DivId,P.Name,
-        COALESCE(NULLIF(P.PhotoPathV2,N''),
-            CASE WHEN P.PhotoPath LIKE N'/img/12/%'
-                 THEN N'/img/11/' + SUBSTRING(P.PhotoPath,9,300)
-                 ELSE P.PhotoPath END),
+        COALESCE(NULLIF(P.PhotoPathV2,N''),P.PhotoPath),
         P.Orient,P.Active,P.Main,COALESCE(P.DisplayOrder,32767),P.FileTypeId
     FROM dbo.RentalPhotos P WHERE P.HouseId=@HouseId;
 
