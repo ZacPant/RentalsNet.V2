@@ -25,7 +25,7 @@
                 {
                     <i class="material-icons va-icon" aria-hidden="true">@icon</i>
                 }
-                <span>@Model.Summary(group)</span>
+                <span>@group.MainEyebrow</span>
                 <span aria-hidden="true" class="va-sign"></span>
             </summary>
             <div class="va-items">
@@ -42,7 +42,7 @@
                         foreach (var copy in source.OrderedTextBlocks)
                         {
                             var block = source.ForStoryBlock(copy, Enumerable.Empty<PresentationLayoutPhotoRow>());
-                            if (block.HasStoryBody && !String.IsNullOrWhiteSpace(block.Heading) && block.Heading != group.Heading)
+                            if (block.HasStoryBody && !String.IsNullOrWhiteSpace(block.Heading) && block.Heading != group.MainEyebrow)
                             {
                                 <h3>@block.Heading</h3>
                             }

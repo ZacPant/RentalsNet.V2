@@ -88,7 +88,7 @@ namespace RentalsNet.Models
 
     public sealed class PresentationDetailGroup
     {
-        public string Title { get; set; }
+        public string MainEyebrow { get; set; }
         public List<PresentationDetail> Items { get; set; } = new List<PresentationDetail>();
     }
 
@@ -192,12 +192,12 @@ namespace RentalsNet.Models
             return !IsHistorical(kind, field) && (kind == "Item" || (kind == "Section" && !IsCopy(field)));
         }
 
-        // Call with the rows of one house, section and language. Never skip an empty value.
+        // Only the primary Main block names a section. A later block is editorial copy.
+        // The caller has already selected the house, section and language.
         public static RentalPresentationTexts FirstActiveMainEyebrow(IEnumerable<RentalPresentationTexts> rows)
         {
-            return rows.Where(x => x.TextKind == "Section" && x.Usage == "Main" &&
-                    x.FieldType == "Eyebrow" && x.Active)
-                .OrderBy(x => x.DisplayOrder).FirstOrDefault();
+            return rows.FirstOrDefault(x => x.TextKind == "Section" && x.Usage == "Main" &&
+                x.DisplayOrder == 1 && x.FieldType == "Eyebrow" && x.Active);
         }
 
         public static bool DuplicateFields(IEnumerable<RentalPresentationTexts> block)
@@ -236,16 +236,6 @@ namespace RentalsNet.Models
             = new List<PresentationContentBlock>();
         public List<PresentationContentBlock> DetailTextBlocks { get; set; }
             = new List<PresentationContentBlock>();
-
-        public string MainTitle
-        {
-            get
-            {
-                string title;
-                var first = MainTextBlocks.FirstOrDefault();
-                return first != null && first.Fields.TryGetValue("Title", out title) ? title : "";
-            }
-        }
 
         // A leaf contributes its Main. A parent opens its own body in the current
         // context (Detail on a story page, Main in the home dialog).
@@ -334,7 +324,7 @@ namespace RentalsNet.Models
                 section.DetailGroups.Add(
                     new PresentationDetailGroup
                     {
-                        Title = root ? null : node.Heading,
+                        MainEyebrow = root ? null : node.MainEyebrow,
                         Items = node.Details
                     });
             }
@@ -472,15 +462,11 @@ namespace RentalsNet.Models
             Page = page;
             Groups = node.Children
                 .OrderBy(x => x.Row.DisplayOrder).ThenBy(x => x.Row.LayoutId)
-                .Where(x => !string.IsNullOrWhiteSpace(Summary(x)) &&
-                    (Helpers.PresentationTemplates.IsInfoView(x.Row.SectionView)
-                        ? x.InfoBlocks.Any() || x.InfoChildren.Any()
-                        : Content(x).Any()))
+                .Where(x => Helpers.PresentationTemplates.IsInfoView(x.Row.SectionView)
+                    ? x.InfoBlocks.Any() || x.InfoChildren.Any()
+                    : Content(x).Any())
                 .ToList();
         }
-
-        public string Summary(PresentationLayoutNode group) =>
-            Helpers.PresentationTemplates.IsInfoView(group.Row.SectionView) ? group.MainTitle : group.Heading;
 
         public IEnumerable<PresentationLayoutNode> Content(PresentationLayoutNode group)
         {

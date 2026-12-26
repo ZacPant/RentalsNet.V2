@@ -82,9 +82,9 @@
             @foreach (var group in item.DetailGroups)
             {
                 <section class="presentation-detail-group">
-                    @if (!String.IsNullOrWhiteSpace(group.Title))
+                    @if (!String.IsNullOrWhiteSpace(group.MainEyebrow))
                     {
-                        <h3>@group.Title</h3>
+                        <h3>@group.MainEyebrow</h3>
                     }
                     <ul class="d-grid m-0 p-0">
                         @foreach (var detail in group.Items)
