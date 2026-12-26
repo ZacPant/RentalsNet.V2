@@ -111,6 +111,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
         public ActionResult Index(int? id, string usage = null, int? languageId = null)
         {
+            Response.Cache.SetNoStore();
             var choices = SectionChoices();
             var languages = ActiveLanguages().ToList();
             var language = languageId ?? (languages.Any(x => x.Id == 2) ? 2 :
@@ -749,7 +750,11 @@ namespace RentalsNet.Areas.Admin.Controllers
                 // The same file can have independent records and captions in other sections.
                 var row = Photos().SingleOrDefault(x => x.Id == photoRecordId &&
                     x.SectionId == sectionId && x.Usage == usage);
-                if (row == null) return HttpNotFound();
+                if (row == null)
+                {
+                    TempData["PhotoError"] = "Η φωτογραφία δεν βρίσκεται πλέον σε αυτή τη λίστα. Δεν έγινε νέα διαγραφή.";
+                    return Back(sectionId, usage, languageId);
+                }
 
                 // The EDMX has a foreign key from texts to the exact photo assignment.
                 // Refuse to touch an inconsistent cross-house reference.
