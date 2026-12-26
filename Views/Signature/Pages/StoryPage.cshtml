@@ -20,7 +20,11 @@
 
     var groups = new System.Collections.Generic.List<StorySectionGroupModel>();
 
-    var children = node.Children;
+    var accordion = node.Row.SectionView == RentalsNet.Helpers.PresentationTemplates.AccordionView
+        ? new AccordionModel(node) : null;
+
+    // An accordion presents its own children. Do not render them again as story rows.
+    var children = accordion == null ? node.Children : Enumerable.Empty<PresentationLayoutNode>();
 
     foreach (var section in children
         .OrderBy(x => x.Row.DisplayOrder)
@@ -153,6 +157,13 @@
                     Node = node.ForStoryBlock(null, galleryPhotos)
                 })
         }
+    }
+
+    @if (accordion != null && accordion.Groups.Any())
+    {
+        <div class="story-accordion container-lg px-4">
+            @Html.Partial(RentalsNet.Helpers.PresentationTemplates.AccordionPartial, accordion)
+        </div>
     }
 
     @foreach (var group in groups)

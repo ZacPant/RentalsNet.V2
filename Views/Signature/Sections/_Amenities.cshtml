@@ -7,20 +7,10 @@
     var node = Model.Node;
     var dialogId = "amenities-" + node.Row.LayoutId;
     var headingId = dialogId + "-title";
-    var groups = node.Children
-        .OrderBy(child => child.Row.DisplayOrder).ThenBy(child => child.Row.LayoutId)
-        .Select(child => new {
-            Section = child,
-            Blocks = child.OrderedTextBlocks
-                .Select(block => child.ForStoryBlock(block, Enumerable.Empty<PresentationLayoutPhotoRow>()))
-                .Where(block => block.HasStoryBody).ToList(),
-            Items = child.Details.Where(item => !String.IsNullOrWhiteSpace(item.Text)).ToList()
-        })
-        .Where(group => !String.IsNullOrWhiteSpace(group.Section.Heading)
-            && (group.Blocks.Any() || group.Items.Any())).ToList();
+    var accordion = new AccordionModel(node, inDialog: true);
 }
 
-@if (groups.Any() && !String.IsNullOrWhiteSpace(node.MainEyebrow) && !String.IsNullOrWhiteSpace(node.Heading))
+@if (accordion.Groups.Any() && !String.IsNullOrWhiteSpace(node.MainEyebrow) && !String.IsNullOrWhiteSpace(node.Heading))
 {
     <section class="villa-amenities" id="@("section-" + node.Row.DivisionId)">
         <button class="va-open" type="button" aria-haspopup="dialog" aria-controls="@dialogId" data-operation-open="@dialogId">
@@ -40,49 +30,7 @@
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
                 </button>
             </header>
-            <div class="va-categories" data-exclusive-details>
-                @if (node.HasStoryBody)
-                {
-                    <div class="layout-rich-copy reading-text va-intro">@Html.Raw(node.SafeStoryBodyHtml())</div>
-                }
-                @foreach (var group in groups)
-                {
-                    var icon = group.Section.Row.Icon;
-                    <details name="@dialogId" open="@(group == groups[0])">
-                        <summary>
-                            @if (PresentationTemplates.IsIconPath(icon))
-                            {
-                                <img alt="" class="va-icon" data-operation-src="@Url.Content(icon)" />
-                            }
-                            else if (PresentationTemplates.ValidIcon(icon))
-                            {
-                                <i class="material-icons va-icon" aria-hidden="true">@icon</i>
-                            }
-                            <span>@group.Section.Heading</span>
-                            <span aria-hidden="true" class="va-sign"></span>
-                        </summary>
-                        <div class="va-items">
-                            @foreach (var block in group.Blocks)
-                            {
-                                if (!String.IsNullOrWhiteSpace(block.Heading) && block.Heading != group.Section.Heading)
-                                {
-                                    <h3>@block.Heading</h3>
-                                }
-                                @Html.Raw(block.SafeStoryBodyHtml())
-                            }
-                            @if (group.Items.Any())
-                            {
-                                <ul>
-                                    @foreach (var item in group.Items)
-                                    {
-                                        <li>@item.Text</li>
-                                    }
-                                </ul>
-                            }
-                        </div>
-                    </details>
-                }
-            </div>
+            @Html.Partial(PresentationTemplates.AccordionPartial, accordion)
         </dialog>
     </section>
 }

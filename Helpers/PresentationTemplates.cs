@@ -12,6 +12,8 @@ namespace RentalsNet.Helpers
     {
         private const string Root = "~/Views/Signature/";
         private const string Pages = Root + "Pages/";
+        public const string AccordionView = "_Accordion";
+        public const string AccordionPartial = Root + "Components/" + AccordionView + ".cshtml";
         public const string BookingPage = Pages + "BookingPage.cshtml";
         public const string LegalPage = Pages + "LegalText.cshtml";
 

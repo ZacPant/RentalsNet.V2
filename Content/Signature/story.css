@@ -528,3 +528,25 @@
         padding: 9px 18px;
     }
 }
+
+.story-accordion {
+    --va-gap: 1rem;
+    max-width: 56rem;
+    padding-block: clamp(1.25rem, 3vw, 3rem) clamp(4rem, 8vw, 8rem);
+    overflow-wrap: anywhere;
+}
+
+.story-accordion .va-items ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.story-accordion .va-items li {
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.story-accordion .va-items li::before {
+    margin-top: .52em;
+}

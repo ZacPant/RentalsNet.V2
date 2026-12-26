@@ -1,0 +1,60 @@
+﻿@using System
+@using System.Linq
+@using RentalsNet.Helpers
+@using RentalsNet.Models
+@model AccordionModel
+@{
+    var groupName = (Model.InDialog ? "dialog-" : "page-") + Model.Node.Row.LayoutId;
+}
+
+<div class="va-categories" data-exclusive-details>
+    @if (Model.InDialog && Model.Node.HasStoryBody)
+    {
+        <div class="layout-rich-copy reading-text va-intro">@Html.Raw(Model.Node.SafeStoryBodyHtml())</div>
+    }
+    @foreach (var group in Model.Groups)
+    {
+        var icon = Model.InDialog ? group.Row.Icon : null;
+        <details name="@groupName" open="@(group == Model.Groups[0])">
+            <summary>
+                @if (PresentationTemplates.IsIconPath(icon))
+                {
+                    <img alt="" class="va-icon" data-operation-src="@Url.Content(icon)" />
+                }
+                else if (PresentationTemplates.ValidIcon(icon))
+                {
+                    <i class="material-icons va-icon" aria-hidden="true">@icon</i>
+                }
+                <span>@group.Heading</span>
+                <span aria-hidden="true" class="va-sign"></span>
+            </summary>
+            <div class="va-items">
+                @foreach (var source in Model.Content(group))
+                {
+                    var items = source.Details.Where(x => !String.IsNullOrWhiteSpace(x.Text)).ToList();
+                    foreach (var copy in source.OrderedTextBlocks)
+                    {
+                        var block = source.ForStoryBlock(copy, Enumerable.Empty<PresentationLayoutPhotoRow>());
+                        if (block.HasStoryBody && !String.IsNullOrWhiteSpace(block.Heading) && block.Heading != group.Heading)
+                        {
+                            <h3>@block.Heading</h3>
+                        }
+                        if (block.HasStoryBody)
+                        {
+                            @Html.Raw(block.SafeStoryBodyHtml())
+                        }
+                    }
+                    if (items.Any())
+                    {
+                        <ul>
+                            @foreach (var item in items)
+                            {
+                                <li>@item.Text</li>
+                            }
+                        </ul>
+                    }
+                }
+            </div>
+        </details>
+    }
+</div>

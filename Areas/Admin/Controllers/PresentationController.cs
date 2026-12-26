@@ -170,7 +170,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
             var styles = rows.Select(x => x.SectionView).Concat(new[] {
                 "HeroIntro", "EditorialIntro", "CarouselText", "StoryOverview", "StoryComposition", "IconList",
-                "GuestReviews", "Amenities", "ImageTextLink", "EditorialGallery", "GuestGuide", "LegalText",
+                "GuestReviews", "Amenities", PresentationTemplates.AccordionView, "ImageTextLink", "EditorialGallery", "GuestGuide", "LegalText",
                 "PhotoStory", "PhotoGallery", "GroupedGallery", "GroupedList", "InfoList",
                 "TabbedInfo", "ImageText", "MapGallery", "DetailList", "ServiceDetail"
             }).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
@@ -268,7 +268,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                     }
                     parent = p.ParentId;
                 }
-                if (!SafeTemplateName(model.SectionView))
+                if (model.SectionView != PresentationTemplates.AccordionView && !SafeTemplateName(model.SectionView))
                     ModelState.AddModelError("SectionView", "Μη έγκυρο όνομα προβολής.");
                 if (!string.IsNullOrWhiteSpace(model.Action) && !PresentationTemplates.SectionActions.Contains(model.Action))
                     ModelState.AddModelError("Action", "Μη έγκυρη ενέργεια.");

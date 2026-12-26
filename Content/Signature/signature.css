@@ -2143,12 +2143,12 @@ h2{
     cursor:pointer;
 }
 .villa-amenities dialog.va-modal .va-close:hover { background:var(--presentation-sand) }
-.villa-amenities button:focus-visible, .villa-amenities dialog.va-modal summary:focus-visible {
+.villa-amenities button:focus-visible, :is(.villa-amenities dialog.va-modal, .story-accordion) summary:focus-visible {
     outline:2px solid currentColor;
     outline-offset:3px;
 }
 .villa-amenities dialog.va-modal .va-close:focus-visible {outline-color:white}
-.va-categories {
+.va-modal .va-categories {
     padding:.45rem var(--va-inset) 1rem;
     min-height:0;
     flex:1;
@@ -2157,9 +2157,9 @@ h2{
     scrollbar-width:thin;
     scrollbar-color:var(--presentation-line) transparent;
 }
-.villa-amenities dialog.va-modal details {border-bottom:1px solid var(--presentation-line)}
-.villa-amenities dialog.va-modal details:last-child {border:0}
-.villa-amenities dialog.va-modal summary {
+:is(.villa-amenities dialog.va-modal, .story-accordion) details {border-bottom:1px solid var(--presentation-line)}
+:is(.villa-amenities dialog.va-modal, .story-accordion) details:last-child {border:0}
+:is(.villa-amenities dialog.va-modal, .story-accordion) summary {
     display:flex;
     align-items:center;
     gap:var(--va-gap);
@@ -2200,14 +2200,14 @@ h2{
 details[open] .va-sign::after {display:none}
 .va-items {padding:.1rem 0 1.4rem}
 @media (min-width:768px) {summary:has(.va-icon) + .va-items {padding-left:calc(1.6rem + var(--va-gap))}}
-.villa-amenities dialog.va-modal .va-items h3 {
+:is(.villa-amenities dialog.va-modal, .story-accordion) .va-items h3 {
     color:var(--presentation-accent-secondary);
     font-size:1.1rem;
     font-weight:600;
     margin:.4rem 0 .8rem;
     letter-spacing:.02em;
 }
-.villa-amenities dialog.va-modal .va-items ul + h3 {margin-top:1.5rem}
+:is(.villa-amenities dialog.va-modal, .story-accordion) .va-items ul + h3 {margin-top:1.5rem}
 .va-items ul {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -2217,7 +2217,7 @@ details[open] .va-sign::after {display:none}
     margin:0;
     padding:0;
 }
-.villa-amenities dialog.va-modal .va-items li {
+:is(.villa-amenities dialog.va-modal, .story-accordion) .va-items li {
     position:relative;
     padding-left:1.5rem;
     font-size:1.07rem;
@@ -2237,8 +2237,8 @@ details[open] .va-sign::after {display:none}
     border-width:0 0 1.4px 1.4px;
     transform:rotate(-45deg);
 }
-.villa-amenities dialog.va-modal:lang(el) summary {font-size:1.11rem}
-.villa-amenities dialog.va-modal:lang(el) .va-items li {font-family:"Segoe UI",sans-serif;font-size:1rem;line-height:1.5}
+:is(.villa-amenities dialog.va-modal, .story-accordion):lang(el) summary {font-size:1.11rem}
+:is(.villa-amenities dialog.va-modal, .story-accordion):lang(el) .va-items li {font-family:"Segoe UI",sans-serif;font-size:1rem;line-height:1.5}
 .villa-amenities dialog.va-modal:lang(el) .va-title {font-size:clamp(1.75rem,4vw,2.3rem)}
 @media(max-width:767.98px),(max-height:500px) and (hover:none) {
     .villa-amenities dialog.va-modal {
@@ -2250,14 +2250,14 @@ details[open] .va-sign::after {display:none}
     .villa-amenities dialog.va-modal .va-heading::before {background:linear-gradient(90deg,#12241ad9,#16271d8c 65%,#10201615)}
     .villa-amenities dialog.va-modal .va-house {font-size:.77rem;letter-spacing:.13em}
     .villa-amenities dialog.va-modal .va-close {right:max(.8rem,env(safe-area-inset-right));top:calc(.8rem + env(safe-area-inset-top))}
-    .villa-amenities dialog.va-modal summary {font-size:1.19rem;min-height:4rem}
-    .villa-amenities dialog.va-modal:lang(el) summary {font-size:1.045rem}
-    .va-categories {padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
+    :is(.villa-amenities dialog.va-modal, .story-accordion) summary {font-size:1.19rem;min-height:4rem}
+    :is(.villa-amenities dialog.va-modal, .story-accordion):lang(el) summary {font-size:1.045rem}
+    .va-modal .va-categories {padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
     .va-items {padding-left:.2rem}
 }
 @media (max-width:575.98px){
     .va-items ul {grid-template-columns:1fr}
-    .villa-amenities dialog.va-modal .va-items li {font-size:1.09rem}
+    :is(.villa-amenities dialog.va-modal, .story-accordion) .va-items li {font-size:1.09rem}
 }
 @media(max-height:500px) {
     .villa-amenities dialog.va-modal .va-heading {padding-block:1rem;min-height:4.7rem;padding-right:4.5rem}
