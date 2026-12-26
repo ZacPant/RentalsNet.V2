@@ -371,3 +371,6 @@ FodyWeavers.xsd
 *.pfx
 .env
 .env.*
+
+# Original uploads from earlier versions of Admin / Presentation
+/img/**/originals/

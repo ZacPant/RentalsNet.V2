@@ -60,7 +60,7 @@
                     <small class="text-muted">0 = χωρίς σμίκρυνση</small>
                 </div>
             </div>
-            <p class="small text-muted">Η νέα ή επεξεργασμένη εικόνα αποθηκεύεται σε JPG και WebP (88), χωρίς να πειράζει το αρχικό. Η επιλογή Original δεν περικόπτει.</p>
+            <p class="small text-muted">Αποθηκεύονται μόνο JPG και WebP (ποιότητα 88 για το WebP). Η επιλογή Original διατηρεί τις αρχικές αναλογίες χωρίς περικοπή.</p>
             <div class="mb-3">
                 @Html.LabelFor(m => m.DisplayOrder, "Σειρά φωτογραφίας (όλες οι γλώσσες)", new { @class = "form-label" })
                 @Html.TextBoxFor(m => m.DisplayOrder, new { @class = "form-control", type = "number", min = "0", max = "1000000", required = "required" })
