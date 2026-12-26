@@ -3,6 +3,7 @@
     --story-max-height:50rem;
     --story-lower-ratio:0.55;
     --story-photo-gap:1rem;
+    --spread-padding:clamp(2rem,4vw,3.75rem);
 
     --story-ink:var(--presentation-ink, #414b3d);
     --story-green:var(--presentation-accent, #34463a);
@@ -84,7 +85,6 @@
 }
 
 .story-spread{
-    --spread-padding:clamp(2rem,4vw,3.75rem);
     padding-block:var(--spread-padding);
 }
 
@@ -424,6 +424,10 @@
     .destination-topic-list .map-story-no-image {
         grid-template-areas: "copy";
     }
+}
+
+.story-hero + .destination-topic-list {
+    padding-block-start: var(--spread-padding);
 }
 
 /* END DESTINATION PAGE */
