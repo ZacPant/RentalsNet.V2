@@ -63,9 +63,14 @@ namespace RentalsNet.Areas.Admin.Controllers
             return showOnIndex || isRoot || PresentationTemplates.IsInfoView(view) ? "Main" : "Detail";
         }
 
-        private List<PresentationSectionChoice> SectionChoices()
+        private List<RentalPresentationSections> OrderedSections()
         {
-            var rows = Sections().AsNoTracking().OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
+            return Sections().AsNoTracking().OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).ToList();
+        }
+
+        private static List<PresentationSectionChoice> SectionChoices(List<RentalPresentationSections> rows)
+        {
+            var children = rows.ToLookup(x => x.ParentId);
             var results = new List<PresentationSectionChoice>();
             var seen = new HashSet<int>();
             Action<RentalPresentationSections, int> add = null;
@@ -78,7 +83,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                     UsesInfoView = PresentationTemplates.IsInfoView(row.SectionView),
                     Active = row.Active, DisplayOrder = row.DisplayOrder
                 });
-                foreach (var child in rows.Where(x => x.ParentId == row.Id))
+                foreach (var child in children[row.Id])
                     add(child, depth + 1);
             };
 
@@ -100,7 +105,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
         private void CommonChoices(int sectionId, string usage, int? languageId = null)
         {
-            ViewBag.SectionOptions = new SelectList(SectionChoices().Select(x => new
+            ViewBag.SectionOptions = new SelectList(SectionChoices(OrderedSections()).Select(x => new
             {
                 x.Id,
                 Label = new string('·', Math.Min(x.Depth, 10)) + " " + x.Name
@@ -118,7 +123,8 @@ namespace RentalsNet.Areas.Admin.Controllers
         public ActionResult Index(int? id, string usage = null, int? languageId = null)
         {
             Response.Cache.SetNoStore();
-            var choices = SectionChoices();
+            var sections = OrderedSections();
+            var choices = SectionChoices(sections);
             var languages = ActiveLanguages().ToList();
             var language = languageId ?? (languages.Any(x => x.Id == 2) ? 2 :
                 languages.Select(x => x.Id).FirstOrDefault());
@@ -126,12 +132,12 @@ namespace RentalsNet.Areas.Admin.Controllers
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             if (usage != null && !ValidUsage(usage))
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            var section = id.HasValue ? Sections().AsNoTracking().SingleOrDefault(x => x.Id == id.Value) : null;
+            var section = id.HasValue ? sections.SingleOrDefault(x => x.Id == id.Value) : null;
             if (id.HasValue && section == null) return HttpNotFound();
             if (section == null && choices.Count > 0)
             {
                 var choice = choices.FirstOrDefault(x => x.Depth == 1 && x.Active) ?? choices[0];
-                section = Sections().AsNoTracking().Single(x => x.Id == choice.Id);
+                section = sections.Single(x => x.Id == choice.Id);
             }
 
             if (!ValidUsage(usage))
@@ -160,7 +166,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
         private void SectionOptions(PresentationSectionEdit model)
         {
-            var rows = Sections().AsNoTracking().ToList();
+            var rows = OrderedSections();
             var blocked = new HashSet<int>();
             if (model.Id > 0) blocked.Add(model.Id);
             bool more;
@@ -170,7 +176,7 @@ namespace RentalsNet.Areas.Admin.Controllers
                 foreach (var x in rows.Where(x => x.ParentId.HasValue && blocked.Contains(x.ParentId.Value)))
                     if (blocked.Add(x.Id)) more = true;
             } while (more);
-            ViewBag.ParentOptions = new SelectList(SectionChoices().Where(x => !blocked.Contains(x.Id)).Select(x => new
+            ViewBag.ParentOptions = new SelectList(SectionChoices(rows).Where(x => !blocked.Contains(x.Id)).Select(x => new
             {
                 x.Id, Label = new string('·', Math.Min(x.Depth, 10)) + " " + x.Name
             }), "Id", "Label", model.ParentId);

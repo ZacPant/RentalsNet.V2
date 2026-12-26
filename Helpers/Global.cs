@@ -97,23 +97,22 @@ namespace RentalsNet.Helpers
             }
         }
 
-        public static LangModel langModel()
+        public static LangModel langModel(List<RentalLanguage> activeLanguages = null)
         {
-            var cur = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
-            var cacheKey = "_lang:" + cur;
-            var lg = HttpRuntime.Cache[cacheKey] is int v ? v : Langu;
-            using (var db = CreateDb())
+            var lg = Langu;
+            if (activeLanguages == null)
             {
-                var langs = db.RentalLanguage.AsNoTracking().Where(x => x.Active).ToList();
-                var current = langs.FirstOrDefault(x => x.Id == lg);
-                return new LangModel
-                {
-                    CurrentId = lg,
-                    CurrentIcon = current?.Icon,
-                    CurrentName = current?.Name,
-                    languages = langs.Where(x => x.Id != lg).ToList(),
-                };
+                using (var db = CreateDb())
+                    activeLanguages = db.RentalLanguage.AsNoTracking().Where(x => x.Active).ToList();
             }
+            var current = activeLanguages.FirstOrDefault(x => x.Id == lg);
+            return new LangModel
+            {
+                CurrentId = lg,
+                CurrentIcon = current?.Icon,
+                CurrentName = current?.Name,
+                languages = activeLanguages.Where(x => x.Id != lg).ToList(),
+            };
         }
 
         public static CacheDependency langDependency()
