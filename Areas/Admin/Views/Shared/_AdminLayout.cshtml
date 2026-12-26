@@ -1,7 +1,7 @@
 ﻿@using RentalsNet.Helpers
 @{
-
-    var lang = Global.langModel();
+    var presentation = ViewData.Model as RentalsNet.Areas.Admin.Data.PresentationAdminIndex;
+    var lang = Global.langModel(presentation == null ? null : presentation.Languages);
 }
 <!DOCTYPE html>
 <html lang="el">
@@ -10,9 +10,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>@ViewBag.Title </title>
     @Styles.Render("~/Content/css")
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.24.1/dist/bootstrap-table.min.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/themes/base/jquery-ui.min.css" rel="stylesheet" />
+    @if (presentation == null)
+    {
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.24.1/dist/bootstrap-table.min.css">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/themes/base/jquery-ui.min.css" rel="stylesheet" />
+    }
     <style>
         .table {
             font-size: .8rem;
@@ -134,52 +137,57 @@
     </div>
 
     @Scripts.Render("~/bundles/jquery")
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js" integrity="sha512-TPh2Oxlg1zp+kz3nFA0C5vVC6leG/6mm1z9+mA81MI5eaUVqasPLO8Cuk4gMF4gUfP5etR73rgU/8PNMsSesoQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
+    @if (presentation == null)
+    {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js" integrity="sha512-TPh2Oxlg1zp+kz3nFA0C5vVC6leG/6mm1z9+mA81MI5eaUVqasPLO8Cuk4gMF4gUfP5etR73rgU/8PNMsSesoQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    }
     @Scripts.Render("~/bundles/bootstrap")
-    @Scripts.Render("~/bundles/modernizr")
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.24.1/dist/bootstrap-table.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/v4-shims.min.js"></script>
+    @if (presentation == null)
+    {
+        @Scripts.Render("~/bundles/modernizr")
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.24.1/dist/bootstrap-table.min.js"></script>
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/v4-shims.min.js"></script>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
-
-
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    }
     @RenderSection("scripts", required: false)
-    <script>
-        // Set Greek defaults for all datepickers and initialize only if elements exist
-        $(function () {
-            if ($(".datepicker").length) {
-                $.datepicker.setDefaults($.datepicker.regional['el']);
-                $(".datepicker").datepicker({
-                    changeMonth: true,
-                    changeYear: true,
-                    dateFormat: 'dd/mm/yy',
-                    showButtonPanel: true,
-                    showWeek: true,
-                    firstDay: 1
-                });
-            }
-        });
-    </script>
+    @if (presentation == null)
+    {
+        <script>
+            // Set Greek defaults for all datepickers and initialize only if elements exist
+            $(function () {
+                if ($(".datepicker").length) {
+                    $.datepicker.setDefaults($.datepicker.regional['el']);
+                    $(".datepicker").datepicker({
+                        changeMonth: true,
+                        changeYear: true,
+                        dateFormat: 'dd/mm/yy',
+                        showButtonPanel: true,
+                        showWeek: true,
+                        firstDay: 1
+                    });
+                }
+            });
+        </script>
 
-    <script>
-        $(function () {
-            if (typeof $.validator !== 'undefined' && $.validator.methods) {
-                $.validator.methods.number = function (value, element) {
-                    if (this.optional(element)) return true;
-                    // Normalize localized number
-                    value = value.replace(/\./g, '').replace(',', '.');
-                    return !isNaN(value) && isFinite(value);
-                };
+        <script>
+            $(function () {
+                if (typeof $.validator !== 'undefined' && $.validator.methods) {
+                    $.validator.methods.number = function (value, element) {
+                        if (this.optional(element)) return true;
+                        // Normalize localized number
+                        value = value.replace(/\./g, '').replace(',', '.');
+                        return !isNaN(value) && isFinite(value);
+                    };
 
-                $.validator.methods["date"] = function (value, element) { return true; }
-            } else {
-                console.warn("jQuery Validation plugin not loaded yet.");
-            }
-        });
-    </script>
-
+                    $.validator.methods["date"] = function (value, element) { return true; }
+                } else {
+                    console.warn("jQuery Validation plugin not loaded yet.");
+                }
+            });
+        </script>
+    }
 </body>
 </html>

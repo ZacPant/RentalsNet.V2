@@ -345,7 +345,6 @@
 </div>
 
 @section scripts {
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/ckeditor/4.19.1/ckeditor.js"></script>
     <script>
     document.querySelectorAll('select[name="IsPrimary"]').forEach(function (position) {
         position.addEventListener('change', function () {
@@ -353,12 +352,35 @@
             number.hidden = number.disabled = position.value === 'true';
         });
     });
-    document.querySelectorAll('textarea[data-copy-editor]').forEach(function (area) {
-        var panel = area.closest('details');
-        panel.addEventListener('toggle', function () {
-            if (panel.open && window.CKEDITOR && !CKEDITOR.instances[area.id])
-                CKEDITOR.replace(area.id, { height: 190 });
+    (function () {
+        var loading;
+        function loadEditor() {
+            if (!loading) {
+                loading = new Promise(function (resolve) {
+                    var script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/ckeditor/4.19.1/ckeditor.js';
+                    script.onload = function () { resolve(window.CKEDITOR); };
+                    script.onerror = function () { resolve(null); };
+                    document.head.appendChild(script);
+                });
+            }
+            return loading;
+        }
+
+        document.querySelectorAll('textarea[data-copy-editor]').forEach(function (area) {
+            var panel = area.closest('details');
+            function openEditor() {
+                if (!panel.open) return;
+                loadEditor().then(function (editor) {
+                    // Keep the plain textarea if the user started typing while the script loaded.
+                    if (!editor || !panel.open || editor.instances[area.id] ||
+                        document.activeElement === area || area.value !== area.defaultValue) return;
+                    editor.replace(area.id, { height: 190 });
+                });
+            }
+            panel.addEventListener('toggle', openEditor);
+            openEditor();
         });
-    });
+    })();
     </script>
 }
