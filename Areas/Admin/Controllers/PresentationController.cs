@@ -170,7 +170,7 @@ namespace RentalsNet.Areas.Admin.Controllers
 
             var styles = rows.Select(x => x.SectionView).Concat(new[] {
                 "HeroIntro", "EditorialIntro", "CarouselText", "StoryOverview", "StoryComposition", "IconList",
-                "GuestReviews", "ImageTextLink", "EditorialGallery", "GuestGuide", "LegalText",
+                "GuestReviews", "Amenities", "ImageTextLink", "EditorialGallery", "GuestGuide", "LegalText",
                 "PhotoStory", "PhotoGallery", "GroupedGallery", "GroupedList", "InfoList",
                 "TabbedInfo", "ImageText", "MapGallery", "DetailList", "ServiceDetail"
             }).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
